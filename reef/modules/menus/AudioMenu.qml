@@ -3,6 +3,7 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // Audio output quick menu: volume, outputs (the current one on primary-container),
 // Sound settings.
@@ -51,11 +52,12 @@ Column {
         width: parent.width
         text: root.inSettings ? "Volume mixer" : "Sound settings"
         onClicked: {
-            PanelState.closeAll();
+            // Act first: closing unloads this menu, and its handler with it.
             if (root.inSettings)
                 Quickshell.execDetached(["pavucontrol"]);
             else
                 Actions.openSettings("sound");
+            PanelState.closeAll();
         }
     }
 }

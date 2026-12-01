@@ -119,12 +119,16 @@ Item {
         blur: Colors.shadowMenu.blur
         color: Colors.shadowMenu.color
         cached: true
+        visible: !Colors.frosted
     }
+    // Frosted: see-through over the bar's blur, edged with a hairline.
     Rectangle {
         id: card
         anchors.fill: parent
         radius: Tokens.radiusXl
-        color: Colors.surfaceContainerHigh
+        color: Colors.chrome(Colors.surfaceContainerHigh)
+        border.width: Colors.frosted ? 1 : 0
+        border.color: Colors.frostEdge
     }
 
     Column {
@@ -139,7 +143,7 @@ Item {
             x: Tokens.space2
             height: Tokens.appMenuRow + Tokens.space1
             spacing: Tokens.space3
-            IconImage {
+            AppIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 implicitSize: Tokens.appMenuIcon
                 source: root.app ? Apps.iconFor(root.app) : ""

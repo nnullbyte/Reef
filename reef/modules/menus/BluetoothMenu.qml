@@ -3,6 +3,7 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // Bluetooth quick menu (the Status cay, the control center's Bluetooth tile): the switch,
 // your paired devices (connected ones on primary-container; a click connects or
@@ -67,8 +68,9 @@ Column {
         width: parent.width
         text: "Bluetooth settings"
         onClicked: {
-            PanelState.closeAll();
+            // Act first: closing unloads this menu, and its handler with it.
             Actions.openSettings("bluetooth");
+            PanelState.closeAll();
         }
     }
 }

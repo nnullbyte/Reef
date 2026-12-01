@@ -3,7 +3,8 @@ import QtQuick.Effects
 import qs.theme
 
 // One pill of the bar (DESIGN.md §1, SURFACES.md → Bar).
-// cay-height tall, radius-full, surface-container, shadow-float. Its width follows the
+// cay-height tall, radius-full, surface-container, shadow-float (frosted: the color at
+// `frosted` opacity with a frost-edge hairline and no shadow; the bar blurs behind it). Its width follows the
 // content with a spatial spring, so a cay re-forms in place when its content changes.
 // A cay can also grow upward (the Status cay becoming a quick menu): set `targetHeight`
 // and `targetRadius`; both follow with the same spring. It grows from its bottom edge.
@@ -31,6 +32,8 @@ Item {
     // shadow-float; off on the unified bar's backdrop.
     property bool shadow: true
     // True while the cay is bigger than the bar (grown or still shrinking back).
+    // Its corner radius as drawn (the bar's blur region follows it).
+    readonly property real shapeRadius: bg.radius
     readonly property bool grown: vertical ? widthSpring.value > Tokens.cayHeight + 0.5 : heightSpring.value > Tokens.cayHeight + 0.5
 
     implicitWidth: widthSpring.value
@@ -60,14 +63,16 @@ Item {
         blur: Colors.shadowFloat.blur
         color: Colors.shadowFloat.color
         cached: true
-        visible: root.shadow
+        visible: root.shadow && !Colors.frosted
     }
 
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Math.min(radiusSpring.value, height / 2, width / 2)
-        color: root.color
+        color: Colors.chrome(root.color)
+        border.width: Colors.frosted ? 1 : 0
+        border.color: Colors.frostEdge
     }
 
     Item {

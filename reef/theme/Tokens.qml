@@ -335,11 +335,11 @@ Singleton {
     readonly property real editOutlineSelected: 3 * zoom
     readonly property real lockBlur: 64 * zoom
     readonly property real settingsSizePicker: 168 * zoom
-    readonly property real lockIslandHeight: 48 * zoom
-    readonly property real lockIslandButton: 36 * zoom
+    readonly property real lockIslandHeight: 52 * zoom
+    readonly property real lockIslandButton: 40 * zoom
     readonly property real lockIslandChip: 32 * zoom
     readonly property real passwordCaret: 2 * zoom
-    readonly property real lockPasswordWidth: 260 * zoom
+    readonly property real lockPasswordWidth: 244 * zoom
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
@@ -619,6 +619,8 @@ Singleton {
     readonly property real pearlRingTrackOpacity: 0.45
     readonly property real coralOutlineOpacity: 0.45
     readonly property real lockScrimOpacity: 0.25
+    readonly property real frostedOpacity: 0.78
+    readonly property real frostedEdgeOpacity: 0.12
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
     readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.6, "duration": 350, "bezier": [0.42, 1.67, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.8, "duration": 500, "bezier": [0.38, 1.21, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.8, "duration": 650, "bezier": [0.39, 1.29, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.42, "duration": 700, "bezier": [0.34, 1.9, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})

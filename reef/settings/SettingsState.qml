@@ -123,6 +123,8 @@ Singleton {
         ["look", "Color the terminal", "kitty terminal palette ansi"],
         ["look", "Terminal opacity", "kitty transparency see-through"],
         ["look", "Color GTK apps", "gtk libadwaita dark light theme"],
+        ["displays", "Use this display", "disable turn off monitor screen output enable"],
+        ["look", "Tint app icons", "themed icons monochrome color dock launcher"],
         ["power", "Lock after", "idle away screen lock timeout"],
         ["power", "Screens off after", "idle display dpms blank"],
         ["power", "Sleep after", "idle suspend timeout"],

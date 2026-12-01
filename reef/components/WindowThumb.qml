@@ -34,7 +34,7 @@ Item {
         color: Colors.surfaceContainerHigh
         visible: !view.hasContent
 
-        IconImage {
+        AppIcon {
             anchors.centerIn: parent
             implicitSize: Math.min(parent.width, parent.height) / 3
             source: Quickshell.iconPath(root.entry?.icon ?? root.toplevel?.lastIpcObject?.class ?? "", "application-x-executable")

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Wayland
 import qs.theme
@@ -44,6 +43,22 @@ PanelWindow {
     }
     visible: open || slide.value > -root.implicitWidth + 0.5
     mask: Region { item: panel }
+    // Frosted: the compositor blurs behind exactly the panel and its fillets.
+    BackgroundEffect.blurRegion: Region {
+        FrostRegion {
+            area: Qt.rect(panel.x + body.x, body.y, body.width, body.height)
+        }
+        FilletRegion {
+            at: Qt.point(panel.x + topFillet.x, topFillet.y)
+            corner: topFillet.corner
+            size: topFillet.size
+        }
+        FilletRegion {
+            at: Qt.point(panel.x + bottomFillet.x, bottomFillet.y)
+            corner: bottomFillet.corner
+            size: bottomFillet.size
+        }
+    }
 
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     onOpenChanged: if (open) focusFirst.restart()
@@ -66,23 +81,25 @@ PanelWindow {
         height: root.height
 
         EdgeFillet {
+            id: topFillet
             anchors.top: parent.top
             anchors.left: body.right
             corner: "topLeft"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
         EdgeFillet {
+            id: bottomFillet
             anchors.bottom: parent.bottom
             anchors.left: body.right
             corner: "bottomLeft"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
 
         Rectangle {
             id: body
             width: Tokens.editPanelWidth
             height: parent.height
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
 
             Accessible.role: Accessible.Pane
             Accessible.name: "Edit mode"
@@ -182,8 +199,12 @@ PanelWindow {
                                         return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : "Choose a picture";
                                     }
                                     onClicked: {
-                                        pictureDialog.key = option.modelData.key;
-                                        pictureDialog.open();
+                                        const key = option.modelData.key, screen = root.screenName;
+                                        FilePicker.open({ title: "Choose a picture", images: true }, paths => {
+                                            const e = Home.selected(screen);
+                                            if (e)
+                                                Home.setOption(screen, e.id, key, paths[0]);
+                                        });
                                     }
                                 }
                             }
@@ -283,17 +304,6 @@ PanelWindow {
         }
     }
 
-    FileDialog {
-        id: pictureDialog
-        property string key: "path"
-        title: "Choose a picture"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"]
-        onAccepted: {
-            const e = Home.selected(root.screenName);
-            if (e)
-                Home.setOption(root.screenName, e.id, key, decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")));
-        }
-    }
 
     // ── pieces ──────────────────────────────────────────────────
 

@@ -33,6 +33,13 @@ PanelWindow {
     implicitHeight: Tokens.osdHeight + shadowRoom * 2
 
     mask: Region { item: panel }
+    // Frosted: the compositor blurs behind exactly the card.
+    BackgroundEffect.blurRegion: Region {
+        FrostRegion {
+            area: Qt.rect(panel.x, panel.y, panel.width, panel.height)
+            cornerRadius: Tokens.radiusXl
+        }
+    }
 
     property string kind: "volume"   // "volume" | "brightness"
     property bool shown: false
@@ -97,12 +104,15 @@ PanelWindow {
             offset.y: Colors.shadowMenu.y
             blur: Colors.shadowMenu.blur
             color: Colors.shadowMenu.color
+            visible: !Colors.frosted
         }
 
         Rectangle {
             id: body
             anchors.fill: parent
-            color: Colors.surfaceContainer
+            color: Colors.chrome(Colors.surfaceContainer)
+            border.width: Colors.frosted ? 1 : 0
+            border.color: Colors.frostEdge
             radius: Tokens.radiusXl
 
             Accessible.role: Accessible.Indicator

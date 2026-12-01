@@ -48,20 +48,40 @@ PanelWindow {
     property int _dragging: 0
     readonly property bool anyDragging: _dragging > 0
 
-    // Only the widgets take input, except while editing (drops land anywhere).
+    // The whole desktop takes input: the widgets, drops while editing, and a right-click
+    // anywhere for the home menu (windows sit above this layer, so only bare desktop gets it).
     mask: Region {
-        item: root.editing ? everything : widgetBounds
+        item: everything
     }
     Item {
         id: everything
         anchors.fill: parent
     }
-    Item {
-        id: widgetBounds
-        x: placed.childrenRect.x
-        y: placed.childrenRect.y
-        width: placed.childrenRect.width
-        height: placed.childrenRect.height
+
+    // ── the right-click menu ────────────────────────────────────
+    HomeMenu {
+        id: menu
+        modelData: root.modelData
+    }
+    Connections {
+        target: Home
+        function onMenuRequested(screen, id) {
+            if (screen !== root.screenName || root.editing)
+                return;
+            const entry = id !== "" ? root.layout.find(w => w.id === id) : null;
+            entry ? menu.showWidget(entry, root.width / 2, root.height / 2) : menu.showDesktop(root.width / 2, root.height / 2);
+        }
+    }
+    MouseArea {
+        anchors.fill: parent
+        enabled: !root.editing
+        acceptedButtons: Qt.RightButton
+        // On a widget its own menu opens instead (HomeWidget).
+        onClicked: mouse => {
+            const p = mapToItem(placed, mouse.x, mouse.y);
+            if (!placed.childAt(p.x, p.y))
+                menu.showDesktop(mouse.x, mouse.y);
+        }
     }
 
     // ── edit mode ───────────────────────────────────────────────
@@ -167,6 +187,7 @@ PanelWindow {
                     boundsWidth: root.width
                     boundsHeight: root.height
                     onDraggingChanged: root._dragging += dragging ? 1 : -1
+                    onMenuRequested: at => menu.showWidget(entry, at.x, at.y)
                 }
             }
         }

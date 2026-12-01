@@ -27,7 +27,7 @@ Column {
             .sort((a, b) => a.name.localeCompare(b.name));
     }
 
-    component AppIcon: IconImage {
+    component EntryIcon: AppIcon {
         property var entry: null
         implicitSize: Tokens.appRowIcon
         source: Quickshell.iconPath(entry?.icon ?? "", "application-x-executable")
@@ -87,7 +87,7 @@ Column {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Tokens.space2
-                        AppIcon {
+                        EntryIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: kindRow.chosen !== null
                             entry: kindRow.chosen
@@ -159,7 +159,7 @@ Column {
                                 id: choiceRow
                                 anchors.centerIn: parent
                                 spacing: Tokens.space2
-                                AppIcon {
+                                EntryIcon {
                                     anchors.verticalCenter: parent.verticalCenter
                                     entry: choice.modelData
                                     implicitSize: Tokens.iconMd
@@ -208,7 +208,7 @@ Column {
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Tokens.space3
-                    AppIcon {
+                    EntryIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         entry: pinRow.entry
                     }
@@ -308,7 +308,7 @@ Column {
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Tokens.space3
-                    AppIcon {
+                    EntryIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         entry: appRow.modelData
                     }

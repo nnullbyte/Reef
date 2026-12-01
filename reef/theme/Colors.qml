@@ -37,6 +37,25 @@ ColorRoles {
     readonly property var shadowMenu: Tokens.shadows.shadowMenu[themeId]
     readonly property var shadowDialog: Tokens.shadows.shadowDialog[themeId]
 
+    // ── frosted transparency (Settings → Look → Transparency; DESIGN.md) ──
+    // The shell's chrome (the bar's cays and backdrop, Tide panels, edge OSDs, menus, toasts,
+    // the switcher, the lock screen's pills) lets the compositor's blur of what's behind
+    // show through: its container color at `frosted` opacity (chrome()), a `frosted-edge`
+    // hairline (frostEdge) instead of a shadow, which would show through the glass. Each
+    // surface's window blurs exactly its shape (FrostRegion, FilletRegion). Cards on a panel
+    // stay solid, the Island is never frosted, and Performance → Blur off makes it solid.
+    readonly property bool frosted: Config.options.look.transparency === "frosted" && Performance.blur
+    // 1 solid … `frosted`; eases on effects-default when the setting changes.
+    property real frost: frosted ? Tokens.frostedOpacity : 1
+    Behavior on frost {
+        MotionAnimation { spec: Motion.effectsDefault }
+    }
+    function chrome(c) {
+        const q = Qt.color(c);
+        return Qt.rgba(q.r, q.g, q.b, q.a * frost);
+    }
+    readonly property color frostEdge: Qt.alpha(on.surface, (1 - frost) / (1 - Tokens.frostedOpacity) * Tokens.frostedEdgeOpacity)
+
     // Pick a role by token name at runtime (dev window, settings previews).
     function role(name) {
         return roles[name] ?? "transparent";

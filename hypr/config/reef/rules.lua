@@ -55,6 +55,15 @@ rules("float-dialogs", "title", {
     "^Rename .*",
 }, sized(0.6, 0.7))
 
+-- The file chooser (the portal's: Nautilus's picker with xdg-desktop-portal-gnome) floats
+-- small and centered when Reef asks for a file (reef/services/FilePicker.qml).
+for i, class in ipairs({ "^(org.gnome.Nautilus)$", "^(xdg-desktop-portal-gnome|xdg-desktop-portal-gtk)$" }) do
+    rule("reef-file-picker-" .. i, {
+        class = class,
+        title = "^(Choose a (wallpaper|logo|picture)|Attach to the conversation)$",
+    }, sized(0.45, 0.55))
+end
+
 -- Reef's own windows (Settings sizes itself; reef.lua floats it).
 rule("reef-coral", { class = "^(org.quickshell|quickshell)$", title = "^Coral$" }, { float = true, center = true })
 

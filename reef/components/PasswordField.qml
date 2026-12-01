@@ -25,6 +25,11 @@ FocusScope {
     property real contentPadding: Tokens.passwordFieldPadding
     // A blinking caret after the shapes while it has focus (the lock screen's).
     property bool caret: false
+    // Space between the shapes.
+    property real shapeSpacing: Tokens.space2
+    // A pill behind the shapes, as tall as the arrow and inset like it (the lock screen's
+    // password backdrop); transparent draws none.
+    property color backdropColor: "transparent"
     // Its colors: a black pill by default; the lock screen draws it like a bar cay.
     property color fillColor: Colors.island
     property color inkColor: Colors.on.island
@@ -86,6 +91,16 @@ FocusScope {
         border.color: Colors.primary
     }
 
+    Rectangle {
+        visible: root.backdropColor.a > 0
+        x: (root.height - root.submitSize) / 2
+        anchors.verticalCenter: parent.verticalCenter
+        width: (submit.visible ? submit.x - Tokens.spaceHalf : root.width - x) - x
+        height: root.submitSize
+        radius: height / 2
+        color: root._failing ? "transparent" : root.backdropColor
+    }
+
     // The shapes. Long passwords scroll so the newest stays in view.
     Item {
         id: area
@@ -107,7 +122,7 @@ FocusScope {
         Row {
             x: Math.min(0, area.width - width) + shake.value
             y: (area.height - Tokens.passwordShape) / 2
-            spacing: Tokens.space2
+            spacing: root.shapeSpacing
 
             // One entry per character, added and taken at the end, so the shapes already
             // there are kept (a count as the model would rebuild the whole row each time).

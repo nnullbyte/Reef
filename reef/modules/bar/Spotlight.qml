@@ -111,11 +111,17 @@ Cay {
     }
 
     leftPadding: !shown ? 0 : Tokens.cayPaddingTight
-    // The play button's hit area is wider than its glyph; keep the glyph cay-padding from the edge.
+    // The play button's hit area is wider than its glyph; keep the glyph cay-padding from the
+    // edge. The system view starts with an icon circle cay-padding-tight from the edge and
+    // ends with text, which gets the same visual gap plus the circle's own rim (space-2-5),
+    // so the two ends look even.
     rightPadding: !shown ? 0 : vertical ? Tokens.cayPaddingTight
+        : kind === "system" ? Tokens.space2_5
         : hasButton ? Tokens.cayPadding - (Tokens.cayItemSm - Tokens.iconSm) / 2 : Tokens.cayPadding
-    contentWidth: shown ? row.implicitWidth : 0
-    contentHeight: shown ? row.implicitHeight : 0
+    // The visible children's extent: a Grid's implicit size keeps one trailing gap for its
+    // hidden children (the system view hides the art, the text and the button).
+    contentWidth: shown ? row.childrenRect.width : 0
+    contentHeight: shown ? row.childrenRect.height : 0
     visible: width > 0.5
     opacity: fade.value
 

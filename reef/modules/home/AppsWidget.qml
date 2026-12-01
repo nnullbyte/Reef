@@ -67,7 +67,7 @@ Rectangle {
                     border.width: app.activeFocus ? 2 : 0
                     border.color: Colors.primary
                 }
-                IconImage {
+                AppIcon {
                     anchors.centerIn: parent
                     implicitSize: Tokens.widgetAppsIcon
                     source: Quickshell.iconPath(app.modelData.icon, "application-x-executable")

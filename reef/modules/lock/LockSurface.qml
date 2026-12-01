@@ -182,8 +182,8 @@ FocusScope {
     }
 
     // ── bottom center: user, password, power ────────────────────
-    // Three pills drawn like the bar's cays (surface-container, radius-full, shadow-float):
-    // lock-island-height tall, space-2 apart, round lock-island-button buttons inset evenly,
+    // Three pills after end-4's ii (surface-container-lowest, radius-full, shadow-float):
+    // lock-island-height tall, space-3 apart, round lock-island-button buttons inset evenly,
     // text in body-lg, their bottom edge where the bar's is. Each grows out of the bar cay it replaces (Lock.barFrom) and goes
     // back into it on unlock; without a bar they rise into place.
     function _from(key, item) {
@@ -215,16 +215,25 @@ FocusScope {
 
             RectangularShadow {
                 anchors.fill: parent
+                visible: !Colors.frosted
                 radius: Math.min(width, height) / 2
                 offset.x: Colors.shadowFloat.x
                 offset.y: Colors.shadowFloat.y
                 blur: Colors.shadowFloat.blur
                 color: Colors.shadowFloat.color
             }
+            // The bar cay's color darkening into the pill's on the way.
             Rectangle {
                 anchors.fill: parent
                 radius: Math.min(width, height) / 2
-                color: Colors.surfaceContainer
+                readonly property real k: root.barFrom ? Math.max(0, Math.min(1, shell.t)) : 1
+                readonly property color a: Colors.surfaceContainer
+                readonly property color b: Colors.surfaceContainerLowest
+                // Frosted: see-through over the blurred desktop (it's already blurred, so no
+                // compositor blur is needed), edged with a hairline.
+                color: Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, Colors.frost)
+                border.width: Colors.frosted ? 1 : 0
+                border.color: Colors.frostEdge
             }
         }
     }
@@ -233,7 +242,7 @@ FocusScope {
         id: row
         x: (root.width - width) / 2
         y: root.rowY
-        spacing: Tokens.space2
+        spacing: Tokens.space3
         opacity: content.value
 
         // You: an account glyph (or your picture) and name, then the keyboard layout (a
@@ -241,12 +250,12 @@ FocusScope {
         Item {
             id: userIsland
             visible: Config.options.lock.user
-            width: userRow.implicitWidth + Tokens.space4 + root.inset
+            width: userRow.implicitWidth + Tokens.space2_5 + Tokens.space3_5 - Tokens.space2
             height: Tokens.lockIslandHeight
 
             Row {
                 id: userRow
-                x: Tokens.space4
+                x: Tokens.space2_5
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Tokens.space2
 
@@ -328,9 +337,13 @@ FocusScope {
             focus: true
             width: Tokens.lockPasswordWidth
             height: Tokens.lockIslandHeight
-            fillColor: Colors.surfaceContainer
+            // The pill is its shell's (behind it), so frosted it isn't doubled; the field
+            // only tints error-container on a wrong password.
+            fillColor: "transparent"
+            backdropColor: Colors.chrome(Colors.surfaceContainerLow)
             inkColor: Colors.on.surface
             contentPadding: Tokens.space4
+            shapeSpacing: Tokens.space1
             caret: true
             submitSize: Tokens.lockIslandButton
             submitRadius: Tokens.lockIslandButton / 2
@@ -348,7 +361,7 @@ FocusScope {
             Row {
                 id: powerRow
                 anchors.centerIn: parent
-                spacing: Tokens.space1
+                spacing: Tokens.spaceHalf
 
                 Repeater {
                     model: [
@@ -387,7 +400,9 @@ FocusScope {
         width: statusRow.implicitWidth + Tokens.space4 * 2
         height: Tokens.lockIslandHeight
         radius: height / 2
-        color: Colors.surfaceContainer
+        color: Colors.chrome(Colors.surfaceContainerLowest)
+        border.width: Colors.frosted ? 1 : 0
+        border.color: Colors.frostEdge
         opacity: content.value
 
         Row {

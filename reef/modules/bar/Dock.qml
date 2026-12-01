@@ -76,7 +76,7 @@ Cay {
                     border.color: Colors.primary
                 }
 
-                IconImage {
+                AppIcon {
                     anchors.centerIn: parent
                     implicitSize: Tokens.dockAppIcon
                     source: Apps.iconFor(tile.modelData)

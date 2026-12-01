@@ -54,7 +54,7 @@ Light/dark: **Auto** (follows sunset/sunrise or a schedule), Light, or Dark.
 - `tertiary` is for delight: Coral's wave, timers, the Shelf badge. Never more than one tertiary element on screen at rest.
 - **The Island is always black** (`island`) with `on-island` text, in every theme. It should look like there is no screen there. Its live accent is `island-accent`: the scheme's dark `primary` (the token is the reference value).
 - Text: `on-surface` for primary, `on-surface-variant` for secondary. Every pair meets 4.5:1 in all four themes (checked: lowest is on-surface-variant on surface-container-high, 5.2:1 in light).
-- Transparency is a setting: **Solid** *(default)*, or **Frosted**, which uses Hyprland blur behind cays and Tide panels at about 85% surface opacity. The Island is never frosted.
+- Transparency is a setting: **Solid** *(default)*, or **Frosted**. Frosted is one material across the shell's chrome: the bar's cays and unified backdrop, the app menu, Tide panels (control center, edit mode), edge OSDs, toasts, the switcher and the lock screen's pills. Each is its own container color at `frosted` opacity (0.78) over the compositor's blur of what's behind, which is cut to exactly its shape (rounded ends, and the concave fillets' curves), with a `frosted-edge` hairline (on-surface at 0.12) in place of its shadow, since a shadow would show through the glass. Cards and controls on a frosted panel stay solid, so text keeps its contrast; the Island is never frosted. Switching eases on `effects-default`, and with Blur off (Power & performance) everything stays solid.
 
 ## 4. Shape
 

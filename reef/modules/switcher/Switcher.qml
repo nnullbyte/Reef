@@ -40,6 +40,14 @@ PanelWindow {
     // ours); closed, it's transparent and takes no input.
     visible: true
     mask: Region { item: inputArea }
+    // Frosted: the compositor blurs behind exactly the card (once it has grown in).
+    BackgroundEffect.blurRegion: Region {
+        FrostRegion {
+            shown: card.opacity > 0.5
+            area: Qt.rect(card.x, card.y, card.width, card.height)
+            cornerRadius: card.radius
+        }
+    }
     Item {
         id: inputArea
         anchors.centerIn: parent
@@ -147,6 +155,7 @@ PanelWindow {
         color: Colors.shadowMenu.color
         opacity: card.opacity
         scale: card.scale
+        visible: !Colors.frosted
     }
 
     Rectangle {
@@ -155,7 +164,9 @@ PanelWindow {
         width: list.width + Tokens.space4 * 2
         height: list.height + Tokens.space4 * 2
         radius: Tokens.radiusXl
-        color: Colors.surfaceContainerLow
+        color: Colors.chrome(Colors.surfaceContainerLow)
+        border.width: Colors.frosted ? 1 : 0
+        border.color: Colors.frostEdge
         opacity: fade.value
         scale: 0.92 + 0.08 * grow.value
 
@@ -227,7 +238,7 @@ PanelWindow {
                     spacing: Tokens.space2
                     width: Math.min(implicitWidth, parent.width)
 
-                    IconImage {
+                    AppIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: Tokens.iconMd
                         source: Quickshell.iconPath(item.entry?.icon ?? item.modelData.lastIpcObject?.class ?? "", "application-x-executable")

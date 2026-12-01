@@ -31,6 +31,14 @@ PanelWindow {
     implicitHeight: barSpace + Tokens.space4 + Tokens.toastHeight + shadowRoom
 
     mask: Region { item: pill }
+    // Frosted: the compositor blurs behind exactly the pill.
+    BackgroundEffect.blurRegion: Region {
+        FrostRegion {
+            shown: fade.value > 0.5
+            area: Qt.rect(pill.x, pill.y, pill.width, pill.height)
+            cornerRadius: pill.radius
+        }
+    }
 
     property var toast: null
     readonly property bool shown: !!Toasts.current && Monitors.focused === (modelData?.name ?? "")
@@ -60,6 +68,7 @@ PanelWindow {
         blur: Colors.shadowToast.blur
         color: Colors.shadowToast.color
         opacity: pill.opacity
+        visible: !Colors.frosted
     }
 
     Rectangle {
@@ -71,7 +80,7 @@ PanelWindow {
         height: Tokens.toastHeight
         width: implicitWidth
         radius: height / 2
-        color: Colors.inverseSurface
+        color: Colors.chrome(Colors.inverseSurface)
         opacity: fade.value
 
         Accessible.role: Accessible.AlertMessage

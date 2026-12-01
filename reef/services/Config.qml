@@ -29,7 +29,8 @@ Singleton {
             showIsland: m.showIsland ?? true,
             showCorners: m.showCorners ?? true,
             showWidgets: m.showWidgets ?? true,
-            barPosition: m.barPosition ?? "bottom"
+            barPosition: m.barPosition ?? "bottom",
+            disabled: m.disabled ?? false       // turned off (services/Displays)
         };
     }
 
@@ -87,6 +88,7 @@ Singleton {
                 property string homeLogoPath: ""
                 property bool drawWallpaper: false       // Reef draws look.wallpaper itself (off: another program does)
                 property bool themeHyprland: true        // Hyprland's borders follow the scheme (Reef's Hyprland config)
+                property bool tintIcons: false           // app icons drawn only in the scheme's colors (components/AppIcon)
             }
 
             // Settings → Scale (multipliers on the tokens)

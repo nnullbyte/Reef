@@ -383,6 +383,8 @@ Scope {
         // small | medium | large
         function size(id: string, size: string): void { Home.setSize(Monitors.focused, id, size); }
         function reset(): void { Home.reset(Monitors.focused); }
+        // The home menu, at the middle of the screen (or a widget's, by id).
+        function menu(id: string): void { Home.menuRequested(Monitors.focused, id); }
     }
 
     IpcHandler {

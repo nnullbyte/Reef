@@ -25,8 +25,8 @@ depends=(
     'brightnessctl' 'bluez-utils'
     'upower' 'power-profiles-daemon'
     'uwsm' 'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk'
-    'networkmanager' 'polkit' 'gnome-keyring' 'libnotify' 'lua'
-    'kitty' 'fastfetch' 'starship'
+    'networkmanager' 'polkit' 'gnome-keyring' 'libnotify' 'lua' 'python-gobject'
+    'kitty' 'fastfetch' 'starship' 'nautilus' 'xdg-desktop-portal-gnome'
 )
 optdepends=(
     'cava: the audio visualizer'

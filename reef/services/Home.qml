@@ -169,6 +169,37 @@ Singleton {
         Config.setWidgets(screen, defaultLayout());
     }
 
+    // A click on a widget (not while editing): the clock, date and calendar open the
+    // calendar, the weather its forecast, the system widget a system monitor, the battery
+    // Power settings, the photo its picture. Media, notes and apps handle their own clicks.
+    // Opens a monitor's home menu at its middle: the desktop's, or a widget's by id
+    // (`ipc call home menu ""`; Desktop.qml listens).
+    signal menuRequested(string screen, string id)
+
+    readonly property var activatable: ["clock", "date", "calendar", "weather", "system", "battery", "photo"]
+    function activate(entry) {
+        switch (entry?.kind) {
+        case "clock":
+        case "date":
+        case "calendar":
+            Actions.run("calendar");
+            break;
+        case "weather":
+            Qt.openUrlExternally("https://wttr.in/" + encodeURIComponent(Config.options.home.weatherLocation ?? ""));
+            break;
+        case "system":
+            Quickshell.execDetached(["sh", "-c", 'command -v xdg-terminal-exec >/dev/null && exec xdg-terminal-exec btop; exec "${TERMINAL:-kitty}" btop']);
+            break;
+        case "battery":
+            Actions.openSettings("power");
+            break;
+        case "photo":
+            if (entry.options?.path)
+                Qt.openUrlExternally("file://" + entry.options.path);
+            break;
+        }
+    }
+
     // The widget being set up in edit mode (its Widget card), on one monitor.
     property string selectedScreen: ""
     property string selectedId: ""

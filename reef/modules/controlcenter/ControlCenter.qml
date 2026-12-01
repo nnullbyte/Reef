@@ -67,6 +67,22 @@ PanelWindow {
     visible: open || slide.value < root.implicitWidth - 0.5
 
     mask: Region { item: panel }
+    // Frosted: the compositor blurs behind exactly the panel and its fillets.
+    BackgroundEffect.blurRegion: Region {
+        FrostRegion {
+            area: Qt.rect(panel.x + body.x, body.y, body.width, body.height)
+        }
+        FilletRegion {
+            at: Qt.point(panel.x + topFillet.x, topFillet.y)
+            corner: topFillet.corner
+            size: topFillet.size
+        }
+        FilletRegion {
+            at: Qt.point(panel.x + bottomFillet.x, bottomFillet.y)
+            corner: bottomFillet.corner
+            size: bottomFillet.size
+        }
+    }
 
     // ── keyboard and dismissal ──────────────────────────────────
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -126,16 +142,18 @@ PanelWindow {
         height: root.height
 
         EdgeFillet {
+            id: topFillet
             anchors.top: parent.top
             anchors.right: body.left
             corner: "topRight"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
         EdgeFillet {
+            id: bottomFillet
             anchors.bottom: parent.bottom
             anchors.right: body.left
             corner: "bottomRight"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
 
         Rectangle {
@@ -143,7 +161,7 @@ PanelWindow {
             anchors.right: parent.right
             width: Tokens.panelWidth
             height: parent.height
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
 
             Accessible.role: Accessible.Pane
             Accessible.name: "Control center"

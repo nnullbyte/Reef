@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
@@ -28,24 +27,18 @@ Column {
         Config.options.look.staticColor = hex;
     }
 
-    function filePath(url) {
-        return decodeURIComponent(url.toString().replace(/^file:\/\//, ""));
-    }
 
-    FileDialog {
-        id: wallpaperDialog
-        title: "Choose a wallpaper"
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp)"]
-        onAccepted: Config.options.look.wallpaper = root.filePath(selectedFile)
+    // The portal's picker (Nautilus), starting where the current one is.
+    function chooseWallpaper() {
+        const w = Config.options.look.wallpaper;
+        FilePicker.open({ title: "Choose a wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
+            paths => Config.options.look.wallpaper = paths[0]);
     }
-    FileDialog {
-        id: logoDialog
-        title: "Choose a logo"
-        nameFilters: ["Images (*.png *.svg *.jpg *.jpeg *.webp)"]
-        onAccepted: {
-            Config.options.look.homeLogoPath = root.filePath(selectedFile);
+    function chooseLogo() {
+        FilePicker.open({ title: "Choose a logo", images: true }, paths => {
+            Config.options.look.homeLogoPath = paths[0];
             Config.options.look.homeLogo = "custom";
-        }
+        });
     }
 
     // ── wallpaper ──
@@ -154,7 +147,7 @@ Column {
                         height: Tokens.settingsButtonHeight
                         accent: true
                         text: "Change wallpaper"
-                        onClicked: wallpaperDialog.open()
+                        onClicked: root.chooseWallpaper()
                     }
                     PillButton {
                         height: Tokens.settingsButtonHeight
@@ -301,6 +294,15 @@ Column {
                 current: root.look.transparency
                 onSelected: v => Config.options.look.transparency = v
             }
+            // Frosted needs the compositor's blur (Power & performance).
+            StyledText {
+                width: parent.width
+                visible: root.look.transparency === "frosted" && !Performance.blur
+                style: "bodySm"
+                wrapMode: Text.Wrap
+                color: Colors.on.surfaceVariant
+                text: "Solid while Blur is off in Power & performance."
+            }
         }
         Choice {
             title: "Home logo"
@@ -338,7 +340,7 @@ Column {
                     text: "Custom image"
                     icon: "add_photo_alternate"
                     selected: root.look.homeLogo === "custom"
-                    onClicked: logoDialog.open()
+                    onClicked: root.chooseLogo()
                 }
             }
         }
@@ -390,6 +392,13 @@ Column {
             description: "Light or dark, and accents for apps that start after a change."
             checked: Config.options.appTheme.gtk
             onToggled: Config.options.appTheme.gtk = !Config.options.appTheme.gtk
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Tint app icons"
+            description: "Drawn only in these colors: the dock, search, the switcher, the overview and the apps widget."
+            checked: Config.options.look.tintIcons
+            onToggled: Config.options.look.tintIcons = !Config.options.look.tintIcons
         }
     }
 }

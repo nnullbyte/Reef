@@ -4,27 +4,42 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Settings → Displays: per monitor, which of Reef's surfaces it gets and where its bar
-// sits; then Night light.
+// Settings → Displays: per monitor (turned-off ones too), whether it's in use, which of
+// Reef's surfaces it gets and where its bar sits; then Night light.
 Column {
     id: root
 
     spacing: Tokens.settingsGap
 
+    Component.onCompleted: Displays.refresh()
+
     Repeater {
-        model: Quickshell.screens
+        // Every output, the turned-off ones too (until Hyprland has answered, the screens
+        // Quickshell knows).
+        model: Displays.outputs.length > 0 ? Displays.outputs : Quickshell.screens.map(s => ({ name: s.name, model: s.model, width: s.width, height: s.height, disabled: false }))
 
         SettingsSection {
             id: screenSection
             required property var modelData
             readonly property string name: modelData.name
             readonly property var m: Config.monitor(name)
+            readonly property bool inUse: !modelData.disabled && !m.disabled
 
             width: root.width
             title: [modelData.name, modelData.model, `${modelData.width} × ${modelData.height}`].filter(s => s).join(" · ")
 
             SwitchRow {
                 width: parent.width
+                text: "Use this display"
+                description: !screenSection.inUse ? "Off: nothing is shown on it."
+                    : !Displays.canDisable(screenSection.name) ? "The only display in use." : ""
+                enabled: !screenSection.inUse || Displays.canDisable(screenSection.name)
+                checked: screenSection.inUse
+                onToggled: Displays.setEnabled(screenSection.name, !checked)
+            }
+            SwitchRow {
+                width: parent.width
+                visible: screenSection.inUse
                 text: "Bar"
                 checked: screenSection.m.showBar
                 onToggled: Config.setMonitor(screenSection.name, "showBar", !checked)
@@ -32,7 +47,7 @@ Column {
             Column {
                 width: parent.width
                 spacing: Tokens.space2
-                visible: screenSection.m.showBar
+                visible: screenSection.inUse && screenSection.m.showBar
                 StyledText {
                     style: "rowLabel"
                     text: "Bar position"
@@ -47,18 +62,21 @@ Column {
             }
             SwitchRow {
                 width: parent.width
+                visible: screenSection.inUse
                 text: "Island"
                 checked: screenSection.m.showIsland
                 onToggled: Config.setMonitor(screenSection.name, "showIsland", !checked)
             }
             SwitchRow {
                 width: parent.width
+                visible: screenSection.inUse
                 text: "Home widgets"
                 checked: screenSection.m.showWidgets
                 onToggled: Config.setMonitor(screenSection.name, "showWidgets", !checked)
             }
             SwitchRow {
                 width: parent.width
+                visible: screenSection.inUse
                 text: "Rounded screen corners"
                 checked: screenSection.m.showCorners
                 onToggled: Config.setMonitor(screenSection.name, "showCorners", !checked)

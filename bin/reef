@@ -152,10 +152,10 @@ PKGS_CORE=(
     wl-clipboard cliphist grim slurp hyprpicker wtype
     curl ffmpeg file xdg-utils xdg-user-dirs glib2 util-linux procps-ng libnotify
     brightnessctl bluez bluez-utils networkmanager upower power-profiles-daemon
-    polkit gnome-keyring lua
+    polkit gnome-keyring lua python-gobject
     cava poppler btop gpu-screen-recorder
 )
-PKGS_APPS=( kitty fastfetch starship nautilus pwvucontrol )
+PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )
 PKGS_GREETER=( greetd )
 
@@ -356,6 +356,8 @@ install_apps() {
     put "$c/fastfetch/config.jsonc" "$CONFIG_HOME/fastfetch/config.jsonc"
     put "$c/fastfetch/reef.txt" "$CONFIG_HOME/fastfetch/reef.txt"
     put "$c/starship/starship.toml" "$CONFIG_HOME/starship.toml"
+    # The file chooser: Nautilus's picker through the portal (Reef's pickers use it).
+    put "$c/xdg-desktop-portal/hyprland-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
 
     # kitty runs fish when you use it (Caelestia's foot did), else your login shell.
     if have fish && [ ! -f "$CONFIG_HOME/kitty/reef-shell.conf" ] && [ "$(basename "${SHELL:-}")" != fish ]; then

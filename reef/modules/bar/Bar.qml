@@ -203,20 +203,22 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
         // Where it meets the desktop, at both ends.
         EdgeFillet {
+            id: startFillet
             x: root.barLeft ? parent.width : 0
             y: root.barLeft ? 0 : -height
             corner: root.barLeft ? "topLeft" : "bottomLeft"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
         EdgeFillet {
+            id: endFillet
             x: root.barLeft ? parent.width : parent.width - width
             y: root.barLeft ? parent.height - height : -height
             corner: root.barLeft ? "bottomLeft" : "bottomRight"
-            color: Colors.surfaceContainerLow
+            color: Colors.chrome(Colors.surfaceContainerLow)
         }
     }
 
@@ -278,9 +280,57 @@ PanelWindow {
         width: root.power && Performance.blur && !root.hideForLock ? root.width : 0
         height: root.power && Performance.blur && !root.hideForLock ? root.height : 0
     }
+    // Blur: behind the power actions and the overview strip, and, frosted, behind exactly
+    // the cays, the app menu and the unified backdrop with its fillets.
     BackgroundEffect.blurRegion: Region {
         Region { item: powerBlur }
         Region { item: overviewBlur }
+        FrostRegion {
+            shown: backdrop.visible && backdrop.opacity > 0.5
+            area: Qt.rect(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
+        }
+        FilletRegion {
+            shown: backdrop.visible && backdrop.opacity > 0.5
+            at: Qt.point(backdrop.x + startFillet.x, backdrop.y + startFillet.y)
+            corner: startFillet.corner
+            size: startFillet.size
+        }
+        FilletRegion {
+            shown: backdrop.visible && backdrop.opacity > 0.5
+            at: Qt.point(backdrop.x + endFillet.x, backdrop.y + endFillet.y)
+            corner: endFillet.corner
+            size: endFillet.size
+        }
+        FrostRegion {
+            shown: dock.visible && dock.opacity > 0.5
+            area: Qt.rect(dock.x, dock.y, dock.width, dock.height)
+            cornerRadius: dock.shapeRadius
+        }
+        FrostRegion {
+            shown: navigator.visible && navigator.opacity > 0.5
+            area: Qt.rect(navigator.x, navigator.y, navigator.width, navigator.height)
+            cornerRadius: navigator.shapeRadius
+        }
+        FrostRegion {
+            shown: workspaces.visible && workspaces.opacity > 0.5
+            area: Qt.rect(workspaces.x, workspaces.y, workspaces.width, workspaces.height)
+            cornerRadius: workspaces.shapeRadius
+        }
+        FrostRegion {
+            shown: spotlight.visible && spotlight.opacity > 0.5
+            area: Qt.rect(spotlight.x, spotlight.y, spotlight.width, spotlight.height)
+            cornerRadius: spotlight.shapeRadius
+        }
+        FrostRegion {
+            shown: status.visible && status.opacity > 0.5
+            area: Qt.rect(status.x, status.y, status.width, status.height)
+            cornerRadius: status.shapeRadius
+        }
+        FrostRegion {
+            shown: appMenu.open
+            area: Qt.rect(appMenu.x, appMenu.y, appMenu.width, appMenu.height)
+            cornerRadius: Tokens.radiusXl
+        }
     }
     // A click on the scrim closes the power actions.
     MouseArea {

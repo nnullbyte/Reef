@@ -44,7 +44,7 @@ Item {
             width: Tokens.searchRowIcon
             height: Tokens.searchRowIcon
 
-            IconImage {
+            AppIcon {
                 anchors.centerIn: parent
                 visible: root.result.iconSource !== ""
                 implicitSize: Tokens.searchRowIcon

@@ -3,6 +3,7 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // Wi-Fi quick menu (screens/QuickMenus): switch, networks (connected one on
 // primary-container), and Network settings. A secured network that isn't saved
@@ -126,11 +127,12 @@ Column {
         width: parent.width
         text: root.inSettings ? "Advanced network settings" : "Network settings"
         onClicked: {
-            PanelState.closeAll();
+            // Act first: closing unloads this menu, and its handler with it.
             if (root.inSettings)
                 Quickshell.execDetached(["sh", "-c", "nm-connection-editor || $TERMINAL -e nmtui || kitty nmtui || foot nmtui"]);
             else
                 Actions.openSettings("network");
+            PanelState.closeAll();
         }
     }
 }

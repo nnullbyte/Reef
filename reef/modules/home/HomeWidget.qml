@@ -209,6 +209,24 @@ Item {
         enabled: root.editing
         onTapped: Home.select(root.screenName, root.widgetId)
     }
+    // Out of edit mode a click opens what the widget is about (Home.activate), and a
+    // right-click (or the Menu key) its menu: size, Customize, Remove (HomeMenu).
+    readonly property bool activatable: !editing && Home.activatable.includes(entry?.kind ?? "")
+    signal menuRequested(point at)
+    TapHandler {
+        enabled: root.activatable
+        onTapped: Home.activate(root.entry)
+    }
+    HoverHandler {
+        enabled: root.activatable
+        cursorShape: Qt.PointingHandCursor
+    }
+    TapHandler {
+        enabled: !root.editing
+        acceptedButtons: Qt.RightButton
+        onTapped: eventPoint => root.menuRequested(eventPoint.scenePosition)
+    }
+    Keys.onMenuPressed: if (!editing) menuRequested(mapToItem(null, width / 2, height / 2))
 
     // Remove badge
     Item {

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import Quickshell
 import qs.theme
 import qs.services
@@ -58,11 +57,9 @@ FloatingWindow {
         return out;
     }
 
-    FileDialog {
-        id: picker
-        title: "Attach to the conversation"
-        fileMode: FileDialog.OpenFiles
-        onAccepted: Coral.attach(selectedFiles.map(u => u.toString()))
+    // Attachments come from the portal's picker (Nautilus).
+    function attachFiles() {
+        FilePicker.open({ title: "Attach to the conversation", multiple: true }, paths => Coral.attach(paths));
     }
 
     Shortcut {
@@ -517,7 +514,7 @@ FloatingWindow {
                         text: modelData.label
                         onClicked: {
                             if (modelData.attach)
-                                picker.open();
+                                root.attachFiles();
                             else if (modelData.ask.endsWith(" "))
                                 composer.prefill(modelData.ask);
                             else
@@ -534,7 +531,7 @@ FloatingWindow {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Tokens.space5
             width: Math.min(parent.width - Tokens.space6 * 2, Tokens.coralAppColumn)
-            onAttachRequested: picker.open()
+            onAttachRequested: root.attachFiles()
         }
 
         // Files over the window
