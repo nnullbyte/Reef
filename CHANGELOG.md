@@ -2,7 +2,7 @@
 
 All notable changes to Reef are listed here. Reef follows [Semantic Versioning](https://semver.org).
 
-## [1.0.0] - Unreleased
+## [1.0.0]
 
 The first release: a complete desktop shell for Hyprland 0.57+ and Quickshell 0.3.2+.
 
