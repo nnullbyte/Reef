@@ -15,7 +15,7 @@ A complete desktop shell for [Hyprland](https://hypr.land), built with [Quickshe
 
 [Install](#install) · [Documentation](docs/site/index.md) · [Keybinds](docs/site/keybinds.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-<img src="design/mockups/screens/Home.png" alt="The Reef home screen: widgets on the wallpaper, the black Island at the top and the four cays of the bar along the bottom">
+<img src="design/mockups/Showcase.png" alt="The Reef home screen: widgets on the wallpaper, the black Island at the top and the four cays of the bar along the bottom">
 
 </div>
 
