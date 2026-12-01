@@ -7,6 +7,11 @@ import Quickshell.Hyprland
 Singleton {
     id: root
 
+    // What the power buttons may offer (the login screen asks SDDM; here, all of them).
+    readonly property bool canSuspend: true
+    readonly property bool canPowerOff: true
+    readonly property bool canReboot: true
+
     function lock() {
         Lock.lock();
     }

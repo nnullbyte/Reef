@@ -27,7 +27,6 @@ Built in M0 (✓) and planned:
 ```
 reef/                         # the Quickshell config; symlink to ~/.config/quickshell/reef, run `qs -c reef`
   shell.qml                   ✓ ShellRoot: per-screen Variants, Commands, the dev window (LazyLoader)
-  greeter.qml                 ✓ the login greeter's entry point (greetd): `qs -p …/reef/greeter.qml`
   theme/
     Tokens.qml                ✓ GENERATED: spacing, radius, size, type, shadows, reference schemes, motion;
                                 spacing/radius/type already include the Scale multipliers (raw* don't)
@@ -94,7 +93,9 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 locked and password stages, the pills, the windows), LockClock (the Pixel-like clock
                                 faces, four digits), LockActivity (the activity pill), LockSideWindow (a side
                                 window's widget grid), tiles/ (the lock widgets: Weather, Media, Notifications,
-                                Photo, Calendar, Meter, Network; their base is components/LockTile), Pearl (shape, color, face, the Island's main activity; also behind the power actions)
+                                Photo, Calendar, Meter, Network; their base is components/LockTile), Pearl (shape, color, face, the Island's main activity; also behind the power actions),
+                                PearlCompanion (the line under the locked Pearl). The login screen (sddm/) is this
+                                folder too: LockSurface with Lock.greeter on adds who and which session
     polkit/                   ✓ (M5) AuthDialog (one per monitor, shown on the one that had focus)
                                 Power actions live in the bar: the Navigator's "power" form + Bar's scrim/clock
     home/                     ✓ (M7) Desktop (bottom layer: widgets, edit chrome, drops), HomeWidget (one widget +
@@ -104,8 +105,6 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 bar card; it scrolls)
     controlcenter/QuickTiles  ✓ (M10) the sixteen tiles: definitions, which are shown, order and sizes
     controlcenter/TileEditor  ✓ (M10) the control center's edit state: drag, resize, remove
-    greeter/                  ✓ (M5) GreeterSurface (one monitor: wallpaper, lockup, clock, avatar, field, users,
-                                session picker, accessibility, layout, power); state in services/Greeter
     pearl/
   services/                   # singletons
     Config.qml                ✓ ~/.config/reef/config.json (FileView + JsonAdapter, live reload, write-back)
@@ -129,7 +128,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 Media reads the album art's color (ColorQuantizer; remote art fetched with curl)
     Home  Weather  SystemStats  OsInfo   ✓ (M7) widget layouts per monitor, wttr.in through curl, /proc +
                                 nvidia-smi/hwmon readings (CPU and GPU temperature and load; only while a widget
-                                holds them), /etc/os-release
+                                holds them), /etc/os-release. Their parsing (weather.js, stats.js, and battery.js
+                                for Battery's glyph) is pure JS the login screen's shims share
     Search                    ✓ (M4) results for search: calculator (Calculator's parser; qalc for "=" when
                                 installed), run (">"), apps (+ Reef's Settings and Coral), commands (a named list),
                                 settings index, files (find), Coral
@@ -147,7 +147,10 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 opacity; SIGUSR1 reloads every kitty) and GTK (gsettings light/dark, adw-gtk3,
                                 ~/.config/gtk-{3,4}.0/reef-colors.css with libadwaita's named colors)
     Idle                      ✓ IdleMonitors: lock, screens off (hl.dsp.dpms), sleep; idle.* in Config, respects inhibitors
-    Greeter                   ✓ the greeter's state: users (/etc/passwd), sessions (wayland-sessions), greetd login
+    GreeterExport             ✓ the login screen's copy of your look: on each change (greeter-export-delay) writes
+                                theme.conf.user (base64 JSON of the lock options, scheme, your name and picture;
+                                df's reading), the wallpaper and your picture to /var/lib/reef/greeter; greeter.look
+                                "own" swaps in its face, password style and wallpaper (and colors from it)
   dev/                        ✓ DevWindow (M0 inspector) + its small helpers
   settings/                   ✓ (M7) Settings (FloatingWindow, sidebar + search), SettingsState (singleton: open,
                                 page, search index), one *Page.qml per page, loaded by a Loader
@@ -158,23 +161,33 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 Unicode's emoji-test.txt; oh-my-zsh ships a copy), gen-sounds.py
                                 (tokens.json → sound into assets/sounds/, standard library only), check-contrast.py
                                 (text pairs in tokens.json at 4.5:1; run after changing colors), gen-icon-fonts.py
-                                (static Material Symbols instances → design/fonts/symbols/; needs fonttools + brotli)
+                                (static Material Symbols instances → design/fonts/symbols/; needs fonttools + brotli),
+                                build-sddm.py (the login screen: see sddm/ below)
 bin/reef                      ✓ the CLI: install (packages via pacman + paru/yay, /usr/share/reef, the shell link, fonts,
                                 Hyprland's config with your keyboard/monitors/cursor carried over, kitty/fastfetch/
-                                starship/fish/bash/GTK, services, greetd), update (git pull + refresh, never a file you
+                                starship/fish/bash/GTK, services, the login screen), update (git pull + refresh, never a file you
                                 changed: checksums in ~/.local/state/reef), doctor, uninstall (restores *.reef-bak.*),
-                                greeter-sync, restart, ipc, binds, prefix DIR (packaging). REEF_ROOT stages the system
+                                greeter-sync, greeter-test, restart, ipc, binds, prefix DIR (packaging). REEF_ROOT stages the system
                                 side under a folder for testing. install.sh runs it. It also drives the running shell
                                 (M10): search, overview, settings, coral, record, volume, layout, widget, config get/set…
                                 each a call to an IPC target in modules/Commands.qml (SURFACES.md → The reef command).
 session/applications/         ✓ (M10) reef-settings.desktop and reef-coral.desktop (`reef settings`, `reef coral app`),
                                 installed to /usr/local/share/applications (or /usr/share with the package)
 packaging/arch/PKGBUILD       ✓ (M9) reef-git: package() is `bin/reef prefix "$pkgdir"` (/usr/share/reef, /usr/bin/reef,
-                                reef-session, the session entry, /etc/xdg/quickshell/reef)
+                                reef-session, the session entry, /etc/xdg/quickshell/reef, the login screen in
+                                /usr/share/sddm/themes/reef)
 config/                       ✓ kitty.conf, fastfetch (config.jsonc + reef.txt, the mark from scripts/gen-logo-text.py),
                                 starship.toml, fish/reef.fish and bash/reef.bash (starship + a fastfetch greeting per window)
 session/                      ✓ reef-session (uwsm → start-hyprland → Hyprland) and reef.desktop
-greeter/                      ✓ hyprland.lua (the greeter's compositor) and config.toml (greetd)
+sddm/                         ✓ the login screen, an SDDM theme built from the lock screen by
+                                reef/scripts/build-sddm.py OUT: it copies modules/lock/LockSurface and everything it
+                                reaches, puts shims/ in place of what needs a session (Quickshell's Singleton,
+                                SystemClock, FileView, IconImage and shellPath; Config reading theme.conf.user over
+                                defaults.js, made from Config.qml; Lock logging in with sddm.login, userModel and
+                                sessionModel; Session, Keyboard from SDDM; Weather, Battery and SystemStats with
+                                XMLHttpRequest; Media, Notifications, Calendar and the Island with nothing), turns
+                                `import qs.x` into folder imports with a qmldir each, and adds Main.qml,
+                                metadata.desktop, theme.conf and the fonts. reef.conf is /etc/sddm.conf.d/zz-reef.conf
 hypr/
   reef.lua                    ✓ Hyprland snippet (gaps, rounding, start command, binds)
   config/                     ✓ (M9) a whole Hyprland config around Reef (`install.sh --hypr-config`):
@@ -205,7 +218,7 @@ hypr/
 | Battery | `Quickshell.Services.UPower` |
 | Network / Bluetooth | Quickshell's networking and Bluetooth modules if your version has them, otherwise `nmcli` and `bluetoothctl` through `Process`. |
 | Lock | `WlSessionLock` plus `Quickshell.Services.Pam`. Idle: `services/Idle` (Quickshell's `IdleMonitor`; no hypridle). Lid: `gdbus monitor` on logind (`LidClosed`, `PrepareForSleep`) and a `systemd-inhibit --mode=delay` sleep lock released once the lock is secure; both ship with glib2 and systemd, which Qt and Hyprland already need. |
-| Greeter | greetd plus a Quickshell greeter (`Quickshell.Services.Greetd`): `reef/greeter.qml`, `modules/greeter`, `services/Greeter`, run in its own Hyprland (`greeter/hyprland.lua`). |
+| Login screen | An SDDM theme (Qt 6 greeter, `sddm-greeter-qt6`) that is the lock screen's own QML: `reef/scripts/build-sddm.py` copies `modules/lock` with `sddm/shims` behind it into `/usr/share/sddm/themes/reef`. SDDM can't read the user's config, so `services/GreeterExport` writes it to `/var/lib/reef/greeter/theme.conf.user`, which the theme links to. |
 | Polkit | Quickshell's polkit agent if available, otherwise a small agent process that the UI talks to. |
 | Clipboard | `cliphist` plus `wl-clipboard`. The Clipboard tab lists, searches and pins entries. |
 | Shelf | Files and text dropped on the Island (`DropArea`) are kept in `$XDG_RUNTIME_DIR/reef/shelf` and dragged back out as file URIs. |
@@ -276,7 +289,7 @@ hypr/
 - **Reduce motion** reaches every route: `Spring` snaps spatial values, `MotionAnimation` (Behavior fallback) takes 0 ms for spatial specs, list `Transition`s use 0 ms for spatial movement, and continuous decorative motion (the wave's travel, the edit-mode wiggle) stops.
 - **Idle.** `IdleMonitor` (Quickshell.Wayland) with `respectInhibitors` honors Keep awake (the bar's `IdleInhibitor`), fullscreen windows (the `idle_inhibit` rule) and apps. Screens go off with `hl.dsp.dpms({ action = "disable" })` and back with `"enable"` (the togglable actions here are enable/disable, as Caelestia uses them).
 - **Lua lists and nil.** `{ maybe_nil, a, b }` walked with `ipairs` stops at the nil: `lib.load_shell()` once listed `vars.reefHypr` (usually nil) first and so never loaded reef.lua from the whole config. Build such lists with `table.insert`.
-- **The greeter** is a second entry point (`greeter.qml`): `qs -p <file>` makes the file's folder the `qs` root, so it shares every module. It runs as greetd's `greeter` user, which can't read a home folder, hence the system copy in /usr/share/reef. `Greetd.launch(cmd, env, true)` quits the greeter, and greeter/hyprland.lua exits Hyprland after it.
+- **The login screen** is an SDDM theme made from the lock screen's QML (`reef/scripts/build-sddm.py`), because SDDM runs its own Qt 6 greeter (`sddm-greeter-qt6`) as the `sddm` user, with no Quickshell and no `qs` module path. Folder imports with a generated qmldir stand in for `qs.*`: a directory import reads its qmldir's `singleton` lines, and module imports (`import qs.theme`) don't resolve from the theme's folder ("module is not installed"). SDDM gives the theme `sddm` (login, power), `userModel`, `sessionModel`, `keyboard` and `config` (theme.conf, then theme.conf.user over it) as context properties, which singletons see too; models are read through an `Instantiator`. `Qt.atob(string)` is deprecated in Qt 6.12 (it decodes as UTF-8 and warns), so the shimmed Config decodes base64 itself. XMLHttpRequest reads local files only with `QML_XHR_ALLOW_FILE_READ=1`, which `/etc/sddm.conf.d/zz-reef.conf` sets with `GreeterEnvironment`; without it the battery and system widgets stay empty and the rest works. Under `QT_QPA_PLATFORM=offscreen` (software rendering) `MultiEffect` draws nothing, so screenshots there lack the blurred wallpaper; that's the test, not the theme. Test it with `reef greeter-test` (`sddm-greeter-qt6 --test-mode --theme <dir>`: the password isn't checked); SDDM logs to the journal.
 - **Hyprland's Lua config (hypr/config).** The API's authority is `/usr/share/hypr/stubs/hl.meta.lua` (names and types) and `/usr/share/hypr/hyprland.lua` (call shapes). `Hyprland --verify-config -c <file>` is strict: it rejects unknown option keys, wrong types, unknown rule fields and animation leaves (exit 1, errors listed after "Config parsing result"). Dispatcher arguments are checked when the dispatcher is built, so `hyprctl repl 'return tostring(hl.dsp.focus({ monitor = "+1" }))'` checks one without running it. `hl.timer` segfaults the checker (no event loop), so the config uses none. `require` resolves from the config's folder. Rule matches are regexes (`[0-9]`, `\\.`), not Lua patterns. `hyprctl eval '<lua>'` runs in the live config's state (its globals persist): that's how Reef recolors the borders with no reload. Hyprland reloads as soon as a file under ~/.config/hypr changes, so installing the config switches a running session at once.
 - **Checking QML without the live shell.** A throwaway `ShellRoot` file at the config root (so `qs.*` resolves) can `Qt.createComponent()` each file and log `errorString()` (run on the real display with nothing instantiated for layer-shell files, or with `QT_QPA_PLATFORM=offscreen` for the rest), and render Items or a `FloatingWindow`'s first child with `grabToImage`. Isolate it with `dbus-run-session`, no `HYPRLAND_INSTANCE_SIGNATURE`, and scratch `XDG_*` folders.
 - **Edit mode (M7).** Widgets live on a bottom-layer `PanelWindow` with `ExclusionMode.Normal` (it fits inside the bar's exclusive zone); its mask is the widgets' bounds, or the whole surface while editing so drops land. A thumbnail drags out of the panel with `Drag.Automatic` and the MIME type `application/x-reef-widget`; a click adds it too. The bar reserves its zone on the left by changing its anchors (top+bottom+left), so each cay has a `vertical` form.

@@ -25,6 +25,9 @@ import qs.modules.island
 //
 //   It goes back to Locked after lock-idle-return with no typing, or on Escape.
 //
+// The login screen (sddm/) runs this same file with Lock.greeter on: the pills and the
+// middle window add the session and, with more than one person, who logs in.
+//
 // Every pill is one item that springs between its places (spatial-default) and fades and
 // pops in or out (effects-default, spatial-bouncy) as the stage changes, so a change is
 // one continuous motion and can be interrupted. Coming up, the pills grow out of the bar's
@@ -289,6 +292,11 @@ FocusScope {
     readonly property real winY: Math.max(Tokens.space12, (height - bottomRow - winH) / 2)
     readonly property real avatarY: winY + Tokens.space8 + Tokens.space2
     readonly property real winPad: Tokens.space5
+    // The middle window's content: centered, or along its left or right edge (lock.windowAlign).
+    readonly property string align: opts.windowAlign
+    readonly property real avatarX: align === "left" ? winX + winPad
+        : align === "right" ? winX + winW - winPad - Tokens.lockAvatar : winX + (winW - Tokens.lockAvatar) / 2
+    readonly property int textAlign: align === "left" ? Text.AlignLeft : align === "right" ? Text.AlignRight : Text.AlignHCenter
 
     // The minimal password's row: you, the field, then the power buttons (Pearl) or the
     // activity (clock).
@@ -298,7 +306,7 @@ FocusScope {
     readonly property var row: windowed ? [] : [
             opts.user ? userPill : null,
             fieldPill,
-            pearlFace ? (opts.powerButtons ? powerPill : null) : (activityKey !== "" ? activityPill : null)
+            pearlFace ? (opts.powerButtons && powerActions.length > 0 ? powerPill : null) : (activityKey !== "" ? activityPill : null)
         ].filter(p => p !== null)
     function slot(pill) {
         let total = 0;
@@ -393,7 +401,7 @@ FocusScope {
         // Your picture (the Pearl flies into it), name, @login and keyboard layout.
         ShapeImage {
             id: avatar
-            x: (parent.width - width) / 2
+            x: root.avatarX - root.winX
             y: root.avatarY - root.winY
             width: Tokens.lockAvatar
             height: Tokens.lockAvatar
@@ -407,14 +415,14 @@ FocusScope {
             opacity: root.pearlFace ? Math.max(0, (win.value - 0.6) / 0.4) : 1
         }
         Column {
-            anchors.horizontalCenter: parent.horizontalCenter
+            x: root.winPad
             y: avatar.y + avatar.height + Tokens.space4
             width: parent.width - root.winPad * 2
             spacing: Tokens.spaceHalf
 
             StyledText {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
+                horizontalAlignment: root.textAlign
                 elide: Text.ElideRight
                 style: "lockWindowName"
                 text: Lock.displayName
@@ -422,7 +430,7 @@ FocusScope {
             StyledText {
                 width: parent.width
                 visible: Config.options.user.handle && Lock.userName !== ""
-                horizontalAlignment: Text.AlignHCenter
+                horizontalAlignment: root.textAlign
                 elide: Text.ElideRight
                 style: "bodyMd"
                 color: Colors.on.surfaceVariant
@@ -432,8 +440,13 @@ FocusScope {
                 width: 1
                 height: Tokens.space2
             }
-            LayoutChip {
-                anchors.horizontalCenter: parent.horizontalCenter
+            // The keyboard layout (and, logging in, who and which session).
+            Row {
+                x: root.align === "left" ? 0 : root.align === "right" ? parent.width - width : (parent.width - width) / 2
+                spacing: Tokens.space1
+                LayoutChip {}
+                UserChip {}
+                SessionChip {}
             }
         }
     }
@@ -458,7 +471,7 @@ FocusScope {
 
         width: baseW + (Tokens.lockAvatar - baseW) * a
         height: baseH + (Tokens.lockAvatar - baseH) * a
-        x: baseX + ((root.width - Tokens.lockAvatar) / 2 - baseX) * a
+        x: baseX + (root.avatarX - baseX) * a
         y: baseY + (root.avatarY - baseY) * a
         opacity: 1 - Math.max(0, Math.min(1, (a - 0.6) / 0.4))
 
@@ -471,6 +484,24 @@ FocusScope {
         contentOpacity: (root.fromPearl ? 1 : content.value) * (1 - Math.min(1, a * 2))
         // The drop stretches it; the bounce at the bottom squashes it.
         travel: form.velocity * fall
+    }
+
+    // The line under the locked Pearl (lock.pearl.companion): it comes in with the Pearl's
+    // content, rising into place, stays for the minimal password and leaves with the windows.
+    Spring {
+        id: companionRise
+        spec: Motion.spatialBouncy
+        target: content.target
+    }
+    PearlCompanion {
+        id: companion
+        kind: root.pearlFace ? root.opts.pearl.companion : "none"
+        custom: root.opts.pearl.companionText
+        live: root.pearlFace && !(root.password && root.windowed) && !root.leaving
+        x: (root.width - width) / 2
+        y: root.columnTop + Tokens.pearlLockSize + Tokens.lockCompanionGap + (1 - companionRise.value) * Tokens.space4
+        opacity: Math.max(0, Math.min(1, content.value)) * (1 - Math.min(1, win.value * 2))
+        visible: kind !== "none" && any && opacity > 0.01
     }
 
     // ── the pills ───────────────────────────────────────────────
@@ -607,6 +638,12 @@ FocusScope {
             LayoutChip {
                 anchors.verticalCenter: parent.verticalCenter
             }
+            UserChip {
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            SessionChip {
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
     }
 
@@ -646,7 +683,7 @@ FocusScope {
     Pill {
         id: powerPill
         cay: "status"
-        shown: root.opts.powerButtons
+        shown: root.opts.powerButtons && root.powerActions.length > 0
         tx: root.password && root.pearlFace && !root.windowed ? root.slot(powerPill) : root.width - root.edgeGap - width
         ty: root.rowY
         width: powerRow.implicitWidth + (Tokens.lockIslandHeight - Tokens.lockIslandButton)
@@ -657,11 +694,7 @@ FocusScope {
             spacing: Tokens.spaceHalf
 
             Repeater {
-                model: [
-                    { icon: "bedtime", label: "Sleep", run: () => Session.suspend() },
-                    { icon: "power_settings_new", label: "Power off", danger: true, run: () => Session.poweroff() },
-                    { icon: "restart_alt", label: "Restart", run: () => Session.reboot() }
-                ]
+                model: root.powerActions
                 CayButton {
                     required property var modelData
                     readonly property bool danger: modelData.danger ?? false
@@ -682,6 +715,13 @@ FocusScope {
             }
         }
     }
+
+    // The power buttons, as far as the system allows them (the login screen asks SDDM).
+    readonly property var powerActions: [
+        { icon: "bedtime", label: "Sleep", can: Session.canSuspend, run: () => Session.suspend() },
+        { icon: "power_settings_new", label: "Power off", danger: true, can: Session.canPowerOff, run: () => Session.poweroff() },
+        { icon: "restart_alt", label: "Restart", can: Session.canReboot, run: () => Session.reboot() }
+    ].filter(b => b.can)
 
     // ── parts ───────────────────────────────────────────────────
     // A lock pill: surface-container-lowest, radius-full, shadow-float. It springs to
@@ -777,25 +817,30 @@ FocusScope {
         }
     }
 
-    // The keyboard layout (a keyboard glyph and its code, lowercase), a pill behind it on
-    // hover; a click switches to the next layout.
-    component LayoutChip: Item {
+    // A glyph and a word in a lock-island-chip pill that shows on hover or focus; with more
+    // than one to choose from, a click (or Return / Space) goes on to the next.
+    component CycleChip: Item {
         id: chip
-        visible: Keyboard.short !== ""
+        property string icon: ""
+        property string text: ""
+        property string spoken: ""
+        property bool multiple: false
+        signal activated
+
         width: chipRow.implicitWidth + Tokens.space2 * 2
         height: Tokens.lockIslandChip
 
-        activeFocusOnTab: Keyboard.multiple
+        activeFocusOnTab: multiple
         Accessible.role: Accessible.Button
-        Accessible.name: "Keyboard layout " + Keyboard.layout
-        Keys.onReturnPressed: Keyboard.next()
-        Keys.onSpacePressed: Keyboard.next()
+        Accessible.name: spoken
+        Keys.onReturnPressed: if (multiple) activated()
+        Keys.onSpacePressed: if (multiple) activated()
 
         Rectangle {
             anchors.fill: parent
             radius: height / 2
             color: Colors.surfaceContainerHigh
-            opacity: Keyboard.multiple && (chipMouse.containsMouse || chip.activeFocus) ? 1 : 0
+            opacity: chip.multiple && (chipMouse.containsMouse || chip.activeFocus) ? 1 : 0
             border.width: chip.activeFocus ? 2 : 0
             border.color: Colors.primary
             Behavior on opacity {
@@ -810,23 +855,51 @@ FocusScope {
             spacing: Tokens.space2
             Icon {
                 anchors.verticalCenter: parent.verticalCenter
-                name: "keyboard"
+                name: chip.icon
                 size: Tokens.iconMd
                 color: Colors.on.surface
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: text !== ""
                 style: "bodyLg"
-                text: Keyboard.short.toLowerCase()
+                text: chip.text
             }
         }
         MouseArea {
             id: chipMouse
             anchors.fill: parent
-            enabled: Keyboard.multiple
+            enabled: chip.multiple
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: Keyboard.next()
+            onClicked: chip.activated()
         }
+    }
+
+    // The keyboard layout: a keyboard glyph and its code, lowercase.
+    component LayoutChip: CycleChip {
+        visible: Keyboard.short !== ""
+        icon: "keyboard"
+        text: Keyboard.short.toLowerCase()
+        spoken: "Keyboard layout " + Keyboard.layout
+        multiple: Keyboard.multiple
+        onActivated: Keyboard.next()
+    }
+    // Logging in with more than one person: the next one.
+    component UserChip: CycleChip {
+        visible: Lock.greeter && Lock.userCount > 1
+        icon: "switch_account"
+        spoken: "Switch user, now " + Lock.displayName
+        multiple: true
+        onActivated: Lock.nextUser()
+    }
+    // Logging in: the session it starts (Reef first).
+    component SessionChip: CycleChip {
+        visible: Lock.greeter && Lock.session !== ""
+        icon: "desktop_windows"
+        text: Lock.session
+        spoken: "Session " + Lock.session
+        multiple: Lock.sessionCount > 1
+        onActivated: Lock.nextSession()
     }
 }

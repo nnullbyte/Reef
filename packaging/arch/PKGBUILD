@@ -1,9 +1,10 @@
 # Reef, a Quickshell desktop shell for Hyprland, built from the latest commit.
 # Build:  cd packaging/arch && makepkg -si
-# Installs Reef to /usr/share/reef (the shell, Hyprland's config, app configs, the greeter),
-# `reef` and `reef-session` to /usr/bin, the Reef session entry, and links
-# /etc/xdg/quickshell/reef so `qs -c reef` finds it. Then, as yourself:
-#     reef install --no-packages      (your Hyprland config, kitty, fonts, greeter…)
+# Installs Reef to /usr/share/reef (the shell, Hyprland's config, app configs), the login
+# screen to /usr/share/sddm/themes/reef (built from the lock screen), `reef` and
+# `reef-session` to /usr/bin, the Reef session entry, and links /etc/xdg/quickshell/reef so
+# `qs -c reef` finds it. Then, as yourself:
+#     reef install --no-packages      (your Hyprland config, kitty, fonts, the login screen…)
 # Keep depends in step with bin/reef's package lists.
 pkgname=reef-git
 pkgver=r0
@@ -39,13 +40,13 @@ optdepends=(
     'network-manager-applet: advanced Wi-Fi settings'
     'blueman: advanced Bluetooth settings'
     'pwvucontrol: the volume mixer'
-    'greetd: the login greeter (reef install --greeter)'
+    'sddm: the login screen (reef install --greeter)'
     'hyprpicker: the color picker'
     'btop: the system monitor (Ctrl+Shift+Escape)'
     'wtype: typing the newest clipboard entry'
     'adw-gtk-theme: GTK apps in the Reef colors'
 )
-makedepends=('git')
+makedepends=('git' 'python')   # python: reef/scripts/build-sddm.py builds the login screen
 provides=('reef')
 conflicts=('reef')
 source=("reef::git+https://github.com/ccorchooo/Reef.git")

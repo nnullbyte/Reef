@@ -257,6 +257,7 @@ Singleton {
                 property bool powerButtons: true         // Sleep, Power off and Restart beside the field
                 property bool user: true                 // the user and keyboard layout beside the field
                 property string background: "blur"       // blur (the desktop as it was, blurred) | wallpaper
+                property string windowAlign: "center"    // the windowed password's middle window: center | left | right
                 property bool onLidClose: true           // closing the laptop lid locks the session
                 // The Pearl (lock screen, power actions, Settings → Lock screen)
                 property JsonObject pearl: JsonObject {
@@ -265,7 +266,19 @@ Singleton {
                     property string face: "digital"      // digital | analog | stats: what it shows with no activity
                     property bool date: true             // the date under the digital clock
                     property bool hop: true              // hops on the minute and when its activity changes
+                    // A line under the locked Pearl: none | date | greeting | weather | battery | text
+                    property string companion: "none"
+                    property string companionText: ""    // what "text" says
                 }
+            }
+
+            // Settings → Lock screen → Login screen: the SDDM theme (sddm/), which mirrors the
+            // lock screen. services/GreeterExport writes these to it (SDDM can't read this file).
+            property JsonObject greeter: JsonObject {
+                property string look: "lock"             // lock (the lock screen's look and wallpaper) | own
+                property string face: "pearl"            // own: clock | pearl
+                property string password: "windowed"     // own: minimal | windowed
+                property string wallpaper: ""            // own: a picture; "" = the desktop's wallpaper
             }
 
             // Settings → Power & session

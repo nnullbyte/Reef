@@ -21,12 +21,14 @@
 #
 # Looking after it:
 #   reef install [options]   set up the whole desktop: packages, the shell, Hyprland's config,
-#                            kitty/fastfetch/starship, fonts, the session, the greeter, services
+#                            kitty/fastfetch/starship, fonts, the session, the login screen, services
 #   reef update              pull the latest Reef (in a git checkout) and refresh its files,
 #                            leaving every file you changed alone
 #   reef doctor              check programs, services, configs and keybinds
 #   reef uninstall           remove Reef and put back what it replaced
-#   reef greeter-sync        give the login greeter your colors, wallpaper and keyboard
+#   reef greeter-sync        write the login screen's copy of your look now (Reef does it on
+#                            every change; Settings → Lock screen → Login screen)
+#   reef greeter-test        show the login screen in a window (sddm-greeter-qt6 --test-mode)
 #   reef restart             restart the shell          reef ipc <target> <fn> [args]
 #   reef binds               list every keybind         reef version
 #
@@ -34,7 +36,7 @@
 #   -y, --yes        don't ask; take the default answer everywhere
 #   -n, --dry-run    show what would happen, change nothing
 #   --link           point your config at this checkout (edits apply live), for development
-#   --greeter        set up the greeter even if another display manager is enabled
+#   --greeter        set up the login screen (SDDM) even if another display manager is enabled
 #   --no-greeter     leave the display manager alone
 #   --no-packages    don't install packages
 #   --no-apps        leave kitty, fastfetch, starship and the shell hooks alone
@@ -51,7 +53,10 @@ SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 SRC="$(cd "$(dirname "$SELF")/.." && pwd)"          # this Reef: a checkout or /usr/share/reef
 # REEF_ROOT stages the system side under a folder, without sudo (for testing the installer).
 ROOTDIR="${REEF_ROOT:-}"
-SYS="$ROOTDIR/usr/share/reef"                           # the system copy (greeter, session, CLI)
+SYS="$ROOTDIR/usr/share/reef"                           # the system copy (login screen, session, CLI)
+THEME="$ROOTDIR/usr/share/sddm/themes/reef"             # the login screen (SDDM theme, built from the lock screen)
+GREETER_DIR="$ROOTDIR/var/lib/reef/greeter"             # the shell's copy of your look for it (services/GreeterExport)
+SDDM_CONF="$ROOTDIR/etc/sddm.conf.d/zz-reef.conf"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/reef"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -162,7 +167,7 @@ PKGS_CORE=(
 )
 PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )
-PKGS_GREETER=( greetd )
+PKGS_GREETER=( sddm )
 
 install_packages() {
     step "Packages"
@@ -200,14 +205,14 @@ install_packages() {
     fi
 }
 
-# ── the system copy: greeter, session, CLI ──────────────────────
+# ── the system copy: login screen, session, CLI ─────────────────
 system_owned() { have pacman && pacman -Qoq "$SYS" >/dev/null 2>&1; }
 
 copy_tree() {   # copy_tree DEST: Reef's runtime files (no docs, mockups or caches)
     local dest="$1"
     run mkdir -p "$dest"
     local d
-    for d in reef hypr config greeter session bin; do
+    for d in reef hypr config sddm session bin; do
         run rm -rf "$dest/$d"
         run cp -rL "$SRC/$d" "$dest/$d"
     done
@@ -225,7 +230,7 @@ install_system() {
     elif [ "$SRC" = "$SYS" ]; then
         ok "running from $SYS"
     else
-        info "Reef's files go to $SYS (the greeter and the session read them there)"
+        info "Reef's files go to $SYS (the login screen and the session are built from them)"
         if [ "$(id -u)" = 0 ]; then copy_tree "$SYS"; else
             local tmp; tmp="$(mktemp -d)"
             copy_tree "$tmp" >/dev/null
@@ -443,80 +448,89 @@ install_services() {
     fi
 }
 
-# ── greeter ─────────────────────────────────────────────────────
+# ── login screen (SDDM) ─────────────────────────────────────────
+# SDDM shows the lock screen itself: reef/scripts/build-sddm.py copies modules/lock with
+# SDDM behind its services into $THEME. SDDM runs as its own user and can't read your
+# config, so the shell writes your look to $GREETER_DIR (yours, readable by all) on every
+# change, and the theme reads it through theme.conf.user, a link there.
 other_dm() {
     local dm
-    for dm in sddm gdm lightdm ly lxdm; do
+    for dm in gdm lightdm ly lxdm greetd; do
         systemctl is-enabled "$dm.service" >/dev/null 2>&1 && { echo "$dm"; return; }
     done
 }
+reef_theme_on() { grep -qs '^Current=reef$' "$SDDM_CONF"; }
+theme_owned() { have pacman && pacman -Qoq "$THEME" >/dev/null 2>&1; }
 
 decide_greeter() {
     [ "$GREETER" != ask ] && return 0
     local dm; dm="$(other_dm)"
     if [ -n "$dm" ]; then
         info "$dm is your login screen now."
-        if ask "Replace it with Reef's greeter (greetd)? $dm stays installed" n; then GREETER=yes; else GREETER=no; fi
-    elif systemctl is-enabled greetd.service >/dev/null 2>&1 && ! grep -q reef $ROOTDIR/etc/greetd/config.toml 2>/dev/null; then
-        ask "Use Reef's greeter in greetd?" y && GREETER=yes || GREETER=no
+        if ask "Replace it with SDDM showing Reef's login screen? $dm stays installed" n; then GREETER=yes; else GREETER=no; fi
+    elif systemctl is-enabled sddm.service >/dev/null 2>&1 && ! reef_theme_on; then
+        ask "Show Reef's login screen in SDDM (it mirrors the lock screen)?" y && GREETER=yes || GREETER=no
     else
-        ask "Use Reef's login greeter (greetd)?" y && GREETER=yes || GREETER=no
+        ask "Use Reef's login screen (SDDM, mirroring the lock screen)?" y && GREETER=yes || GREETER=no
     fi
+}
+
+# The theme from this Reef's lock screen, into $THEME (unless the reef-git package put it there).
+install_theme() {
+    if theme_owned; then ok "$THEME comes from the reef-git package"; return 0; fi
+    local from="$SYS"; [ -d "$SYS/reef" ] || from="$SRC"
+    local tmp; tmp="$(mktemp -d)"
+    if [ "$DRY" = 1 ]; then run python3 "$from/reef/scripts/build-sddm.py" "$THEME"
+    else
+        python3 "$from/reef/scripts/build-sddm.py" "$tmp/reef" >/dev/null || { rm -rf "$tmp"; warn "couldn't build the login screen"; return 1; }
+        root rm -rf "$THEME"
+        root mkdir -p "$(dirname "$THEME")"
+        root cp -r "$tmp/reef" "$THEME"
+        root chmod -R a+rX "$THEME"
+    fi
+    rm -rf "$tmp"
+    root ln -sfn "${GREETER_DIR#$ROOTDIR}/theme.conf.user" "$THEME/theme.conf.user"
+    ok "$THEME (built from the lock screen)"
 }
 
 install_greeter() {
     [ "$GREETER" = yes ] || return 0
-    step "Login greeter"
-    have greetd || [ "$DRY" = 1 ] || { warn "greetd isn't installed (it's in the package list)"; return 0; }
-    if [ -f $ROOTDIR/etc/greetd/config.toml ] && ! grep -q reef $ROOTDIR/etc/greetd/config.toml; then
-        root cp $ROOTDIR/etc/greetd/config.toml $ROOTDIR/etc/greetd/config.toml.bak
+    step "Login screen"
+    have sddm || [ "$DRY" = 1 ] || { warn "SDDM isn't installed (it's in the package list)"; return 0; }
+    install_theme || return 0
+    # Your look goes here; the shell keeps it current.
+    root install -d -m755 -o "$(id -un)" -g "$(id -gn)" "$GREETER_DIR"
+    root install -Dm644 "$SYS/sddm/reef.conf" "$SDDM_CONF"
+    # /etc/sddm.conf is read last: a theme set there would win over Reef's.
+    if grep -qs '^Current=' "$ROOTDIR/etc/sddm.conf" && ! grep -qs '^Current=reef$' "$ROOTDIR/etc/sddm.conf"; then
+        root cp "$ROOTDIR/etc/sddm.conf" "$ROOTDIR/etc/sddm.conf.reef-bak"
+        root sed -i 's/^Current=/#Current=/' "$ROOTDIR/etc/sddm.conf"
+        info "turned off the theme in /etc/sddm.conf (kept as /etc/sddm.conf.reef-bak)"
     fi
-    root install -Dm644 "$SYS/greeter/config.toml" $ROOTDIR/etc/greetd/config.toml
-    greeter_sync
     local dm; dm="$(other_dm)"
     if [ -n "$dm" ]; then root systemctl disable "$dm.service"; info "$dm turned off (systemctl enable $dm to go back)"; fi
-    root systemctl enable greetd.service
-    ok "greetd shows Reef's greeter from the next boot"
+    root systemctl enable sddm.service
+    greeter_sync
+    ok "SDDM shows Reef's login screen from the next boot (reef greeter-test shows it now)"
 }
 
-# The greeter runs as greetd's user with its own config: give it this user's look.
+# Ask the running shell to write your look for the login screen now.
 greeter_sync() {
-    local ghome
-    ghome="$(getent passwd greeter | cut -d: -f6)"
-    [ -n "$ghome" ] || { [ "$DRY" = 1 ] && ghome=/var/lib/greeter || { warn "no greeter user yet (greetd makes it)"; return 0; }; }
-    local tmp; tmp="$(mktemp -d)"
-    mkdir -p "$tmp/.config/reef" "$tmp/.cache/reef"
-    local cfg="$CONFIG_HOME/reef/config.json" wall=""
-    if [ -f "$cfg" ] && have python3; then
-        wall="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("look",{}).get("wallpaper",""))' "$cfg" 2>/dev/null || true)"
-        # Only the look: colors, scale, motion. The wallpaper moves beside it.
-        python3 - "$cfg" "$tmp/.config/reef/config.json" "$wall" <<'PY'
-import json, os, sys
-src, dst, wall = sys.argv[1:4]
-c = json.load(open(src))
-out = {k: c[k] for k in ("look", "scale", "motion", "lock") if k in c}
-if wall:
-    out.setdefault("look", {})["wallpaper"] = "/usr/share/reef/greeter/wallpaper" + os.path.splitext(wall)[1]
-json.dump(out, open(dst, "w"), indent=1)
-PY
+    [ -d "$GREETER_DIR" ] || { warn "no $GREETER_DIR yet (reef install --greeter makes it)"; return 0; }
+    if have qs && ipc lock greeter >/dev/null 2>&1; then ok "the login screen has your look"
+    else info "the login screen gets your look when Reef next starts"; fi
+}
+
+greeter_test() {
+    local theme="$THEME"
+    if [ ! -f "$theme/Main.qml" ] || [ -d "$SRC/.git" ]; then
+        theme="$(mktemp -d)/reef"
+        python3 "$SRC/reef/scripts/build-sddm.py" "$theme" >/dev/null || die "couldn't build the login screen"
+        [ -e "$GREETER_DIR/theme.conf.user" ] && ln -s "${GREETER_DIR}/theme.conf.user" "$theme/theme.conf.user"
     fi
-    [ -f "${XDG_CACHE_HOME:-$HOME/.cache}/reef/scheme.json" ] && cp "${XDG_CACHE_HOME:-$HOME/.cache}/reef/scheme.json" "$tmp/.cache/reef/"
-    root mkdir -p "$ghome/.config/reef" "$ghome/.cache/reef" "$SYS/greeter"
-    [ -f "$tmp/.config/reef/config.json" ] && root install -m644 "$tmp/.config/reef/config.json" "$ghome/.config/reef/config.json"
-    [ -f "$tmp/.cache/reef/scheme.json" ] && root install -m644 "$tmp/.cache/reef/scheme.json" "$ghome/.cache/reef/scheme.json"
-    if [ -n "$wall" ] && [ -f "$wall" ]; then root install -m644 "$wall" "$SYS/greeter/wallpaper.${wall##*.}"; fi
-    # The keyboard layout, for typing the password.
-    if have hyprctl && hyprctl version >/dev/null 2>&1; then
-        local l v o
-        l="$(hyprctl getoption input:kb_layout 2>/dev/null | sed -n 's/^str: //p' | sed 's/^\[\[EMPTY\]\]$//')"
-        v="$(hyprctl getoption input:kb_variant 2>/dev/null | sed -n 's/^str: //p' | sed 's/^\[\[EMPTY\]\]$//')"
-        o="$(hyprctl getoption input:kb_options 2>/dev/null | sed -n 's/^str: //p' | sed 's/^\[\[EMPTY\]\]$//')"
-        printf 'return { kb_layout = "%s", kb_variant = "%s", kb_options = "%s" }\n' "$l" "$v" "$o" > "$tmp/keyboard.lua"
-        root install -m644 "$tmp/keyboard.lua" "$SYS/greeter/keyboard.lua"
-    fi
-    root chown -R greeter: "$ghome/.config/reef" "$ghome/.cache/reef" 2>/dev/null || true
-    rm -rf "$tmp"
-    ok "the greeter has your colors${wall:+, wallpaper} and keyboard"
+    have sddm-greeter-qt6 || die "sddm-greeter-qt6 isn't installed (the sddm package)"
+    info "Escape goes back to the clock; close the window to leave. The password isn't checked here."
+    exec sddm-greeter-qt6 --test-mode --theme "$theme"
 }
 
 # ── commands ────────────────────────────────────────────────────
@@ -529,14 +543,14 @@ cmd_install() {
         printf 'src=%s\nlink=%s\ninstalled=%s\n' "$SRC" "$LINK" "$STAMP" > "$STATE/install"
     fi
 
-    if [ "$UPDATE" = 1 ]; then GREETER=no; [ -f $ROOTDIR/etc/greetd/config.toml ] && grep -q reef $ROOTDIR/etc/greetd/config.toml && GREETER=sync; else decide_greeter; fi
+    if [ "$UPDATE" = 1 ]; then GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
     [ "$PACKAGES" = 1 ] && install_packages
     install_system
     install_shell
     install_hypr
     [ "$APPS" = 1 ] && install_apps
     [ "$UPDATE" = 1 ] || install_services
-    if [ "$GREETER" = sync ]; then step "Login greeter"; greeter_sync; else install_greeter; fi
+    if [ "$GREETER" = update ]; then step "Login screen"; install_theme && greeter_sync; else install_greeter; fi
 
     step "Done"
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$UPDATE" = 0 ]; then
@@ -589,7 +603,7 @@ cmd_doctor() {
     local opt=(
         "cava:the visualizer" "gpu-screen-recorder:screen recording" "hyprpicker:the color picker"
         "btop:the system monitor" "wtype:typing the newest clipboard entry" "whisper-cli:Coral listening locally"
-        "piper-tts:Coral speaking locally" "pdftotext:PDF attachments" "greetd:the login greeter"
+        "piper-tts:Coral speaking locally" "pdftotext:PDF attachments" "sddm:the login screen"
         "qalc:units and functions in search's calculator"
     )
     local e
@@ -605,8 +619,10 @@ cmd_doctor() {
     grep -q reef-colors.conf "$CONFIG_HOME/kitty/kitty.conf" 2>/dev/null && ok "kitty follows Reef's colors" || info "kitty doesn't include reef-colors.conf"
     fc-list 2>/dev/null | grep -qi 'Google Sans Code' && ok "fonts" || warn "Google Sans Code isn't installed for apps (reef install)"
     [ -f "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" ] && ok "the Reef session" || info "no Reef session entry (reef install)"
-    if systemctl is-enabled greetd.service >/dev/null 2>&1 && grep -q reef $ROOTDIR/etc/greetd/config.toml 2>/dev/null; then ok "greeter: greetd with Reef"
-    else info "greeter: $(other_dm || true)${D} (not Reef's)$R"; fi
+    if systemctl is-enabled sddm.service >/dev/null 2>&1 && reef_theme_on && [ -f "$THEME/Main.qml" ]; then
+        ok "login screen: SDDM with Reef's theme"
+        [ -w "$GREETER_DIR" ] && ok "login screen: $GREETER_DIR is yours" || warn "login screen: $GREETER_DIR missing or not yours (reef install --greeter)"
+    else info "login screen: $(other_dm || echo sddm)${D} (not Reef's)$R"; fi
 
     step "Hyprland config"
     if [ -f "$CONFIG_HOME/hypr/hyprland.lua" ] && have Hyprland; then
@@ -670,10 +686,13 @@ cmd_uninstall() {
     [ "$DRY" = 1 ] || sed -i '/\/reef\/reef.bash/d' "$HOME/.bashrc" 2>/dev/null || true
     run rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/reef" "${XDG_DATA_HOME:-$HOME/.local/share}/reef/reef.bash"
     ok "Reef's terminal, prompt and GTK files"
-    if ask "Remove the Reef session, the greeter setup and $SYS (needs sudo)?" y; then
-        if grep -q reef $ROOTDIR/etc/greetd/config.toml 2>/dev/null; then
-            if [ -f $ROOTDIR/etc/greetd/config.toml.bak ]; then root mv $ROOTDIR/etc/greetd/config.toml.bak $ROOTDIR/etc/greetd/config.toml; fi
-            info "greetd is still enabled; turn your old login screen back on with systemctl enable <sddm|gdm|…>"
+    if ask "Remove the Reef session, the login screen and $SYS (needs sudo)?" y; then
+        if reef_theme_on || [ -d "$GREETER_DIR" ]; then
+            root rm -f "$SDDM_CONF"
+            [ -f "$ROOTDIR/etc/sddm.conf.reef-bak" ] && root mv "$ROOTDIR/etc/sddm.conf.reef-bak" "$ROOTDIR/etc/sddm.conf"
+            theme_owned || root rm -rf "$THEME"
+            root rm -rf "${GREETER_DIR%/greeter}"
+            info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
             "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" \
@@ -688,6 +707,8 @@ cmd_uninstall() {
 cmd_prefix() {
     local p="$1"
     copy_tree "$p$SYS"
+    run python3 "$SRC/reef/scripts/build-sddm.py" "$p/usr/share/sddm/themes/reef"
+    run ln -sfn /var/lib/reef/greeter/theme.conf.user "$p/usr/share/sddm/themes/reef/theme.conf.user"
     run install -Dm755 "$SRC/session/reef-session" "$p/usr/bin/reef-session"
     run install -Dm644 "$SRC/session/reef.desktop" "$p/usr/share/wayland-sessions/reef.desktop"
     run install -Dm644 "$SRC/session/applications/reef-settings.desktop" "$p/usr/share/applications/reef-settings.desktop"
@@ -834,6 +855,7 @@ case "$cmd" in
     doctor|check) cmd_doctor ;;
     uninstall) cmd_uninstall ;;
     greeter-sync) greeter_sync ;;
+    greeter-test) greeter_test ;;
     prefix) [ -n "$PREFIX" ] || die "prefix needs a directory"; cmd_prefix "$PREFIX" ;;
     restart) qs kill -c reef >/dev/null 2>&1 || true; exec "${QS_START[@]}" ;;
     ipc) mapfile -t qa < <(qsargs); exec qs "${qa[@]}" ipc call "$@" ;;

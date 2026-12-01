@@ -243,13 +243,7 @@ Singleton {
     readonly property real userChipHeight: 40 * zoom
     readonly property real avatarSm: 32 * zoom
     readonly property real linkHeight: 28 * zoom
-    readonly property real greeterAvatar: 140 * zoom
-    readonly property real greeterFieldWidth: 320 * zoom
-    readonly property real greeterFieldHeight: 52 * zoom
-    readonly property real greeterSubmit: 38 * zoom
-    readonly property real greeterUser: 48 * zoom
     readonly property real greeterLogo: 32 * zoom
-    readonly property real greeterPillHeight: 44 * zoom
     readonly property real islandToolsWidth: 420 * zoom
     readonly property real islandFieldHeight: 44 * zoom
     readonly property real islandRowHeight: 44 * zoom
@@ -354,6 +348,7 @@ Singleton {
     readonly property real lockCell: 156 * zoom
     readonly property real lockRows: 3
     readonly property real lockAvatar: 168 * zoom
+    readonly property real lockCompanionGap: 28 * zoom
     readonly property real lockWindowField: 60 * zoom
     readonly property real lockActivityWidth: 360 * zoom
     readonly property real lockFaceWindowed: 0.82
@@ -382,14 +377,13 @@ Singleton {
         "lockClockLine": {"family": "sans", "size": 150, "lineHeight": 120, "weight": 520, "letterSpacing": -4, "wdth": 100, "rond": 40, "clock": {"layout": "line", "tuck": -0.02, "row": 0, "stagger": 0, "tilt": 0, "tones": "one"}, "emphasized": false, "sample": "09"},
         "lockClockDate": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Tue 1 Dec"},
         "lockWindowName": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Tue 1 Dec"},
+        "lockCompanion": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Good morning, [Your name]"},
         "lockTileValue": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 650, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
         "lockTileBig": {"family": "sans", "size": 48, "lineHeight": 52, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
         "displaySm": {"family": "sans", "size": 36, "lineHeight": 44, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Good evening, Augusto"},
         "headlineSm": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Control center"},
         "headlineSmEmphasized": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Power off?"},
-        "greeterName": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Your name]"},
         "greeterWordmark": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 600, "letterSpacing": -0.5, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Reef"},
-        "avatarInitialLg": {"family": "sans", "size": 56, "lineHeight": 56, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "A"},
         "settingsTitle": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Look"},
         "titleMd": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Now playing"},
         "titleMdEmphasized": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Coral"},
@@ -407,9 +401,7 @@ Singleton {
         "buttonLabel": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Cancel"},
         "buttonLabelEmphasized": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Authenticate"},
         "tooltip": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Power off"},
-        "avatarInitial": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "M"},
         "avatarInitialSm": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "A"},
-        "greeterClock": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
         "segmentLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Neutral"},
         "segmentLabelEmphasized": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Tinted"},
         "optionLabel": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Distro logo"},
@@ -654,7 +646,6 @@ Singleton {
     readonly property real statePressedOpacity: 0.1
     readonly property real disabledOpacity: 0.38
     readonly property real scrimLightOpacity: 0.5
-    readonly property real greeterScrimOpacity: 0.25
     readonly property real dropTargetOpacity: 0.08
     readonly property real editScrimOpacity: 0.35
     readonly property real widgetSecondaryOpacity: 0.85
@@ -698,6 +689,7 @@ Singleton {
     readonly property real weatherRefresh: 1800000
     readonly property real lyricsTick: 250
     readonly property real statsRefresh: 2000
+    readonly property real greeterExportDelay: 1000
     readonly property real diskRefresh: 60000
     readonly property real statsHistory: 16
     readonly property real workspaceSwitchFallback: 500

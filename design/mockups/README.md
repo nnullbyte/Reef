@@ -23,7 +23,7 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Polkit dialog | screens/AuthDialog.png | Authentication dialog |
 | Power actions | screens/PowerActions.png | Power actions |
 | Lock screen | screens/Lock.png | Lock screen |
-| Greeter | screens/Greeter.png | Login greeter |
+| Greeter | screens/Greeter.png | Login greeter (retired: the login screen is now the lock screen; SURFACES.md → Login screen) |
 | Coral voice | screens/CoralVoice.png | Coral |
 | Bar component | screens/Bar.png | Bar |
 | Island at rest & live activities | parts/Island-Rest.png | Island |

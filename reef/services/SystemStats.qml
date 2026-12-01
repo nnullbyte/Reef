@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.theme
+import "stats.js" as S
 
 // CPU load and temperature, memory in use, GPU temperature and load, network speed and how
 // full the disk is: for the system home widget, the Spotlight cay's system view and the lock
@@ -16,7 +17,7 @@ import qs.theme
 //   Disk: `df` on / every disk-refresh (it changes slowly).
 //   GPU: nvidia-smi when installed, otherwise the first amdgpu/i915/xe/nouveau/radeon hwmon
 //   (its load from the card's gpu_busy_percent, where the driver has one).
-// The files are read in-process (FileView), so a refresh starts no programs. The sensors
+// The parsing is stats.js (the login screen shares it). The files are read in-process (FileView), so a refresh starts no programs. The sensors
 // are found once, the first time something holds the stats; nvidia-smi runs as one
 // long-lived process that prints a line every stats-refresh (--loop-ms) instead of being
 // started again for every reading.
@@ -56,80 +57,48 @@ Singleton {
     property real diskTotal: 0
     readonly property real disk: diskTotal > 0 ? diskUsed / diskTotal : 0
 
-    // "1.2 MB/s"
     function rate(bytes) {
-        const units = ["B/s", "KB/s", "MB/s", "GB/s"];
-        let v = Math.max(0, bytes), i = 0;
-        while (v >= 1000 && i < units.length - 1) {
-            v /= 1000;
-            i++;
-        }
-        return (v < 10 && i > 0 ? v.toFixed(1) : Math.round(v)) + " " + units[i];
+        return S.rate(bytes);
     }
-    // "467 G"
     function size(bytes) {
-        const g = bytes / 1e9;
-        return g >= 1000 ? (g / 1000).toFixed(1) + " T" : Math.round(g) + " G";
+        return S.size(bytes);
     }
 
     property var _last: null
     property var _lastNet: null
 
     function _parseNet(text) {
-        let rx = 0, tx = 0;
-        for (const line of text.split("\n").slice(2)) {
-            const c = line.indexOf(":");
-            if (c < 0 || line.slice(0, c).trim() === "lo")
-                continue;
-            const f = line.slice(c + 1).trim().split(/\s+/).map(Number);
-            rx += f[0] || 0;
-            tx += f[8] || 0;
-        }
-        const now = Date.now();
+        const n = S.net(text), now = Date.now();
         if (_lastNet && now > _lastNet.at) {
             const dt = (now - _lastNet.at) / 1000;
-            rxRate = Math.max(0, (rx - _lastNet.rx) / dt);
-            txRate = Math.max(0, (tx - _lastNet.tx) / dt);
+            rxRate = Math.max(0, (n.rx - _lastNet.rx) / dt);
+            txRate = Math.max(0, (n.tx - _lastNet.tx) / dt);
             rxHistory = rxHistory.concat([rxRate]).slice(-Tokens.statsHistory);
             txHistory = txHistory.concat([txRate]).slice(-Tokens.statsHistory);
         }
-        _lastNet = { rx: rx, tx: tx, at: now };
+        _lastNet = { rx: n.rx, tx: n.tx, at: now };
     }
 
     function _parseStat(text) {
-        const nl = text.indexOf("\n");
-        const f = (nl < 0 ? text : text.slice(0, nl)).trim().split(/\s+/);
-        if (f[0] !== "cpu")
+        const now = S.stat(text);
+        if (!now)
             return;
-        const v = f.slice(1).map(Number);
-        const idle = v[3] + (v[4] || 0);
-        const total = v.reduce((a, b) => a + b, 0);
-        if (_last && total > _last.total)
-            cpu = Math.max(0, Math.min(1, 1 - (idle - _last.idle) / (total - _last.total)));
-        _last = { idle: idle, total: total };
+        const l = S.load(_last, now);
+        if (l >= 0)
+            cpu = l;
+        _last = now;
     }
 
     function _parseMem(text) {
-        let total = -1, available = -1;
-        for (const line of text.split("\n")) {
-            if (line.startsWith("MemTotal:"))
-                total = Number(line.trim().split(/\s+/)[1]);
-            else if (line.startsWith("MemAvailable:"))
-                available = Number(line.trim().split(/\s+/)[1]);
-            if (total >= 0 && available >= 0)
-                break;
-        }
-        if (total >= 0)
-            memTotal = total;
-        if (available >= 0)
-            memUsed = memTotal - available;
+        const m = S.mem(text);
+        if (m.total >= 0)
+            memTotal = m.total;
+        if (m.available >= 0)
+            memUsed = memTotal - m.available;
     }
 
-    // A sysfs reading in thousandths (°C), or -1.
     function _milli(text) {
-        const s = text.trim();
-        const n = Number(s);
-        return s === "" || isNaN(n) ? -1 : Math.floor(n / 1000);
+        return S.milli(text);
     }
 
     // Every stats-refresh while held: each file is read once (FileView, no programs).

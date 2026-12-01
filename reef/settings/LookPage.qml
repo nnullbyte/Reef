@@ -303,14 +303,6 @@ Column {
                 color: Colors.on.surfaceVariant
                 text: "Solid while Blur is off in Power & performance."
             }
-            SwitchRow {
-                width: parent.width
-                visible: root.look.transparency === "frosted"
-                text: "Frosted apps"
-                description: "Windows see-through over the blur too."
-                checked: root.look.frostedApps
-                onToggled: Config.options.look.frostedApps = !root.look.frostedApps
-            }
         }
         Choice {
             title: "Home logo"
@@ -375,6 +367,14 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Apps"
+        SwitchRow {
+            width: parent.width
+            visible: root.look.transparency === "frosted"
+            text: "Frosted apps"
+            description: "Windows see-through over the blur too."
+            checked: root.look.frostedApps
+            onToggled: Config.options.look.frostedApps = !root.look.frostedApps
+        }
         SwitchRow {
             width: parent.width
             text: "Color the terminal"

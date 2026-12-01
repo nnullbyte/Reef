@@ -7,7 +7,8 @@ import qs.modules.lock
 // Settings → Lock screen (lock.*): a live preview of the locked stage with its two choices
 // (the face: clock or Pearl; the password: minimal or windowed), then what the chosen face
 // and password show, what else the lock screen shows, and when it locks. Your picture and
-// name are on the You page.
+// name are on the You page. Last, the login screen (SDDM), which mirrors the lock screen
+// or picks its own face, password style and wallpaper (services/GreeterExport).
 Column {
     id: root
 
@@ -15,6 +16,7 @@ Column {
 
     readonly property var lock: Config.options.lock
     readonly property var pearl: Config.options.lock.pearl
+    readonly property var greeter: Config.options.greeter
     readonly property bool clockFace: lock.face !== "pearl"
     readonly property real previewSize: Tokens.settingsPearlPreview + (Tokens.pearlRingGap + Tokens.pearlRingWidth + Tokens.space2) * 2
 
@@ -258,7 +260,56 @@ Column {
         }
     }
 
-    // ── the windowed password's side windows ──
+    // What sits under the Pearl while locked (PearlCompanion).
+    Column {
+        visible: !root.clockFace
+        width: parent.width
+        spacing: Tokens.space2
+        StyledText {
+            style: "settingsSection"
+            text: "Below the Pearl"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Below the Pearl"
+            options: [
+                { value: "none", label: "Nothing" },
+                { value: "date", label: "Date" },
+                { value: "greeting", label: "Greeting" },
+                { value: "weather", label: "Weather" },
+                { value: "battery", label: "Battery" },
+                { value: "text", label: "Text" }
+            ]
+            current: root.pearl.companion
+            onSelected: v => Config.options.lock.pearl.companion = v
+        }
+        TextFieldRow {
+            visible: root.pearl.companion === "text"
+            width: parent.width
+            text: "Text"
+            placeholder: "Below the Pearl"
+            value: root.pearl.companionText
+            onCommitted: v => Config.options.lock.pearl.companionText = v
+        }
+    }
+
+    // ── the windowed password: your window's alignment, the side windows ──
+    Column {
+        visible: root.lock.password === "windowed"
+        width: parent.width
+        spacing: Tokens.space2
+        StyledText {
+            style: "settingsSection"
+            text: "Your window"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Your window's alignment"
+            options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+            current: root.lock.windowAlign
+            onSelected: v => Config.options.lock.windowAlign = v
+        }
+    }
     Column {
         visible: root.lock.password === "windowed"
         width: parent.width
@@ -328,6 +379,108 @@ Column {
             description: "Sleep, Power off and Restart."
             checked: root.lock.powerButtons
             onToggled: Config.options.lock.powerButtons = !root.lock.powerButtons
+        }
+    }
+
+    // ── the login screen (SDDM) ──
+    SettingsSection {
+        width: parent.width
+        title: "Login screen"
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Look"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Login screen look"
+                options: [{ value: "lock", label: "Same as the lock screen" }, { value: "own", label: "Its own" }]
+                current: root.greeter.look
+                onSelected: v => Config.options.greeter.look = v
+            }
+        }
+        Column {
+            visible: root.greeter.look === "own"
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Locked"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Login screen face"
+                options: [{ value: "clock", label: "Clock" }, { value: "pearl", label: "Pearl" }]
+                current: root.greeter.face
+                onSelected: v => Config.options.greeter.face = v
+            }
+        }
+        Column {
+            visible: root.greeter.look === "own"
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Password"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Login screen password style"
+                options: [{ value: "minimal", label: "Minimal" }, { value: "windowed", label: "Windowed" }]
+                current: root.greeter.password
+                onSelected: v => Config.options.greeter.password = v
+            }
+        }
+        Row {
+            visible: root.greeter.look === "own"
+            width: parent.width
+            spacing: Tokens.space4
+            ShapeImage {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Tokens.settingsOptionGlyph * 2
+                height: Tokens.settingsOptionGlyph * 2
+                shape: "squircle"
+                readonly property string path: root.greeter.wallpaper !== "" ? root.greeter.wallpaper : Config.options.look.wallpaper
+                source: visible && path !== "" ? "file://" + path : ""
+                icon: "wallpaper"
+                color: Colors.surfaceContainerHighest
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Tokens.space2
+                StyledText {
+                    style: "rowLabel"
+                    text: root.greeter.wallpaper !== "" ? "Its own wallpaper" : "The desktop's wallpaper"
+                }
+                Row {
+                    spacing: Tokens.space2
+                    PillButton {
+                        neutralColor: Colors.surfaceContainerHighest
+                        text: "Choose wallpaper"
+                        onClicked: {
+                            const w = root.greeter.wallpaper || Config.options.look.wallpaper;
+                            FilePicker.open({ title: "Choose the login screen's wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
+                                paths => Config.options.greeter.wallpaper = paths[0]);
+                        }
+                    }
+                    PillButton {
+                        visible: root.greeter.wallpaper !== ""
+                        neutralColor: Colors.surfaceContainerHighest
+                        text: "Use the desktop's"
+                        onClicked: Config.options.greeter.wallpaper = ""
+                    }
+                }
+            }
+        }
+        StyledText {
+            visible: !GreeterExport.ready
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "SDDM isn't showing Reef's login screen yet: reef install sets it up."
         }
     }
 

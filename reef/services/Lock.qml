@@ -187,6 +187,16 @@ Singleton {
     property string systemAvatar: ""
     readonly property string avatar: Config.options.user.picture !== "" ? "file://" + Config.options.user.picture : systemAvatar
     readonly property string displayName: Config.options.user.name !== "" ? Config.options.user.name : realName !== "" ? realName : userName
+
+    // The login screen (sddm/) runs modules/lock with its own Lock, where these are live:
+    // who logs in and which session starts. Locking, it's you, and no session to pick.
+    readonly property bool greeter: false
+    readonly property int userCount: 1
+    readonly property string session: ""
+    readonly property int sessionCount: 0
+    function nextUser() {}
+    function nextSession() {}
+
     Process {
         running: true
         command: ["sh", "-c", 'getent passwd "$USER" | cut -d: -f5 | cut -d, -f1; for f in "/var/lib/AccountsService/icons/$USER" "$HOME/.face" "$HOME/.face.icon"; do [ -s "$f" ] && { echo "$f"; break; }; done']

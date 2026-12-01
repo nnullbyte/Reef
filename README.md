@@ -35,11 +35,11 @@ design/
   fonts/             ← Google Sans Flex, Google Sans Code, Material Symbols Rounded (web, for mockups) + licenses
   mockups/           ← refined mockups: screens/ and parts/ (PNG), html/ (static HTML), README index
 mockup/              ← original hand-drawn Excalidraw flow + images
-reef/                ← the Quickshell config (shell.qml; greeter.qml is the login greeter)
+reef/                ← the Quickshell config (shell.qml)
 hypr/                ← Reef's Hyprland snippet (reef.lua: start, Reef's keys), tokens.lua, check-binds.lua
   config/            ← the whole Hyprland config around Reef (installed as ~/.config/hypr)
 config/              ← kitty, fastfetch, starship, fish and bash hooks
-greeter/  session/   ← greetd + the greeter's Hyprland; the Reef session entry and launcher
+sddm/  session/      ← the login screen (an SDDM theme built from the lock screen); the Reef session entry and launcher
 bin/reef             ← the CLI: drives the shell (reef search, settings, record, layout, config…) and installs it
 install.sh           ← runs `bin/reef install`
 packaging/arch/      ← PKGBUILD for reef-git
@@ -61,10 +61,10 @@ git clone https://github.com/ccorchooo/Reef && cd Reef
 That installs **the whole desktop**, not just a link:
 
 - **Packages** through pacman and your AUR helper (paru or yay): Hyprland, Quickshell, portals, PipeWire, NetworkManager, Bluetooth, power profiles, clipboard, screenshots and recording, kitty, fastfetch, starship, fonts and themes.
-- **The shell** in `/usr/share/reef` (also read by the greeter and the session), linked from `~/.config/quickshell/reef`, and Reef's fonts for every app.
+- **The shell** in `/usr/share/reef` (the session and the login screen are built from it), linked from `~/.config/quickshell/reef`, and Reef's fonts for every app.
 - **Hyprland's config** as `~/.config/hypr`: Reef's gaps, corners and springs, borders that follow the wallpaper, rules, gestures, and a key for every part of the shell: tap **Super** for search, **Super+H** home, **Super+O** the overview, **Super+N** the control center, **Super+C** Coral, **Super+,** Settings, **Super+Space** the next keyboard layout, **Super+R** recording, **Super+/** every shortcut (SURFACES.md → Keybinds). The window manager keeps Super+Return terminal, Super+Q close, Super+E files, Super+W browser, Super+1…0 and Super+S. No two binds share a key (`reef doctor` checks). Your keyboard layout, monitors and cursor come along; your changes go in `~/.config/hypr/user/` and are never replaced.
 - **A terminal that belongs:** kitty, see-through and blurred, in Google Sans Code, with its colors (and the 16-color palette) following the wallpaper live; a **starship** prompt in rounded pills like the bar's cays; and a **fastfetch** greeting with the Reef mark.
-- **The session:** NetworkManager, Bluetooth, power profiles and PipeWire enabled, the **Reef** session in your login screen, and (if you want it) **Reef's login greeter** on greetd, with your colors and wallpaper. Idle locks, turns the screens off and sleeps (Settings → Power & performance).
+- **The session:** NetworkManager, Bluetooth, power profiles and PipeWire enabled, the **Reef** session in your login screen, and (if you want it) **Reef's login screen** in SDDM: the lock screen itself, with your colors and wallpaper or a look of its own. Idle locks, turns the screens off and sleeps (Settings → Power & performance).
 
 Everything replaced is kept beside it as `*.reef-bak.<date>`. Afterwards:
 

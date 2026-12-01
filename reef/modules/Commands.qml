@@ -21,6 +21,8 @@ Scope {
     readonly property bool appTheme: AppTheme.options.kitty || AppTheme.options.gtk
     // The keyboard layouts from Settings are applied to Hyprland from the start.
     readonly property bool keyboard: Keyboard.multiple
+    // The login screen (SDDM) keeps a copy of the lock screen's look.
+    readonly property bool greeterExport: GreeterExport.ready
 
     // A Config value by dotted path ("bar.unified"), for `reef config`.
     function _walk(path) {
@@ -185,6 +187,11 @@ Scope {
         function lock(): void { Lock.lock(); }
         // Show the lock screen without locking (Escape closes it).
         function preview(): void { Lock.showPreview(!Lock.preview); }
+        // Write the login screen's copy of the look now (`reef greeter sync`).
+        function greeter(): string {
+            GreeterExport.exportNow();
+            return GreeterExport.dir;
+        }
     }
 
     // Coral: `coral ask "what's using my battery?"` asks and opens the Island on the
