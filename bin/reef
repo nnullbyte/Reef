@@ -59,7 +59,7 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 # How the shell starts: Quickshell's allocator (jemalloc) with few arenas and prompt purging,
 # which keeps about 100 MB less resident (docs/ARCHITECTURE.md → Light at rest). The Hyprland
 # config (hypr/reef.lua, hypr/config/reef/binds.lua) starts it the same way.
-QS_START=(env MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0 qs -c reef -n -d)
+QS_START=(env MALLOC_CONF=narenas:1,tcache_max:1024,background_thread:true,dirty_decay_ms:200,muzzy_decay_ms:0 qs -c reef -n -d)
 
 YES=0 DRY=0 LINK=0 GREETER=ask PACKAGES=1 APPS=1 KEEP_HYPR=0 UPDATE=0 PREFIX=""
 

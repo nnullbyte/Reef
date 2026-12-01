@@ -48,5 +48,6 @@ Singleton {
         readonly property color island: root.roles.onIsland ?? "transparent"
         readonly property color islandVariant: root.roles.onIslandVariant ?? "transparent"
         readonly property color islandAccent: root.roles.onIslandAccent ?? "transparent"
+        readonly property color artTint: root.roles.onArtTint ?? "transparent"
     }
 }

@@ -55,7 +55,32 @@ def main():
                 worst = (r, f"{theme}: {fg} on {bg}")
             if r < minimum:
                 failures.append(f"{theme}: {fg} {a} on {bg} {b} = {r:.2f} (needs {minimum})")
-    print(f"{len(PAIRS) * len(themes)} pairs, lowest {worst[0]:.2f} ({worst[1]})")
+    n = len(PAIRS) * len(themes)
+    # Island colors with fixed values (Settings → Bar & Island); "@role" tones follow the
+    # scheme. The accent is the reference scheme's primary of the tone's mode.
+    for tone in t["color"].get("islandTones", []):
+        acc = "dark" if tone["accent"] == "dark" else "light"
+        vals = dict(tone, islandAccent=roles["primary"][acc], onIslandAccent=roles["on-primary"][acc])
+        for fg, bg in [(f, b) for f in ("onIsland", "onIslandVariant") for b in ("island", "islandContainer", "islandContainerHigh")] + [("onIslandAccent", "islandAccent"), ("islandAccent", "island")]:
+            if vals[fg].startswith("@") or vals[bg].startswith("@"):
+                continue
+            n += 1
+            r = ratio(vals[fg], vals[bg])
+            if r < worst[0]:
+                worst = (r, f"island {tone['id']}: {fg} on {bg}")
+            if r < TEXT:
+                failures.append(f"island {tone['id']}: {fg} {vals[fg]} on {bg} {vals[bg]} = {r:.2f} (needs {TEXT})")
+    # Dim lyric lines on the theme-colored widgets: on-surface at widget-lyric-dim over
+    # surface-container-high (the art-tinted ones are checked by the tint's own math).
+    dim = next(o["value"] for o in t["opacity"]["tokens"] if o["name"] == "widget-lyric-dim")
+    for theme in themes:
+        fg, bg = roles["on-surface"][theme], roles["surface-container-high"][theme]
+        mixed = "#" + "".join(f"{round(dim * int(fg[i:i + 2], 16) + (1 - dim) * int(bg[i:i + 2], 16)):02x}" for i in (1, 3, 5))
+        n += 1
+        r = ratio(mixed, bg)
+        if r < TEXT:
+            failures.append(f"{theme}: dim lyric {mixed} on surface-container-high {bg} = {r:.2f} (needs {TEXT})")
+    print(f"{n} pairs, lowest {worst[0]:.2f} ({worst[1]})")
     for f in failures:
         print("FAIL", f)
     sys.exit(1 if failures else 0)

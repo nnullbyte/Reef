@@ -48,7 +48,9 @@ LockTile {
     Spring {
         id: level
         spec: Motion.spatialDefault
-        target: Math.max(0, Math.min(1, root.info.value))
+        // Whole pixels: a reading that moves the fill less than one doesn't start an animation.
+        readonly property real f: Math.max(0, Math.min(1, root.info.value))
+        target: root.height > 0 ? Math.round(f * root.height) / root.height : f
     }
     readonly property real fillH: root.height * level.value
     readonly property color fillColor: warn ? Colors.errorContainer : Colors.primaryContainer

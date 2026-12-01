@@ -36,9 +36,10 @@ PanelWindow {
     property int selected: 0
     readonly property var windows: Workspaces.recentWindows
 
-    // Always mapped (the compositor animates layers as they map and unmap, on top of
-    // ours); closed, it's transparent and takes no input.
-    visible: true
+    // Mapped only while it shows (every mapped surface holds a buffer and its own render
+    // thread). Reef's layers have no compositor animation (hypr/reef.lua: no_anim), so
+    // mapping it plays nothing on top of ours.
+    visible: open || fade.value > 0.001 || grow.value > 0.001
     mask: Region { item: inputArea }
     // Frosted: the compositor blurs behind exactly the card (once it has grown in).
     BackgroundEffect.blurRegion: Region {

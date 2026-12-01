@@ -95,6 +95,19 @@ Column {
         }
     }
 
+    // ── music and lyrics ──
+    SettingsSection {
+        width: parent.width
+        title: "Music and lyrics"
+        SwitchRow {
+            width: parent.width
+            text: "Find lyrics online"
+            description: "Songs without lyrics of their own are looked up on lrclib.net by title, artist and album."
+            checked: Config.options.home.lyricsOnline
+            onToggled: Config.options.home.lyricsOnline = !checked
+        }
+    }
+
     // ── clock ──
     Rectangle {
         width: parent.width

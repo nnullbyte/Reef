@@ -267,12 +267,19 @@ Singleton {
     readonly property real widgetWeatherIcon: 28 * zoom
     readonly property real widgetSystemWidth: 220 * zoom
     readonly property real widgetSystemBar: 8 * zoom
-    readonly property real widgetMediaWidth: 460 * zoom
-    readonly property real widgetMediaHeight: 132 * zoom
-    readonly property real widgetMediaArt: 100 * zoom
-    readonly property real widgetMediaArtIcon: 36 * zoom
-    readonly property real widgetMediaButton: 56 * zoom
     readonly property real widgetCalendarWidth: 300 * zoom
+    readonly property real widgetMusicSmall: 180 * zoom
+    readonly property real widgetMusicLarge: 384 * zoom
+    readonly property real widgetMusicArtSm: 76 * zoom
+    readonly property real widgetMusicArtIcon: 36 * zoom
+    readonly property real widgetMusicPlaySm: 44 * zoom
+    readonly property real widgetMusicPlay: 52 * zoom
+    readonly property real widgetMusicControl: 40 * zoom
+    readonly property real widgetMusicLyricsFade: 28 * zoom
+    readonly property real widgetLyricsAnchor: 0.3
+    readonly property real widgetLyricDimScale: 0.94
+    readonly property real widgetArtTintLightness: 0.22
+    readonly property real widgetArtTintSaturation: 0.5
     readonly property real editOutline: 2 * zoom
     readonly property real editOutlineGap: 6 * zoom
     readonly property real editDash: 6 * zoom
@@ -299,7 +306,6 @@ Singleton {
     readonly property real settingsButtonHeight: 44 * zoom
     readonly property real settingsRowHeight: 68 * zoom
     readonly property real settingsClose: 32 * zoom
-    readonly property real widgetMediaButtonIcon: 28 * zoom
     readonly property real editThumbIcon: 22 * zoom
     readonly property real editThumbCalendarIcon: 28 * zoom
     readonly property real editThumbMediaWidth: 92 * zoom
@@ -392,6 +398,7 @@ Singleton {
         "bodyLg": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Monday, 23 November · battery 82%"},
         "pearlDate": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Monday, 23 November"},
         "widgetTitle": {"family": "sans", "size": 16, "lineHeight": 22, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Song title]"},
+        "widgetLyric": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Floating through the dark"},
         "rowLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Show Spotlight cay"},
         "settingsSection": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Colorfulness"},
         "labelLg": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Do not disturb"},
@@ -480,6 +487,7 @@ Singleton {
             "islandAccent": "#f9b7a8",
             "onIslandAccent": "#61342a",
             "islandTrack": "#3a3a3c",
+            "onArtTint": "#ffffff",
             "scrim": "#80000000",
             "screenCorner": "#000000",
             "scrimHeavy": "#8c282423"
@@ -522,6 +530,7 @@ Singleton {
             "islandAccent": "#f9b7a8",
             "onIslandAccent": "#61342a",
             "islandTrack": "#3a3a3c",
+            "onArtTint": "#ffffff",
             "scrim": "#52000000",
             "screenCorner": "#000000",
             "scrimHeavy": "#8cf5ecea"
@@ -564,6 +573,7 @@ Singleton {
             "islandAccent": "#f9b7a8",
             "onIslandAccent": "#61342a",
             "islandTrack": "#3a3a3c",
+            "onArtTint": "#ffffff",
             "scrim": "#80000000",
             "screenCorner": "#000000",
             "scrimHeavy": "#8c282423"
@@ -606,6 +616,7 @@ Singleton {
             "islandAccent": "#f9b7a8",
             "onIslandAccent": "#61342a",
             "islandTrack": "#3a3a3c",
+            "onArtTint": "#ffffff",
             "scrim": "#52000000",
             "screenCorner": "#000000",
             "scrimHeavy": "#8cf5ecea"
@@ -625,6 +636,14 @@ Singleton {
         "dracula": {"name": "Dracula", "dark": {"surface": "#282a36", "surfaceContainerLowest": "#21222c", "surfaceContainerLow": "#2c2e3b", "surfaceContainer": "#343746", "surfaceContainerHigh": "#44475a", "surfaceContainerHighest": "#4d5066", "onSurface": "#f8f8f2", "onSurfaceVariant": "#c5c8d6", "outline": "#6272a4", "outlineVariant": "#44475a", "primary": "#bd93f9", "secondary": "#ff79c6", "tertiary": "#8be9fd", "error": "#ff5555"}, "light": {"surface": "#fffbeb", "surfaceContainerLowest": "#ffffff", "surfaceContainerLow": "#f7f3e1", "surfaceContainer": "#efebd6", "surfaceContainerHigh": "#e4dfc6", "surfaceContainerHighest": "#d8d2b6", "onSurface": "#1f1f1f", "onSurfaceVariant": "#635d45", "outline": "#8a8468", "outlineVariant": "#d8d2b6", "primary": "#644ac9", "secondary": "#a3144d", "tertiary": "#036a96", "error": "#cb3a2a"}}
     })
     readonly property var paletteIds: ["gruvbox", "catppuccin", "nord", "tokyonight", "rosepine", "everforest", "solarized", "dracula"]
+    // Island colors: { id: { name, accent: dark | light, island, islandContainer, …, onIslandVariant } }
+    readonly property var islandTones: ({
+        "black": {"name": "Black", "accent": "dark", "island": "#000000", "islandContainer": "#1c1c1e", "islandContainerHigh": "#2c2c2e", "islandTrack": "#3a3a3c", "onIsland": "#ffffff", "onIslandVariant": "#a8a8ad"},
+        "graphite": {"name": "Graphite", "accent": "dark", "island": "#2c2c2e", "islandContainer": "#3a3a3c", "islandContainerHigh": "#48484a", "islandTrack": "#545458", "onIsland": "#ffffff", "onIslandVariant": "#c7c7cc"},
+        "tinted": {"name": "Tinted", "accent": "dark", "island": "@surfaceContainerHigh", "islandContainer": "@surfaceContainerHighest", "islandContainerHigh": "@outlineVariant", "islandTrack": "@outlineVariant", "onIsland": "@onSurface", "onIslandVariant": "@onSurfaceVariant"},
+        "light": {"name": "Light", "accent": "light", "island": "#ffffff", "islandContainer": "#f2f2f7", "islandContainerHigh": "#e5e5ea", "islandTrack": "#d1d1d6", "onIsland": "#000000", "onIslandVariant": "#545458"}
+    })
+    readonly property var islandToneIds: ["black", "graphite", "tinted", "light"]
     readonly property var terminal: ({"hues": {"red": 30, "green": 140, "yellow": 85, "blue": 265, "magenta": 330, "cyan": 200}, "harmonize": 0.35, "maxShift": 15, "minContrast": 4.5, "dimContrast": 3, "dark": {"tone": 72, "brightTone": 82, "chroma": 44}, "light": {"tone": 42, "brightTone": 34, "chroma": 52}, "opacity": 0.86})
 
     // Shadows per theme: {x, y, blur, color}
@@ -640,6 +659,7 @@ Singleton {
     readonly property real editScrimOpacity: 0.35
     readonly property real widgetSecondaryOpacity: 0.85
     readonly property real widgetTrackOpacity: 0.35
+    readonly property real widgetLyricDimOpacity: 0.74
     readonly property real homeGridDotsOpacity: 0.35
     readonly property real clockBackdropOpacity: 0.2
     readonly property real pearlRingTrackOpacity: 0.45
@@ -676,6 +696,7 @@ Singleton {
     readonly property real unlockDelay: 350
     readonly property real editWigglePeriod: 900
     readonly property real weatherRefresh: 1800000
+    readonly property real lyricsTick: 250
     readonly property real statsRefresh: 2000
     readonly property real diskRefresh: 60000
     readonly property real statsHistory: 16

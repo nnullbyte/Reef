@@ -154,6 +154,21 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Island"
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Island color"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Island color"
+                options: Tokens.islandToneIds.map(id => ({ value: id, label: Tokens.islandTones[id].name }))
+                current: root.island.color
+                onSelected: v => Config.options.island.color = v
+            }
+        }
         SwitchRow {
             width: parent.width
             text: "Island peek"

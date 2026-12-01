@@ -3,116 +3,255 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Media home widget (screens/Home): a radius-2xl squircle on primary-container with the
-// artwork in a 4-leaf clover, title, artist, wavy progress and a play/pause button.
-Rectangle {
+// The music home widget (SURFACES.md → Home widgets), laid out per size on a MusicSurface:
+//   Small   a square: the artwork top left, play/pause top right, title and artist below
+//   Medium  a rectangle: the artwork beside the title, artist, wavy progress (seekable)
+//           and previous / play-pause / next
+//   Large   a square: Medium's player on top, the lyrics (LyricsView) below
+// Options: the artwork's shape and the background (the art's color or the theme).
+MusicSurface {
     id: root
 
-    readonly property real outlineRadius: radius
-    property bool interactive: true
-    property var options: ({})
-    property string size: "medium"
-
-    implicitWidth: Tokens.widgetMediaWidth
-    implicitHeight: Tokens.widgetMediaHeight
-    radius: Tokens.radius2xl
-    color: Colors.primaryContainer
-
     Accessible.role: Accessible.Grouping
-    Accessible.name: Media.active ? `Media, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : "Media, nothing playing"
+    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : "Music, nothing playing"
 
-    Row {
-        x: Tokens.space4
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - Tokens.space4 - Tokens.space5
-        spacing: Tokens.space4
+    // The layout for the size, faded in when the size changes (the card springs meanwhile).
+    Loader {
+        id: layout
+        anchors.fill: parent
+        anchors.margins: root.padding
+        sourceComponent: root.size === "small" ? small : root.size === "large" ? large : medium
+        opacity: fade.value
+        onLoaded: fade.restartFrom(0)
+    }
+    Spring {
+        id: fade
+        spec: Motion.effectsDefault
+        target: 1
+    }
 
-        ShapeImage {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Tokens.widgetMediaArt
-            height: Tokens.widgetMediaArt
-            shape: root.options.art ?? "clover4"
-            source: Media.artUrl
-            icon: "music_note"
-            iconSize: Tokens.widgetMediaArtIcon
-        }
-
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - Tokens.widgetMediaArt - play.width - parent.spacing * 2
-            spacing: Tokens.space2_5
-
-            Column {
+    // ── Small ───────────────────────────────────────────────────
+    Component {
+        id: small
+        Item {
+            Art {
+                width: Tokens.widgetMusicArtSm
+                height: Tokens.widgetMusicArtSm
+            }
+            PlayButton {
+                anchors.right: parent.right
+                width: Tokens.widgetMusicPlaySm
+                height: Tokens.widgetMusicPlaySm
+                round: true
+            }
+            Titles {
+                anchors.bottom: parent.bottom
                 width: parent.width
-                StyledText {
-                    width: parent.width
-                    style: "widgetTitle"
-                    elide: Text.ElideRight
-                    color: Colors.on.primaryContainer
-                    text: Media.active ? Media.title : "Nothing playing"
-                }
-                StyledText {
-                    width: parent.width
-                    visible: text !== ""
-                    style: "rowLabel"
-                    elide: Text.ElideRight
-                    color: Colors.on.primaryContainer
-                    opacity: Tokens.widgetSecondaryOpacity
-                    text: Media.artist
-                }
+            }
+        }
+    }
+
+    // ── Medium ──────────────────────────────────────────────────
+    Component {
+        id: medium
+        Player {}
+    }
+
+    // ── Large ───────────────────────────────────────────────────
+    Component {
+        id: large
+        Item {
+            Player {
+                id: player
+                width: parent.width
+                height: Tokens.widgetMusicSmall - root.padding * 2
+            }
+            LyricsView {
+                anchors.top: player.bottom
+                anchors.topMargin: root.padding
+                anchors.bottom: parent.bottom
+                width: parent.width
+                ink: root.ink
+                fadeColor: root.color
+            }
+        }
+    }
+
+    // The artwork beside the titles, progress and controls (Medium, and Large's top).
+    component Player: Item {
+        id: player
+        Art {
+            id: art
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(player.height, player.width / 2)
+            height: width
+        }
+        Item {
+            x: art.width + root.padding
+            width: parent.width - x
+            height: parent.height
+
+            Titles {
+                width: parent.width
             }
             WavyProgress {
+                anchors.bottom: controls.top
+                anchors.bottomMargin: Tokens.space2
                 width: parent.width
                 height: Tokens.waveHeight
                 visible: Media.active
                 progress: Media.progress
                 playing: Media.playing
                 interactive: root.interactive && Media.canSeek
-                color: Colors.on.primaryContainer
-                trackColor: Qt.alpha(Colors.on.primaryContainer, Tokens.widgetTrackOpacity)
+                color: root.ink
+                trackColor: root.track
                 onSeek: f => Media.seekTo(f)
             }
+            Row {
+                id: controls
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Tokens.space3
+                Control {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_previous"
+                    label: "Previous"
+                    available: Media.canGoPrevious
+                    onClicked: Media.previous()
+                }
+                PlayButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Tokens.widgetMusicPlay
+                    height: Tokens.widgetMusicPlay
+                }
+                Control {
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: "skip_next"
+                    label: "Next"
+                    available: Media.canGoNext
+                    onClicked: Media.next()
+                }
+            }
         }
+    }
 
-        Item {
-            id: play
-            anchors.verticalCenter: parent.verticalCenter
-            width: Tokens.widgetMediaButton
-            height: Tokens.widgetMediaButton
-            enabled: root.interactive && Media.active
-            opacity: Media.active ? 1 : Tokens.disabledOpacity
+    component Art: ShapeImage {
+        shape: root.options.art ?? "squircle"
+        source: Media.artUrl
+        color: root.track
+        icon: "music_note"
+        iconSize: Tokens.widgetMusicArtIcon
+        iconColor: root.ink
+    }
 
-            activeFocusOnTab: enabled
-            Accessible.role: Accessible.Button
-            Accessible.name: Media.playing ? "Pause" : "Play"
-            Keys.onReturnPressed: Media.togglePlaying()
-            Keys.onSpacePressed: Media.togglePlaying()
+    component Titles: Column {
+        StyledText {
+            width: parent.width
+            style: "widgetTitle"
+            elide: Text.ElideRight
+            color: root.ink
+            text: Media.active ? Media.title : "Nothing playing"
+        }
+        StyledText {
+            width: parent.width
+            visible: text !== ""
+            style: "rowLabel"
+            elide: Text.ElideRight
+            color: root.softInk
+            text: Media.active ? Media.artist : ""
+        }
+    }
 
+    // Play/pause: radius-play (or round), tightening its corners while pressed.
+    component PlayButton: Item {
+        id: play
+        property bool round: false
+        enabled: root.interactive && Media.active
+        opacity: Media.active ? 1 : Tokens.disabledOpacity
+
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: Media.playing ? "Pause" : "Play"
+        Keys.onReturnPressed: Media.togglePlaying()
+        Keys.onSpacePressed: Media.togglePlaying()
+
+        Spring {
+            id: corner
+            spec: Motion.spatialFast
+            target: playMouse.pressed ? Tokens.radiusMd : play.round ? play.height / 2 : Tokens.radiusPlay
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: corner.value
+            color: root.accent
+            border.width: play.activeFocus ? 2 : 0
+            border.color: root.onAccent
+        }
+        Icon {
+            anchors.centerIn: parent
+            name: Media.playing ? "pause" : "play_arrow"
+            filled: true
+            size: Tokens.iconLg
+            color: root.onAccent
+        }
+        MouseArea {
+            id: playMouse
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Media.togglePlaying()
+        }
+    }
+
+    // Previous and next: an icon on a round hover layer.
+    component Control: Item {
+        id: control
+        property string icon
+        property string label
+        property bool available: true
+        signal clicked
+
+        width: Tokens.widgetMusicControl
+        height: Tokens.widgetMusicControl
+        enabled: root.interactive && available
+        opacity: available ? 1 : Tokens.disabledOpacity
+
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Keys.onReturnPressed: clicked()
+        Keys.onSpacePressed: clicked()
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: root.ink
+            opacity: hover.value
             Spring {
-                id: corner
-                spec: Motion.spatialFast
-                target: playMouse.pressed ? Tokens.radiusMd : Tokens.radiusPlay
+                id: hover
+                spec: Motion.effectsFast
+                target: controlMouse.pressed ? Tokens.statePressedOpacity : controlMouse.containsMouse ? Tokens.stateHoverOpacity : 0
             }
-            Rectangle {
-                anchors.fill: parent
-                radius: corner.value
-                color: Colors.on.primaryContainer
-                border.width: play.activeFocus ? 2 : 0
-                border.color: Colors.primary
-            }
-            Icon {
-                anchors.centerIn: parent
-                name: Media.playing ? "pause" : "play_arrow"
-                filled: true
-                size: Tokens.widgetMediaButtonIcon
-                color: Colors.primaryContainer
-            }
-            MouseArea {
-                id: playMouse
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Media.togglePlaying()
-            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: "transparent"
+            border.width: control.activeFocus ? 2 : 0
+            border.color: root.ink
+        }
+        Icon {
+            anchors.centerIn: parent
+            name: control.icon
+            filled: true
+            size: Tokens.iconLg
+            color: root.ink
+        }
+        MouseArea {
+            id: controlMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: control.clicked()
         }
     }
 }

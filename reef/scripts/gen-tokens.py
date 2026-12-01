@@ -164,6 +164,14 @@ def main():
     w(",\n".join(f"        {js(k)}: {js(v)}" for k, v in pals.items()))
     w("    })")
     w(f"    readonly property var paletteIds: {js(list(pals.keys()))}")
+    # Island colors (Settings → Bar & Island → Island color): values replace the island
+    # roles; "@role" takes that role from the dark scheme (Colors.qml).
+    tones = {tn["id"]: {k: v for k, v in tn.items() if k != "id"} for tn in t["color"].get("islandTones", [])}
+    w("    // Island colors: { id: { name, accent: dark | light, island, islandContainer, …, onIslandVariant } }")
+    w("    readonly property var islandTones: ({")
+    w(",\n".join(f"        {js(k)}: {js(v)}" for k, v in tones.items()))
+    w("    })")
+    w(f"    readonly property var islandToneIds: {js(list(tones.keys()))}")
     # Terminal colors (services/AppTheme): hues, tones and contrast for the ANSI palette.
     term = {k: v for k, v in t["color"].get("terminal", {}).items() if k != "note"}
     w(f"    readonly property var terminal: ({js(term)})")

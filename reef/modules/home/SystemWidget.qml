@@ -61,6 +61,7 @@ Rectangle {
             }
         }
         Rectangle {
+            id: track
             width: parent.width
             height: Tokens.widgetSystemBar
             radius: height / 2
@@ -69,7 +70,10 @@ Rectangle {
             Spring {
                 id: fill
                 spec: Motion.effectsDefault
-                target: Math.max(0, Math.min(1, stat.fraction))
+                // Whole pixels: a reading that moves the fill less than one doesn't
+                // start an animation (each start repaints every shell surface).
+                readonly property real f: Math.max(0, Math.min(1, stat.fraction))
+                target: track.width > 0 ? Math.round(f * track.width) / track.width : f
             }
             Rectangle {
                 width: Math.max(height, parent.width * fill.value)

@@ -183,6 +183,7 @@ Singleton {
                 property string weatherLocation: ""      // a city for wttr.in; empty = guessed from the IP address
                 property string temperatureUnit: "c"     // c | f
                 property bool wiggle: true               // widgets wiggle in edit mode (never with Reduce motion)
+                property bool lyricsOnline: true         // look lyrics up on lrclib.net (artist, title, album, length) when there's no .lrc
                 // Settings → Widgets → Clock
                 property JsonObject clock: JsonObject {
                     property string shape: "cookie12"    // a Shapes name: circle | squircle | cookie4 | cookie6 | cookie9 | cookie12 | sunny | flower | clover8
@@ -195,6 +196,7 @@ Singleton {
             }
 
             property JsonObject island: JsonObject {
+                property string color: "black"           // black | graphite | tinted | light (Tokens.islandTones; for visibility)
                 property bool detectRecording: true      // show other apps' screen recordings as an activity
                 property bool peek: true                 // hover the resting Island to peek at the activity
                 property bool dropToShelf: true          // dropping files or text on the Island keeps them on the Shelf

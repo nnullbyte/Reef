@@ -11,7 +11,7 @@ Reef is a Quickshell (Qt 6 / QML) desktop shell for Hyprland. The design is fini
 ## Rules
 - **No hardcoded design values.** Colors, radii, spacing, sizes and type come from the `theme/` singletons, which are generated from `design/tokens.json` or come from the live color scheme. If a value you need is missing, add it to `tokens.json` and regenerate. Don't inline it.
 - **All motion goes through `Motion`.** Use spatial springs for position, size and shape, and effects springs for opacity and color. Every animation must be interruptible and respect Reduce motion and the speed multiplier.
-- **Global surface rules** (SURFACES.md): the screen corners are rounded; Tide panels are full height with concave fillets and sit sections on cards, never dividers; edge OSDs use fillets; the Island is pure black and never frosted; menus contain no how-to text.
+- **Global surface rules** (SURFACES.md): the screen corners are rounded; Tide panels are full height with concave fillets and sit sections on cards, never dividers; edge OSDs use fillets; the Island is pure black by default (Island color can change it for visibility) and never frosted; menus contain no how-to text.
 - **Every feature gets a setting** in `Config`, and per monitor where it makes sense.
 - **Keep services and UI apart.** System state lives in `services/` singletons, and UI only binds to them.
 - **Check Quickshell APIs against the installed version** (quickshell.org/docs) instead of assuming. If a module is missing, fall back to `Process` with standard CLI tools (see ARCHITECTURE.md).

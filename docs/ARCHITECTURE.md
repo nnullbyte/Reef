@@ -15,8 +15,10 @@ This is a proposed implementation plan for Reef on **Quickshell (Qt 6 / QML)** a
    - **Hidden content.** Parts of a surface that only show sometimes (a panel's cards, the Island's other tabs, a widget's edit chrome, a face that isn't chosen, the Pearl while it's tucked away) sit in a `Loader` that's active only while they show. Icons build no glyph while hidden. A surface that is rarely open (the polkit dialog) is built by a `LazyLoader` while it's needed; `Spring.from` starts its springs closed so it still animates in.
    - **Images** decode at the size they're shown, and never before their item has a size (a `sourceSize` of 0 decodes the whole picture).
    - **Polling** reads files in-process (`FileView` on /proc and sysfs; it reads once when its path is set, then on `reload()`) and keeps one long-lived process where a program must report (`nvidia-smi --loop-ms`), instead of starting programs on a timer.
-   - **The allocator.** Quickshell uses jemalloc, which by default keeps an arena per core's worth of threads and holds freed pages for a while. Reef starts it with `MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0` (bin/reef, hypr/reef.lua, hypr/config/reef/binds.lua): about 100 MB less resident, no measurable CPU cost.
+   - **The allocator.** Quickshell uses jemalloc, which by default keeps an arena per core's worth of threads and holds freed pages for a while. Reef starts it with `MALLOC_CONF=narenas:1,tcache_max:1024,background_thread:true,dirty_decay_ms:200,muzzy_decay_ms:0` (bin/reef, hypr/reef.lua, hypr/config/reef/binds.lua): one arena, small thread caches, and freed pages returned within 200 ms. About 125 MB less resident, no measurable CPU cost.
    - **Numbers that update** use tabular figures and cays size to whole pixels, so a new reading doesn't set the bar's springs going.
+   - **Surfaces.** Every mapped surface costs its own render thread, graphics context and buffers (about 15 MB of memory and, full-screen, about 30 MB of video memory), so a surface that only shows sometimes (the overview, the switcher, panels, OSDs) is mapped only while it shows; Reef's layers have no compositor animation (`no_anim` in hypr/reef.lua), so mapping one plays nothing on top of Reef's own motion. Don't split one surface into several small ones to save buffer space: the extra render threads cost more than they save.
+   - **Animation starts.** Qt repaints every mapped surface once whenever any animation starts, so nothing should start one that wouldn't show: meters spring to whole pixels, so a reading that moves a fill less than a pixel doesn't animate.
 
 ## Layout
 
@@ -121,6 +123,10 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 (grim per monitor) + the user's name and picture, power actions, keyboard layouts
                                 (read with hyprctl devices, applied with hyprctl eval, switched with
                                 switchxkblayout; the xkb catalog from evdev.lst), polkit agent
+    Lyrics                    ✓ lyrics for the playing track while a widget shows them: an .lrc beside a
+                                local file (FileView), xesam:asText, else lrclib.net through curl (/api/get, then
+                                /api/search); LRC parsed with [offset:], position smoothed every lyrics-tick.
+                                Media reads the album art's color (ColorQuantizer; remote art fetched with curl)
     Home  Weather  SystemStats  OsInfo   ✓ (M7) widget layouts per monitor, wttr.in through curl, /proc +
                                 nvidia-smi/hwmon readings (CPU and GPU temperature and load; only while a widget
                                 holds them), /etc/os-release
@@ -241,7 +247,7 @@ hypr/
 - Quickshell 0.3.2's `Process` has no `exec()`: to restart one, set `running = false` and start again from `exited`.
 - Window thumbnails: `ScreencopyView { captureSource: hyprlandToplevel.wayland }`. A HyprlandToplevel's `lastIpcObject` (position `at`, `size`, `class`, `focusHistoryID`) only fills in after `Hyprland.refreshToplevels()`; `Workspaces.refresh()` does it when the overview or switcher opens. Focus a window with `Workspaces.focusWindow()`.
 - `Spring.snap()` assigns `target`, which breaks a binding on it; to jump a bound spring, set `value` (and `velocity = 0`) instead.
-- Hyprland animates a layer surface as it maps and unmaps (your `layers` animation, often a slide), on top of Reef's own motion. Surfaces with their own open/close motion (overview, switcher) stay mapped and switch to an empty input mask when closed; `hypr/reef.lua` also sets `no_anim` for `reef-*` layers.
+- Hyprland animates a layer surface as it maps and unmaps (your `layers` animation, often a slide), on top of Reef's own motion. `hypr/reef.lua` sets `no_anim` for `reef-*` layers, so surfaces with their own open/close motion (overview, switcher) map only while they show and play just Reef's motion.
 - When a surface that held the keyboard closes, Hyprland refocuses the previous window, which can switch back to its workspace. Switch workspaces or windows after `focus-handoff-delay` (`Workspaces.afterHandoff`). Focus a window by address (`hl.dsp.focus({ window = "address:0x…" })`); `Toplevel.activate()` doesn't change workspace.
 - Holding Super: `hypr/reef.lua` binds Super's press to the `reef:superHold` global, and a `GlobalShortcut` gets both its press and release (Commands.qml). The tap-for-search bind is a separate release bind on the same key; PanelState skips that search when the release ends a hold.
 - The switcher switches when Alt is released, which it sees because it holds the keyboard while open. A release that happens before the surface gets the keyboard (a very quick Alt+Tab tap) isn't seen; Enter or a click then finishes.

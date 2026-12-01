@@ -41,10 +41,11 @@ PanelWindow {
     WlrLayershell.namespace: "reef-overview"
 
     readonly property bool open: PanelState.panel === "overview" && PanelState.screenName === (modelData?.name ?? "")
-    // The surface stays mapped: mapping and unmapping a layer plays the compositor's own
-    // layer animation (a slide or fade on top of ours). Closed, it draws nothing and
-    // takes no input.
-    visible: true
+    // Mapped only while it shows: a mapped full-screen surface holds a screen-sized buffer
+    // and repaints whenever anything in the shell animates. Reef's layers have no compositor
+    // animation (hypr/reef.lua: no_anim), so mapping it plays nothing on top of ours; until
+    // the collapse starts it draws nothing, so the first frame is the screen itself.
+    visible: open || shown
     mask: Region { item: inputArea }
     Item {
         id: inputArea

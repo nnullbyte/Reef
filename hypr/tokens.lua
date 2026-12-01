@@ -97,6 +97,7 @@ return {
             islandAccent = "f9b7a8",
             onIslandAccent = "61342a",
             islandTrack = "3a3a3c",
+            onArtTint = "ffffff",
             screenCorner = "000000",
         },
         light = {
@@ -137,6 +138,7 @@ return {
             islandAccent = "f9b7a8",
             onIslandAccent = "61342a",
             islandTrack = "3a3a3c",
+            onArtTint = "ffffff",
             screenCorner = "000000",
         },
     },

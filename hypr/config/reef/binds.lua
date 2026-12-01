@@ -65,7 +65,7 @@ end
 
 -- Reef itself: restart (after an update, or if it misbehaves), stop, and the lock's
 -- recovery after a crash (start Reef again, then lock). MALLOC_CONF as in reef.lua.
-local start_shell = "env MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0 qs -c reef -n -d"
+local start_shell = "env MALLOC_CONF=narenas:1,tcache_max:1024,background_thread:true,dirty_decay_ms:200,muzzy_decay_ms:0 qs -c reef -n -d"
 lib.bind(keys.restartShell, exec("qs kill -c reef; " .. start_shell))
 lib.bind(keys.killShell, exec("qs kill -c reef"), { release = true })
 lib.bind(keys.restoreLock, exec(start_shell .. "; sleep 1; qs -c reef ipc call lock lock"), locked)

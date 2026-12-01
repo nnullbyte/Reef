@@ -73,6 +73,22 @@ ColorRoles {
         const genDark = Scheme.scheme ? Scheme.scheme.dark : null;
         out.islandAccent = genDark?.primary ?? darkRef.primary;
         out.onIslandAccent = genDark?.onPrimary ?? darkRef.onPrimary;
+        // The Island's color (Settings → Bar & Island → Island color): black unless a
+        // lighter one is picked for visibility. "@role" comes from the dark scheme; a light
+        // Island takes the light scheme's primary as its accent so it keeps its contrast.
+        const tone = Tokens.islandTones[Config.options.island.color] ?? Tokens.islandTones.black;
+        for (const k of Object.keys(tone)) {
+            if (k === "name" || k === "accent")
+                continue;
+            const v = tone[k];
+            out[k] = v.startsWith("@") ? (genDark?.[v.slice(1)] ?? darkRef[v.slice(1)]) : v;
+        }
+        if (tone.accent === "light") {
+            const lightRef = Tokens.referenceSchemes[themeId.replace(/^dark/, "light")];
+            const genLight = Scheme.scheme ? Scheme.scheme.light : null;
+            out.islandAccent = genLight?.primary ?? lightRef.primary;
+            out.onIslandAccent = genLight?.onPrimary ?? lightRef.onPrimary;
+        }
         // The heavy scrim (power actions): the scheme's surface at the token's alpha.
         const heavy = Qt.color(ref.scrimHeavy), base = Qt.color(out.surfaceContainer);
         out.scrimHeavy = Qt.rgba(base.r, base.g, base.b, heavy.a);

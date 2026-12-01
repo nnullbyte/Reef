@@ -7,18 +7,19 @@ import qs.theme
 // desktop, where, how big and set up how. A layout is a list of
 // { id, kind, x, y, size, options }, with x and y measured from the top-left of the free
 // desktop (the screen minus the bar). size is small, medium or large (widget-scale-small,
-// 1, widget-scale-large); options are the widget's own settings (optionSpecs). Monitors
+// 1, widget-scale-large; music and lyrics lay out per size instead, layoutKinds); options are the widget's own settings (optionSpecs). Monitors
 // without a saved layout show the default one (screens/Home). Edit mode adds, moves,
 // resizes, sets up and removes widgets; every change is saved to Config at once.
 Singleton {
     id: root
 
     // The kinds, in the order edit mode lists them.
-    readonly property var kinds: ["clock", "weather", "media", "system", "calendar", "date", "battery", "notes", "photo", "apps"]
+    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps"]
     readonly property var labels: ({
             clock: "Clock",
             weather: "Weather",
-            media: "Media",
+            media: "Music",
+            lyrics: "Lyrics",
             system: "System",
             calendar: "Calendar",
             date: "Date",
@@ -31,6 +32,7 @@ Singleton {
             clock: "schedule",
             weather: "partly_cloudy_day",
             media: "music_note",
+            lyrics: "lyrics",
             system: "memory",
             calendar: "calendar_month",
             date: "today",
@@ -44,6 +46,7 @@ Singleton {
             clock: "ClockWidget.qml",
             weather: "WeatherWidget.qml",
             media: "MediaWidget.qml",
+            lyrics: "LyricsWidget.qml",
             system: "SystemWidget.qml",
             calendar: "CalendarWidget.qml",
             date: "DateWidget.qml",
@@ -55,7 +58,12 @@ Singleton {
     readonly property var sizes: ["small", "medium", "large"]
     readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
 
-    function scaleOf(size) {
+    // Kinds with a layout of their own for each size (MusicSurface), which don't scale.
+    readonly property var layoutKinds: ["media", "lyrics"]
+
+    function scaleOf(size, kind) {
+        if (layoutKinds.includes(kind))
+            return 1;
         return size === "small" ? Tokens.widgetScaleSmall : size === "large" ? Tokens.widgetScaleLarge : 1;
     }
 
@@ -69,7 +77,11 @@ Singleton {
                 { key: "description", label: "Show the condition", type: "switch", default: true }
             ],
             media: [
-                { key: "art", label: "Artwork", type: "choice", default: "clover4", choices: [{ value: "clover4", label: "Clover" }, { value: "circle", label: "Circle" }, { value: "squircle", label: "Square" }] }
+                { key: "art", label: "Artwork", type: "choice", default: "squircle", choices: [{ value: "squircle", label: "Square" }, { value: "clover4", label: "Clover" }, { value: "circle", label: "Circle" }] },
+                { key: "background", label: "Background", type: "choice", default: "artwork", choices: [{ value: "artwork", label: "Artwork" }, { value: "theme", label: "Theme" }] }
+            ],
+            lyrics: [
+                { key: "background", label: "Background", type: "choice", default: "artwork", choices: [{ value: "artwork", label: "Artwork" }, { value: "theme", label: "Theme" }] }
             ],
             system: [
                 { key: "show", label: "Show", type: "choice", default: "usage", choices: [{ value: "usage", label: "Usage" }, { value: "temperature", label: "Temperature" }] },
@@ -110,7 +122,8 @@ Singleton {
         switch (kind) {
         case "clock": return { width: Tokens.widgetClockSize, height: Tokens.widgetClockSize };
         case "weather": return { width: Tokens.widgetWeatherSize, height: Tokens.widgetWeatherSize };
-        case "media": return { width: Tokens.widgetMediaWidth, height: Tokens.widgetMediaHeight };
+        case "media":
+        case "lyrics": return { width: Tokens.widgetMusicLarge, height: Tokens.widgetMusicSmall };
         case "system": return { width: Tokens.widgetSystemWidth, height: Tokens.widgetSystemWidth * 2 / 3 };
         case "date": return { width: Tokens.widgetDateSize, height: Tokens.widgetDateSize };
         case "battery": return { width: Tokens.widgetBatterySize, height: Tokens.widgetBatterySize };

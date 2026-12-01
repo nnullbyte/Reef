@@ -10,7 +10,8 @@ import qs.components
 // drag it anywhere: it follows the pointer, a tinted outline shows the home-grid cell it
 // will land in, and when let go it springs there (spatial-default) and is saved. A click
 // (or Enter) selects it: its outline turns solid and edit mode's Widget card sets its size
-// and options. Its size scales the whole widget (Home.scaleOf) and springs between sizes;
+// and options. Its size scales the whole widget (Home.scaleOf; music and lyrics lay out per
+// size instead) and springs between sizes;
 // widgets also read `size` to show more or less.
 Item {
     id: root
@@ -33,7 +34,7 @@ Item {
     Spring {
         id: zoom
         spec: Motion.spatialDefault
-        target: Home.scaleOf(root.size)
+        target: Home.scaleOf(root.size, root.entry?.kind ?? "")
     }
     readonly property real factor: zoom.value
     readonly property real outlineRadius: (content?.outlineRadius ?? Tokens.radiusXl) * factor
