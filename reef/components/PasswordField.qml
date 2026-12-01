@@ -52,6 +52,11 @@ FocusScope {
     function focusField() {
         input.forceActiveFocus();
     }
+    // Types `s` where the caret is (the lock screen hands over the key that woke it).
+    function type(s) {
+        if (!busy && !_failing)
+            input.insert(input.cursorPosition, s);
+    }
     function submit() {
         if (input.text === "" || busy || _failing)
             return;
@@ -192,7 +197,7 @@ FocusScope {
                             y: rise.value
                         }
                         spec: Motion.spatialBouncy
-                        shape: root._failing || !glyph.bloomed ? "circle" : Shapes.passwordSequence[glyph.index % Shapes.passwordSequence.length]
+                        shape: root._failing || !glyph.bloomed ? "circle" : (Shapes.passwordSequence[glyph.index % Shapes.passwordSequence.length] ?? "circle")
                         color: root.inkColor
                     }
                 }

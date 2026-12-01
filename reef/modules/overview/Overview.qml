@@ -33,11 +33,11 @@ PanelWindow {
         left: true
         right: true
     }
-    // Beside the bar (out of its reserved zone): the bar stays in front, and draws the same
-    // blurred background in its strip while the overview is open (Bar.qml).
+    // Beside the bar (out of its reserved zone), on the overlay layer so it's always above
+    // the bar's surface, which draws the blurred, dimmed background under it (Bar.qml).
     exclusionMode: ExclusionMode.Normal
     color: "transparent"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "reef-overview"
 
     readonly property bool open: PanelState.panel === "overview" && PanelState.screenName === (modelData?.name ?? "")
@@ -219,19 +219,22 @@ PanelWindow {
     // by a light scrim as the card settles. The blur starts once the card is drawn over
     // the screen, so the first frame is still the screen itself. The bar does the same in
     // its strip (Bar.qml), so the whole background reads as one.
+    // With a bar on this monitor the bar draws all of it, across the whole screen (Bar.qml:
+    // one blur, so no seam at its edge); without one, this surface does.
+    readonly property bool ownBackground: !root.barWindow
+    readonly property bool blurring: root.started && root.shown && Performance.blur
     Item {
         id: blurArea
-        width: root.started && root.shown && Performance.blur ? root.width : 0
-        height: root.started && root.shown && Performance.blur ? root.height : 0
+        width: root.ownBackground && root.blurring ? root.width : 0
+        height: root.ownBackground && root.blurring ? root.height : 0
     }
     BackgroundEffect.blurRegion: Region { item: blurArea }
     Rectangle {
         anchors.fill: parent
         color: Colors.scrim
         opacity: root.dim * Tokens.scrimLightOpacity
-        visible: root.shown
+        visible: root.shown && root.ownBackground
     }
-    // The bar's strip mirrors this exactly (Bar.qml), so the two never differ.
     readonly property real dim: root.shown ? fade.value : 0
     Binding {
         when: root.barWindow !== null
@@ -243,7 +246,7 @@ PanelWindow {
         when: root.barWindow !== null
         target: root.barWindow
         property: "overviewBlurred"
-        value: blurArea.width > 0
+        value: root.blurring
     }
     MouseArea {
         anchors.fill: parent

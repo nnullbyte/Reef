@@ -303,6 +303,14 @@ Column {
                 color: Colors.on.surfaceVariant
                 text: "Solid while Blur is off in Power & performance."
             }
+            SwitchRow {
+                width: parent.width
+                visible: root.look.transparency === "frosted"
+                text: "Frosted apps"
+                description: "Windows see-through over the blur too."
+                checked: root.look.frostedApps
+                onToggled: Config.options.look.frostedApps = !root.look.frostedApps
+            }
         }
         Choice {
             title: "Home logo"
@@ -392,6 +400,21 @@ Column {
             description: "Light or dark, and accents for apps that start after a change."
             checked: Config.options.appTheme.gtk
             onToggled: Config.options.appTheme.gtk = !Config.options.appTheme.gtk
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Terminal logo"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Terminal logo"
+                options: [{ value: "reef", label: "Reef" }, { value: "distro", label: OsInfo.name !== "" ? OsInfo.name : "Distro" }]
+                current: Config.options.appTheme.fastfetchLogo
+                onSelected: v => Config.options.appTheme.fastfetchLogo = v
+            }
         }
         SwitchRow {
             width: parent.width

@@ -364,6 +364,21 @@ Scope {
             NightLight.toggle();
             return NightLight.enabled ? "on" : "off";
         }
+        // The home logo: reef | distro | an image's path ("" asks with the file chooser).
+        function logo(choice: string): string {
+            if (choice === "reef" || choice === "distro") {
+                Config.options.look.homeLogo = choice;
+            } else if (choice !== "") {
+                Config.options.look.homeLogoPath = choice;
+                Config.options.look.homeLogo = "custom";
+            } else {
+                FilePicker.open({ title: "Choose a logo", images: true }, paths => {
+                    Config.options.look.homeLogoPath = paths[0];
+                    Config.options.look.homeLogo = "custom";
+                });
+            }
+            return Config.options.look.homeLogo;
+        }
     }
 
     IpcHandler {

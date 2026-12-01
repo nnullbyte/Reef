@@ -4,13 +4,16 @@ import Quickshell
 import Quickshell.Io
 import qs.theme
 
-// CPU load and temperature, memory in use, GPU temperature and load: for the system home
-// widget and the Spotlight cay's system view.
+// CPU load and temperature, memory in use, GPU temperature and load, network speed and how
+// full the disk is: for the system home widget, the Spotlight cay's system view and the lock
+// screen's widgets.
 // It reads every stats-refresh, and only while something shows the numbers: a widget
 // calls hold() when it appears and release() when it goes.
 //   CPU: the busy share of /proc/stat's first line between two reads.
 //   Memory: MemTotal - MemAvailable from /proc/meminfo.
 //   CPU temperature: the k10temp/coretemp/zenpower/cpu_thermal hwmon.
+//   Network: bytes in and out of every interface but lo (/proc/net/dev) between two reads.
+//   Disk: `df` on / every disk-refresh (it changes slowly).
 //   GPU: nvidia-smi when installed, otherwise the first amdgpu/i915/xe/nouveau/radeon hwmon
 //   (its load from the card's gpu_busy_percent, where the driver has one).
 // The files are read in-process (FileView), so a refresh starts no programs. The sensors
@@ -43,7 +46,55 @@ Singleton {
     readonly property string memPercentText: Math.round(mem * 100) + "%"
     readonly property string gpuUsageText: hasGpuUsage ? Math.round(gpuUsage * 100) + "%" : "–"
 
+    // Network, bytes per second; the last stats-history readings of each, oldest first.
+    property real rxRate: 0
+    property real txRate: 0
+    property var rxHistory: []
+    property var txHistory: []
+    // The root file system, bytes.
+    property real diskUsed: 0
+    property real diskTotal: 0
+    readonly property real disk: diskTotal > 0 ? diskUsed / diskTotal : 0
+
+    // "1.2 MB/s"
+    function rate(bytes) {
+        const units = ["B/s", "KB/s", "MB/s", "GB/s"];
+        let v = Math.max(0, bytes), i = 0;
+        while (v >= 1000 && i < units.length - 1) {
+            v /= 1000;
+            i++;
+        }
+        return (v < 10 && i > 0 ? v.toFixed(1) : Math.round(v)) + " " + units[i];
+    }
+    // "467 G"
+    function size(bytes) {
+        const g = bytes / 1e9;
+        return g >= 1000 ? (g / 1000).toFixed(1) + " T" : Math.round(g) + " G";
+    }
+
     property var _last: null
+    property var _lastNet: null
+
+    function _parseNet(text) {
+        let rx = 0, tx = 0;
+        for (const line of text.split("\n").slice(2)) {
+            const c = line.indexOf(":");
+            if (c < 0 || line.slice(0, c).trim() === "lo")
+                continue;
+            const f = line.slice(c + 1).trim().split(/\s+/).map(Number);
+            rx += f[0] || 0;
+            tx += f[8] || 0;
+        }
+        const now = Date.now();
+        if (_lastNet && now > _lastNet.at) {
+            const dt = (now - _lastNet.at) / 1000;
+            rxRate = Math.max(0, (rx - _lastNet.rx) / dt);
+            txRate = Math.max(0, (tx - _lastNet.tx) / dt);
+            rxHistory = rxHistory.concat([rxRate]).slice(-Tokens.statsHistory);
+            txHistory = txHistory.concat([txRate]).slice(-Tokens.statsHistory);
+        }
+        _lastNet = { rx: rx, tx: tx, at: now };
+    }
 
     function _parseStat(text) {
         const nl = text.indexOf("\n");
@@ -90,6 +141,7 @@ Singleton {
         onTriggered: {
             stat.reload();
             meminfo.reload();
+            netdev.reload();
             if (root._cpuTempPath !== "")
                 cpuTempFile.reload();
             if (root._gpuTempPath !== "")
@@ -105,6 +157,32 @@ Singleton {
         path: "/proc/stat"
         printErrors: false
         onLoaded: root._parseStat(text())
+    }
+    FileView {
+        id: netdev
+        path: "/proc/net/dev"
+        printErrors: false
+        onLoaded: root._parseNet(text())
+    }
+    Timer {
+        running: root.active
+        interval: Tokens.diskRefresh
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!df.running) df.running = true
+    }
+    Process {
+        id: df
+        command: ["df", "-B1", "--output=used,size", "/"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const f = (text.trim().split("\n")[1] ?? "").trim().split(/\s+/).map(Number);
+                if (f.length === 2 && !isNaN(f[0]) && !isNaN(f[1])) {
+                    root.diskUsed = f[0];
+                    root.diskTotal = f[1];
+                }
+            }
+        }
     }
     FileView {
         id: meminfo

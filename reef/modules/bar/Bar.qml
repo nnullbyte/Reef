@@ -222,11 +222,13 @@ PanelWindow {
         }
     }
 
-    // ── behind the bar while the overview or edit mode is open ─
-    // Both dim the screen beside the bar (the overview also blurs it); the bar's strip gets
-    // the same scrim, at the same opacity frame by frame, so the whole background reads as
-    // one and the cays stay in front. The overview drives overviewDim and overviewBlurred
-    // (Overview.qml); edit mode's dim follows the desktop's edit scrim (Desktop.qml).
+    // ── behind the overview and edit mode ───────────────────────
+    // The overview's background is drawn here, across the whole screen: one light scrim and
+    // one compositor blur, under the overview's own surface (which then draws only its
+    // cards) and under the cays. Two surfaces each blurring their own part left a seam at
+    // the bar's edge, since a blur can't see past its region. The overview drives
+    // overviewDim and overviewBlurred (Overview.qml). Edit mode's dim (no blur) covers the
+    // bar's strip, matching the desktop's edit scrim beside it frame by frame (Desktop.qml).
     readonly property bool overviewOpen: PanelState.panel === "overview" && PanelState.screenName === (modelData?.name ?? "")
     property real overviewDim: 0
     property bool overviewBlurred: false
@@ -236,21 +238,25 @@ PanelWindow {
         target: PanelState.panel === "editMode" && PanelState.screenName === (root.modelData?.name ?? "") ? 1 : 0
     }
     Rectangle {
-        id: overviewStrip
+        id: overviewBackdrop
+        anchors.fill: parent
+        color: Colors.scrim
+        opacity: root.overviewDim * Tokens.scrimLightOpacity
+        visible: opacity > 0.001
+    }
+    Rectangle {
+        id: editStrip
         y: root.barLeft ? 0 : root.height - root.exclusiveZone
         width: root.barLeft ? root.exclusiveZone : root.width
         height: root.barLeft ? root.height : root.exclusiveZone
         color: Colors.scrim
-        // One layer of scrim, as the panel beside it draws.
-        opacity: 1 - (1 - root.overviewDim * Tokens.scrimLightOpacity) * (1 - editDim.value * Tokens.editScrimOpacity)
+        opacity: editDim.value * Tokens.editScrimOpacity
         visible: opacity > 0.001
     }
     Item {
         id: overviewBlur
-        x: overviewStrip.x
-        y: overviewStrip.y
-        width: root.overviewBlurred ? overviewStrip.width : 0
-        height: root.overviewBlurred ? overviewStrip.height : 0
+        width: root.overviewBlurred ? root.width : 0
+        height: root.overviewBlurred ? root.height : 0
     }
 
     // ── power actions: heavy scrim, the Pearl, time and date ────────

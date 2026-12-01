@@ -126,6 +126,11 @@ def main():
                 "lineHeight": num(s["lineHeight"]),
                 "weight": s["fontWeight"],
                 "letterSpacing": num(s.get("letterSpacing", 0)),
+                # Variable axes beyond the weight (Google Sans Flex wdth and ROND).
+                "wdth": s.get("fontWidth", 100),
+                "rond": s.get("roundness", 0),
+                # The lock clock's arrangement for its styles (layout, tuck, row, stagger…).
+                **({"clock": s["clock"]} if "clock" in s else {}),
                 "emphasized": s["name"].endswith("-emphasized"),
                 "sample": s.get("sample", ""),
             }

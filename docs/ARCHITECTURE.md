@@ -88,8 +88,11 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     search/                   ✓ SearchView (results + field, inside the Navigator cay), SearchRow
     overview/                 ✓ Overview (workspace cards with live windows, Super+Tab)
     switcher/                 ✓ Switcher (Alt+Tab, most recently used windows)
-    lock/                     ✓ (M5) LockScreen (WlSessionLock + preview overlay), LockSurface (one monitor),
-                                Pearl (shape, color, face, the Island's main activity; also behind the power actions)
+    lock/                     ✓ (M5) LockScreen (WlSessionLock + preview overlay), LockSurface (one monitor: the
+                                locked and password stages, the pills, the windows), LockClock (the Pixel-like clock
+                                faces, four digits), LockActivity (the activity pill), LockSideWindow (a side
+                                window's widget grid), tiles/ (the lock widgets: Weather, Media, Notifications,
+                                Photo, Calendar, Meter, Network; their base is components/LockTile), Pearl (shape, color, face, the Island's main activity; also behind the power actions)
     polkit/                   ✓ (M5) AuthDialog (one per monitor, shown on the one that had focus)
                                 Power actions live in the bar: the Navigator's "power" form + Bar's scrim/clock
     home/                     ✓ (M7) Desktop (bottom layer: widgets, edit chrome, drops), HomeWidget (one widget +

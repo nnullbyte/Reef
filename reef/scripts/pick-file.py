@@ -11,6 +11,7 @@ Exits 1 when cancelled or when there's no portal.
 """
 import argparse
 import os
+import signal
 import sys
 import urllib.parse
 
@@ -51,11 +52,10 @@ def main() -> int:
         result["uris"] = results.get("uris", [])
         loop.quit()
 
-    bus.signal_subscribe(BUS, "org.freedesktop.portal.Request", "Response", request, None,
-                         Gio.DBusSignalFlags.NO_MATCH_RULE, on_response)
-    bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "AddMatch",
-                  GLib.Variant("(s)", (f"type='signal',interface='org.freedesktop.portal.Request',path='{request}'",)),
-                  None, Gio.DBusCallFlags.NONE, -1, None)
+    # Matched by the request's path alone: the answer comes from the portal's unique bus
+    # name, which a well-known sender filter may not recognise.
+    bus.signal_subscribe(None, "org.freedesktop.portal.Request", "Response", request, None,
+                         Gio.DBusSignalFlags.NONE, on_response)
 
     options = {
         "handle_token": GLib.Variant("s", token),
@@ -71,12 +71,32 @@ def main() -> int:
         options["current_folder"] = GLib.Variant("ay", os.fsencode(args.folder) + b"\0")
 
     try:
-        bus.call_sync(BUS, PATH, IFACE, "OpenFile",
-                      GLib.Variant("(ssa{sv})", ("", args.title, options)),
-                      GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None)
+        reply = bus.call_sync(BUS, PATH, IFACE, "OpenFile",
+                              GLib.Variant("(ssa{sv})", ("", args.title, options)),
+                              GLib.VariantType("(o)"), Gio.DBusCallFlags.NONE, -1, None)
+        # An older portal may answer on a path of its own choosing.
+        handle = reply.unpack()[0]
+        if handle != request:
+            bus.signal_subscribe(None, "org.freedesktop.portal.Request", "Response", handle, None,
+                                 Gio.DBusSignalFlags.NONE, on_response)
     except GLib.Error as e:
         print(f"pick-file: the portal didn't answer: {e.message}", file=sys.stderr)
         return 1
+
+    # Asked to stop (Reef opening a new picker): close this one's dialog first.
+    def stop():
+        try:
+            bus.call_sync(BUS, handle, "org.freedesktop.portal.Request", "Close", None, None,
+                          Gio.DBusCallFlags.NONE, 2000, None)
+        except GLib.Error:
+            pass
+        loop.quit()
+        return GLib.SOURCE_REMOVE
+    try:
+        from gi.repository import GLibUnix
+        GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
+    except ImportError:
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
 
     loop.run()
     if result["code"] != 0:

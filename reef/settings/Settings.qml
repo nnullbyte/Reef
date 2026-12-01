@@ -344,6 +344,7 @@ FloatingWindow {
                         apps: "AppsPage.qml",
                         widgets: "WidgetsPage.qml",
                         lock: "LockPage.qml",
+                        user: "UserPage.qml",
                         displays: "DisplaysPage.qml",
                         bar: "BarIslandPage.qml",
                         sound: "SoundPage.qml",

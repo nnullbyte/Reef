@@ -49,7 +49,7 @@ Singleton {
             pixelSize: s.size * k,
             weight: s.weight,
             letterSpacing: s.letterSpacing * k,
-            variableAxes: textAxes(name, a.wght, a.ROND ?? 0, a.wdth ?? 100)
+            variableAxes: textAxes(name, a.wght, a.ROND ?? s.rond ?? 0, a.wdth ?? s.wdth ?? 100)
         });
     }
 

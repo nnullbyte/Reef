@@ -180,11 +180,13 @@ Singleton {
         }
     }
 
-    // The person at the keyboard: login, full name (GECOS) and picture, for the lock screen.
+    // The person at the keyboard, for the lock screen: Settings → You's name and picture,
+    // else the account's full name (GECOS) and picture (AccountsService, ~/.face), else the login.
     readonly property string userName: Quickshell.env("USER") ?? ""
     property string realName: ""
-    property string avatar: ""
-    readonly property string displayName: realName !== "" ? realName : userName
+    property string systemAvatar: ""
+    readonly property string avatar: Config.options.user.picture !== "" ? "file://" + Config.options.user.picture : systemAvatar
+    readonly property string displayName: Config.options.user.name !== "" ? Config.options.user.name : realName !== "" ? realName : userName
     Process {
         running: true
         command: ["sh", "-c", 'getent passwd "$USER" | cut -d: -f5 | cut -d, -f1; for f in "/var/lib/AccountsService/icons/$USER" "$HOME/.face" "$HOME/.face.icon"; do [ -s "$f" ] && { echo "$f"; break; }; done']
@@ -193,7 +195,7 @@ Singleton {
                 const lines = text.split("\n");
                 root.realName = (lines[0] ?? "").trim();
                 const pic = (lines[1] ?? "").trim();
-                root.avatar = pic !== "" ? "file://" + pic : "";
+                root.systemAvatar = pic !== "" ? "file://" + pic : "";
             }
         }
     }

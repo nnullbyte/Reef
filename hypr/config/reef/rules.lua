@@ -76,6 +76,14 @@ rule("pip", { title = "^(Picture[- ]in[- ][Pp]icture)$" }, {
 
 ---------------------------------------------------------------- games
 
+-- Solid even with Frosted apps: what's watched or looked at, and kitty (it has its own
+-- background opacity, Settings → Look → Terminal opacity).
+rules("opaque-apps", "class", {
+    "^(mpv|vlc|org.gnome.Totem|io.github.celluloid_player.Celluloid|com.obsproject.Studio)$",
+    "^(imv|feh|org.gnome.Loupe|swappy)$",
+    "^(kitty)$",
+}, { opaque = true })
+
 rules("games", "class", { "^steam_app_[0-9]+$", "^(steam_app_default|gamescope|osu!|Minecraft.*)$" }, {
     immediate = true, idle_inhibit = "always", no_blur = true, opaque = true,
 })

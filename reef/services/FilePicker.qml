@@ -12,7 +12,8 @@ import Quickshell.Io
 //   FilePicker.open({ title: "Choose a wallpaper", images: true }, paths => …)
 //   options: title, images (only pictures), multiple, directory, folder (where it starts)
 //
-// One at a time: asking again while one is open replaces what the answer goes to.
+// One at a time: asking again while one is open closes that one (it may be hidden behind a
+// window) and opens a new one.
 Singleton {
     id: root
 
@@ -29,9 +30,16 @@ Singleton {
             cmd.push("--directory");
         if (o.folder)
             cmd.push("--folder", o.folder);
-        picker.done = done ?? null;
-        if (picker.running)
+        if (picker.running) {
+            _pending = { cmd: cmd, done: done ?? null };
+            picker.running = false;
             return;
+        }
+        _start(cmd, done ?? null);
+    }
+    property var _pending: null
+    function _start(cmd, done) {
+        picker.done = done;
         picker.command = cmd;
         picker.running = true;
     }
@@ -51,6 +59,13 @@ Singleton {
         }
         stderr: StdioCollector {
             onStreamFinished: if (text.trim() !== "") console.warn("FilePicker:", text.trim())
+        }
+        onExited: {
+            if (!root._pending)
+                return;
+            const next = root._pending;
+            root._pending = null;
+            root._start(next.cmd, next.done);
         }
     }
 }

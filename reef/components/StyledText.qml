@@ -15,8 +15,9 @@ Text {
 
     property string style: "bodyMd"
     property real weight: Type.spec(style).weight
-    property real rond: 0
-    property real wdth: 100
+    // A style can set its own (tokens.json fontWidth, roundness).
+    property real rond: Type.spec(style).rond ?? 0
+    property real wdth: Type.spec(style).wdth ?? 100
     // The window's own text scale (Settings), else 1.
     readonly property real windowScale: QsWindow.window?.textScale ?? 1
 

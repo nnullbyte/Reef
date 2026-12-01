@@ -340,76 +340,102 @@ Singleton {
     readonly property real lockIslandChip: 32 * zoom
     readonly property real passwordCaret: 2 * zoom
     readonly property real lockPasswordWidth: 244 * zoom
+    readonly property real lockWindowWidth: 436 * zoom
+    readonly property real lockWindowHeight: 524 * zoom
+    readonly property real lockSideWidth: 356 * zoom
+    readonly property real lockSideHeight: 392 * zoom
+    readonly property real lockWindowGap: 12 * zoom
+    readonly property real lockCell: 156 * zoom
+    readonly property real lockRows: 3
+    readonly property real lockAvatar: 168 * zoom
+    readonly property real lockWindowField: 60 * zoom
+    readonly property real lockActivityWidth: 360 * zoom
+    readonly property real lockFaceWindowed: 0.82
+    readonly property real lockClockShadow: 5 * zoom
+    readonly property real lockClockHop: 22 * zoom
+    readonly property real lockClockDrop: 0.6
+    readonly property real lockSideDepth: 0.96
+    readonly property real lockClockGrab: 0.04
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
     readonly property var typeStyles: ({
-        "numeralXl": {"family": "sans", "size": 112, "lineHeight": 104, "weight": 300, "letterSpacing": -2, "emphasized": false, "sample": "09:41"},
-        "numeralLg": {"family": "sans", "size": 57, "lineHeight": 64, "weight": 400, "letterSpacing": -1, "emphasized": false, "sample": "24°"},
-        "widgetTemperature": {"family": "sans", "size": 52, "lineHeight": 56, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "18°"},
-        "clockNumeral": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "12"},
-        "clockBackdrop": {"family": "sans", "size": 150, "lineHeight": 150, "weight": 700, "letterSpacing": -6, "emphasized": false, "sample": "10"},
-        "clockDigital": {"family": "sans", "size": 72, "lineHeight": 76, "weight": 500, "letterSpacing": -2, "emphasized": false, "sample": "09:41"},
-        "clockDigitalLabel": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Tue 1 Dec"},
-        "clockDate": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "25"},
-        "displaySm": {"family": "sans", "size": 36, "lineHeight": 44, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Good evening, Augusto"},
-        "headlineSm": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Control center"},
-        "headlineSmEmphasized": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 700, "letterSpacing": 0, "emphasized": true, "sample": "Power off?"},
-        "greeterName": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "[Your name]"},
-        "greeterWordmark": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 600, "letterSpacing": -0.5, "emphasized": false, "sample": "Reef"},
-        "avatarInitialLg": {"family": "sans", "size": 56, "lineHeight": 56, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "A"},
-        "settingsTitle": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Look"},
-        "titleMd": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Now playing"},
-        "titleMdEmphasized": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "emphasized": true, "sample": "Coral"},
-        "bodyMd": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Your download finished in 4 seconds."},
-        "bodySm": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "2 min ago"},
-        "bodyLg": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Monday, 23 November · battery 82%"},
-        "pearlDate": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Monday, 23 November"},
-        "widgetTitle": {"family": "sans", "size": 16, "lineHeight": 22, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "[Song title]"},
-        "rowLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Show Spotlight cay"},
-        "settingsSection": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Colorfulness"},
-        "labelLg": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Do not disturb"},
-        "labelMd": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "09:41"},
-        "labelSm": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 500, "letterSpacing": 0.4, "emphasized": false, "sample": "NOTIFICATIONS"},
-        "buttonLabel": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Cancel"},
-        "buttonLabelEmphasized": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": true, "sample": "Authenticate"},
-        "tooltip": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "Power off"},
-        "avatarInitial": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "M"},
-        "avatarInitialSm": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "A"},
-        "greeterClock": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "09:41"},
-        "segmentLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Neutral"},
-        "segmentLabelEmphasized": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 700, "letterSpacing": 0, "emphasized": true, "sample": "Tinted"},
-        "optionLabel": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Distro logo"},
-        "monoLg": {"family": "mono", "size": 15, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "04:12"},
-        "monoMd": {"family": "mono", "size": 13, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Super + V  ·  192.168.1.24  ·  42.3 °C"},
-        "monoSm": {"family": "mono", "size": 11, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "CPU 12%  RAM 6.1G"},
-        "keyboardLayout": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "EN"},
-        "widgetStat": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "6.1 / 16G"},
-        "barTitle": {"family": "sans", "size": 12, "lineHeight": 14, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "09:41"},
-        "barSubtitle": {"family": "sans", "size": 11, "lineHeight": 14, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "[Song title]"},
-        "barNumeral": {"family": "sans", "size": 13, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "1  2  3  4  5"},
-        "barClockVertical": {"family": "sans", "size": 14, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "09"},
-        "islandTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "[Song title]"},
-        "toastLabel": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Copied to clipboard"},
-        "toastAction": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "Undo"},
-        "islandRowLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Meeting moved to Thursday"},
-        "calculatorResult": {"family": "sans", "size": 28, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "576"},
-        "calculatorKey": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "7"},
-        "emoji": {"family": "sans", "size": 24, "lineHeight": 28, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "😀"},
-        "cardTitle": {"family": "sans", "size": 16, "lineHeight": 22, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Quick toggles"},
-        "notificationApp": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Messages"},
-        "notificationTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Download finished"},
-        "notificationBody": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "wallpaper-pack.zip · 48 MB"},
-        "islandNotificationTitle": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "[Name]"},
-        "chipLabel": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Clear all"},
-        "tileLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Wi-Fi"},
-        "tileSublabel": {"family": "sans", "size": 11, "lineHeight": 14, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Home"},
-        "calendarWeekday": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "M T W"},
-        "calendarDay": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "23"},
-        "searchSection": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 600, "letterSpacing": 0.4, "emphasized": false, "sample": "APPS"},
-        "searchTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Terminal"},
-        "searchField": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "ter"},
-        "dialogTitle": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Authentication required"}
+        "numeralXl": {"family": "sans", "size": 112, "lineHeight": 104, "weight": 300, "letterSpacing": -2, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
+        "numeralLg": {"family": "sans", "size": 57, "lineHeight": 64, "weight": 400, "letterSpacing": -1, "wdth": 100, "rond": 0, "emphasized": false, "sample": "24°"},
+        "widgetTemperature": {"family": "sans", "size": 52, "lineHeight": 56, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "18°"},
+        "clockNumeral": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "12"},
+        "clockBackdrop": {"family": "sans", "size": 150, "lineHeight": 150, "weight": 700, "letterSpacing": -6, "wdth": 100, "rond": 0, "emphasized": false, "sample": "10"},
+        "clockDigital": {"family": "sans", "size": 72, "lineHeight": 76, "weight": 500, "letterSpacing": -2, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
+        "clockDigitalLabel": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Tue 1 Dec"},
+        "clockDate": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "25"},
+        "lockClockPixel": {"family": "sans", "size": 240, "lineHeight": 190, "weight": 760, "letterSpacing": -4, "wdth": 100, "rond": 70, "clock": {"layout": "grid", "tuck": -0.05, "row": 0.74, "stagger": 0.07, "tilt": 0, "tones": "one"}, "emphasized": false, "sample": "09"},
+        "lockClockInflate": {"family": "sans", "size": 224, "lineHeight": 180, "weight": 1000, "letterSpacing": -6, "wdth": 125, "rond": 100, "clock": {"layout": "grid", "tuck": -0.12, "row": 0.7, "stagger": 0.05, "tilt": 5, "tones": "alternate"}, "emphasized": false, "sample": "09"},
+        "lockClockMetro": {"family": "sans", "size": 300, "lineHeight": 236, "weight": 850, "letterSpacing": -4, "wdth": 25, "rond": 0, "clock": {"layout": "grid", "tuck": -0.01, "row": 0.78, "stagger": 0, "tilt": 0, "tones": "split"}, "emphasized": false, "sample": "09"},
+        "lockClockOverlap": {"family": "sans", "size": 260, "lineHeight": 206, "weight": 800, "letterSpacing": -6, "wdth": 100, "rond": 30, "clock": {"layout": "grid", "tuck": -0.24, "row": 0.58, "stagger": 0.12, "tilt": 0, "tones": "layers"}, "emphasized": false, "sample": "09"},
+        "lockClockThin": {"family": "sans", "size": 232, "lineHeight": 184, "weight": 140, "letterSpacing": -2, "wdth": 140, "rond": 0, "clock": {"layout": "grid", "tuck": 0.0, "row": 0.84, "stagger": 0, "tilt": 0, "tones": "split"}, "emphasized": false, "sample": "09"},
+        "lockClockLine": {"family": "sans", "size": 150, "lineHeight": 120, "weight": 520, "letterSpacing": -4, "wdth": 100, "rond": 40, "clock": {"layout": "line", "tuck": -0.02, "row": 0, "stagger": 0, "tilt": 0, "tones": "one"}, "emphasized": false, "sample": "09"},
+        "lockClockDate": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Tue 1 Dec"},
+        "lockWindowName": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Tue 1 Dec"},
+        "lockTileValue": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 650, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
+        "lockTileBig": {"family": "sans", "size": 48, "lineHeight": 52, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
+        "displaySm": {"family": "sans", "size": 36, "lineHeight": 44, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Good evening, Augusto"},
+        "headlineSm": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Control center"},
+        "headlineSmEmphasized": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Power off?"},
+        "greeterName": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Your name]"},
+        "greeterWordmark": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 600, "letterSpacing": -0.5, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Reef"},
+        "avatarInitialLg": {"family": "sans", "size": 56, "lineHeight": 56, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "A"},
+        "settingsTitle": {"family": "sans", "size": 28, "lineHeight": 36, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Look"},
+        "titleMd": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Now playing"},
+        "titleMdEmphasized": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Coral"},
+        "bodyMd": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Your download finished in 4 seconds."},
+        "bodySm": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "2 min ago"},
+        "bodyLg": {"family": "sans", "size": 16, "lineHeight": 24, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Monday, 23 November · battery 82%"},
+        "pearlDate": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Monday, 23 November"},
+        "widgetTitle": {"family": "sans", "size": 16, "lineHeight": 22, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Song title]"},
+        "rowLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Show Spotlight cay"},
+        "settingsSection": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Colorfulness"},
+        "labelLg": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Do not disturb"},
+        "labelMd": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
+        "labelSm": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 500, "letterSpacing": 0.4, "wdth": 100, "rond": 0, "emphasized": false, "sample": "NOTIFICATIONS"},
+        "buttonLabel": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Cancel"},
+        "buttonLabelEmphasized": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Authenticate"},
+        "tooltip": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Power off"},
+        "avatarInitial": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "M"},
+        "avatarInitialSm": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "A"},
+        "greeterClock": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
+        "segmentLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Neutral"},
+        "segmentLabelEmphasized": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Tinted"},
+        "optionLabel": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Distro logo"},
+        "monoLg": {"family": "mono", "size": 15, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "04:12"},
+        "monoMd": {"family": "mono", "size": 13, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Super + V  ·  192.168.1.24  ·  42.3 °C"},
+        "monoSm": {"family": "mono", "size": 11, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "CPU 12%  RAM 6.1G"},
+        "keyboardLayout": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "EN"},
+        "widgetStat": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "6.1 / 16G"},
+        "barTitle": {"family": "sans", "size": 12, "lineHeight": 14, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
+        "barSubtitle": {"family": "sans", "size": 11, "lineHeight": 14, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Song title]"},
+        "barNumeral": {"family": "sans", "size": 13, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "1  2  3  4  5"},
+        "barClockVertical": {"family": "sans", "size": 14, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09"},
+        "islandTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Song title]"},
+        "toastLabel": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Copied to clipboard"},
+        "toastAction": {"family": "sans", "size": 13, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Undo"},
+        "islandRowLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Meeting moved to Thursday"},
+        "calculatorResult": {"family": "sans", "size": 28, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "576"},
+        "calculatorKey": {"family": "sans", "size": 18, "lineHeight": 24, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "7"},
+        "emoji": {"family": "sans", "size": 24, "lineHeight": 28, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "😀"},
+        "cardTitle": {"family": "sans", "size": 16, "lineHeight": 22, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Quick toggles"},
+        "notificationApp": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Messages"},
+        "notificationTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Download finished"},
+        "notificationBody": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "wallpaper-pack.zip · 48 MB"},
+        "islandNotificationTitle": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Name]"},
+        "chipLabel": {"family": "sans", "size": 12, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Clear all"},
+        "tileLabel": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Wi-Fi"},
+        "tileSublabel": {"family": "sans", "size": 11, "lineHeight": 14, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Home"},
+        "calendarWeekday": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "M T W"},
+        "calendarDay": {"family": "sans", "size": 13, "lineHeight": 18, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "23"},
+        "searchSection": {"family": "sans", "size": 11, "lineHeight": 16, "weight": 600, "letterSpacing": 0.4, "wdth": 100, "rond": 0, "emphasized": false, "sample": "APPS"},
+        "searchTitle": {"family": "sans", "size": 14, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Terminal"},
+        "searchField": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "ter"},
+        "dialogTitle": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Authentication required"}
     })
 
     // Reference color schemes (seed #e8735a). Colors.qml uses these with no wallpaper.
@@ -619,6 +645,8 @@ Singleton {
     readonly property real pearlRingTrackOpacity: 0.45
     readonly property real coralOutlineOpacity: 0.45
     readonly property real lockScrimOpacity: 0.25
+    readonly property real lockClockOverlapOpacity: 0.82
+    readonly property real lockClockShadowOpacity: 0.3
     readonly property real frostedOpacity: 0.78
     readonly property real frostedEdgeOpacity: 0.12
 
@@ -649,6 +677,8 @@ Singleton {
     readonly property real editWigglePeriod: 900
     readonly property real weatherRefresh: 1800000
     readonly property real statsRefresh: 2000
+    readonly property real diskRefresh: 60000
+    readonly property real statsHistory: 16
     readonly property real workspaceSwitchFallback: 500
     readonly property real pearlSquash: 0.14
     readonly property real pearlWobble: 8
@@ -660,4 +690,6 @@ Singleton {
     readonly property real notesSaveDelay: 600
     readonly property real lockCaptureSettle: 60
     readonly property real lockSecureWait: 3000
+    readonly property real lockIdleReturn: 15000
+    readonly property real lockWindowStagger: 70
 }

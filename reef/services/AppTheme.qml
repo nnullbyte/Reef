@@ -16,6 +16,9 @@ import "schemegen.js" as Gen
 //   GTK    light or dark (gsettings color-scheme, adw-gtk3 when installed) and
 //          ~/.config/gtk-{3,4}.0/reef-colors.css with libadwaita's named colors (the
 //          installer's gtk.css imports it; apps read it when they start).
+//   fastfetch  the logo block of ~/.config/fastfetch/config.jsonc (between its reef:logo
+//          markers; a config without them is left alone): the Reef mark, or the distro's
+//          own logo with its color slots mapped to slots 16–18, so it's themed too.
 // Written once the scheme settles, after the effects-slow crossfade.
 Singleton {
     id: root
@@ -120,6 +123,29 @@ command -v gsettings >/dev/null && {
         proc.running = true;
     }
 
+    // ── the terminal logo (fastfetch) ──
+    function fastfetchLogo() {
+        const pad = `"padding": { "top": 1, "left": 2, "right": 4 }`;
+        if (options.fastfetchLogo === "distro") {
+            const slots = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `"${i}": "38;5;${16 + (i - 1) % 3}"`).join(", ");
+            return `    "logo": {\n        "type": "builtin",\n        "color": { ${slots} },\n        ${pad}\n    },`;
+        }
+        return `    "logo": {\n        "type": "file",\n        "source": "~/.config/fastfetch/reef.txt",\n        "color": { "1": "38;5;16" },\n        ${pad}\n    },`;
+    }
+    function applyFastfetch() {
+        logoProc.command = ["sh", "-c", `f="$HOME/.config/fastfetch/config.jsonc"
+[ -f "$f" ] && grep -q 'reef:logo:begin' "$f" || exit 0
+BLOCK="$1" awk '/reef:logo:begin/ { print; print ENVIRON["BLOCK"]; skip = 1; next } /reef:logo:end/ { skip = 0 } !skip' "$f" > "$f.reef-tmp" && mv "$f.reef-tmp" "$f"`, "reef-fastfetch-logo", fastfetchLogo()];
+        logoProc.running = true;
+    }
+    Process {
+        id: logoProc
+    }
+    Connections {
+        target: root.options
+        function onFastfetchLogoChanged() { root.applyFastfetch(); }
+    }
+
     Connections {
         target: Colors
         function on_TargetChanged() { settle.restart(); }
@@ -136,7 +162,10 @@ command -v gsettings >/dev/null && {
         interval: Motion.duration(Motion.effectsSlow) * 2
         onTriggered: proc.running ? settle.restart() : root.apply()
     }
-    Component.onCompleted: settle.restart()
+    Component.onCompleted: {
+        settle.restart();
+        applyFastfetch();
+    }
 
     Process {
         id: proc

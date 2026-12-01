@@ -126,6 +126,13 @@ return {
         -- Opacity of windows; terminals and the like look best a touch see-through.
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
+        -- With Reef's Frosted transparency and "Frosted apps" on (Settings → Look), every
+        -- window is this see-through over the blur instead (fullscreen stays solid; video,
+        -- image viewers, games and kitty, which has its own opacity, too).
+        frosted_apps = {
+            active_opacity   = 0.9,
+            inactive_opacity = 0.84,
+        },
         dim_inactive   = false,
         dim_strength   = 0.08,
         blur = {

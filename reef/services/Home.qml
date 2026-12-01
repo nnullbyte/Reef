@@ -39,6 +39,19 @@ Singleton {
             photo: "image",
             apps: "apps"
         })
+    // Each kind's file in modules/home (the desktop and the lock screen's windows load them).
+    readonly property var files: ({
+            clock: "ClockWidget.qml",
+            weather: "WeatherWidget.qml",
+            media: "MediaWidget.qml",
+            system: "SystemWidget.qml",
+            calendar: "CalendarWidget.qml",
+            date: "DateWidget.qml",
+            battery: "BatteryWidget.qml",
+            notes: "NotesWidget.qml",
+            photo: "PhotoWidget.qml",
+            apps: "AppsWidget.qml"
+        })
     readonly property var sizes: ["small", "medium", "large"]
     readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
 

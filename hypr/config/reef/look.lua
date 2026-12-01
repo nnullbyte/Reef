@@ -125,3 +125,19 @@ hl.config({
         no_donation_nag  = true,
     },
 })
+
+-- Frosted apps (Settings → Look → Transparency: Frosted, with "Frosted apps" on): every
+-- window a touch see-through over the blur, like the shell's own frosted surfaces. Global,
+-- so Reef can call it through `hyprctl eval` (services/CompositorTheme) when the setting
+-- changes and after a reload; false puts back the opacity set above.
+function reef_frost_apps(on)
+    local f = look.frosted_apps or { active_opacity = 0.9, inactive_opacity = 0.84 }
+    hl.config({
+        decoration = {
+            active_opacity     = on and f.active_opacity or look.active_opacity,
+            inactive_opacity   = on and f.inactive_opacity or look.inactive_opacity,
+            fullscreen_opacity = 1.0,
+            blur = { enabled = on or look.blur.enabled },
+        },
+    })
+end

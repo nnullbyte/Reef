@@ -27,6 +27,17 @@ Singleton {
     property string description: ""
     property string place: ""
     property bool night: false
+    property real feelsC: 0
+    property real feelsF: 0
+    property real highC: 0
+    property real highF: 0
+    property real lowC: 0
+    property real lowF: 0
+    // The next few three-hourly readings: [{ time: "15:00", temp: "18°", icon }].
+    property var forecast: []
+    readonly property string feelsLike: Math.round(fahrenheit ? feelsF : feelsC) + "°"
+    readonly property string high: Math.round(fahrenheit ? highF : highC) + "°"
+    readonly property string low: Math.round(fahrenheit ? lowF : lowC) + "°"
 
     readonly property string temperature: Math.round(fahrenheit ? tempF : tempC) + "°"
     readonly property string icon: _icon(code, night)
@@ -65,6 +76,29 @@ Singleton {
             code = Number(c.weatherCode);
             description = (c.weatherDesc?.[0]?.value ?? "").trim();
             place = d.nearest_area?.[0]?.areaName?.[0]?.value ?? "";
+            feelsC = Number(c.FeelsLikeC);
+            feelsF = Number(c.FeelsLikeF);
+            const today = d.weather?.[0];
+            highC = Number(today?.maxtempC ?? tempC);
+            highF = Number(today?.maxtempF ?? tempF);
+            lowC = Number(today?.mintempC ?? tempC);
+            lowF = Number(today?.mintempF ?? tempF);
+            // Three-hourly slots from now on, today then tomorrow.
+            const hour = new Date().getHours();
+            const slots = [];
+            for (let day = 0; day < 2; day++) {
+                for (const h of d.weather?.[day]?.hourly ?? []) {
+                    const at = Number(h.time) / 100;
+                    if (day === 0 && at <= hour)
+                        continue;
+                    slots.push({
+                        time: String(at).padStart(2, "0") + ":00",
+                        temp: Math.round(Number(fahrenheit ? h.tempF : h.tempC)) + "°",
+                        icon: _icon(Number(h.weatherCode), at < 6 || at >= 20)
+                    });
+                }
+            }
+            forecast = slots.slice(0, 4);
             const astro = d.weather?.[0]?.astronomy?.[0];
             const now = new Date();
             const mins = now.getHours() * 60 + now.getMinutes();

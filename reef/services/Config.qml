@@ -88,6 +88,7 @@ Singleton {
                 property string homeLogoPath: ""
                 property bool drawWallpaper: false       // Reef draws look.wallpaper itself (off: another program does)
                 property bool themeHyprland: true        // Hyprland's borders follow the scheme (Reef's Hyprland config)
+                property bool frostedApps: true          // with Frosted transparency, app windows see-through over the blur too (Hyprland)
                 property bool tintIcons: false           // app icons drawn only in the scheme's colors (components/AppIcon)
             }
 
@@ -215,10 +216,42 @@ Singleton {
                 }
             }
 
+            // Settings → You: how you appear (the lock screen's windowed password).
+            property JsonObject user: JsonObject {
+                property string name: ""                 // "" = the account's full name (GECOS), else the login
+                property string picture: ""              // a picture file; "" = AccountsService's or ~/.face
+                property string shape: "circle"          // the picture's shape (a Shapes name)
+                property bool handle: true               // @login under the name
+            }
+
             // Settings → Lock screen
             property JsonObject lock: JsonObject {
+                // Two stages: locked (the face; any key or click goes on) and password.
+                property string face: "clock"            // the locked stage: clock | pearl
+                property string password: "minimal"      // the password stage: minimal (pills in a row) | windowed
+                property JsonObject clock: JsonObject {
+                    property string style: "pixel"       // pixel | inflate | metro | overlap | thin | line
+                    property string color: "primary"     // primary | secondary | tertiary | neutral
+                    property bool date: true             // the date above the time
+                }
+                // The windowed password's side windows: lock widgets in order (services/LockWidgets),
+                // [{ kind, size: small | wide | tall | large, options }].
+                property JsonObject windows: JsonObject {
+                    property var left: [
+                        { kind: "weather", size: "wide" },
+                        { kind: "cpu", size: "small" },
+                        { kind: "memory", size: "small" },
+                        { kind: "storage", size: "small" },
+                        { kind: "network", size: "small" }
+                    ]
+                    property var right: [
+                        { kind: "notifications", size: "large" },
+                        { kind: "media", size: "wide" }
+                    ]
+                }
+                property bool notificationContent: true  // the lock's notifications widget shows what they say
                 property bool activity: true             // the Island's main activity inside the Pearl (media: a player)
-                property bool status: true               // network, battery and keyboard layout, bottom right
+                property bool status: true               // the weather and battery, bottom left
                 property bool powerButtons: true         // Sleep, Power off and Restart beside the field
                 property bool user: true                 // the user and keyboard layout beside the field
                 property string background: "blur"       // blur (the desktop as it was, blurred) | wallpaper
@@ -294,6 +327,7 @@ Singleton {
                 property bool kitty: true                // ~/.config/kitty/reef-colors.conf, reloaded live
                 property real kittyOpacity: -1           // kitty's background, 0.3–1; -1 = the token (color.terminal.opacity)
                 property bool gtk: true                  // light or dark for GTK and libadwaita apps
+                property string fastfetchLogo: "reef"    // reef | distro (the distro's logo in the scheme's colors)
             }
 
             // Settings → Apps

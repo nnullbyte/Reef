@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.theme
 
 // Hyprland follows Reef's colors (Settings → Look → "Color Hyprland's borders").
@@ -11,6 +12,10 @@ import qs.theme
 // crossfade has settled, so Hyprland recolors live with no config reload. With another
 // Hyprland config the guard makes the call do nothing. At Hyprland start the config
 // reads ~/.cache/reef/scheme.json itself.
+//
+// Frosted apps (Settings → Look → Transparency: Frosted): the same way, look.lua's
+// reef_frost_apps(on) makes every window see-through over the blur, applied when it
+// changes, at start and after Hyprland reloads its config (which puts the opacity back).
 Singleton {
     id: root
 
@@ -27,6 +32,28 @@ Singleton {
         proc.running = true;
     }
 
+    readonly property bool frostApps: Colors.frosted && Config.options.look.frostedApps
+    function applyFrost() {
+        frostProc.command = ["hyprctl", "eval", `if reef_frost_apps then reef_frost_apps(${frostApps}) end`];
+        frostProc.running = true;
+    }
+    onFrostAppsChanged: applyFrost()
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded") {
+                root.applyFrost();
+                settle.restart();
+            }
+        }
+    }
+    Process {
+        id: frostProc
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "ok" && text.trim() !== "") console.warn("CompositorTheme: hyprctl eval:", text.trim())
+        }
+    }
+
     onEnabledChanged: if (enabled) settle.restart()
     Connections {
         target: Colors
@@ -40,7 +67,15 @@ Singleton {
         onTriggered: root.apply()
     }
     // Once at start: Reef's scheme may differ from the cache Hyprland read.
-    Component.onCompleted: settle.restart()
+    Component.onCompleted: {
+        settle.restart();
+        if (Config.loaded)
+            applyFrost();
+    }
+    Connections {
+        target: Config
+        function onLoadedChanged() { if (Config.loaded) root.applyFrost(); }
+    }
 
     Process {
         id: proc

@@ -80,21 +80,7 @@ Item {
         id: loader
         transformOrigin: Item.TopLeft
         scale: root.factor
-        source: {
-            switch (root.entry?.kind) {
-            case "clock": return "ClockWidget.qml";
-            case "weather": return "WeatherWidget.qml";
-            case "media": return "MediaWidget.qml";
-            case "system": return "SystemWidget.qml";
-            case "calendar": return "CalendarWidget.qml";
-            case "date": return "DateWidget.qml";
-            case "battery": return "BatteryWidget.qml";
-            case "notes": return "NotesWidget.qml";
-            case "photo": return "PhotoWidget.qml";
-            case "apps": return "AppsWidget.qml";
-            }
-            return "";
-        }
+        source: Home.files[root.entry?.kind] ?? ""
     }
     // Widgets don't take clicks while they're being arranged.
     Binding {
