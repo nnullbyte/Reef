@@ -35,7 +35,7 @@ Singleton {
     // ── what the login screen shows ─────────────────────────────
     readonly property var greeter: Config.options.greeter
     readonly property bool own: greeter.look === "own"
-    readonly property string wallpaperSource: own && greeter.wallpaper !== "" ? greeter.wallpaper : Config.options.look.wallpaper
+    readonly property string wallpaperSource: own && greeter.wallpaper !== "" ? greeter.wallpaper : Config.wallpaper
     // Its own wallpaper makes its own colors when the desktop's come from the wallpaper.
     readonly property bool ownColors: own && greeter.wallpaper !== "" && Config.options.look.palette === "wallpaper"
         && Config.options.look.staticColor === ""

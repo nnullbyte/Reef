@@ -1,0 +1,52 @@
+# Reef, a Quickshell desktop shell for Hyprland: the latest release.
+# Build:  cd packaging/arch/stable && makepkg -si
+# Then, as yourself:  reef install --no-packages
+# For the latest commit instead, use ../PKGBUILD (reef-git). Keep depends in step with it.
+pkgname=reef
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Reef: a Quickshell desktop shell for Hyprland, with M3 Expressive motion"
+arch=('any')
+url="https://github.com/ccorchooo/Reef"
+license=('GPL-3.0-or-later' 'OFL-1.1' 'Apache-2.0')
+depends=(
+    'quickshell'      # 0.3.2 or newer
+    'hyprland'        # 0.57 or newer
+    'pipewire' 'pipewire-audio'
+    'wl-clipboard' 'cliphist'
+    'grim' 'slurp'
+    'curl' 'ffmpeg' 'file' 'xdg-utils'
+    'glib2' 'systemd' 'util-linux' 'procps-ng'
+    'brightnessctl' 'bluez-utils'
+    'upower' 'power-profiles-daemon'
+    'uwsm' 'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk'
+    'networkmanager' 'polkit' 'gnome-keyring' 'libnotify' 'lua' 'python-gobject'
+    'kitty' 'fastfetch' 'starship' 'nautilus' 'xdg-desktop-portal-gnome'
+)
+optdepends=(
+    'cava: the audio visualizer'
+    'whisper-cpp: Coral listening and the wake word on this computer'
+    'piper-tts: Coral speaking on this computer'
+    'poppler: PDF attachments in Coral'
+    'nvidia-utils: GPU temperature and load in the system widget and Spotlight'
+    'libqalculate: units and functions in the search calculator (=)'
+    'gpu-screen-recorder: screen recording'
+    'network-manager-applet: advanced Wi-Fi settings'
+    'blueman: advanced Bluetooth settings'
+    'pwvucontrol: the volume mixer'
+    'sddm: the login screen (reef install --greeter)'
+    'hyprpicker: the color picker'
+    'btop: the system monitor (Ctrl+Shift+Escape)'
+    'wtype: typing the newest clipboard entry'
+    'adw-gtk-theme: GTK apps in the Reef colors'
+)
+makedepends=('git' 'python')   # python: reef/scripts/build-sddm.py builds the login screen
+provides=('reef')
+conflicts=('reef-git')
+source=("reef::git+https://github.com/ccorchooo/Reef.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+package() {
+    cd reef
+    ./bin/reef prefix "$pkgdir"
+}

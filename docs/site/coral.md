@@ -1,0 +1,67 @@
+# Coral
+
+![Coral voice mode](../../design/mockups/screens/CoralVoice.png)
+
+Coral is Reef's assistant. It works with **any OpenAI-compatible service**: a model on your own computer (Ollama, llama.cpp, LM Studio…) or a cloud service (Groq by default, or any other). It can chat in the Island, run as a full app, talk with you in voice mode, and offer buttons that act on the desktop.
+
+## Setting it up
+
+Open Settings → Coral (`reef settings coral`). For each part (**Chat**, **Listening** and **Speaking**) choose where it runs: **This computer** or **Cloud**.
+
+### On this computer
+
+Coral talks to `http://localhost:11434/v1` by default, which is Ollama. If Ollama is running with a model pulled, Coral works with no setup. For another server, change the endpoint under "This computer". With no model chosen, Coral uses the server's first one.
+
+### In the cloud
+
+Under "Cloud", set the endpoint and paste your API key. The key is saved to `~/.config/reef/keys/cloud`, readable only by you, and is never shown again (Forget the key removes it). It's passed to `curl` through a pipe, never on the command line. You can instead put the key in an environment variable and give its name (`GROQ_API_KEY` by default).
+
+The defaults point at Groq: `openai/gpt-oss-120b` for chat, `whisper-large-v3-turbo` for listening and Orpheus for speaking. Change any of them.
+
+## Chat in the Island
+
+`Super + C` (until voice is set up), search's "Ask Coral…", or `reef coral ask "…"`. Your questions sit in bubbles on the right; replies stream in on the left in Markdown. Under a reply Coral may offer actions, like "Switch to Neutral". **They only run when you press them**, and "Offer actions" in Settings → Coral turns them off.
+
+While Coral thinks or replies the Island shows it, and an unseen reply waits as a "Replied" activity.
+
+## The Coral app
+
+`Super + Shift + C`, "Coral" in search or the Dock, or `reef coral app`.
+
+- Saved conversations in a sidebar, grouped by date, with search. Double-click or F2 renames one.
+- A model menu: Default, or any chat model your service lists.
+- **Attachments**: images (for models that can see), text and code files, and PDFs (needs `poppler`). Drop files anywhere on the window.
+- Edit a question to ask again from there; Regenerate or Copy a reply. A model's reasoning folds above its answer.
+- `Ctrl + N` starts a new conversation; Escape stops a reply.
+
+Conversations are shared between the app, the Island and voice mode, and saved in `~/.local/share/reef/coral/chats.json`.
+
+## Voice mode
+
+`Super + C`, the Coral tile in the control center, or `reef coral voice`. The Island turns into the Pearl, which pulses as you speak and as Coral answers. Coral stops listening after a pause, writes down what you said, answers, and reads the reply aloud in a voice for the language you used. It then listens a few seconds longer for a follow-up before folding back into the Island.
+
+**Type instead** switches to the chat; **Stop** or Escape cancels.
+
+### Voice on this computer
+
+Install `whisper-cpp` (listening) and `piper-tts` (speaking), then put the models in `~/.local/share/reef/voice`:
+
+- **Whisper**: any `ggml-*.bin` model, for example `ggml-base.bin` from the whisper.cpp project.
+- **Piper**: one or more voices, each a `<lang>_<REGION>-<name>-<quality>.onnx` file with its `.onnx.json`, for example `en_US-lessac-medium.onnx`. Add a voice per language you speak.
+
+Settings → Coral lists anything missing; **Look again** checks after you add files. Nothing leaves your computer.
+
+### Voice in the cloud
+
+Set Listening and Speaking to **Cloud**. Your recording and the reply's text go to the cloud service only. Languages the cloud voice doesn't speak fall back to piper.
+
+## The wake word
+
+Say **"Hey Coral"** (or "Oye Coral", "OK Coral", "Hola Coral") to start voice mode hands-free. Anything you say after it in the same breath is the request.
+
+It's **off by default**: turn it on in Settings → Coral → Wake word. It listens on this computer with whisper's tiny model, or in the cloud (each short burst of speech is sent there; Settings says so). It never listens while the screen is locked.
+
+## Privacy
+
+- With everything set to **This computer**, nothing Coral hears or says leaves your machine.
+- With a part set to **Cloud**, only that part's data goes to the service you configured, and nowhere else.

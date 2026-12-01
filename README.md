@@ -1,89 +1,138 @@
+<div align="center">
+
+<img src="design/logo/reef-mark-color.svg" width="96" alt="Reef logo">
+
 # Reef
 
 **A desktop that moves like it's alive and looks like it was made with care.**
 
-Reef is a full desktop environment built with **Quickshell** on **Hyprland**. It takes its motion and shapes from **Material 3 Expressive** and its restraint from **Apple**: the playfulness goes into how things move and what shape they take, while color and density stay calm. Colors come from the wallpaper (like Caelestia), but Reef has its own identity.
+A complete desktop shell for [Hyprland](https://hypr.land), built with [Quickshell](https://quickshell.org).
 
-![Home](design/mockups/screens/Home.png)
+[![Checks](https://github.com/ccorchooo/Reef/actions/workflows/checks.yml/badge.svg)](https://github.com/ccorchooo/Reef/actions/workflows/checks.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+![Hyprland 0.57+](https://img.shields.io/badge/Hyprland-0.57%2B-58e1ff)
+![Quickshell 0.3.2+](https://img.shields.io/badge/Quickshell-0.3.2%2B-7aa2f7)
 
-## The pieces
+[Install](#install) · [Documentation](docs/site/index.md) · [Keybinds](docs/site/keybinds.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-| Name | What it is |
+<img src="design/mockups/screens/Home.png" alt="The Reef home screen: widgets on the wallpaper, the black Island at the top and the four cays of the bar along the bottom">
+
+</div>
+
+Reef takes its motion and shapes from **Material 3 Expressive** and its restraint from **Apple**. The playfulness goes into how things move and what shape they take; color and density stay calm. Colors come from your wallpaper, every animation is an interruptible spring, and every feature has a setting, per monitor where it makes sense.
+
+It isn't a bar plus a few widgets. Reef is the whole desktop: the bar, the notification server, the lock and login screens, the launcher, the overview, the window switcher, the control center, the home screen, a Settings app, and Coral, an AI assistant that runs on your own machine or in the cloud.
+
+## Highlights
+
+| | |
 | --- | --- |
-| **Reef** | The desktop environment |
-| **The Island** | A black pill at the top center for live activities (media, timers, recordings, notifications) with tabs: Now, Shelf, Clipboard, Tools, Coral |
-| **The Pearl** | The round form the Island morphs into: the lock screen centerpiece and Coral's voice mode |
-| **Coral** | The built-in AI assistant, working with any OpenAI-compatible endpoint, including local models |
-| **Cays** | The four separate pills that make up the bar: Dock, Navigator, Spotlight, Status |
-| **Tide panels** | Full-height panels attached to a screen edge: the control/notification center and edit mode |
-| **The Shelf** | A temporary holding area for files and text, inside the Island |
+| **The Island** | A black pill at the top of the screen for live activities: media, timers, recordings, the microphone in use, downloads, the next meeting. It opens into tabs: **Now**, **Shelf** (drag files in and out), **Clipboard**, **Tools** (calculator, emoji, color picker, screenshots, screen recording) and **Coral**. |
+| **The cays** | The bar is four separate pills: the **Dock**, the **Navigator** (home, search, workspaces), the **Spotlight** (whatever is live right now) and **Status** (clock, network, sound, battery, quick menus). Put it on the bottom or the left, or join it into one backdrop. |
+| **The Pearl** | The round form of the Island. It holds the clock on the lock screen, sits behind the power actions and pulses while Coral speaks. |
+| **Tide panels** | Full-height panels that grow out of the screen edge: the control and notification center (sixteen tiles you can arrange) and edit mode for the home screen. |
+| **Home widgets** | Clock, weather, music, lyrics, system, calendar, date, battery, note, photo and apps, each Small, Medium or Large, snapping to a grid. |
+| **Lock and login** | A lock screen with tucked-together Pixel-style clocks or the Pearl, password dots that bloom into shapes, and side windows of lock widgets. The SDDM login screen is the same surface. |
+| **Coral** | An assistant for any OpenAI-compatible service, including local models (Ollama, llama.cpp). Chat in the Island, a full app with saved conversations and attachments, voice mode with an optional wake word, and actions that drive the shell. |
+| **Color** | Material 3 colors from the wallpaper in five levels of colorfulness, or a classic palette (Gruvbox, Catppuccin, Nord, Tokyo Night, Rosé Pine, Everforest, Solarized, Dracula). Light, dark or automatic. kitty, GTK apps and Hyprland's borders follow along live. |
+| **Everything else** | Search with a calculator and command runner, a GNOME-style workspace overview, an Alt+Tab switcher, OSDs, toasts, a polkit dialog, power actions, idle and sleep, keyboard layouts, multi-monitor, and a `reef` command for all of it. |
+
+<table>
+<tr>
+<td><img src="design/mockups/screens/ControlCenter.png" alt="The control center"></td>
+<td><img src="design/mockups/screens/Lock.png" alt="The lock screen with the Pearl"></td>
+</tr>
+<tr>
+<td><img src="design/mockups/screens/Search.png" alt="Search growing out of the Navigator cay"></td>
+<td><img src="design/mockups/screens/Workspaces.png" alt="The workspace overview"></td>
+</tr>
+</table>
+
+## Install
+
+Reef targets **Arch Linux** and its derivatives (CachyOS, EndeavourOS, …) with **Hyprland 0.57+** and **Quickshell 0.3.2+**.
+
+```bash
+git clone https://github.com/ccorchooo/Reef
+cd Reef
+./install.sh
+```
+
+The installer asks before each big step and keeps a backup of everything it replaces (`*.reef-bak.<date>`). It sets up:
+
+- **Packages** through pacman and your AUR helper (paru or yay).
+- **The shell**, in `/usr/share/reef`, linked from `~/.config/quickshell/reef`.
+- **Hyprland's config** in `~/.config/hypr`. Your own changes go in `~/.config/hypr/user/`, which Reef never touches.
+- **kitty, starship and fastfetch**, themed to follow the wallpaper.
+- **The Reef session** for your display manager and, if you want it, **Reef's SDDM login screen**.
+
+Useful options: `--yes` takes the defaults, `--dry-run` shows the plan without changing anything, `--no-packages` skips pacman, `--keep-hypr` leaves your Hyprland config alone. `./install.sh --help` lists them all.
+
+From the AUR-style package instead: `cd packaging/arch && makepkg -si` (builds `reef-git`), then run `reef install --no-packages` as yourself.
+
+Then log out, pick **Reef** in your login screen, and tap **Super**.
+
+Full guide: [Installation](docs/site/installation.md).
+
+## First steps
+
+| Keys | What they do |
+| --- | --- |
+| Tap `Super` | Search apps, files, settings and commands |
+| `Super + ,` | Settings |
+| `Super + N` | Control and notification center |
+| `Super + I` | Open the Island |
+| `Super + Tab` | Workspace overview |
+| `Super + C` | Coral |
+| `Super + Shift + E` | Edit the home screen |
+| `Super + L` | Lock |
+| `Super + /` | Every shortcut |
+
+All of them: [Keybinds](docs/site/keybinds.md).
+
+## The `reef` command
+
+```bash
+reef help        # everything it does
+reef settings    # open Settings (or a page: reef settings look)
+reef config set bar.unified true
+reef record      # record the screen; reef record stop
+reef doctor      # what's missing or wrong
+reef update      # pull the latest Reef; files you edited are left alone
+reef uninstall   # remove Reef and put back what it replaced
+```
+
+Full reference: [The reef command](docs/site/cli.md).
+
+## Documentation
+
+The user guide is in [`docs/site/`](docs/site/index.md): installation, a tour of every surface, Settings, Coral, theming, configuration, the CLI and troubleshooting.
+
+The design itself is in [`docs/`](docs): [DESIGN.md](docs/DESIGN.md) (the brand book), [MOTION.md](docs/MOTION.md), [SURFACES.md](docs/SURFACES.md) and [ARCHITECTURE.md](docs/ARCHITECTURE.md). Every mockup is in [`design/mockups/`](design/mockups/README.md).
 
 ## Repository map
 
 ```
-README.md            ← you are here
-CLAUDE.md            ← working agreement for Claude Code
-docs/
-  DESIGN.md          ← brand book: principles, color, shape, type, icons, logo, sound, voice
-  MOTION.md          ← M3 Expressive springs, choreography, signature moments, reduce motion
-  SURFACES.md        ← every surface's behavior + global rules (rounded screen, Tide panels, …)
-  ARCHITECTURE.md    ← proposed Quickshell/Hyprland implementation, services, config
-  ROADMAP.md         ← milestones M0–M9
-design/
-  tokens.json        ← color roles (4 themes), type, spacing, radius, size, shadow
-  logo/              ← Reef mark (atoll ring) – color, on-dark, mono SVGs
-  fonts/             ← Google Sans Flex, Google Sans Code, Material Symbols Rounded (web, for mockups) + licenses
-  mockups/           ← refined mockups: screens/ and parts/ (PNG), html/ (static HTML), README index
-mockup/              ← original hand-drawn Excalidraw flow + images
-reef/                ← the Quickshell config (shell.qml)
-hypr/                ← Reef's Hyprland snippet (reef.lua: start, Reef's keys), tokens.lua, check-binds.lua
-  config/            ← the whole Hyprland config around Reef (installed as ~/.config/hypr)
-config/              ← kitty, fastfetch, starship, fish and bash hooks
-sddm/  session/      ← the login screen (an SDDM theme built from the lock screen); the Reef session entry and launcher
-bin/reef             ← the CLI: drives the shell (reef search, settings, record, layout, config…) and installs it
-install.sh           ← runs `bin/reef install`
-packaging/arch/      ← PKGBUILD for reef-git
+reef/            the Quickshell config: shell.qml, services/, modules/, components/, theme/, settings/
+bin/reef         the reef command: drives the shell, installs and updates it
+hypr/            Reef's Hyprland snippet and the whole Hyprland config around it
+config/          kitty, fastfetch, starship, fish and bash hooks
+sddm/  session/  the login screen (built from the lock screen) and the Reef session
+design/          tokens.json, logo, fonts and mockups
+docs/            the design spec, and the user guide in docs/site/
+packaging/arch/  PKGBUILDs
 ```
 
-## Status
+## Contributing
 
-**M0–M4 are done**: tokens, live colors, motion, type, icons, shapes, config, a dev window (`qs -p ./reef ipc call reef dev`), the rounded screen, the four-cay bar, the Island (live activities, peek, Now tab, notifications), the floating OSD, toasts, the control center and quick menus. M4 is done too: search (tap Super), the workspace overview (Super+Tab) and the Alt+Tab switcher. M5 (lock, power actions, polkit), M6 (Island tabs) and M7 (edit mode and home widgets, the bar on the left, the Settings app: `qs -p ./reef ipc call reef settings`) are built and waiting on hands-on checks. M9 is built and waiting on hands-on checks: sounds, Vivid, performance mode, multi-monitor fixes, an accessibility pass and an installer; Frosted comes later. M10 (the `reef` command for the shell, a key for everything, Settings and Coral as apps, search's calculator and run, sized and configurable widgets, a customizable control center with screen recording, the new lock screen, keyboard layouts, the unified bar) is built and waiting on daily use. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: Reef has a finished design, and changes follow it.
 
-## Install
+## Credits
 
-On Arch (Hyprland 0.57+, Quickshell 0.3.2+):
+Built on [Quickshell](https://quickshell.org) and [Hyprland](https://hypr.land). The wallpaper-driven colors were inspired by [Caelestia](https://github.com/caelestia-dots/shell). Material 3 Expressive is by Google.
 
-```bash
-git clone https://github.com/ccorchooo/Reef && cd Reef
-./install.sh            # asks before each big step; --yes takes the defaults, --dry-run shows the plan
-```
+## License
 
-That installs **the whole desktop**, not just a link:
+Reef is free software under the [GNU General Public License v3.0 or later](LICENSE).
 
-- **Packages** through pacman and your AUR helper (paru or yay): Hyprland, Quickshell, portals, PipeWire, NetworkManager, Bluetooth, power profiles, clipboard, screenshots and recording, kitty, fastfetch, starship, fonts and themes.
-- **The shell** in `/usr/share/reef` (the session and the login screen are built from it), linked from `~/.config/quickshell/reef`, and Reef's fonts for every app.
-- **Hyprland's config** as `~/.config/hypr`: Reef's gaps, corners and springs, borders that follow the wallpaper, rules, gestures, and a key for every part of the shell: tap **Super** for search, **Super+H** home, **Super+O** the overview, **Super+N** the control center, **Super+C** Coral, **Super+,** Settings, **Super+Space** the next keyboard layout, **Super+R** recording, **Super+/** every shortcut (SURFACES.md → Keybinds). The window manager keeps Super+Return terminal, Super+Q close, Super+E files, Super+W browser, Super+1…0 and Super+S. No two binds share a key (`reef doctor` checks). Your keyboard layout, monitors and cursor come along; your changes go in `~/.config/hypr/user/` and are never replaced.
-- **A terminal that belongs:** kitty, see-through and blurred, in Google Sans Code, with its colors (and the 16-color palette) following the wallpaper live; a **starship** prompt in rounded pills like the bar's cays; and a **fastfetch** greeting with the Reef mark.
-- **The session:** NetworkManager, Bluetooth, power profiles and PipeWire enabled, the **Reef** session in your login screen, and (if you want it) **Reef's login screen** in SDDM: the lock screen itself, with your colors and wallpaper or a look of its own. Idle locks, turns the screens off and sleeps (Settings → Power & performance).
-
-Everything replaced is kept beside it as `*.reef-bak.<date>`. Afterwards:
-
-```bash
-reef help               # everything the reef command does: the shell and the install
-reef settings           # or Super+, ; `reef config set bar.unified true` changes any setting
-reef record             # record the screen (reef record stop); reef layout next; reef calc '2^10'
-reef doctor             # what's missing or wrong (programs, config, keybinds, services)
-reef update             # pull the latest Reef and refresh it; files you edited are left alone
-reef binds              # every keybind
-reef uninstall          # remove Reef and put back what it replaced
-```
-
-`./install.sh --link` points your config at the checkout so edits apply live (for working on Reef). On Arch, `packaging/arch/PKGBUILD` builds `reef-git`; then run `reef install --no-packages` as yourself.
-
-## Design at a glance
-
-- **Color:** M3 roles generated from the wallpaper. A **Colorfulness** setting offers Mono, Neutral, Tinted (the default), Vivid or Deep (pure black with one accent), and a **Palette** setting swaps the wallpaper for a classic palette (Gruvbox, Catppuccin, Nord, …). Light, Dark or Auto. The Island is pure black by default; Island color offers Graphite, Tinted or Light for visibility.
-- **Shape:** the screen corners are rounded. Corners follow the M3 scale and nest concentrically. M3E shapes appear across the UI: password dots, toggles, widgets, the Pearl.
-- **Type:** Google Sans Flex, with variable axes for motion. Google Sans Code for mono text. Material Symbols Rounded for icons.
-- **Motion:** M3 Expressive springs, interruptible, with Reduce motion and an animation speed setting.
-- **Everything is a setting**, including per monitor.
+Bundled fonts keep their own licenses: Google Sans Flex and Google Sans Code under the SIL Open Font License 1.1, Material Symbols Rounded under Apache 2.0 (see [`design/fonts/`](design/fonts)).

@@ -1,0 +1,115 @@
+# The reef command
+
+`reef` drives the running shell and looks after the installation. The installer puts it on your PATH. `reef help` lists everything.
+
+Shell commands need Reef to be running. They're also what Reef's keybinds call, so anything you can do with a key you can do from a script.
+
+## Surfaces
+
+| Command | What it does |
+| --- | --- |
+| `reef search ["text"]` | Open search, optionally with text in it |
+| `reef overview` | Workspace overview |
+| `reef home` | The home screen |
+| `reef island [tab]` | Open the Island, optionally on a tab (`now`, `shelf`, `clipboard`, `tools`, `coral`) |
+| `reef edit` | Edit mode |
+| `reef power` | Power actions |
+| `reef lock [preview]` | Lock, or preview the lock screen without locking |
+| `reef control-center [edit]` | The control center, or its tile editor (also `reef cc`) |
+| `reef settings [page]` | Settings, optionally on a page: `look`, `displays`, `bar`, `apps`, `widgets`, `sound`, `network`, `bluetooth`, `coral`, `keyboard`, `power`, `accessibility`, `about` |
+| `reef clipboard`, `emoji`, `shelf`, `tools` | Open that part of the Island |
+| `reef color-picker` | Pick a color from the screen |
+
+## Coral
+
+| Command | What it does |
+| --- | --- |
+| `reef coral ask "question"` | Ask in the Island |
+| `reef coral app` | The Coral app |
+| `reef coral voice` | Voice mode |
+| `reef coral stop` | Stop the current reply |
+| `reef coral new` | Start a new conversation |
+
+## Capture
+
+| Command | What it does |
+| --- | --- |
+| `reef screenshot [region\|screen\|window]` | Take a screenshot (default: region) |
+| `reef record [screen\|sound\|region]` | Start recording (default: screen) |
+| `reef record stop` | Stop recording |
+| `reef record status` | Is it recording? |
+
+## Levels and media
+
+| Command | What it does |
+| --- | --- |
+| `reef volume [N\|+N\|-N\|mute]` | Set, raise, lower or mute the volume |
+| `reef mic-mute` | Mute or unmute the microphone |
+| `reef brightness [N\|+N\|-N]` | Set, raise or lower the brightness |
+| `reef media [toggle\|next\|previous\|stop\|status]` | Control the player |
+
+## Keyboard layouts
+
+| Command | What it does |
+| --- | --- |
+| `reef layout next` | Switch to the next layout |
+| `reef layout list` / `current` | List the layouts, or show the current one |
+| `reef layout add <code> [variant]` | Add a layout, e.g. `reef layout add es` |
+| `reef layout remove <n>` | Remove the n-th layout (from 1) |
+
+## Toggles and time
+
+| Command | What it does |
+| --- | --- |
+| `reef dnd` | Do not disturb |
+| `reef night-light` | Night light |
+| `reef dark-mode` | Dark theme |
+| `reef keep-awake [30m\|off]` | Keep the screen on, for a while or until turned off |
+| `reef focus [minutes\|stop]` | Start or stop a focus session |
+| `reef timer <5m\|90s\|1h30m\|stop>` | Start or cancel a timer |
+| `reef calc <expression>` | Work something out, e.g. `reef calc '2^10'` |
+
+## Look and home
+
+| Command | What it does |
+| --- | --- |
+| `reef wallpaper [image]` | Set the wallpaper (the colors follow) |
+| `reef theme [auto\|light\|dark]` | Light or dark |
+| `reef colors` | Make new colors from the wallpaper |
+| `reef widget list` | The widgets on the home screen, with their ids |
+| `reef widget add <kind>` | Add a widget: `clock`, `weather`, `media` (music), `lyrics`, `system`, `calendar`, `date`, `battery`, `notes`, `photo`, `apps` |
+| `reef widget remove <id>` | Remove one |
+| `reef widget size <id> small\|medium\|large` | Resize one |
+| `reef widget reset` | Back to the default layout |
+
+## Settings and everything else
+
+| Command | What it does |
+| --- | --- |
+| `reef config get [key]` | Print a setting, or all of them |
+| `reef config set <key> <value>` | Change a setting, e.g. `reef config set bar.unified true` |
+| `reef config edit` | Open `config.json` in `$EDITOR` |
+| `reef config path` | Where `config.json` is |
+| `reef actions` | List every action |
+| `reef action <name>` | Run one |
+| `reef notifications clear` | Clear notifications |
+| `reef status` | What the shell is doing |
+| `reef binds` (or `reef keys`) | Every keybind |
+| `reef ipc <target> <function> [args]` | Call any of the shell's IPC functions directly |
+
+## Looking after Reef
+
+| Command | What it does |
+| --- | --- |
+| `reef install [options]` | Set up the whole desktop; see [Installation](installation.md#installer-options) |
+| `reef update` | Pull the latest Reef and refresh its files, leaving files you changed alone |
+| `reef doctor` | Check programs, services, config files and keybinds |
+| `reef uninstall` | Remove Reef and put back what it replaced |
+| `reef restart` | Restart the shell |
+| `reef greeter-sync` | Copy your look to the login screen now |
+| `reef greeter-test` | Show the login screen in a window |
+| `reef version` | Print Reef's version |
+
+## Running from a checkout
+
+`REEF_SHELL=<path to reef/>` sends shell commands to `qs -p <path>` instead of the installed shell, for working on Reef.

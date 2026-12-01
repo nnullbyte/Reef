@@ -28,7 +28,7 @@ Scope {
 
     // The wallpaper, when Reef draws it (background layer).
     LazyLoader {
-        active: Config.options.look.drawWallpaper && Config.options.look.wallpaper !== ""
+        active: Config.options.look.drawWallpaper
         Wallpaper { modelData: root.modelData }
     }
 

@@ -12,9 +12,9 @@ pkgrel=1
 pkgdesc="Reef: a Quickshell desktop shell for Hyprland, with M3 Expressive motion"
 arch=('any')
 url="https://github.com/ccorchooo/Reef"
-# Reef has no license file yet; the bundled fonts are OFL-1.1 (Google Sans Flex, Google
+# Reef is GPL-3.0-or-later (LICENSE); the bundled fonts are OFL-1.1 (Google Sans Flex, Google
 # Sans Code) and Apache-2.0 (Material Symbols Rounded).
-license=('LicenseRef-unknown' 'OFL-1.1' 'Apache-2.0')
+license=('GPL-3.0-or-later' 'OFL-1.1' 'Apache-2.0')
 depends=(
     'quickshell'      # 0.3.2 or newer (AUR: quickshell or quickshell-git)
     'hyprland'

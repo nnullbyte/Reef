@@ -47,7 +47,7 @@ FocusScope {
     // is instead of dropping from the Island. Read once, when the lock appears.
     property var handoff: null
     readonly property bool fromPearl: handoff !== null && !leaving
-    readonly property string wallpaper: Config.options.look.wallpaper
+    readonly property string wallpaper: Config.wallpaper
     readonly property string snapshot: Lock.blurBackground ? (Lock.snapshots[screenName] ?? "") : ""
     // The bar's cays the pills come from (Lock.barFrom), or null: they rise from below.
     readonly property var barFrom: Lock.barFrom[screenName] ?? null

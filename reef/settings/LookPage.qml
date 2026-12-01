@@ -15,7 +15,7 @@ Column {
     spacing: Tokens.settingsGap
 
     readonly property var look: Config.options.look
-    readonly property string wallpaper: look.wallpaper
+    readonly property string wallpaper: Config.wallpaper
 
     // Seed candidates: the wallpaper's main colors, one per hue family (Scheme reads them),
     // or the reference seed without a wallpaper.
@@ -30,7 +30,7 @@ Column {
 
     // The portal's picker (Nautilus), starting where the current one is.
     function chooseWallpaper() {
-        const w = Config.options.look.wallpaper;
+        const w = Config.wallpaper;
         FilePicker.open({ title: "Choose a wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
             paths => Config.options.look.wallpaper = paths[0]);
     }

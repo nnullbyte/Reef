@@ -1,0 +1,45 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git python lua shellcheck
+
+      - uses: actions/checkout@v4
+
+      - name: Tokens are generated from design/tokens.json
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 reef/scripts/gen-tokens.py
+          git diff --exit-code -- reef/theme hypr/tokens.lua \
+            || { echo "::error::Run reef/scripts/gen-tokens.py and commit the result"; exit 1; }
+
+      - name: Text contrast (4.5:1)
+        run: python3 reef/scripts/check-contrast.py
+
+      - name: No two keybinds share a key
+        run: |
+          d="$(mktemp -d)"
+          cp -rL hypr/config/reef "$d/reef"
+          cp hypr/config/hyprland.lua "$d/hyprland.lua"
+          ln -s "$PWD/hypr" "$d/reef-shell"
+          lua hypr/check-binds.lua "$d"
+
+      - name: The login screen builds
+        run: python3 reef/scripts/build-sddm.py "$(mktemp -d)/reef"
+
+      - name: Shell scripts
+        run: |
+          bash -n bin/reef install.sh session/reef-session
+          shellcheck --severity=error bin/reef install.sh session/reef-session
+
+      - name: Packaging layout
+        run: ./bin/reef prefix "$(mktemp -d)"

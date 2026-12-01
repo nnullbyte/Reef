@@ -48,9 +48,9 @@
 # REEF_SHELL=<path to reef/> sends the shell commands to `qs -p <path>` instead of `qs -c reef`.
 set -euo pipefail
 
-VERSION="1.0.0"
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 SRC="$(cd "$(dirname "$SELF")/.." && pwd)"          # this Reef: a checkout or /usr/share/reef
+VERSION="$(cat "$SRC/reef/VERSION" 2>/dev/null || echo unknown)"   # reef/VERSION, which Settings → About shows too
 # REEF_ROOT stages the system side under a folder, without sudo (for testing the installer).
 ROOTDIR="${REEF_ROOT:-}"
 SYS="$ROOTDIR/usr/share/reef"                           # the system copy (login screen, session, CLI)
@@ -717,7 +717,7 @@ cmd_prefix() {
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
     run ln -sfn "$SYS/reef" "$p/etc/xdg/quickshell/reef"
-    run cp "$SRC"/design/fonts/LICENSE-*.txt "$p/usr/share/licenses/reef/"
+    run cp "$SRC"/LICENSE "$SRC"/design/fonts/LICENSE-*.txt "$p/usr/share/licenses/reef/"
 }
 
 usage() { sed -n '2,/^# REEF_SHELL/p' "$SELF" | sed 's/^# \{0,1\}//'; }

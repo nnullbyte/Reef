@@ -5,8 +5,8 @@ import qs.theme
 import qs.services
 import qs.components
 
-// The wallpaper, when Reef draws it (Settings → Look → "Draw the wallpaper"; off by
-// default so another wallpaper program can). A background-layer surface under everything,
+// The wallpaper, when Reef draws it (Settings → Look → "Draw the wallpaper"; on by
+// default, off for another wallpaper program): Reef's own until one is chosen. A background-layer surface under everything,
 // filling the whole screen; a new picture crossfades in with effects-slow.
 PanelWindow {
     id: root
@@ -26,7 +26,7 @@ PanelWindow {
     WlrLayershell.namespace: "reef-wallpaper"
     mask: Region {}
 
-    readonly property string path: Config.options.look.wallpaper
+    readonly property string path: Config.wallpaper
 
     // Two images: the new one fades in over the old. The old one lets go of its picture
     // once it has faded out, so only one wallpaper stays in memory.

@@ -1,0 +1,75 @@
+# Troubleshooting
+
+Start with `reef doctor`. It checks the programs Reef needs, its config files, its services and the keybinds, and tells you what to fix.
+
+## The shell doesn't start, or disappeared
+
+- Press `Ctrl + Super + R`, or run `reef restart`.
+- To see its errors, run it in a terminal: `qs kill -c reef; qs -c reef`.
+- Check that `~/.config/quickshell/reef` exists (`reef doctor` does). If not, run `reef install --no-packages`.
+- Check your versions: Reef needs Hyprland 0.57+ and Quickshell 0.3.2+ (`hyprctl version`, `qs --version`).
+
+## The lock screen failed or went blank
+
+Press `Super + Alt + L`. It restarts the shell and locks again. If you can't get past it, switch to a text console (`Ctrl + Alt + F3`), log in, and run `loginctl unlock-sessions`.
+
+## The desktop is a flat color, with no wallpaper
+
+"Draw the wallpaper" is off in Settings → Look, so Reef expects another program (hyprpaper, swww…) to draw it. Turn it back on, or start your wallpaper program.
+
+## My wallpaper program's picture is hidden, or the colors don't match it
+
+Reef draws its own wallpaper on top. Turn off Settings → Look → "Draw the wallpaper", and tell Reef which picture you use with `reef wallpaper ~/Pictures/my.jpg` so the colors come from it.
+
+## Notifications or the password prompt go to another program
+
+Another notification daemon (mako, dunst, swaync) or polkit agent is running and got there first. `reef doctor` names it. Remove it from your autostart and log in again.
+
+## Tapping Super doesn't open search
+
+- Make sure Reef's Hyprland config is loaded (`reef doctor` checks `~/.config/hypr/reef-shell/`).
+- If you installed with `--keep-hypr`, check that your `hyprland.lua` loads Reef's `reef.lua`.
+- If you'd rather use a key, set `shellKeys = { search = "SUPER + F1" }` in `~/.config/hypr/user/variables.lua`.
+
+## A key does nothing, or does the wrong thing
+
+Two binds may share it. `reef doctor` lists clashes, and `reef binds` shows every bind. See [Changing keys](configuration.md#changing-keys).
+
+## Coral says it can't connect
+
+- **Local**: make sure the server is running (`ollama serve`) and has a model (`ollama pull <model>`). Check the endpoint in Settings → Coral → This computer.
+- **Cloud**: check the endpoint and that a key is saved (or that the environment variable named there is set in your session).
+- Errors show in the chat with an **Open Settings** button.
+
+## Coral's voice mode doesn't work
+
+Settings → Coral lists what's missing. Locally you need `whisper-cpp`, `piper-tts`, `ffmpeg`, a `ggml-*.bin` whisper model and at least one piper voice in `~/.local/share/reef/voice`. Press **Look again** after adding them. See [Coral → Voice on this computer](coral.md#voice-on-this-computer).
+
+## Screen recording does nothing
+
+Install `gpu-screen-recorder`. Recordings are saved to `~/Videos/Recordings`; change it with `reef config set recordings.folder ~/somewhere`.
+
+## The login screen doesn't show Reef's look
+
+- Run `reef install --greeter` to set up SDDM with Reef's theme.
+- `reef greeter-sync` copies your current look to it; `reef greeter-test` shows it in a window.
+- Settings → Lock screen → Login screen says if SDDM isn't set up for it.
+
+## Everything feels slow
+
+Turn on Settings → Power & performance → **Performance mode**. It turns off blur, shape morphs, the visualizer and live thumbnails. "On battery" does it only when unplugged.
+
+## Undoing Reef
+
+`reef uninstall` puts back what Reef replaced. Backups are also next to the originals as `*.reef-bak.<date>`.
+
+## Reporting a bug
+
+Open an issue at [github.com/ccorchooo/Reef/issues](https://github.com/ccorchooo/Reef/issues) with:
+
+- what you did, what you expected and what happened (a screenshot or recording helps);
+- the output of `reef doctor`;
+- `reef version`, `qs --version` and `hyprctl version`;
+- any errors from running `qs -c reef` in a terminal.
+
+Security problems go privately through GitHub's **Report a vulnerability** instead; see [SECURITY.md](../../SECURITY.md).

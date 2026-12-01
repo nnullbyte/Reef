@@ -15,6 +15,8 @@ Singleton {
     // { options: {…}, scheme: {…} | null, people: { "<login>": { name, avatar } } }
     readonly property var exported: _read()
     readonly property var options: _merge(Defaults.options, exported.options ?? {})
+    // The wallpaper Reef exported (its own when none was chosen), as the shell's Config.wallpaper.
+    readonly property string wallpaper: options.look?.wallpaper ?? ""
 
     function monitor(name) {
         return { showBar: true, showIsland: true, showCorners: true, showWidgets: true, barPosition: "bottom", disabled: false };

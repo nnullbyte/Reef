@@ -1,0 +1,23 @@
+name: Idea or feature request
+description: Suggest something new for Reef
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Reef follows a finished design (docs/DESIGN.md, docs/SURFACES.md). Ideas that fit it, or that make a good case for changing it, are the ones most likely to land.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The problem or the moment in your day this is about, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work in Reef
+      description: Which surface it belongs to (Island, a cay, the control center, Settings…), and a sketch or mockup if you have one.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

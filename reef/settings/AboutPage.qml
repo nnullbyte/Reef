@@ -6,11 +6,18 @@ import qs.services
 import qs.components
 
 // Settings → About: the Reef lockup (DESIGN.md §7: the mark plus the wordmark at 0.9× its
-// height, half its width apart), then the system and where the settings live.
+// height, half its width apart), then Reef's version, the system and where the settings live.
 Column {
     id: root
 
     spacing: Tokens.settingsGap
+
+    // Reef's version (reef/VERSION, which `reef version` reads too).
+    FileView {
+        id: versionFile
+        path: Quickshell.shellPath("VERSION")
+        blockLoading: true
+    }
 
     property string versions: ""
     Process {
@@ -39,6 +46,7 @@ Column {
         width: parent.width
         Repeater {
             model: [
+                ["Reef", versionFile.text().trim()],
                 ["System", OsInfo.prettyName],
                 ["Shell", root.versions.split("\n")[0] ?? ""],
                 ["Compositor", root.versions.split("\n")[1] ?? ""],

@@ -16,6 +16,11 @@ Singleton {
     readonly property string path: dir + "/config.json"
     readonly property string cacheDir: cacheHome + "/reef"   // FileView creates it on first write
 
+    // The wallpaper in use: look.wallpaper, or Reef's own when none is chosen (a fresh
+    // install starts from it, so the desktop and its colors are never blank).
+    readonly property string defaultWallpaper: Quickshell.shellPath("assets/wallpapers/reef.png")
+    readonly property string wallpaper: adapter.look.wallpaper !== "" ? adapter.look.wallpaper : defaultWallpaper
+
     readonly property alias options: adapter
     // True once settings are usable: the file was read, or it was missing and defaults were written.
     readonly property bool loaded: _ready
@@ -86,7 +91,7 @@ Singleton {
                 property string wallpaper: ""            // image path the scheme is generated from
                 property string homeLogo: "reef"         // reef | distro | custom
                 property string homeLogoPath: ""
-                property bool drawWallpaper: false       // Reef draws look.wallpaper itself (off: another program does)
+                property bool drawWallpaper: true        // Reef draws the wallpaper itself (off: another program does)
                 property bool themeHyprland: true        // Hyprland's borders follow the scheme (Reef's Hyprland config)
                 property bool frostedApps: true          // with Frosted transparency, app windows see-through over the blur too (Hyprland)
                 property bool tintIcons: false           // app icons drawn only in the scheme's colors (components/AppIcon)

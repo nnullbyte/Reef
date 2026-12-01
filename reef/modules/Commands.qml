@@ -359,7 +359,7 @@ Scope {
         function wallpaper(path: string): string {
             if (path !== "")
                 Config.options.look.wallpaper = path;
-            return Config.options.look.wallpaper;
+            return Config.wallpaper;
         }
         // auto | light | dark
         function theme(mode: string): string {

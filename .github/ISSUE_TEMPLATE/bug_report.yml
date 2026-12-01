@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Reef doesn't work or doesn't look right
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please check the [troubleshooting guide](https://github.com/ccorchooo/Reef/blob/main/docs/site/troubleshooting.md) and existing issues first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots or a screen recording help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the control center (Super+N)
+        2. …
+  - type: input
+    id: surface
+    attributes:
+      label: Which part of Reef
+      placeholder: Island, bar, lock screen, Settings, Coral, installer…
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `reef doctor`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `reef version; qs --version; hyprctl version | head -1`, and your distro.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Shell log
+      description: Run `reef restart` from a terminal, or `qs -c reef` directly, reproduce the bug, and paste any errors.
+      render: text

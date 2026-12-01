@@ -101,7 +101,7 @@ PanelWindow {
         ] : [
             { icon: "widgets", text: "Edit home", run: () => PanelState.open("editMode", root.screenName) },
             { icon: "wallpaper", text: "Change wallpaper", run: () => {
-                    const w = Config.options.look.wallpaper;
+                    const w = Config.wallpaper;
                     FilePicker.open({ title: "Choose a wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
                         paths => Config.options.look.wallpaper = paths[0]);
                 } },
