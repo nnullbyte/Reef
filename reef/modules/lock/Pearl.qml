@@ -176,216 +176,226 @@ Item {
             }
         }
 
+        // Only the face or activity it shows is built, and only while the Pearl is out
+        // (the bar keeps one ready for the power actions).
         // ── face: digital ──
-        DigitalClock {
+        Loader {
             anchors.fill: parent
-            visible: root.mode === "digital"
-            size: Tokens.pearlLockSize
-            shape: root.options.shape
-            date: root.options.date
-            ink: root.ink
-            softInk: root.softInk
-            accent: root.accent
-            onAccent: root.onAccent
+            active: root.mode === "digital" && root.visible
+            sourceComponent: DigitalClock {
+                size: Tokens.pearlLockSize
+                shape: root.options.shape
+                date: root.options.date
+                ink: root.ink
+                softInk: root.softInk
+                accent: root.accent
+                onAccent: root.onAccent
+            }
         }
 
         // ── face: analog (the Pearl is its face) ──
-        AnalogClock {
+        Loader {
             anchors.fill: parent
-            visible: root.mode === "analog"
-            size: Tokens.pearlLockSize
-            shape: root.options.shape
-            face: false
-            tone: root.black ? "island" : root.tone
-            numbers: Config.options.home.clock.numbers
-            ticks: Config.options.home.clock.ticks
-            seconds: Config.options.home.clock.seconds
-            date: Config.options.home.clock.date
+            active: root.mode === "analog" && root.visible
+            sourceComponent: AnalogClock {
+                size: Tokens.pearlLockSize
+                shape: root.options.shape
+                face: false
+                tone: root.black ? "island" : root.tone
+                numbers: Config.options.home.clock.numbers
+                ticks: Config.options.home.clock.ticks
+                seconds: Config.options.home.clock.seconds
+                date: Config.options.home.clock.date
+            }
         }
 
         // ── face: system stats ──
-        Grid {
-            id: stats
+        Loader {
             anchors.centerIn: parent
-            visible: root.mode === "stats"
-            columns: 2
-            columnSpacing: Tokens.space3
-            rowSpacing: Tokens.space1
+            active: root.mode === "stats" && root.visible
+            sourceComponent: Grid {
+                id: stats
+                columns: 2
+                columnSpacing: Tokens.space3
+                rowSpacing: Tokens.space1
 
-            // SystemStats reads only while someone holds it.
-            readonly property bool reading: visible
-            property bool _held: false
-            function _sync() {
-                if (reading === _held)
-                    return;
-                _held = reading;
-                reading ? SystemStats.hold() : SystemStats.release();
-            }
-            onReadingChanged: _sync()
-            Component.onCompleted: _sync()
-            Component.onDestruction: if (_held) SystemStats.release()
+                // SystemStats reads only while someone holds it.
+                readonly property bool reading: visible
+                property bool _held: false
+                function _sync() {
+                    if (reading === _held)
+                        return;
+                    _held = reading;
+                    reading ? SystemStats.hold() : SystemStats.release();
+                }
+                onReadingChanged: _sync()
+                Component.onCompleted: _sync()
+                Component.onDestruction: if (_held) SystemStats.release()
 
-            Repeater {
-                model: [
-                    { label: "CPU", value: SystemStats.cpuText, shown: true },
-                    { label: "RAM", value: SystemStats.memText, shown: true },
-                    { label: "GPU", value: SystemStats.gpuText, shown: SystemStats.hasGpu }
-                ].filter(r => r.shown).reduce((cells, r) => cells.concat([{ text: r.label, soft: true }, { text: r.value, soft: false }]), [])
-                StyledText {
-                    required property var modelData
-                    style: "monoLg"
-                    color: modelData.soft ? root.softInk : root.ink
-                    text: modelData.text
+                Repeater {
+                    model: [
+                        { label: "CPU", value: SystemStats.cpuText, shown: true },
+                        { label: "RAM", value: SystemStats.memText, shown: true },
+                        { label: "GPU", value: SystemStats.gpuText, shown: SystemStats.hasGpu }
+                    ].filter(r => r.shown).reduce((cells, r) => cells.concat([{ text: r.label, soft: true }, { text: r.value, soft: false }]), [])
+                    StyledText {
+                        required property var modelData
+                        style: "monoLg"
+                        color: modelData.soft ? root.softInk : root.ink
+                        text: modelData.text
+                    }
                 }
             }
         }
 
         // ── activity ──
-        Column {
+        Loader {
             anchors.centerIn: parent
-            visible: root.mode === "media" || root.mode === "timer" || root.mode === "activity"
-            spacing: Tokens.space1
+            active: (root.mode === "media" || root.mode === "timer" || root.mode === "activity") && root.visible
+            sourceComponent: Column {
+                spacing: Tokens.space1
 
-            StyledText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                style: "pearlDate"
-                text: Time.time
-                color: root.softInk
-                font.features: ({ tnum: 1 })
-            }
-
-            // Media: art, title, artist, controls.
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.mode === "media"
-                spacing: Tokens.spaceHalf
-
-                ShapeImage {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Tokens.pearlArt
-                    height: Tokens.pearlArt
-                    shape: "cookie12"
-                    // Only while shown, as the Island does: loading art while a lock
-                    // surface is being built has crashed Qt's image loader.
-                    source: content.visible && root.mode === "media" ? Media.artUrl : ""
-                    color: root.black ? Colors.islandContainerHigh : Qt.alpha(root.ink, Tokens.pearlRingTrackOpacity)
-                    icon: "music_note"
-                    iconSize: Tokens.iconMd
-                    iconColor: root.accent
-                }
-                Item {
-                    width: 1
-                    height: Tokens.space1
-                }
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(implicitWidth, Tokens.pearlTextWidth)
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    style: "islandTitle"
-                    color: root.ink
-                    text: Media.title
-                }
-                StyledText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: text !== ""
-                    width: Math.min(implicitWidth, Tokens.pearlTextWidth)
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    style: "bodySm"
+                    style: "pearlDate"
+                    text: Time.time
                     color: root.softInk
-                    text: Media.artist
-                }
-                Item {
-                    width: 1
-                    height: Tokens.space1
-                }
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Tokens.space1
-
-                    PearlButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "skip_previous"
-                        label: "Previous track"
-                        enabledState: Media.canGoPrevious
-                        onClicked: Media.previous()
-                    }
-                    PearlButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Tokens.pearlPlay
-                        height: Tokens.pearlPlay
-                        accent: true
-                        icon: Media.playing ? "pause" : "play_arrow"
-                        label: Media.playing ? "Pause" : "Play"
-                        onClicked: Media.togglePlaying()
-                    }
-                    PearlButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "skip_next"
-                        label: "Next track"
-                        enabledState: Media.canGoNext
-                        onClicked: Media.next()
-                    }
-                }
-            }
-
-            // Timer and the rest: icon, readout, title, first action.
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.mode === "timer" || root.mode === "activity"
-                spacing: Tokens.spaceHalf
-
-                Icon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    name: !root.act ? "" : root.act.leading === "dot" ? "radio_button_checked" : root.act.icon
-                    size: Tokens.iconMd
-                    filled: true
-                    color: !root.act || !root.black ? root.ink
-                        : root.act.leading === "dot" ? root.act.dotColor : root.act.iconColor
-                }
-                StyledText {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: text !== ""
-                    style: "numeralLg"
                     font.features: ({ tnum: 1 })
-                    color: root.black && root.act ? root.act.textColor : root.ink
-                    text: root.act ? root.act.value : ""
                 }
-                StyledText {
+
+                // Media: art, title, artist, controls.
+                Column {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: text !== ""
-                    width: Math.min(implicitWidth, Tokens.pearlTextWidth)
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    style: "islandTitle"
-                    color: root.ink
-                    text: root.act ? root.act.title : ""
+                    visible: root.mode === "media"
+                    spacing: Tokens.spaceHalf
+
+                    ShapeImage {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Tokens.pearlArt
+                        height: Tokens.pearlArt
+                        shape: "cookie12"
+                        // Only while shown, as the Island does: loading art while a lock
+                        // surface is being built has crashed Qt's image loader.
+                        source: content.visible && root.mode === "media" ? Media.artUrl : ""
+                        color: root.black ? Colors.islandContainerHigh : Qt.alpha(root.ink, Tokens.pearlRingTrackOpacity)
+                        icon: "music_note"
+                        iconSize: Tokens.iconMd
+                        iconColor: root.accent
+                    }
+                    Item {
+                        width: 1
+                        height: Tokens.space1
+                    }
+                    StyledText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.min(implicitWidth, Tokens.pearlTextWidth)
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        style: "islandTitle"
+                        color: root.ink
+                        text: Media.title
+                    }
+                    StyledText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: text !== ""
+                        width: Math.min(implicitWidth, Tokens.pearlTextWidth)
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        style: "bodySm"
+                        color: root.softInk
+                        text: Media.artist
+                    }
+                    Item {
+                        width: 1
+                        height: Tokens.space1
+                    }
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: Tokens.space1
+
+                        PearlButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "skip_previous"
+                            label: "Previous track"
+                            enabledState: Media.canGoPrevious
+                            onClicked: Media.previous()
+                        }
+                        PearlButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Tokens.pearlPlay
+                            height: Tokens.pearlPlay
+                            accent: true
+                            icon: Media.playing ? "pause" : "play_arrow"
+                            label: Media.playing ? "Pause" : "Play"
+                            onClicked: Media.togglePlaying()
+                        }
+                        PearlButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "skip_next"
+                            label: "Next track"
+                            enabledState: Media.canGoNext
+                            onClicked: Media.next()
+                        }
+                    }
                 }
-                StyledText {
+
+                // Timer and the rest: icon, readout, title, first action.
+                Column {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    visible: text !== "" && !(root.act && root.act.value)
-                    width: Math.min(implicitWidth, Tokens.pearlTextWidth)
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    style: "bodySm"
-                    color: root.softInk
-                    text: root.act ? root.act.subtitle : ""
-                }
-                Item {
-                    width: 1
-                    height: Tokens.space1
-                    visible: firstAction.visible
-                }
-                PearlButton {
-                    id: firstAction
-                    readonly property var a: root.act?.actions?.[0] ?? null
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    visible: !!a
-                    accent: !!a && a.tone !== "neutral"
-                    icon: a ? a.icon : ""
-                    label: a ? a.label : ""
-                    onClicked: a.run()
+                    visible: root.mode === "timer" || root.mode === "activity"
+                    spacing: Tokens.spaceHalf
+
+                    Icon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: !root.act ? "" : root.act.leading === "dot" ? "radio_button_checked" : root.act.icon
+                        size: Tokens.iconMd
+                        filled: true
+                        color: !root.act || !root.black ? root.ink
+                            : root.act.leading === "dot" ? root.act.dotColor : root.act.iconColor
+                    }
+                    StyledText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: text !== ""
+                        style: "numeralLg"
+                        font.features: ({ tnum: 1 })
+                        color: root.black && root.act ? root.act.textColor : root.ink
+                        text: root.act ? root.act.value : ""
+                    }
+                    StyledText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: text !== ""
+                        width: Math.min(implicitWidth, Tokens.pearlTextWidth)
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        style: "islandTitle"
+                        color: root.ink
+                        text: root.act ? root.act.title : ""
+                    }
+                    StyledText {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: text !== "" && !(root.act && root.act.value)
+                        width: Math.min(implicitWidth, Tokens.pearlTextWidth)
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        style: "bodySm"
+                        color: root.softInk
+                        text: root.act ? root.act.subtitle : ""
+                    }
+                    Item {
+                        width: 1
+                        height: Tokens.space1
+                        visible: firstAction.visible
+                    }
+                    PearlButton {
+                        id: firstAction
+                        readonly property var a: root.act?.actions?.[0] ?? null
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !!a
+                        accent: !!a && a.tone !== "neutral"
+                        icon: a ? a.icon : ""
+                        label: a ? a.label : ""
+                        onClicked: a.run()
+                    }
                 }
             }
         }

@@ -89,7 +89,7 @@ Reef uses shape the way M3 Expressive does: **shape signals state and personalit
 
 ## 6. Iconography
 
-- **Material Symbols Rounded**, variable. Defaults: `wght 400`, `GRAD 0`, `opsz` matching the size (20 in cays, 24 in the Island and panels).
+- **Material Symbols Rounded**, variable. Defaults: `wght 400`, `GRAD 0`, `opsz` matching the size (20 in cays, 24 in the Island and panels), snapped to the nearest of Material's optical sizes (20, 24, 40, 48). The shell draws them from static instances of the font at those axes (one per fill and optical size), which look the same and cost a fraction of the memory.
 - **FILL 0 → 1 means active.** An inactive Wi-Fi icon is outlined; when it's on, it fills, animated over the fast effects spring.
 - Icons sit on `on-surface-variant` at rest and `on-surface` or `on-primary-container` when active.
 - No other icon sets in shell chrome. App icons come from the user's icon theme.

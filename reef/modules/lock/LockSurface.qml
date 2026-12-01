@@ -109,7 +109,8 @@ FocusScope {
     Image {
         anchors.fill: parent
         visible: root.wallpaper !== "" && shot.status !== Image.Ready
-        source: root.wallpaper !== "" ? "file://" + root.wallpaper : ""
+        // Not before it has a size: a sourceSize of 0 decodes the picture at full size.
+        source: root.wallpaper !== "" && width > 0 ? "file://" + root.wallpaper : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.width: root.width

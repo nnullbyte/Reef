@@ -36,7 +36,8 @@ Item {
     Image {
         id: img
         anchors.fill: parent
-        source: root.source
+        // Not before it has a size: a sourceSize of 0 decodes the picture at full size.
+        source: root.width > 0 && root.height > 0 ? root.source : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.width: root.width * 2

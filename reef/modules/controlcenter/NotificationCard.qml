@@ -63,6 +63,9 @@ Rectangle {
                 source: root.image
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                // At the size it's shown (a screenshot would otherwise decode whole).
+                sourceSize.width: Tokens.notificationIcon * 2
+                sourceSize.height: Tokens.notificationIcon * 2
             }
         }
 

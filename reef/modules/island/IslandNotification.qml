@@ -58,6 +58,9 @@ Item {
                     source: root.image
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    // At the size it's shown (a screenshot would otherwise decode whole).
+                    sourceSize.width: Tokens.islandNotificationIcon * 2
+                    sourceSize.height: Tokens.islandNotificationIcon * 2
                 }
             }
 

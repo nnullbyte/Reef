@@ -145,26 +145,31 @@ PanelWindow {
         scale: root.width > 0 ? (root.width - push.value) / root.width : 1
         visible: Config.monitor(root.screenName).showWidgets
 
-        Canvas {
-            id: grid
+        // A screen-sized canvas holds a screen-sized picture: it exists only while it shows
+        // (a widget is being dragged).
+        Loader {
             width: root.width
             height: root.height
             opacity: gridFade.value * Tokens.homeGridDotsOpacity
             visible: opacity > 0.001
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                ctx.fillStyle = Colors.on.surface;
-                const g = Tokens.homeGrid, d = Tokens.homeGridDot;
-                for (let x = 0; x <= width; x += g)
-                    for (let y = 0; y <= height; y += g)
-                        ctx.fillRect(x - d / 2, y - d / 2, d, d);
-            }
-            Connections {
-                target: Colors
-                function onRolesChanged() { if (grid.visible) grid.requestPaint(); }
+            active: visible
+            sourceComponent: Canvas {
+                id: grid
+                onWidthChanged: requestPaint()
+                onHeightChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.fillStyle = Colors.on.surface;
+                    const g = Tokens.homeGrid, d = Tokens.homeGridDot;
+                    for (let x = 0; x <= width; x += g)
+                        for (let y = 0; y <= height; y += g)
+                            ctx.fillRect(x - d / 2, y - d / 2, d, d);
+                }
+                Connections {
+                    target: Colors
+                    function onRolesChanged() { grid.requestPaint(); }
+                }
             }
         }
 

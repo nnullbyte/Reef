@@ -72,9 +72,20 @@ QtObject {
         anim.running = true;
     }
 
+    // Where it starts when it's created, if not at its target (default: at its target, no
+    // motion). A surface that's built only while it shows starts its springs at their
+    // closed values, so it still opens with motion.
+    property var from: undefined
+
     Component.onCompleted: {
-        value = target;
         _ready = true;
+        if (from === undefined || from === target || (Motion.reduceMotion && !spec.effects)) {
+            value = target;
+            return;
+        }
+        value = from;
+        _range = Math.max(Math.abs(target - from), 1e-6);
+        anim.running = true;
     }
 
     property FrameAnimation _anim: FrameAnimation {

@@ -10,6 +10,13 @@ This is a proposed implementation plan for Reef on **Quickshell (Qt 6 / QML)** a
 4. **Shapes are reusable.** The M3E shapes (cookie-4/6/9, clover, sunny, flower, pill, circle) live in one `Shapes` module that can draw any of them and **morph** between them.
 5. **Every feature has a setting** and can be enabled per monitor.
 6. **Services are separate from UI.** System state lives in singletons under `services/`, and UI modules only bind to them.
+7. **Light at rest.** What isn't on screen isn't built, and nothing polls that doesn't have to:
+   - **Font instances.** Every distinct set of variable-font axes is a separate font instance in Qt (about 6 MB for Google Sans Flex, about 30 MB for Material Symbols), kept while any text uses it. Text and icons get their axes from `Type.textAxes` / `Type.iconAxes`, which leave out axes at the font's default and snap icon `opsz`, so equal looks share one instance. Don't set `font.variableAxes` directly. Icons go further: at the default weight and grade they draw from static instances of Material Symbols (`design/fonts/symbols/`, one per fill and optical size, cut by `reef/scripts/gen-icon-fonts.py`), about 2 MB each instead of 30; `Type.iconFamily` picks one, and any other weight or grade falls back to the variable font. They're TTF because Qt keeps a decompressed copy of every WOFF2 face.
+   - **Hidden content.** Parts of a surface that only show sometimes (a panel's cards, the Island's other tabs, a widget's edit chrome, a face that isn't chosen, the Pearl while it's tucked away) sit in a `Loader` that's active only while they show. Icons build no glyph while hidden. A surface that is rarely open (the polkit dialog) is built by a `LazyLoader` while it's needed; `Spring.from` starts its springs closed so it still animates in.
+   - **Images** decode at the size they're shown, and never before their item has a size (a `sourceSize` of 0 decodes the whole picture).
+   - **Polling** reads files in-process (`FileView` on /proc and sysfs; it reads once when its path is set, then on `reload()`) and keeps one long-lived process where a program must report (`nvidia-smi --loop-ms`), instead of starting programs on a timer.
+   - **The allocator.** Quickshell uses jemalloc, which by default keeps an arena per core's worth of threads and holds freed pages for a while. Reef starts it with `MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0` (bin/reef, hypr/reef.lua, hypr/config/reef/binds.lua): about 100 MB less resident, no measurable CPU cost.
+   - **Numbers that update** use tabular figures and cays size to whole pixels, so a new reading doesn't set the bar's springs going.
 
 ## Layout
 
@@ -141,7 +148,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
   scripts/                    ✓ gen-tokens.py, gen-emoji.py (assets/emoji.json from
                                 Unicode's emoji-test.txt; oh-my-zsh ships a copy), gen-sounds.py
                                 (tokens.json → sound into assets/sounds/, standard library only), check-contrast.py
-                                (text pairs in tokens.json at 4.5:1; run after changing colors)
+                                (text pairs in tokens.json at 4.5:1; run after changing colors), gen-icon-fonts.py
+                                (static Material Symbols instances → design/fonts/symbols/; needs fonttools + brotli)
 bin/reef                      ✓ the CLI: install (packages via pacman + paru/yay, /usr/share/reef, the shell link, fonts,
                                 Hyprland's config with your keyboard/monitors/cursor carried over, kitty/fastfetch/
                                 starship/fish/bash/GTK, services, greetd), update (git pull + refresh, never a file you
@@ -212,7 +220,7 @@ hypr/
 - Singletons are created on first use, so a value read at startup may still be a default; bind to it rather than reading once.
 - `FileView` creates missing parent directories when it writes. Its `loaded` stays false when a missing file is replaced by `writeAdapter()`, so `Config.loaded` is tracked separately.
 - QML treats any name like `onSomething` as a signal handler: never name a property that way (hence `Colors.on.surface`).
-- Fonts load straight from the `.woff2` files with `FontLoader`; `font.variableAxes` drives wght, ROND, wdth (Google Sans Flex) and FILL, GRAD, opsz (Material Symbols).
+- Fonts load straight from the `.woff2` files with `FontLoader`; `font.variableAxes` drives wght, ROND, wdth (Google Sans Flex). Icons load the static Material Symbols instances in `design/fonts/symbols/` (`.ttf`); the variable font's FILL, GRAD, opsz axes are used only for an icon with a non-default weight or grade.
 - `Quickshell.Hyprland` fills in after it connects, and `Hyprland.usingLua` turns true then. In Lua mode, dispatches use Lua syntax: `hl.dsp.focus({ workspace = "3" })` (see services/Workspaces).
 - `DesktopEntries` loads asynchronously and `byId()` isn't reactive: bindings that call it also read `DesktopEntries.applications.values.length` so they re-run.
 - A layer surface gets keyboard focus only with `WlrLayershell.keyboardFocus`; pair Exclusive with `HyprlandFocusGrab` so a click elsewhere releases it, and arm the grab a moment after focusing, or Hyprland clears it at once.
@@ -287,5 +295,5 @@ hypr/
 
 ## Fonts
 
-- Google Sans Flex (UI) and Google Sans Code (mono) are under the SIL OFL. Material Symbols Rounded is under Apache-2.0.
+- Google Sans Flex (UI) and Google Sans Code (mono) are under the SIL OFL. Material Symbols Rounded is under Apache-2.0, and so are its static instances in `design/fonts/symbols/` (regenerate them with `python3 reef/scripts/gen-icon-fonts.py`, which needs `pip install fonttools brotli`, after updating the variable font).
 - Web copies are in `design/fonts/` for the HTML mockups. For the shell, install the TTF/variable fonts system-wide, either from the font projects' GitHub releases or from AUR packages such as `ttf-material-symbols-variable-git`.

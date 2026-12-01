@@ -37,9 +37,10 @@ hl.window_rule({
     center = true,
 })
 
--- Start the shell. `-n` keeps a second copy from starting on config reload.
+-- Start the shell. `-n` keeps a second copy from starting on config reload. MALLOC_CONF tunes
+-- Quickshell's allocator (jemalloc): few arenas, prompt purging, about 100 MB less resident.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -c reef -n -d")
+    hl.exec_cmd("env MALLOC_CONF=narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0 qs -c reef -n -d")
     -- Clipboard history for the Island's Clipboard tab (cliphist + wl-clipboard).
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")

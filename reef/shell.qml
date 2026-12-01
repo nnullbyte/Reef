@@ -22,9 +22,23 @@ ShellRoot {
 
     // Session (M5): the lock covers every monitor; the polkit dialog opens on the focused one.
     LockScreen {}
+    // The polkit dialog is built only while a request is up (and until it has faded away).
     Variants {
         model: Quickshell.screens
-        AuthDialog {}
+        Scope {
+            id: authScope
+            required property ShellScreen modelData
+            // The dialog is on screen (open, or still fading away).
+            property bool showing: false
+            LazyLoader {
+                active: Polkit.active || authScope.showing
+                AuthDialog {
+                    modelData: authScope.modelData
+                    onVisibleChanged: authScope.showing = visible
+                    Component.onCompleted: authScope.showing = visible
+                }
+            }
+        }
     }
 
     // The Coral app (M8): its own window, built only while open.

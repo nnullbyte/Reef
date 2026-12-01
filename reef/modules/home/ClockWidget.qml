@@ -24,38 +24,53 @@ Item {
     Accessible.role: Accessible.StaticText
     Accessible.name: "Clock, " + Time.time
 
-    AnalogClock {
-        visible: !root.digital
-        size: Tokens.widgetClockSize
-        shape: root.look.shape
-        numbers: root.look.numbers
-        ticks: root.look.ticks
-        seconds: root.look.seconds
-        date: root.look.date
-        tone: root.look.color
+    // Only the chosen face is built (the other would still load its fonts and readings).
+    Loader {
+        active: !root.digital
+        sourceComponent: analog
+    }
+    Component {
+        id: analog
+        AnalogClock {
+            size: Tokens.widgetClockSize
+            shape: root.look.shape
+            numbers: root.look.numbers
+            ticks: root.look.ticks
+            seconds: root.look.seconds
+            date: root.look.date
+            tone: root.look.color
+        }
     }
 
     // ── digital ──
     readonly property string tone: look.color
-    ShapeItem {
+    Loader {
         anchors.fill: parent
-        visible: root.digital
-        radii: Shapes.sample(root.look.shape, width, height)
-        color: root.tone === "primary" ? Colors.primaryContainer
-            : root.tone === "secondary" ? Colors.secondaryContainer
-            : root.tone === "tertiary" ? Colors.tertiaryContainer : Colors.surfaceContainerHigh
+        active: root.digital
+        sourceComponent: digitalFace
     }
-    DigitalClock {
-        anchors.fill: parent
-        visible: root.digital
-        size: Tokens.widgetClockSize
-        shape: root.look.shape
-        date: root.look.date
-        ink: root.tone === "primary" ? Colors.on.primaryContainer
-            : root.tone === "secondary" ? Colors.on.secondaryContainer
-            : root.tone === "tertiary" ? Colors.on.tertiaryContainer : Colors.on.surface
-        softInk: root.tone === "surface" ? Colors.on.surfaceVariant : ink
-        accent: root.tone === "tertiary" ? Colors.tertiary : root.tone === "secondary" ? Colors.secondary : Colors.primary
-        onAccent: root.tone === "tertiary" ? Colors.on.tertiary : root.tone === "secondary" ? Colors.on.secondary : Colors.on.primary
+    Component {
+        id: digitalFace
+        Item {
+            ShapeItem {
+                anchors.fill: parent
+                radii: Shapes.sample(root.look.shape, width, height)
+                color: root.tone === "primary" ? Colors.primaryContainer
+                    : root.tone === "secondary" ? Colors.secondaryContainer
+                    : root.tone === "tertiary" ? Colors.tertiaryContainer : Colors.surfaceContainerHigh
+            }
+            DigitalClock {
+                anchors.fill: parent
+                size: Tokens.widgetClockSize
+                shape: root.look.shape
+                date: root.look.date
+                ink: root.tone === "primary" ? Colors.on.primaryContainer
+                    : root.tone === "secondary" ? Colors.on.secondaryContainer
+                    : root.tone === "tertiary" ? Colors.on.tertiaryContainer : Colors.on.surface
+                softInk: root.tone === "surface" ? Colors.on.surfaceVariant : ink
+                accent: root.tone === "tertiary" ? Colors.tertiary : root.tone === "secondary" ? Colors.secondary : Colors.primary
+                onAccent: root.tone === "tertiary" ? Colors.on.tertiary : root.tone === "secondary" ? Colors.on.secondary : Colors.on.primary
+            }
+        }
     }
 }

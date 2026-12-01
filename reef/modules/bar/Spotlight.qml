@@ -120,8 +120,10 @@ Cay {
         : hasButton ? Tokens.cayPadding - (Tokens.cayItemSm - Tokens.iconSm) / 2 : Tokens.cayPadding
     // The visible children's extent: a Grid's implicit size keeps one trailing gap for its
     // hidden children (the system view hides the art, the text and the button).
-    contentWidth: shown ? row.childrenRect.width : 0
-    contentHeight: shown ? row.childrenRect.height : 0
+    // Whole pixels, so a reading that's a fraction of a pixel wider doesn't set the bar's
+    // springs going.
+    contentWidth: shown ? Math.ceil(row.childrenRect.width) : 0
+    contentHeight: shown ? Math.ceil(row.childrenRect.height) : 0
     visible: width > 0.5
     opacity: fade.value
 
@@ -180,6 +182,9 @@ Cay {
                 }
                 StyledText {
                     style: root.vertical ? "barSubtitle" : "barTitle"
+                    // Tabular figures: a new reading every stats-refresh keeps its width, so
+                    // the cays don't slide about every two seconds.
+                    font.features: ({ tnum: 1 })
                     text: root.statValue(stat.modelData)
                 }
             }

@@ -25,7 +25,8 @@ Text {
     font.pixelSize: Type.size(style) * windowScale
     font.letterSpacing: Type.spec(style).letterSpacing * Tokens.textScale * windowScale
     font.weight: Math.max(1, Math.min(1000, Math.round(weight)))
-    font.variableAxes: ({ wght: weight, ROND: rond, wdth: wdth })
+    // Spelled by Type so equal looks share one font instance (see Type.textAxes).
+    font.variableAxes: Type.textAxes(style, weight, rond, wdth)
     lineHeight: Type.lineHeight(style) * windowScale
     lineHeightMode: Text.FixedHeight
     verticalAlignment: Text.AlignVCenter

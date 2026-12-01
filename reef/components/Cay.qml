@@ -20,8 +20,9 @@ Item {
     property real leftPadding: Tokens.space2
     property real rightPadding: Tokens.space2
     // Size the content wants along the bar; override to drive the re-form yourself.
-    property real contentWidth: holder.childrenRect.width
-    property real contentHeight: holder.childrenRect.height
+    // Whole pixels, so text that's a fraction of a pixel wider doesn't set the springs going.
+    property real contentWidth: Math.ceil(holder.childrenRect.width)
+    property real contentHeight: Math.ceil(holder.childrenRect.height)
     property real targetWidth: vertical ? Tokens.cayHeight : contentWidth + leftPadding + rightPadding
     property real targetHeight: vertical ? contentHeight + leftPadding + rightPadding : Tokens.cayHeight
     property real targetRadius: Tokens.cayHeight / 2

@@ -13,6 +13,10 @@ import qs.theme
 //   CPU temperature: the k10temp/coretemp/zenpower/cpu_thermal hwmon.
 //   GPU: nvidia-smi when installed, otherwise the first amdgpu/i915/xe/nouveau/radeon hwmon
 //   (its load from the card's gpu_busy_percent, where the driver has one).
+// The files are read in-process (FileView), so a refresh starts no programs. The sensors
+// are found once, the first time something holds the stats; nvidia-smi runs as one
+// long-lived process that prints a line every stats-refresh (--loop-ms) instead of being
+// started again for every reading.
 Singleton {
     id: root
 
@@ -41,50 +45,141 @@ Singleton {
 
     property var _last: null
 
-    function _parse(text) {
+    function _parseStat(text) {
+        const nl = text.indexOf("\n");
+        const f = (nl < 0 ? text : text.slice(0, nl)).trim().split(/\s+/);
+        if (f[0] !== "cpu")
+            return;
+        const v = f.slice(1).map(Number);
+        const idle = v[3] + (v[4] || 0);
+        const total = v.reduce((a, b) => a + b, 0);
+        if (_last && total > _last.total)
+            cpu = Math.max(0, Math.min(1, 1 - (idle - _last.idle) / (total - _last.total)));
+        _last = { idle: idle, total: total };
+    }
+
+    function _parseMem(text) {
+        let total = -1, available = -1;
         for (const line of text.split("\n")) {
-            const f = line.trim().split(/\s+/);
-            if (f[0] === "cpu") {
-                const v = f.slice(1).map(Number);
-                const idle = v[3] + (v[4] || 0);
-                const total = v.reduce((a, b) => a + b, 0);
-                if (_last && total > _last.total)
-                    cpu = Math.max(0, Math.min(1, 1 - (idle - _last.idle) / (total - _last.total)));
-                _last = { idle: idle, total: total };
-            } else if (f[0] === "MemTotal:") {
-                memTotal = Number(f[1]);
-            } else if (f[0] === "MemAvailable:") {
-                memUsed = memTotal - Number(f[1]);
-            } else if (f[0] === "gpu") {
-                const t = Number(f[1]);
-                gpuTemp = f.length > 1 && f[1] !== "" && !isNaN(t) ? t : -1;
-                const u = Number(f[2]);
-                gpuUsage = f.length > 2 && f[2] !== "" && !isNaN(u) ? Math.max(0, Math.min(1, u / 100)) : -1;
-            } else if (f[0] === "cputemp") {
-                const t = Number(f[1]);
-                cpuTemp = f.length > 1 && f[1] !== "" && !isNaN(t) ? t : -1;
+            if (line.startsWith("MemTotal:"))
+                total = Number(line.trim().split(/\s+/)[1]);
+            else if (line.startsWith("MemAvailable:"))
+                available = Number(line.trim().split(/\s+/)[1]);
+            if (total >= 0 && available >= 0)
+                break;
+        }
+        if (total >= 0)
+            memTotal = total;
+        if (available >= 0)
+            memUsed = memTotal - available;
+    }
+
+    // A sysfs reading in thousandths (°C), or -1.
+    function _milli(text) {
+        const s = text.trim();
+        const n = Number(s);
+        return s === "" || isNaN(n) ? -1 : Math.floor(n / 1000);
+    }
+
+    // Every stats-refresh while held: each file is read once (FileView, no programs).
+    Timer {
+        running: root.active && root._found
+        interval: Tokens.statsRefresh
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            stat.reload();
+            meminfo.reload();
+            if (root._cpuTempPath !== "")
+                cpuTempFile.reload();
+            if (root._gpuTempPath !== "")
+                gpuTempFile.reload();
+            if (root._gpuBusyPath !== "")
+                gpuBusyFile.reload();
+        }
+    }
+
+    // (A FileView reads its file once when its path is set; after that only reload() reads.)
+    FileView {
+        id: stat
+        path: "/proc/stat"
+        printErrors: false
+        onLoaded: root._parseStat(text())
+    }
+    FileView {
+        id: meminfo
+        path: "/proc/meminfo"
+        printErrors: false
+        onLoaded: root._parseMem(text())
+    }
+    FileView {
+        id: cpuTempFile
+        path: root._cpuTempPath
+        printErrors: false
+        onLoaded: root.cpuTemp = root._milli(text())
+    }
+    FileView {
+        id: gpuTempFile
+        path: root._gpuTempPath
+        printErrors: false
+        onLoaded: root.gpuTemp = root._milli(text())
+    }
+    FileView {
+        id: gpuBusyFile
+        path: root._gpuBusyPath
+        printErrors: false
+        onLoaded: {
+            const s = text().trim(), u = Number(s);
+            root.gpuUsage = s === "" || isNaN(u) ? -1 : Math.max(0, Math.min(1, u / 100));
+        }
+    }
+
+    // ── sensors, found once ─────────────────────────────────────
+    // Prints "cpu <temp file>", then "nvidia" or "gpu <temp file> [<busy file>]".
+    property bool _found: false
+    property bool _nvidia: false
+    property string _cpuTempPath: ""
+    property string _gpuTempPath: ""
+    property string _gpuBusyPath: ""
+    onActiveChanged: if (active && !_found && !finder.running) finder.running = true
+    Process {
+        id: finder
+        command: ["sh", "-c", "for d in /sys/class/hwmon/hwmon*; do case $(cat $d/name 2>/dev/null) in k10temp|coretemp|zenpower|cpu_thermal) "
+            + "echo \"cpu $d/temp1_input\"; break;; esac; done; "
+            + "if command -v nvidia-smi >/dev/null 2>&1; then echo nvidia; "
+            + "else for d in /sys/class/hwmon/hwmon*; do case $(cat $d/name 2>/dev/null) in amdgpu|i915|xe|nouveau|radeon) "
+            + "b=; [ -r $d/device/gpu_busy_percent ] && b=$d/device/gpu_busy_percent; echo \"gpu $d/temp1_input $b\"; break;; esac; done; fi"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                for (const line of text.split("\n")) {
+                    const f = line.trim().split(/\s+/);
+                    if (f[0] === "cpu" && f[1])
+                        root._cpuTempPath = f[1];
+                    else if (f[0] === "nvidia")
+                        root._nvidia = true;
+                    else if (f[0] === "gpu" && f[1]) {
+                        root._gpuTempPath = f[1];
+                        root._gpuBusyPath = f[2] ?? "";
+                    }
+                }
+                root._found = true;
             }
         }
     }
 
-    Timer {
-        running: root.active
-        interval: Tokens.statsRefresh
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!reader.running) reader.running = true
-    }
-
+    // nvidia-smi: the first GPU, one "temperature, utilization" line every stats-refresh.
     Process {
-        id: reader
-        command: ["sh", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; "
-            + "for d in /sys/class/hwmon/hwmon*; do case $(cat $d/name 2>/dev/null) in k10temp|coretemp|zenpower|cpu_thermal) "
-            + "echo \"cputemp $(( $(cat $d/temp1_input) / 1000 ))\"; break;; esac; done; "
-            + "if command -v nvidia-smi >/dev/null 2>&1; then echo \"gpu $(nvidia-smi --query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' | tr ',' ' ')\"; "
-            + "else for d in /sys/class/hwmon/hwmon*; do case $(cat $d/name 2>/dev/null) in amdgpu|i915|xe|nouveau|radeon) "
-            + "echo \"gpu $(( $(cat $d/temp1_input) / 1000 )) $(cat $d/device/gpu_busy_percent 2>/dev/null)\"; break;; esac; done; fi"]
-        stdout: StdioCollector {
-            onStreamFinished: root._parse(text)
+        id: nvidia
+        running: root.active && root._nvidia
+        command: ["nvidia-smi", "-i", "0", "--query-gpu=temperature.gpu,utilization.gpu", "--format=csv,noheader,nounits",
+            "--loop-ms=" + Tokens.statsRefresh]
+        stdout: SplitParser {
+            onRead: line => {
+                const f = line.split(",").map(s => s.trim());
+                const t = Number(f[0]), u = Number(f[1]);
+                root.gpuTemp = f.length > 0 && f[0] !== "" && !isNaN(t) ? t : -1;
+                root.gpuUsage = f.length > 1 && f[1] !== "" && !isNaN(u) ? Math.max(0, Math.min(1, u / 100)) : -1;
+            }
         }
     }
 }

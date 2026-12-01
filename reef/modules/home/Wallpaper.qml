@@ -28,41 +28,45 @@ PanelWindow {
 
     readonly property string path: Config.options.look.wallpaper
 
-    // Two images: the new one fades in over the old.
+    // Two images: the new one fades in over the old. The old one lets go of its picture
+    // once it has faded out, so only one wallpaper stays in memory.
     property bool showA: true
     onPathChanged: {
         if (showA)
-            b.source = path ? "file://" + path : "";
+            b.file = path;
         else
-            a.source = path ? "file://" + path : "";
+            a.file = path;
         showA = !showA;
     }
 
     component Picture: Image {
+        id: picture
+        property string file: ""
+        property bool shown: false
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: root.width
-        sourceSize.height: root.height
+        // Decoded at its own size, and not before it has one (a sourceSize of 0 decodes
+        // the picture at full size; the window starts out at a placeholder size).
+        sourceSize.width: width
+        sourceSize.height: height
+        source: file !== "" && width > 0 && height > 0 ? "file://" + file : ""
+        opacity: fade.value
+        Spring {
+            id: fade
+            spec: Motion.effectsSlow
+            target: picture.shown && picture.status === Image.Ready ? 1 : 0
+            onRunningChanged: if (!running && !picture.shown) picture.file = ""
+        }
     }
 
     Picture {
         id: a
-        source: root.path ? "file://" + root.path : ""
-        opacity: fadeA.value
-        Spring {
-            id: fadeA
-            spec: Motion.effectsSlow
-            target: root.showA && a.status === Image.Ready ? 1 : 0
-        }
+        shown: root.showA
+        Component.onCompleted: file = root.path
     }
     Picture {
         id: b
-        opacity: fadeB.value
-        Spring {
-            id: fadeB
-            spec: Motion.effectsSlow
-            target: !root.showA && b.status === Image.Ready ? 1 : 0
-        }
+        shown: !root.showA
     }
 }

@@ -38,9 +38,10 @@ PanelWindow {
 
     property bool detailsOpen: false
 
-    onOpenChanged: {
-        if (!open)
-            return;
+    onOpenChanged: if (open) _prepare()
+    // Built while a request is up (shell.qml), so it may be open from the start.
+    Component.onCompleted: if (open) _prepare()
+    function _prepare() {
         detailsOpen = false;
         field.clear();
         focusField.restart();
@@ -70,16 +71,19 @@ PanelWindow {
 
     Spring {
         id: scrimFade
+        from: 0
         spec: Motion.effectsSlow
         target: root.open ? 1 : 0
     }
     Spring {
         id: rise
+        from: 0
         spec: Motion.spatialDefault
         target: root.open ? 1 : 0
     }
     Spring {
         id: fade
+        from: 0
         spec: Motion.effectsDefault
         target: root.open ? 1 : 0
     }

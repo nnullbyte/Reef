@@ -166,260 +166,264 @@ PanelWindow {
             Accessible.role: Accessible.Pane
             Accessible.name: "Control center"
 
-            Column {
-                id: cards
+            Loader {
                 anchors.fill: parent
                 anchors.topMargin: Tokens.space3
                 anchors.bottomMargin: Tokens.space3
                 anchors.rightMargin: Tokens.space3
                 anchors.leftMargin: Tokens.space3
-                spacing: Tokens.space2_5
+                // The cards are built while the panel shows (open, or sliding in or out).
+                active: root.visible
+                sourceComponent: Column {
+                    id: cards
+                    spacing: Tokens.space2_5
 
-                // ── notifications (grows to fill) ──
-                Card {
-                    id: notificationsCard
-                    visible: !root.editing
-                    width: parent.width
-                    height: parent.height - togglesCard.height - slidersCard.height - parent.spacing * 2
-                    title: Notifications.count === 0 ? "Notifications"
-                        : Notifications.count === 1 ? "1 notification" : `${Notifications.count} notifications`
-                    header: [
-                        Chip {
-                            visible: Notifications.count > 0
-                            text: "Clear all"
-                            onClicked: Notifications.clearAll()
-                        }
-                    ]
-
-                    ListView {
-                        id: list
+                    // ── notifications (grows to fill) ──
+                    Card {
+                        id: notificationsCard
+                        visible: !root.editing
                         width: parent.width
-                        height: notificationsCard.height - Tokens.space3_5 * 2 - Tokens.chipHeight - Tokens.space2_5
-                        clip: true
-                        spacing: Tokens.space2
-                        boundsBehavior: Flickable.StopAtBounds
-                        model: ScriptModel {
-                            values: Notifications.list
-                        }
-                        delegate: NotificationCard {
-                            required property var modelData
-                            width: list.width
-                            notification: modelData
-                            now: root.now
-                        }
+                        height: parent.height - togglesCard.height - slidersCard.height - parent.spacing * 2
+                        title: Notifications.count === 0 ? "Notifications"
+                            : Notifications.count === 1 ? "1 notification" : `${Notifications.count} notifications`
+                        header: [
+                            Chip {
+                                visible: Notifications.count > 0
+                                text: "Clear all"
+                                onClicked: Notifications.clearAll()
+                            }
+                        ]
 
-                        // New cards slide in; removed ones fade.
-                        add: Transition {
-                            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.duration(Motion.effectsDefault) }
-                        }
-                        displaced: Transition {
-                            NumberAnimation { property: "y"; duration: Motion.reduceMotion ? 0 : Motion.duration(Motion.spatialDefault); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.curve(Motion.spatialDefault) }
-                        }
+                        ListView {
+                            id: list
+                            width: parent.width
+                            height: notificationsCard.height - Tokens.space3_5 * 2 - Tokens.chipHeight - Tokens.space2_5
+                            clip: true
+                            spacing: Tokens.space2
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: ScriptModel {
+                                values: Notifications.list
+                            }
+                            delegate: NotificationCard {
+                                required property var modelData
+                                width: list.width
+                                notification: modelData
+                                now: root.now
+                            }
 
-                        StyledText {
-                            anchors.centerIn: parent
-                            visible: Notifications.count === 0
-                            style: "bodyMd"
-                            color: Colors.on.surfaceVariant
-                            text: Notifications.dnd ? "Do not disturb is on" : "No notifications"
+                            // New cards slide in; removed ones fade.
+                            add: Transition {
+                                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.duration(Motion.effectsDefault) }
+                            }
+                            displaced: Transition {
+                                NumberAnimation { property: "y"; duration: Motion.reduceMotion ? 0 : Motion.duration(Motion.spatialDefault); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.curve(Motion.spatialDefault) }
+                            }
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                visible: Notifications.count === 0
+                                style: "bodyMd"
+                                color: Colors.on.surfaceVariant
+                                text: Notifications.dnd ? "Do not disturb is on" : "No notifications"
+                            }
                         }
                     }
-                }
 
-                // ── quick toggles ──
-                Card {
-                    id: togglesCard
-                    visible: !root.editing
-                    width: parent.width
-                    title: "Quick toggles"
-                    // Edit the tiles here; edit home; Settings; the power actions (the panel
-                    // closes and the Navigator re-forms into them).
-                    header: [
-                        CayButton {
-                            icon: "edit"
-                            label: "Edit tiles"
-                            onClicked: PanelState.controlCenterEditing = true
-                        },
-                        CayButton {
-                            icon: "dashboard_customize"
-                            label: "Edit home"
-                            onClicked: PanelState.open("editMode", (root.modelData?.name ?? ""))
-                        },
-                        CayButton {
-                            icon: "settings"
-                            label: "Settings"
-                            onClicked: {
-                                PanelState.closeAll();
-                                Actions.openSettings("");
-                            }
-                        },
-                        CayButton {
-                            icon: "power_settings_new"
-                            label: "Power actions"
-                            onClicked: PanelState.open("power", (root.modelData?.name ?? ""))
-                        }
-                    ]
-
-                    // Four columns, one button group per row, in the order edit mode
-                    // saved (QuickTiles). A pressed tile widens and its row makes room.
-                    Column {
+                    // ── quick toggles ──
+                    Card {
+                        id: togglesCard
+                        visible: !root.editing
                         width: parent.width
-                        spacing: Tokens.space2
+                        title: "Quick toggles"
+                        // Edit the tiles here; edit home; Settings; the power actions (the panel
+                        // closes and the Navigator re-forms into them).
+                        header: [
+                            CayButton {
+                                icon: "edit"
+                                label: "Edit tiles"
+                                onClicked: PanelState.controlCenterEditing = true
+                            },
+                            CayButton {
+                                icon: "dashboard_customize"
+                                label: "Edit home"
+                                onClicked: PanelState.open("editMode", (root.modelData?.name ?? ""))
+                            },
+                            CayButton {
+                                icon: "settings"
+                                label: "Settings"
+                                onClicked: {
+                                    PanelState.closeAll();
+                                    Actions.openSettings("");
+                                }
+                            },
+                            CayButton {
+                                icon: "power_settings_new"
+                                label: "Power actions"
+                                onClicked: PanelState.open("power", (root.modelData?.name ?? ""))
+                            }
+                        ]
 
-                        Repeater {
-                            model: QuickTiles.rows
+                        // Four columns, one button group per row, in the order edit mode
+                        // saved (QuickTiles). A pressed tile widens and its row makes room.
+                        Column {
+                            width: parent.width
+                            spacing: Tokens.space2
 
-                            ButtonGroup {
-                                required property var modelData
-                                width: parent.width
+                            Repeater {
+                                model: QuickTiles.rows
 
-                                Repeater {
-                                    model: modelData
+                                ButtonGroup {
+                                    required property var modelData
+                                    width: parent.width
 
-                                    Tile {
-                                        required property string modelData
-                                        wide: QuickTiles.wide(modelData)
-                                        icon: QuickTiles.icon(modelData)
-                                        label: QuickTiles.label(modelData)
-                                        sublabel: wide ? QuickTiles.sublabel(modelData) : ""
-                                        checked: QuickTiles.checked(modelData)
-                                        enabledState: QuickTiles.available(modelData)
-                                        hasMenu: QuickTiles.hasMenu(modelData)
-                                        onToggled: QuickTiles.toggle(modelData)
-                                        onMenuRequested: QuickTiles.openMenu(modelData)
+                                    Repeater {
+                                        model: modelData
+
+                                        Tile {
+                                            required property string modelData
+                                            wide: QuickTiles.wide(modelData)
+                                            icon: QuickTiles.icon(modelData)
+                                            label: QuickTiles.label(modelData)
+                                            sublabel: wide ? QuickTiles.sublabel(modelData) : ""
+                                            checked: QuickTiles.checked(modelData)
+                                            enabledState: QuickTiles.available(modelData)
+                                            hasMenu: QuickTiles.hasMenu(modelData)
+                                            onToggled: QuickTiles.toggle(modelData)
+                                            onMenuRequested: QuickTiles.openMenu(modelData)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                // ── sliders ──
-                Card {
-                    id: slidersCard
-                    visible: !root.editing
-                    width: parent.width
-
-                    ExpressiveSlider {
+                    // ── sliders ──
+                    Card {
+                        id: slidersCard
+                        visible: !root.editing
                         width: parent.width
-                        icon: Audio.icon
-                        label: "Volume"
-                        value: Audio.muted ? 0 : Audio.volume
-                        onMoved: v => Audio.setVolume(v)
-                    }
-                    ExpressiveSlider {
-                        width: parent.width
-                        visible: Brightness.available
-                        icon: "light_mode"
-                        label: "Brightness"
-                        value: Brightness.level
-                        onMoved: v => Brightness.set(v)
-                    }
-                }
 
-                // ── edit state: the tiles, and the ones to add ──
-                Flickable {
-                    id: editView
-                    visible: root.editing
-                    width: parent.width
-                    height: parent.height
-                    contentHeight: editColumn.height
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-
-                    Column {
-                        id: editColumn
-                        width: parent.width
-                        spacing: Tokens.space2_5
-
-                        Card {
+                        ExpressiveSlider {
                             width: parent.width
-                            title: "Edit tiles"
-                            header: [
-                                Chip {
-                                    text: "Reset"
-                                    onClicked: QuickTiles.reset()
-                                },
-                                Chip {
-                                    tone: "accent"
-                                    text: "Done"
-                                    onClicked: PanelState.controlCenterEditing = false
-                                }
-                            ]
-
-                            TileEditor {
-                                width: parent.width
-                            }
+                            icon: Audio.icon
+                            label: "Volume"
+                            value: Audio.muted ? 0 : Audio.volume
+                            onMoved: v => Audio.setVolume(v)
                         }
-
-                        Card {
+                        ExpressiveSlider {
                             width: parent.width
-                            visible: QuickTiles.hidden.length > 0
-                            title: "Add tiles"
+                            visible: Brightness.available
+                            icon: "light_mode"
+                            label: "Brightness"
+                            value: Brightness.level
+                            onMoved: v => Brightness.set(v)
+                        }
+                    }
 
-                            Flow {
+                    // ── edit state: the tiles, and the ones to add ──
+                    Flickable {
+                        id: editView
+                        visible: root.editing
+                        width: parent.width
+                        height: parent.height
+                        contentHeight: editColumn.height
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: editColumn
+                            width: parent.width
+                            spacing: Tokens.space2_5
+
+                            Card {
                                 width: parent.width
-                                spacing: Tokens.space2
+                                title: "Edit tiles"
+                                header: [
+                                    Chip {
+                                        text: "Reset"
+                                        onClicked: QuickTiles.reset()
+                                    },
+                                    Chip {
+                                        tone: "accent"
+                                        text: "Done"
+                                        onClicked: PanelState.controlCenterEditing = false
+                                    }
+                                ]
 
-                                Repeater {
-                                    model: QuickTiles.hidden
+                                TileEditor {
+                                    width: parent.width
+                                }
+                            }
 
-                                    Item {
-                                        id: addTile
-                                        required property string modelData
-                                        width: (parent.width - parent.spacing) / 2
-                                        height: Tokens.editRowHeight
+                            Card {
+                                width: parent.width
+                                visible: QuickTiles.hidden.length > 0
+                                title: "Add tiles"
 
-                                        activeFocusOnTab: true
-                                        Accessible.role: Accessible.Button
-                                        Accessible.name: "Add " + QuickTiles.label(modelData)
-                                        Keys.onReturnPressed: QuickTiles.add(modelData)
-                                        Keys.onSpacePressed: QuickTiles.add(modelData)
+                                Flow {
+                                    width: parent.width
+                                    spacing: Tokens.space2
 
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            radius: height / 2
-                                            color: Colors.surfaceContainerHigh
-                                            border.width: addTile.activeFocus ? 2 : 0
-                                            border.color: Colors.primary
+                                    Repeater {
+                                        model: QuickTiles.hidden
+
+                                        Item {
+                                            id: addTile
+                                            required property string modelData
+                                            width: (parent.width - parent.spacing) / 2
+                                            height: Tokens.editRowHeight
+
+                                            activeFocusOnTab: true
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: "Add " + QuickTiles.label(modelData)
+                                            Keys.onReturnPressed: QuickTiles.add(modelData)
+                                            Keys.onSpacePressed: QuickTiles.add(modelData)
+
                                             Rectangle {
                                                 anchors.fill: parent
-                                                radius: parent.radius
-                                                color: Colors.on.surface
-                                                opacity: addMouse.pressed ? Tokens.statePressedOpacity : addMouse.containsMouse ? Tokens.stateHoverOpacity : 0
+                                                radius: height / 2
+                                                color: Colors.surfaceContainerHigh
+                                                border.width: addTile.activeFocus ? 2 : 0
+                                                border.color: Colors.primary
+                                                Rectangle {
+                                                    anchors.fill: parent
+                                                    radius: parent.radius
+                                                    color: Colors.on.surface
+                                                    opacity: addMouse.pressed ? Tokens.statePressedOpacity : addMouse.containsMouse ? Tokens.stateHoverOpacity : 0
+                                                }
                                             }
-                                        }
-                                        Row {
-                                            x: Tokens.space3
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: parent.width - Tokens.space3 * 2
-                                            spacing: Tokens.space2
-                                            Icon {
+                                            Row {
+                                                x: Tokens.space3
                                                 anchors.verticalCenter: parent.verticalCenter
-                                                name: QuickTiles.icon(addTile.modelData)
-                                                size: Tokens.iconMd
-                                                color: Colors.on.surface
+                                                width: parent.width - Tokens.space3 * 2
+                                                spacing: Tokens.space2
+                                                Icon {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    name: QuickTiles.icon(addTile.modelData)
+                                                    size: Tokens.iconMd
+                                                    color: Colors.on.surface
+                                                }
+                                                StyledText {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    width: parent.width - Tokens.iconMd - Tokens.iconSm - parent.spacing * 2
+                                                    style: "tileSublabel"
+                                                    elide: Text.ElideRight
+                                                    text: QuickTiles.label(addTile.modelData)
+                                                }
+                                                Icon {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    name: "add"
+                                                    size: Tokens.iconSm
+                                                    color: Colors.primary
+                                                }
                                             }
-                                            StyledText {
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                width: parent.width - Tokens.iconMd - Tokens.iconSm - parent.spacing * 2
-                                                style: "tileSublabel"
-                                                elide: Text.ElideRight
-                                                text: QuickTiles.label(addTile.modelData)
+                                            MouseArea {
+                                                id: addMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: QuickTiles.add(addTile.modelData)
                                             }
-                                            Icon {
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                name: "add"
-                                                size: Tokens.iconSm
-                                                color: Colors.primary
-                                            }
-                                        }
-                                        MouseArea {
-                                            id: addMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: QuickTiles.add(addTile.modelData)
                                         }
                                     }
                                 }

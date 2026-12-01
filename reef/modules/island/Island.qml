@@ -538,30 +538,45 @@ PanelWindow {
                 target: root.shownForm === "expanded" ? 1 : 0
             }
 
-            NowTab {
+            // Only the current tab is built (the others load as they're picked), so the
+            // Island holds one tab's controls, not five. Their state lives in services
+            // (IslandState.toolsPage, Clipboard, Shelf, …); Coral's tab stays built once
+            // opened, so a half-typed question survives a look at another tab.
+            Loader {
                 width: parent.width
                 visible: IslandState.tab === "now"
+                active: IslandState.tab === "now"
+                sourceComponent: NowTab {}
             }
-            ShelfTab {
+            Loader {
                 id: shelfTab
                 width: parent.width
                 visible: IslandState.tab === "shelf"
-                dragOver: bodyDrop.containsDrag || stripDrop.containsDrag
+                active: IslandState.tab === "shelf"
+                sourceComponent: ShelfTab {
+                    dragOver: bodyDrop.containsDrag || stripDrop.containsDrag
+                }
             }
-            ClipboardTab {
+            Loader {
                 id: clipboardTab
                 width: parent.width
                 visible: IslandState.tab === "clipboard"
+                active: IslandState.tab === "clipboard"
+                sourceComponent: ClipboardTab {}
             }
-            ToolsTab {
+            Loader {
                 id: toolsTab
                 width: parent.width
                 visible: IslandState.tab === "tools"
+                active: IslandState.tab === "tools"
+                sourceComponent: ToolsTab {}
             }
-            CoralTab {
+            Loader {
                 id: coralTab
                 width: parent.width
                 visible: IslandState.tab === "coral"
+                active: IslandState.tab === "coral" || item !== null
+                sourceComponent: CoralTab {}
             }
         }
     }
@@ -610,7 +625,7 @@ PanelWindow {
             keys.forceActiveFocus();
             // The tab's own first control: the clipboard search, the calculator, …
             const tab = ({ shelf: shelfTab, clipboard: clipboardTab, tools: toolsTab, coral: coralTab })[IslandState.tab];
-            tab?.focusFirst();
+            tab?.item?.focusFirst();
             armGrab.restart();
         }
     }

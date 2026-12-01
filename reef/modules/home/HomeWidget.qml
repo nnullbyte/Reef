@@ -144,27 +144,35 @@ Item {
     }
 
     readonly property real _gap: Tokens.editOutlineGap
-    Shape {
+    // The outline and the remove badge exist only while they show (edit mode).
+    Loader {
         x: -root._gap
         y: -root._gap
         width: root.width + root._gap * 2
         height: root.height + root._gap * 2
         opacity: chrome.value
         visible: opacity > 0.01
-        preferredRendererType: Shape.CurveRenderer
+        active: visible
+        sourceComponent: outline
+    }
+    Component {
+        id: outline
+        Shape {
+            preferredRendererType: Shape.CurveRenderer
 
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Colors.primary
-            strokeWidth: root.selected ? Tokens.editOutlineSelected : Tokens.editOutline
-            strokeStyle: root.selected ? ShapePath.SolidLine : ShapePath.DashLine
-            dashPattern: [Tokens.editDash / Tokens.editOutline, Tokens.editDash / Tokens.editOutline]
-            PathRectangle {
-                x: Tokens.editOutline / 2
-                y: Tokens.editOutline / 2
-                width: root.width + root._gap * 2 - Tokens.editOutline
-                height: root.height + root._gap * 2 - Tokens.editOutline
-                radius: Math.min(root.outlineRadius + root._gap, Math.min(width, height) / 2)
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Colors.primary
+                strokeWidth: root.selected ? Tokens.editOutlineSelected : Tokens.editOutline
+                strokeStyle: root.selected ? ShapePath.SolidLine : ShapePath.DashLine
+                dashPattern: [Tokens.editDash / Tokens.editOutline, Tokens.editDash / Tokens.editOutline]
+                PathRectangle {
+                    x: Tokens.editOutline / 2
+                    y: Tokens.editOutline / 2
+                    width: root.width + root._gap * 2 - Tokens.editOutline
+                    height: root.height + root._gap * 2 - Tokens.editOutline
+                    radius: Math.min(root.outlineRadius + root._gap, Math.min(width, height) / 2)
+                }
             }
         }
     }
@@ -229,8 +237,7 @@ Item {
     Keys.onMenuPressed: if (!editing) menuRequested(mapToItem(null, width / 2, height / 2))
 
     // Remove badge
-    Item {
-        id: badge
+    Loader {
         x: -root._gap - Tokens.editBadge / 2 + Tokens.editOutline
         y: x
         width: Tokens.editBadge
@@ -238,33 +245,39 @@ Item {
         opacity: chrome.value
         scale: 0.6 + 0.4 * chrome.value
         visible: opacity > 0.01
+        active: visible
         enabled: root.editing
+        sourceComponent: badge
+    }
+    Component {
+        id: badge
+        Item {
+            activeFocusOnTab: root.editing
+            Accessible.role: Accessible.Button
+            Accessible.name: "Remove " + (Home.labels[root.entry?.kind] ?? "widget")
+            Keys.onReturnPressed: Home.remove(root.screenName, root.widgetId)
+            Keys.onSpacePressed: Home.remove(root.screenName, root.widgetId)
 
-        activeFocusOnTab: root.editing
-        Accessible.role: Accessible.Button
-        Accessible.name: "Remove " + (Home.labels[root.entry?.kind] ?? "widget")
-        Keys.onReturnPressed: Home.remove(root.screenName, root.widgetId)
-        Keys.onSpacePressed: Home.remove(root.screenName, root.widgetId)
-
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: badgeMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
-            border.width: Tokens.editOutline
-            border.color: Colors.primary
-        }
-        Icon {
-            anchors.centerIn: parent
-            name: "remove"
-            size: Tokens.editBadgeIcon
-            color: Colors.primary
-        }
-        MouseArea {
-            id: badgeMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Home.remove(root.screenName, root.widgetId)
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: badgeMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+                border.width: Tokens.editOutline
+                border.color: Colors.primary
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: "remove"
+                size: Tokens.editBadgeIcon
+                color: Colors.primary
+            }
+            MouseArea {
+                id: badgeMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Home.remove(root.screenName, root.widgetId)
+            }
         }
     }
 }

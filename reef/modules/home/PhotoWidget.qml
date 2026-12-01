@@ -26,7 +26,7 @@ Item {
         anchors.fill: parent
         visible: root.shape !== "squircle"
         shape: root.shape
-        source: root.options.path ? "file://" + root.options.path : ""
+        source: root.options.path && root.shape !== "squircle" ? "file://" + root.options.path : ""
         color: Colors.secondaryContainer
         icon: "image"
         iconSize: Tokens.widgetWeatherIcon
@@ -49,7 +49,8 @@ Item {
         Image {
             id: picture
             anchors.fill: parent
-            source: root.options.path && root.shape === "squircle" ? "file://" + root.options.path : ""
+            // Not before it has a size: a sourceSize of 0 decodes the picture at full size.
+            source: root.options.path && root.shape === "squircle" && width > 0 && height > 0 ? "file://" + root.options.path : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: width * 2

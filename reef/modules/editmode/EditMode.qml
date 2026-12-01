@@ -65,7 +65,7 @@ PanelWindow {
     Timer {
         id: focusFirst
         interval: 1
-        onTriggered: done.forceActiveFocus()
+        onTriggered: content.item?.focusFirst()
     }
     Shortcut {
         sequence: "Escape"
@@ -104,198 +104,206 @@ PanelWindow {
             Accessible.role: Accessible.Pane
             Accessible.name: "Edit mode"
 
-            Flickable {
-                id: scroller
+            Loader {
+                id: content
                 anchors.fill: parent
                 anchors.margins: Tokens.space3
-                contentHeight: cards.height
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-
-                Column {
-                    id: cards
-                    width: scroller.width
-                    spacing: Tokens.space2_5
-
-                    // ── header ──
-                    Card {
-                        id: headerCard
-                        width: parent.width
-                        title: "Edit mode"
-                        header: [
-                            Chip {
-                                id: done
-                                tone: "accent"
-                                text: "Done"
-                                onClicked: PanelState.closeAll()
-                            }
-                        ]
+                // The cards are built while the panel shows (open, or sliding in or out).
+                active: root.visible
+                sourceComponent: Flickable {
+                    id: scroller
+                    function focusFirst() {
+                        done.forceActiveFocus();
                     }
+                    contentHeight: cards.height
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
 
-                    // ── the selected widget ──
-                    Card {
-                        id: widgetCard
-                        readonly property var entry: Home.selected(root.screenName)
-                        readonly property var opts: Home.optionsOf(entry)
-                        visible: entry !== null
-                        width: parent.width
-                        title: entry ? Home.labels[entry.kind] : ""
-                        header: [
-                            Chip {
-                                text: "Remove"
-                                onClicked: Home.remove(root.screenName, widgetCard.entry.id)
-                            },
-                            Chip {
-                                text: "Close"
-                                onClicked: Home.select("", "")
-                            }
-                        ]
+                    Column {
+                        id: cards
+                        width: scroller.width
+                        spacing: Tokens.space2_5
 
-                        SegmentedButtons {
+                        // ── header ──
+                        Card {
+                            id: headerCard
                             width: parent.width
-                            label: "Size"
-                            options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
-                            current: widgetCard.entry?.size ?? "medium"
-                            onSelected: v => Home.setSize(root.screenName, widgetCard.entry.id, v)
+                            title: "Edit mode"
+                            header: [
+                                Chip {
+                                    id: done
+                                    tone: "accent"
+                                    text: "Done"
+                                    onClicked: PanelState.closeAll()
+                                }
+                            ]
                         }
 
-                        Repeater {
-                            model: widgetCard.entry ? Home.optionSpecs[widgetCard.entry.kind] ?? [] : []
+                        // ── the selected widget ──
+                        Card {
+                            id: widgetCard
+                            readonly property var entry: Home.selected(root.screenName)
+                            readonly property var opts: Home.optionsOf(entry)
+                            visible: entry !== null
+                            width: parent.width
+                            title: entry ? Home.labels[entry.kind] : ""
+                            header: [
+                                Chip {
+                                    text: "Remove"
+                                    onClicked: Home.remove(root.screenName, widgetCard.entry.id)
+                                },
+                                Chip {
+                                    text: "Close"
+                                    onClicked: Home.select("", "")
+                                }
+                            ]
 
-                            Column {
-                                id: option
-                                required property var modelData
+                            SegmentedButtons {
                                 width: parent.width
-                                spacing: Tokens.space1
-
-                                StyledText {
-                                    visible: option.modelData.type !== "switch"
-                                    style: "tileSublabel"
-                                    color: Colors.on.surfaceVariant
-                                    text: option.modelData.label
-                                }
-                                SegmentedButtons {
-                                    visible: option.modelData.type === "choice"
-                                    width: parent.width
-                                    label: option.modelData.label
-                                    options: option.modelData.choices ?? []
-                                    current: String(widgetCard.opts[option.modelData.key] ?? "")
-                                    onSelected: v => Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, v)
-                                }
-                                SwitchRow {
-                                    visible: option.modelData.type === "switch"
-                                    width: parent.width
-                                    text: option.modelData.label
-                                    checked: widgetCard.opts[option.modelData.key] === true
-                                    onToggled: Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, !checked)
-                                }
-                                RowButton {
-                                    visible: option.modelData.type === "file"
-                                    width: parent.width
-                                    icon: "image"
-                                    trailingIcon: "folder_open"
-                                    text: {
-                                        const p = String(widgetCard.opts[option.modelData.key] ?? "");
-                                        return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : "Choose a picture";
-                                    }
-                                    onClicked: {
-                                        const key = option.modelData.key, screen = root.screenName;
-                                        FilePicker.open({ title: "Choose a picture", images: true }, paths => {
-                                            const e = Home.selected(screen);
-                                            if (e)
-                                                Home.setOption(screen, e.id, key, paths[0]);
-                                        });
-                                    }
-                                }
+                                label: "Size"
+                                options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
+                                current: widgetCard.entry?.size ?? "medium"
+                                onSelected: v => Home.setSize(root.screenName, widgetCard.entry.id, v)
                             }
-                        }
-                    }
-
-                    // ── home widgets ──
-                    Card {
-                        id: widgetsCard
-                        width: parent.width
-                        title: "Home widgets"
-
-                        // Two per row; Media takes a row of its own.
-                        Flow {
-                            id: thumbs
-                            width: parent.width
-                            spacing: Tokens.space2
-                            readonly property real cell: (width - spacing) / 2
 
                             Repeater {
-                                model: Home.kinds
-                                WidgetThumb {
-                                    required property string modelData
-                                    kind: modelData
-                                    width: modelData === "media" ? thumbs.width : thumbs.cell
+                                model: widgetCard.entry ? Home.optionSpecs[widgetCard.entry.kind] ?? [] : []
+
+                                Column {
+                                    id: option
+                                    required property var modelData
+                                    width: parent.width
+                                    spacing: Tokens.space1
+
+                                    StyledText {
+                                        visible: option.modelData.type !== "switch"
+                                        style: "tileSublabel"
+                                        color: Colors.on.surfaceVariant
+                                        text: option.modelData.label
+                                    }
+                                    SegmentedButtons {
+                                        visible: option.modelData.type === "choice"
+                                        width: parent.width
+                                        label: option.modelData.label
+                                        options: option.modelData.choices ?? []
+                                        current: String(widgetCard.opts[option.modelData.key] ?? "")
+                                        onSelected: v => Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, v)
+                                    }
+                                    SwitchRow {
+                                        visible: option.modelData.type === "switch"
+                                        width: parent.width
+                                        text: option.modelData.label
+                                        checked: widgetCard.opts[option.modelData.key] === true
+                                        onToggled: Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, !checked)
+                                    }
+                                    RowButton {
+                                        visible: option.modelData.type === "file"
+                                        width: parent.width
+                                        icon: "image"
+                                        trailingIcon: "folder_open"
+                                        text: {
+                                            const p = String(widgetCard.opts[option.modelData.key] ?? "");
+                                            return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : "Choose a picture";
+                                        }
+                                        onClicked: {
+                                            const key = option.modelData.key, screen = root.screenName;
+                                            FilePicker.open({ title: "Choose a picture", images: true }, paths => {
+                                                const e = Home.selected(screen);
+                                                if (e)
+                                                    Home.setOption(screen, e.id, key, paths[0]);
+                                            });
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    // ── control center: customized in the control center itself ──
-                    Card {
-                        id: tilesCard
-                        width: parent.width
-                        title: "Control center"
+                        // ── home widgets ──
+                        Card {
+                            id: widgetsCard
+                            width: parent.width
+                            title: "Home widgets"
 
-                        RowButton {
-                            width: parent.width
-                            icon: "tune"
-                            trailingIcon: "arrow_forward"
-                            text: "Customize control center"
-                            onClicked: PanelState.editControlCenter(root.screenName)
-                        }
-                    }
+                            // Two per row; Media takes a row of its own.
+                            Flow {
+                                id: thumbs
+                                width: parent.width
+                                spacing: Tokens.space2
+                                readonly property real cell: (width - spacing) / 2
 
-                    // ── bar ──
-                    Card {
-                        id: barCard
-                        width: parent.width
-                        title: "Bar"
+                                Repeater {
+                                    model: Home.kinds
+                                    WidgetThumb {
+                                        required property string modelData
+                                        kind: modelData
+                                        width: modelData === "media" ? thumbs.width : thumbs.cell
+                                    }
+                                }
+                            }
+                        }
 
-                        readonly property bool barLeft: Config.monitor(root.screenName).barPosition === "left"
-                        readonly property var others: Quickshell.screens.map(s => s.name).filter(n => n !== root.screenName)
+                        // ── control center: customized in the control center itself ──
+                        Card {
+                            id: tilesCard
+                            width: parent.width
+                            title: "Control center"
 
-                        RowButton {
-                            width: parent.width
-                            icon: barCard.barLeft ? "dock_to_bottom" : "dock_to_left"
-                            trailingIcon: barCard.barLeft ? "arrow_downward" : "arrow_back"
-                            text: barCard.barLeft ? "Move bar to bottom" : "Move bar to left"
-                            onClicked: Config.setMonitor(root.screenName, "barPosition", barCard.barLeft ? "bottom" : "left")
+                            RowButton {
+                                width: parent.width
+                                icon: "tune"
+                                trailingIcon: "arrow_forward"
+                                text: "Customize control center"
+                                onClicked: PanelState.editControlCenter(root.screenName)
+                            }
                         }
-                        CayOrder {
+
+                        // ── bar ──
+                        Card {
+                            id: barCard
                             width: parent.width
-                        }
-                        SwitchRow {
-                            width: parent.width
-                            text: "Unified bar"
-                            checked: Config.options.bar.unified
-                            onToggled: Config.options.bar.unified = !checked
-                        }
-                        SwitchRow {
-                            width: parent.width
-                            text: "Workspaces in their own cay"
-                            checked: Config.options.bar.workspacesCay
-                            onToggled: Config.options.bar.workspacesCay = !checked
-                        }
-                        SwitchRow {
-                            width: parent.width
-                            text: "Show Spotlight cay"
-                            checked: Config.options.bar.showSpotlight
-                            onToggled: Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight
-                        }
-                        SwitchRow {
-                            width: parent.width
-                            text: "Bar on other monitors"
-                            enabled: barCard.others.length > 0
-                            checked: barCard.others.length > 0 && barCard.others.every(n => Config.monitor(n).showBar)
-                            onToggled: {
-                                const on = !checked;
-                                for (const n of barCard.others)
-                                    Config.setMonitor(n, "showBar", on);
+                            title: "Bar"
+
+                            readonly property bool barLeft: Config.monitor(root.screenName).barPosition === "left"
+                            readonly property var others: Quickshell.screens.map(s => s.name).filter(n => n !== root.screenName)
+
+                            RowButton {
+                                width: parent.width
+                                icon: barCard.barLeft ? "dock_to_bottom" : "dock_to_left"
+                                trailingIcon: barCard.barLeft ? "arrow_downward" : "arrow_back"
+                                text: barCard.barLeft ? "Move bar to bottom" : "Move bar to left"
+                                onClicked: Config.setMonitor(root.screenName, "barPosition", barCard.barLeft ? "bottom" : "left")
+                            }
+                            CayOrder {
+                                width: parent.width
+                            }
+                            SwitchRow {
+                                width: parent.width
+                                text: "Unified bar"
+                                checked: Config.options.bar.unified
+                                onToggled: Config.options.bar.unified = !checked
+                            }
+                            SwitchRow {
+                                width: parent.width
+                                text: "Workspaces in their own cay"
+                                checked: Config.options.bar.workspacesCay
+                                onToggled: Config.options.bar.workspacesCay = !checked
+                            }
+                            SwitchRow {
+                                width: parent.width
+                                text: "Show Spotlight cay"
+                                checked: Config.options.bar.showSpotlight
+                                onToggled: Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight
+                            }
+                            SwitchRow {
+                                width: parent.width
+                                text: "Bar on other monitors"
+                                enabled: barCard.others.length > 0
+                                checked: barCard.others.length > 0 && barCard.others.every(n => Config.monitor(n).showBar)
+                                onToggled: {
+                                    const on = !checked;
+                                    for (const n of barCard.others)
+                                        Config.setMonitor(n, "showBar", on);
+                                }
                             }
                         }
                     }
