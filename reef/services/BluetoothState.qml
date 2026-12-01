@@ -3,7 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 
-// The Bluetooth adapter and devices, for the quick toggle and the Bluetooth menu.
+// The Bluetooth adapter and devices, for the quick toggle, the Bluetooth menu (paired
+// devices) and Settings → Bluetooth (paired devices, and pairing new ones).
 Singleton {
     id: root
 
@@ -13,6 +14,9 @@ Singleton {
     readonly property var devices: (adapter?.devices.values ?? []).filter(d => d.paired || d.connected || d.name)
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || String(a.name).localeCompare(String(b.name)))
     readonly property var connected: devices.filter(d => d.connected)
+    // Yours (connected first), and the ones nearby that could be paired.
+    readonly property var paired: devices.filter(d => d.paired || d.connected)
+    readonly property var nearby: devices.filter(d => !d.paired && !d.connected && d.name)
 
     readonly property string label: !available ? "Unavailable"
         : !enabled ? "Off"
@@ -41,6 +45,25 @@ Singleton {
             device.connect();
         else
             device.pair();
+    }
+
+    // Removes a paired device (it must be paired again to connect).
+    function forget(device) {
+        if (device)
+            device.forget();
+    }
+
+    // "Connected · 80%", "Pairing…", "Not connected".
+    function status(device) {
+        if (device.connected) {
+            if (!device.batteryAvailable)
+                return "Connected";
+            const b = device.battery > 1 ? device.battery / 100 : device.battery;
+            return `Connected · ${Math.round(b * 100)}%`;
+        }
+        if (device.pairing)
+            return "Pairing…";
+        return device.paired ? "Not connected" : "Available";
     }
 
     function icon(device) {

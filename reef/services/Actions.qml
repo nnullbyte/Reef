@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.theme
 
 // Named shell actions, shared by keybinds (modules/Commands), IPC and buttons.
 // Built actions run their handler; the rest log which milestone builds them.
@@ -54,11 +55,18 @@ Singleton {
             mediaToggle: ["Play or pause", "M9"],
             mediaNext: ["Next track", "M9"],
             mediaPrevious: ["Previous track", "M9"],
-            mediaStop: ["Stop playback", "M9"]
+            mediaStop: ["Stop playback", "M9"],
+            keyboardNext: ["Next keyboard layout", "M10"],
+            colorPicker: ["Pick a color from the screen", "M10"],
+            controlCenterEdit: ["Customize the control center", "M10"],
+            shortcuts: ["Keyboard shortcuts", "M10"],
+            darkMode: ["Dark theme on or off", "M10"],
+            recordStop: ["Stop recording", "M10"],
+            scheme: ["New colors from the wallpaper", "M10"]
         })
 
     // Actions with a global shortcut (bound in hypr/reef.lua).
-    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "emoji", "coral", "coralApp", "controlCenter", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "home", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
+    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "shelf", "tools", "emoji", "coral", "coralApp", "controlCenter", "controlCenterEdit", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "shortcuts", "home", "dnd", "keyboardNext", "colorPicker", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
 
     // Surfaces listen to these.
     signal focusBarRequested
@@ -70,6 +78,8 @@ Singleton {
     function openSettings(page) { settingsRequested(page ?? ""); }
     // Alt+Tab: open the switcher, or move its selection (1 forward, -1 back).
     signal switcherRequested(int step)
+    // The control center, opened in its edit state (its tiles, their sizes and order).
+    signal controlCenterEditRequested
 
     readonly property var handlers: ({
             focusBar: () => root.focusBarRequested(),
@@ -117,7 +127,14 @@ Singleton {
             mediaToggle: () => Media.togglePlaying(),
             mediaNext: () => Media.next(),
             mediaPrevious: () => Media.previous(),
-            mediaStop: () => Media.stop()
+            mediaStop: () => Media.stop(),
+            keyboardNext: () => Keyboard.next(),
+            colorPicker: () => ColorPicker.pick(),
+            controlCenterEdit: () => root.controlCenterEditRequested(),
+            shortcuts: () => root.settingsRequested("keyboard"),
+            darkMode: () => Config.options.look.theme = Colors.dark ? "light" : "dark",
+            recordStop: () => Recording.stop(),
+            scheme: () => Scheme.regenerate()
         })
 
     function run(name) {

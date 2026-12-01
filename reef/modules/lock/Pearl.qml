@@ -19,12 +19,13 @@ import qs.modules.island
 // Pearl, or system stats in mono).
 //
 // It's alive: hop() jumps it up and lands with a squash (on the minute and when the
-// activity changes, unless lock.pearl.hop is off), wobble() rocks it (wrong password),
-// pulse() swells it a little (typing). `travel` is the speed (px/s) of any outside motion,
+// activity changes, unless lock.pearl.hop is off), wobble() rocks it (wrong password).
+// `travel` is the speed (px/s) of any outside motion,
 // so a drop stretches it too. All of it rides spatial-bouncy and stops with Reduce motion.
 //
-// `resting` turns it into the Island's pill (the lock entry morphs between the two);
-// `contentOpacity` fades what's inside. Content is laid out for pearl-lock-size and scales
+// `resting` turns it into the Island's pill (the lock entry morphs between the two), and
+// `islandTint` (0–1) blends its color toward the Island's black, so it leaves the Island
+// black and takes its own color on the way; `contentOpacity` fades what's inside. Content is laid out for pearl-lock-size and scales
 // with the Pearl.
 Item {
     id: root
@@ -35,6 +36,7 @@ Item {
     property real contentOpacity: 1
     property var spec: Motion.spatialSlow
     property real travel: 0
+    property real islandTint: 0
 
     // ── colors for the chosen tone ──
     readonly property string tone: options.color
@@ -73,9 +75,6 @@ Item {
     function wobble() {
         rock.kick(Tokens.pearlWobble);
     }
-    function pulse() {
-        swell.kick(Tokens.pearlPulse);
-    }
 
     Spring {
         id: hopY
@@ -84,11 +83,6 @@ Item {
     }
     Spring {
         id: rock
-        spec: Motion.spatialBouncy
-        target: 0
-    }
-    Spring {
-        id: swell
         spec: Motion.spatialBouncy
         target: 0
     }
@@ -103,8 +97,8 @@ Item {
         Scale {
             origin.x: root.width / 2
             origin.y: root.height / 2
-            xScale: (1 + swell.value) / (1 + root.stretch)
-            yScale: (1 + swell.value) * (1 + root.stretch)
+            xScale: 1 / (1 + root.stretch)
+            yScale: 1 + root.stretch
         },
         Rotation {
             origin.x: root.width / 2
@@ -126,7 +120,10 @@ Item {
         anchors.fill: parent
         shape: root.resting ? "pill" : root.options.shape
         spec: root.spec
-        color: root.fill
+        color: {
+            const t = Math.max(0, Math.min(1, root.islandTint)), a = root.fill, b = Colors.island;
+            return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
+        }
     }
 
     // Content at pearl-lock-size, scaled to fit.
@@ -180,27 +177,16 @@ Item {
         }
 
         // ── face: digital ──
-        Column {
-            anchors.centerIn: parent
+        DigitalClock {
+            anchors.fill: parent
             visible: root.mode === "digital"
-            spacing: Tokens.space1
-
-            StyledText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                style: "pearlClock"
-                rond: 100
-                text: Time.time
-                color: root.ink
-                font.features: ({ tnum: 1 })
-                Accessible.name: "Time " + Time.time
-            }
-            StyledText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.options.date
-                style: "pearlDate"
-                text: Qt.formatDate(Time.now, "dddd, d MMMM")
-                color: root.softInk
-            }
+            size: Tokens.pearlLockSize
+            shape: root.options.shape
+            date: root.options.date
+            ink: root.ink
+            softInk: root.softInk
+            accent: root.accent
+            onAccent: root.onAccent
         }
 
         // ── face: analog (the Pearl is its face) ──
@@ -214,6 +200,7 @@ Item {
             numbers: Config.options.home.clock.numbers
             ticks: Config.options.home.clock.ticks
             seconds: Config.options.home.clock.seconds
+            date: Config.options.home.clock.date
         }
 
         // ── face: system stats ──

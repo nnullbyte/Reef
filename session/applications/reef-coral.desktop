@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Coral
+GenericName=AI assistant
+Comment=Reef's assistant: chat, conversations and voice
+Exec=reef coral app
+Icon=reef-coral
+Categories=Utility;
+Keywords=reef;assistant;ai;chat;
+StartupNotify=false
+Actions=voice;
+
+[Desktop Action voice]
+Name=Ask by voice
+Exec=reef coral voice

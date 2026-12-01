@@ -3,10 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Screen recording in progress, for the Island's recording activity.
-// Detects gpu-screen-recorder, wf-recorder and wl-screenrec (whoever started them);
-// Reef's own recorder arrives with the Tools tab (M6).
-// Settings → Bar & Island → Detect screen recording turns the check off.
+// Screen recording: Reef's own (toggle(): the control center's Screen record tile, the
+// Island's Tools tab, the record keys, `reef record`) and any other in progress, for the
+// Island's recording activity. Detects gpu-screen-recorder, wf-recorder and wl-screenrec
+// (whoever started them); Settings → Bar & Island → Detect screen recording turns the check
+// off for the ones Reef didn't start.
 Singleton {
     id: root
 
@@ -57,6 +58,7 @@ elif command -v wf-recorder >/dev/null; then
 fi
 notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-recorder to record." 2>/dev/null`;
         Quickshell.execDetached(["sh", "-c", script, "reef-record", folder + "/" + name, Monitors.focused, mode || "screen", String(Config.options.recordings.fps)]);
+        _own = true;
         recheck.restart();
     }
 
@@ -89,8 +91,11 @@ notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-record
         }
     }
 
+    // Reef's own recording is followed even with detection off, until it ends.
+    property bool _own: false
+    onActiveChanged: if (!active && !recheck.running) _own = false
     Timer {
-        running: root.enabled
+        running: root.enabled || root._own
         interval: 2000
         repeat: true
         triggeredOnStart: true
@@ -104,5 +109,5 @@ notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-record
         onTriggered: root.now = Date.now()
     }
 
-    onEnabledChanged: if (!enabled) active = false
+    onEnabledChanged: if (!enabled && !_own) active = false
 }

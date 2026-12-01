@@ -6,7 +6,9 @@ import qs.modules
 import qs.modules.menus
 
 // Status cay (SURFACES.md → Bar, Quick menus): the clock on the left, then a gap, then
-// the controls (notifications bell, network, Bluetooth, volume, battery) on the right.
+// the controls (keyboard layout, notifications bell, network, Bluetooth, volume, battery)
+// on the right. The keyboard layout shows with more than one layout (Settings → Bar &
+// Island turns it off); clicking it switches to the next one.
 //
 // Clicking anywhere on the row opens the control center. Resting the pointer on the
 // clock, network or volume opens its quick menu *in the cay*: the cay grows up and out
@@ -111,7 +113,7 @@ Cay {
     readonly property var columnLayout: {
         const ys = {};
         let y = 0;
-        for (const i of [clock, net, bt, vol, bell, battery].filter(i => i.visible)) {
+        for (const i of [clock, kb, net, bt, vol, bell, battery].filter(i => i.visible)) {
             if (y > 0)
                 y += Tokens.space2;
             ys[i.key] = y;
@@ -121,7 +123,7 @@ Cay {
     }
     readonly property var rowLayout: {
         const gap = Tokens.cayGapStatus;
-        const controls = [bell, net, bt, vol, battery].filter(i => i.visible);
+        const controls = [kb, bell, net, bt, vol, battery].filter(i => i.visible);
         const selected = controls.find(i => i.menu !== "" && i.menu === root.menu) ?? null;
         const inner = root.menuOpen ? root.menuWidth - root.leftPadding - root.rightPadding : 0;
         const xs = { clock: 0 };
@@ -187,6 +189,22 @@ Cay {
                         text: modelData
                     }
                 }
+            }
+        }
+
+        StatusItem {
+            id: kb
+            screenName: root.screenName
+            key: "keyboard"
+            label: "Keyboard layout " + Keyboard.layout
+            visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== ""
+            targetX: root.layout.xs[key] ?? 0
+            targetY: root.layout.ys?.[key] ?? 0
+            vertical: root.vertical
+            StyledText {
+                style: "keyboardLayout"
+                color: rowMouse.under === kb ? Colors.on.surface : Colors.on.surfaceVariant
+                text: Keyboard.short
             }
         }
 
@@ -296,7 +314,7 @@ Cay {
 
         function itemAt(px, py) {
             const half = (root.vertical ? Tokens.space2 : Tokens.cayGapStatus) / 2;
-            for (const i of [clock, bell, net, bt, vol, battery]) {
+            for (const i of [clock, kb, bell, net, bt, vol, battery]) {
                 if (!i.visible)
                     continue;
                 if (root.vertical) {
@@ -327,7 +345,9 @@ Cay {
             last = Qt.point(-1, -1);
         }
         onClicked: {
-            if (!root.hoverMenus && under && under.menu !== "")
+            if (under === kb)
+                Keyboard.next();
+            else if (!root.hoverMenus && under && under.menu !== "")
                 PanelState.toggleBarMenu(under.menu, root.screenName);
             else
                 PanelState.toggle("controlCenter", root.screenName);

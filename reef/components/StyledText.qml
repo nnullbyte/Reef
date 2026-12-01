@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 
 // Text in one of Reef's type styles.
@@ -8,6 +9,7 @@ import qs.theme
 //
 // `weight`, `rond` and `wdth` drive the variable axes and can be animated
 // (DESIGN.md §5: wght on press, ROND on playful surfaces, wdth for tight numerals).
+// A window can enlarge all of its text with a `textScale` property (Settings does).
 Text {
     id: root
 
@@ -15,14 +17,16 @@ Text {
     property real weight: Type.spec(style).weight
     property real rond: 0
     property real wdth: 100
+    // The window's own text scale (Settings), else 1.
+    readonly property real windowScale: QsWindow.window?.textScale ?? 1
 
     color: Colors.on.surface
     font.family: Type.family(style)
-    font.pixelSize: Type.size(style)
-    font.letterSpacing: Type.spec(style).letterSpacing * Tokens.textScale
+    font.pixelSize: Type.size(style) * windowScale
+    font.letterSpacing: Type.spec(style).letterSpacing * Tokens.textScale * windowScale
     font.weight: Math.max(1, Math.min(1000, Math.round(weight)))
     font.variableAxes: ({ wght: weight, ROND: rond, wdth: wdth })
-    lineHeight: Type.lineHeight(style)
+    lineHeight: Type.lineHeight(style) * windowScale
     lineHeightMode: Text.FixedHeight
     verticalAlignment: Text.AlignVCenter
     renderType: Text.NativeRendering

@@ -29,6 +29,18 @@ Singleton {
         { id: "about", title: "About", icon: "info" }
     ]
 
+    // The sidebar's groups, Pixel-style: each a card of rows, its icons in one tint.
+    readonly property var categories: [
+        { title: "Personalize", tint: "primary", pages: ["look", "widgets", "bar", "lock"] },
+        { title: "Connections", tint: "tertiary", pages: ["network", "bluetooth"] },
+        { title: "Device", tint: "secondary", pages: ["displays", "sound", "keyboard", "power"] },
+        { title: "Apps & Coral", tint: "primary", pages: ["apps", "coral"] },
+        { title: "System", tint: "secondary", pages: ["accessibility", "about"] }
+    ]
+    function pageById(id) {
+        return pages.find(p => p.id === id) ?? null;
+    }
+
     // What each page holds, for "Search settings": [page, label, extra words].
     readonly property var index: [
         ["look", "Wallpaper", "background image picture"],
@@ -64,6 +76,11 @@ Singleton {
         ["bar", "Do not disturb", "dnd notifications"],
         ["bar", "Clipboard history", "cliphist"],
         ["bar", "Search files", "find"],
+        ["bar", "Unified bar", "backdrop edge hug strip"],
+        ["bar", "Spotlight system", "cpu ram gpu usage temperature"],
+        ["bar", "Calculator in search", "math qalc"],
+        ["bar", "Run commands from search", "shell terminal"],
+        ["bar", "Commands in search", "actions slash"],
         ["bar", "Focus session", "pomodoro break"],
         ["bar", "Calendars", "ics events"],
         ["apps", "Default apps", "browser terminal files editor mail images video music pdf open with"],
@@ -76,6 +93,8 @@ Singleton {
         ["widgets", "Hour ticks", "marks"],
         ["widgets", "Clock color", "face primary tertiary"],
         ["lock", "Pearl", "lock screen clock preview"],
+        ["lock", "Lock screen background", "blur wallpaper desktop"],
+        ["lock", "You on the lock screen", "user name picture avatar keyboard"],
         ["lock", "Show the current activity", "media music player timer pearl"],
         ["lock", "Pearl face", "digital analog clock system stats"],
         ["lock", "Pearl color", "black primary secondary tertiary"],
@@ -91,11 +110,13 @@ Singleton {
         ["sound", "Sound volume", "sound effects quiet loud"],
         ["network", "Wi-Fi", "wireless internet networks"],
         ["bluetooth", "Bluetooth", "devices pair headphones"],
+        ["bluetooth", "Paired devices", "headphones speaker connect forget"],
+        ["bluetooth", "Pair new device", "add scan pairing nearby"],
         ["coral", "Endpoint", "api openai url server"],
         ["coral", "Model", "llm"],
         ["coral", "Voice", "speech"],
         ["keyboard", "Shortcuts", "keybinds keys"],
-        ["keyboard", "Keyboard layout", "language"],
+        ["keyboard", "Keyboard layouts", "language add remove switch super space"],
         ["power", "Authentication dialog", "polkit"],
         ["power", "Low battery", "battery level"],
         ["look", "Color Hyprland's borders", "window border hyprland theme compositor"],

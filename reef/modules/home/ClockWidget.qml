@@ -3,17 +3,59 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Clock home widget (screens/Home): the analog clock, styled from Settings → Widgets →
-// Clock (shape, numbers, ticks, second hand, face color).
-AnalogClock {
-    readonly property var options: Config.options.home.clock
-    // The edit outline is round, except around the squircle.
-    readonly property real outlineRadius: shape === "squircle" ? Tokens.radiusLg : width / 2
+// Clock home widget (screens/Home). Its own option picks the face: the analog clock, styled
+// from Settings → Widgets → Clock (shape, numbers, ticks, second hand, date, face color), or
+// a digital one (DigitalClock: the weather, the time and a date pill, well inside the
+// shape) on the same shape and color.
+Item {
+    id: root
+
+    readonly property var look: Config.options.home.clock
+    property var options: ({})
+    property string size: "medium"
     property bool interactive: true
-    size: Tokens.widgetClockSize
-    shape: options.shape
-    numbers: options.numbers
-    ticks: options.ticks
-    seconds: options.seconds
-    tone: options.color
+    readonly property bool digital: options.face === "digital"
+    // The edit outline is round, except around the squircle.
+    readonly property real outlineRadius: look.shape === "squircle" ? Tokens.radiusLg : width / 2
+
+    implicitWidth: Tokens.widgetClockSize
+    implicitHeight: Tokens.widgetClockSize
+
+    Accessible.role: Accessible.StaticText
+    Accessible.name: "Clock, " + Time.time
+
+    AnalogClock {
+        visible: !root.digital
+        size: Tokens.widgetClockSize
+        shape: root.look.shape
+        numbers: root.look.numbers
+        ticks: root.look.ticks
+        seconds: root.look.seconds
+        date: root.look.date
+        tone: root.look.color
+    }
+
+    // ── digital ──
+    readonly property string tone: look.color
+    ShapeItem {
+        anchors.fill: parent
+        visible: root.digital
+        radii: Shapes.sample(root.look.shape, width, height)
+        color: root.tone === "primary" ? Colors.primaryContainer
+            : root.tone === "secondary" ? Colors.secondaryContainer
+            : root.tone === "tertiary" ? Colors.tertiaryContainer : Colors.surfaceContainerHigh
+    }
+    DigitalClock {
+        anchors.fill: parent
+        visible: root.digital
+        size: Tokens.widgetClockSize
+        shape: root.look.shape
+        date: root.look.date
+        ink: root.tone === "primary" ? Colors.on.primaryContainer
+            : root.tone === "secondary" ? Colors.on.secondaryContainer
+            : root.tone === "tertiary" ? Colors.on.tertiaryContainer : Colors.on.surface
+        softInk: root.tone === "surface" ? Colors.on.surfaceVariant : ink
+        accent: root.tone === "tertiary" ? Colors.tertiary : root.tone === "secondary" ? Colors.secondary : Colors.primary
+        onAccent: root.tone === "tertiary" ? Colors.on.tertiary : root.tone === "secondary" ? Colors.on.secondary : Colors.on.primary
+    }
 }

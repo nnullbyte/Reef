@@ -141,6 +141,7 @@ Singleton {
                     property bool timers: true           // a timer or the stopwatch
                     property bool events: true           // today's next calendar event
                     property string fallback: "weather"  // weather | system | none
+                    property string system: "usage"      // usage | temperature: what the system view shows for CPU and GPU
                 }
                 property list<string> pinnedApps: []     // desktop entry ids, in Dock order
                 property bool pinsEdited: false          // false = pin sensible defaults (pinnedApps is ignored)
@@ -149,27 +150,43 @@ Singleton {
                 property bool statusBluetooth: true      // a Bluetooth item in the Status cay (with an adapter)
                 property bool statusMenusOnHover: true   // rest on a Status item to open its menu; off = click it
                 property bool panelsPushBar: true        // Tide panels move the cays aside instead of covering them
+                // One backdrop along the screen edge behind the cays, hugging the screen with
+                // concave fillets where it meets the desktop (the cays stay separate on it).
+                property bool unified: false
+                property bool statusKeyboard: true       // the keyboard layout in the Status cay (with more than one)
             }
 
-            // Settings → Bar & Island → Control center: the quick toggles in order. Wide ones
-            // (wifi, bluetooth, keepAwake, focus) take two of the four columns. Edit mode
-            // rearranges them.
+            // The control center's quick toggles (QuickTiles): the ones shown, in order, and
+            // each one's size (small: one of the four columns, icon only; large: two, with its
+            // label). Tiles left out of the list wait in the editor's "Add tiles". The control
+            // center's own edit state changes both.
             property JsonObject controlCenter: JsonObject {
-                property list<string> tiles: ["wifi", "bluetooth", "dnd", "nightLight", "screenshot", "micMute", "keepAwake", "focus"]
+                property list<string> tiles: ["wifi", "bluetooth", "dnd", "nightLight", "darkMode", "micMute", "record", "screenshot", "keepAwake", "focus"]
+                property var sizes: ({})                 // { "<tile>": "small" | "large" }; missing = the tile's default
+            }
+
+            // Settings → Keyboard & shortcuts: the layouts Super+Space cycles through, applied to
+            // Hyprland live. Empty: Hyprland's own config (input.layout) decides.
+            property JsonObject keyboard: JsonObject {
+                property var layouts: []                 // [{ layout: "us", variant: "" }, …]
+                property string options: ""              // xkb options, e.g. "caps:escape"
             }
 
             // Home widgets (edit mode). Per-monitor on/off is monitors.<output>.showWidgets.
             property JsonObject home: JsonObject {
-                property var layouts: ({})               // { "<output>": [ { id, kind, x, y } ] }; missing = default layout
+                // { "<output>": [ { id, kind, x, y, size, options } ] }; missing = default layout.
+                // size: small | medium | large; options: the widget's own settings (Home.optionSpecs).
+                property var layouts: ({})
                 property string weatherLocation: ""      // a city for wttr.in; empty = guessed from the IP address
                 property string temperatureUnit: "c"     // c | f
                 property bool wiggle: true               // widgets wiggle in edit mode (never with Reduce motion)
                 // Settings → Widgets → Clock
                 property JsonObject clock: JsonObject {
-                    property string shape: "circle"      // a Shapes name: circle | squircle | cookie4 | cookie6 | cookie9 | cookie12 | sunny | flower | clover8
-                    property string numbers: "none"      // none | quarters | all | hour (the current hour, large behind the hands)
+                    property string shape: "cookie12"    // a Shapes name: circle | squircle | cookie4 | cookie6 | cookie9 | cookie12 | sunny | flower | clover8
+                    property string numbers: "hour"      // none | quarters | all | hour (the current hour, large behind the hands)
                     property bool ticks: true            // hour ticks around the edge
                     property bool seconds: false         // a second hand
+                    property bool date: true             // the day of the month in a bubble at three o'clock
                     property string color: "surface"     // surface | primary | secondary | tertiary (the face's container color)
                 }
             }
@@ -201,6 +218,8 @@ Singleton {
                 property bool activity: true             // the Island's main activity inside the Pearl (media: a player)
                 property bool status: true               // network, battery and keyboard layout, bottom right
                 property bool powerButtons: true         // Sleep, Power off and Restart beside the field
+                property bool user: true                 // the user and keyboard layout beside the field
+                property string background: "blur"       // blur (the desktop as it was, blurred) | wallpaper
                 property bool onLidClose: true           // closing the laptop lid locks the session
                 // The Pearl (lock screen, power actions, Settings → Lock screen)
                 property JsonObject pearl: JsonObject {
@@ -283,6 +302,9 @@ Singleton {
             // Settings → Search
             property JsonObject search: JsonObject {
                 property bool files: true                // look for files in the home folder
+                property bool calculator: true           // math typed in search is worked out ("=" for qalc)
+                property bool run: true                  // ">" runs a command
+                property bool commands: true             // matching commands appear with every search
             }
 
             property JsonObject osd: JsonObject {

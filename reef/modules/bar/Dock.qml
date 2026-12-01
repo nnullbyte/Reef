@@ -23,8 +23,10 @@ Cay {
     Accessible.name: "Dock"
 
     Grid {
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        // Centered across the cay by position, not anchors: an anchor released when the bar
+        // changes sides would leave it where it was.
+        x: root.vertical ? (parent.width - width) / 2 : 0
+        y: root.vertical ? 0 : (parent.height - height) / 2
         columns: root.vertical ? 1 : 99   // one row, or one column on the left
         spacing: Tokens.space1
 

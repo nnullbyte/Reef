@@ -4,21 +4,16 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Bluetooth quick menu: switch, devices (connected ones on primary-container),
-// Bluetooth settings. Scans for new devices while open.
+// Bluetooth quick menu (the Status cay, the control center's Bluetooth tile): the switch,
+// your paired devices (connected ones on primary-container; a click connects or
+// disconnects) and Bluetooth settings, where new devices are paired. It doesn't scan.
 Column {
     id: root
 
     property bool active: false
-    // Inside Settings → Bluetooth the button opens the advanced tools instead of Settings.
-    property bool inSettings: false
 
     width: Tokens.menuWifiWidth - Tokens.space4 * 2
     spacing: Tokens.space2_5
-
-    onActiveChanged: BluetoothState.scan(active)
-    Component.onCompleted: BluetoothState.scan(active)
-    Component.onDestruction: BluetoothState.scan(false)
 
     Row {
         width: parent.width
@@ -43,14 +38,13 @@ Column {
         spacing: Tokens.spaceHalf
 
         Repeater {
-            model: BluetoothState.enabled ? BluetoothState.devices.slice(0, 8) : []
+            model: BluetoothState.enabled ? BluetoothState.paired.slice(0, 8) : []
             ListRow {
                 required property var modelData
                 width: root.width
                 icon: BluetoothState.icon(modelData)
                 title: modelData.name || modelData.address
-                subtitle: modelData.connected ? (modelData.batteryAvailable ? `Connected · ${Math.round((modelData.battery > 1 ? modelData.battery / 100 : modelData.battery) * 100)}%` : "Connected")
-                    : modelData.pairing ? "Pairing…" : modelData.paired ? "" : "New"
+                subtitle: BluetoothState.status(modelData)
                 selected: modelData.connected
                 trailingIcon: modelData.connected ? "check" : ""
                 onClicked: BluetoothState.activate(modelData)
@@ -58,26 +52,23 @@ Column {
         }
 
         StyledText {
-            visible: !BluetoothState.available || !BluetoothState.enabled || BluetoothState.devices.length === 0
+            visible: !BluetoothState.available || !BluetoothState.enabled || BluetoothState.paired.length === 0
             width: parent.width
             height: Tokens.listRowHeight
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: !BluetoothState.available ? "No Bluetooth adapter" : !BluetoothState.enabled ? "Bluetooth is off" : "Looking for devices…"
+            text: !BluetoothState.available ? "No Bluetooth adapter" : !BluetoothState.enabled ? "Bluetooth is off" : "No paired devices"
         }
     }
 
     MenuButton {
         width: parent.width
-        text: root.inSettings ? "Advanced Bluetooth settings" : "Bluetooth settings"
+        text: "Bluetooth settings"
         onClicked: {
             PanelState.closeAll();
-            if (root.inSettings)
-                Quickshell.execDetached(["sh", "-c", "blueman-manager || $TERMINAL -e bluetoothctl || kitty bluetoothctl || foot bluetoothctl"]);
-            else
-                Actions.openSettings("bluetooth");
+            Actions.openSettings("bluetooth");
         }
     }
 }

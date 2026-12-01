@@ -8,7 +8,10 @@ import qs.components
 // primary outline edit-outline-gap outside its shape, a remove badge on the outline's
 // top-left, and a slight wiggle (off with Reduce motion or home.wiggle). While editing,
 // drag it anywhere: it follows the pointer, a tinted outline shows the home-grid cell it
-// will land in, and when let go it springs there (spatial-default) and is saved.
+// will land in, and when let go it springs there (spatial-default) and is saved. A click
+// (or Enter) selects it: its outline turns solid and edit mode's Widget card sets its size
+// and options. Its size scales the whole widget (Home.scaleOf) and springs between sizes;
+// widgets also read `size` to show more or less.
 Item {
     id: root
 
@@ -24,13 +27,29 @@ Item {
     property real boundsHeight: 0
 
     readonly property Item content: loader.item
-    readonly property real outlineRadius: content?.outlineRadius ?? Tokens.radiusXl
+    readonly property string size: entry?.size ?? "medium"
+    readonly property var options: Home.optionsOf(entry)
+    readonly property bool selected: editing && Home.selectedScreen === screenName && Home.selectedId === widgetId
+    Spring {
+        id: zoom
+        spec: Motion.spatialDefault
+        target: Home.scaleOf(root.size)
+    }
+    readonly property real factor: zoom.value
+    readonly property real outlineRadius: (content?.outlineRadius ?? Tokens.radiusXl) * factor
     readonly property bool dragging: drag.active
 
-    implicitWidth: content?.implicitWidth ?? 0
-    implicitHeight: content?.implicitHeight ?? 0
+    implicitWidth: (content?.implicitWidth ?? 0) * factor
+    implicitHeight: (content?.implicitHeight ?? 0) * factor
     width: implicitWidth
     height: implicitHeight
+
+    activeFocusOnTab: editing
+    Accessible.role: Accessible.Button
+    Accessible.name: (Home.labels[entry?.kind] ?? "Widget") + ", " + (Home.sizeLabels[size] ?? "")
+    Keys.onReturnPressed: if (editing) Home.select(screenName, widgetId)
+    Keys.onSpacePressed: if (editing) Home.select(screenName, widgetId)
+    Keys.onDeletePressed: if (editing) Home.remove(screenName, widgetId)
 
     // Kept inside the free desktop; snapped to home-grid (the last cell may be short so a
     // widget can still reach the edge).
@@ -59,6 +78,8 @@ Item {
 
     Loader {
         id: loader
+        transformOrigin: Item.TopLeft
+        scale: root.factor
         source: {
             switch (root.entry?.kind) {
             case "clock": return "ClockWidget.qml";
@@ -66,6 +87,11 @@ Item {
             case "media": return "MediaWidget.qml";
             case "system": return "SystemWidget.qml";
             case "calendar": return "CalendarWidget.qml";
+            case "date": return "DateWidget.qml";
+            case "battery": return "BatteryWidget.qml";
+            case "notes": return "NotesWidget.qml";
+            case "photo": return "PhotoWidget.qml";
+            case "apps": return "AppsWidget.qml";
             }
             return "";
         }
@@ -76,6 +102,24 @@ Item {
         target: loader.item
         property: "interactive"
         value: !root.editing
+    }
+    Binding {
+        when: loader.item !== null
+        target: loader.item
+        property: "options"
+        value: root.options
+    }
+    Binding {
+        when: loader.item !== null
+        target: loader.item
+        property: "size"
+        value: root.size
+    }
+    // Widgets that save something of their own (a note's text) do it through this.
+    Connections {
+        target: loader.item
+        ignoreUnknownSignals: true
+        function onSaveOption(key, value) { Home.setOption(root.screenName, root.widgetId, key, value); }
     }
 
     // ── edit chrome ─────────────────────────────────────────────
@@ -112,8 +156,8 @@ Item {
         ShapePath {
             fillColor: "transparent"
             strokeColor: Colors.primary
-            strokeWidth: Tokens.editOutline
-            strokeStyle: ShapePath.DashLine
+            strokeWidth: root.selected ? Tokens.editOutlineSelected : Tokens.editOutline
+            strokeStyle: root.selected ? ShapePath.SolidLine : ShapePath.DashLine
             dashPattern: [Tokens.editDash / Tokens.editOutline, Tokens.editDash / Tokens.editOutline]
             PathRectangle {
                 x: Tokens.editOutline / 2
@@ -131,10 +175,14 @@ Item {
         enabled: root.editing
         target: null
         cursorShape: Qt.ClosedHandCursor
+        // In the layer's own units: in edit mode the desktop is scaled down beside the
+        // panel, so the offset is measured there and the widget stays under the pointer.
         onActiveTranslationChanged: {
-            if (active) {
-                root.dx = activeTranslation.x;
-                root.dy = activeTranslation.y;
+            if (active && root.parent) {
+                const now = root.parent.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
+                const start = root.parent.mapFromItem(null, centroid.scenePressPosition.x, centroid.scenePressPosition.y);
+                root.dx = now.x - start.x;
+                root.dy = now.y - start.y;
             }
         }
         onActiveChanged: {
@@ -155,6 +203,11 @@ Item {
     HoverHandler {
         enabled: root.editing
         cursorShape: Qt.OpenHandCursor
+    }
+    // A click (not a drag) selects it for the Widget card.
+    TapHandler {
+        enabled: root.editing
+        onTapped: Home.select(root.screenName, root.widgetId)
     }
 
     // Remove badge

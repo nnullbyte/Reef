@@ -8,7 +8,10 @@ import qs.components
 
 // The Settings app (SURFACES.md → Settings app; screens/Settings). A normal window
 // (Hyprland draws its rounding and border) with a sidebar on surface-container: the
-// search field, then one row per page, the current one on secondary-container. The page
+// search field, then the pages in Pixel-style groups (SettingsState.categories): a card of
+// rows per group on surface-container-low, outer corners radius-xl and inner ones
+// radius-xs, each icon on a circle in the group's tint; the current page turns into a
+// secondary-container pill. The page
 // sits on surface-container-low with its title in settings-title. Typing in the search
 // field lists the matching settings across pages; picking one opens its page.
 // The close button, or closing the window, leaves; it remembers the page.
@@ -21,6 +24,8 @@ FloatingWindow {
     id: root
 
     title: "Settings"
+    // Its text and icons are larger than the shell's (StyledText and Icon read this).
+    readonly property real textScale: Tokens.settingsTextScale
     readonly property real screenWidth: screen?.width ?? Quickshell.screens[0]?.width ?? Tokens.settingsWidth
     readonly property real screenHeight: screen?.height ?? Quickshell.screens[0]?.height ?? Tokens.settingsHeight
     readonly property int wantWidth: Math.round(Math.min(Tokens.settingsWidth, screenWidth - Tokens.space6 * 2))
@@ -104,9 +109,9 @@ FloatingWindow {
 
                 Column {
                     id: navColumn
-                    x: Tokens.space3
+                    x: Tokens.space4
                     y: Tokens.space4
-                    width: nav.width - Tokens.space3 * 2
+                    width: nav.width - Tokens.space4 * 2
                     spacing: Tokens.spaceHalf
 
                     // Search settings
@@ -136,7 +141,7 @@ FloatingWindow {
                             color: Colors.on.surface
                             selectionColor: Colors.primaryContainer
                             selectedTextColor: Colors.on.primaryContainer
-                            font: Type.font("segmentLabel")
+                            font: Type.font("segmentLabel", undefined, QsWindow.window?.textScale ?? 1)
                             text: SettingsState.query
                             onTextChanged: SettingsState.query = text
                             activeFocusOnTab: true
@@ -158,72 +163,121 @@ FloatingWindow {
                         height: Tokens.space2 - parent.spacing
                     }
 
+                    // Pixel-style groups: a card of rows per category, the outer corners
+                    // round and the inner ones tight, space-2 between the cards.
                     Repeater {
-                        model: SettingsState.pages
+                        model: SettingsState.categories
 
-                        Item {
-                            id: navRow
+                        Column {
+                            id: group
                             required property var modelData
                             required property int index
-                            readonly property bool current: !root.searching && SettingsState.page === modelData.id
-                            readonly property bool matches: !root.searching || root.results.some(r => r.page === modelData.id)
-
                             width: parent.width
-                            height: Tokens.settingsNavRow
-                            opacity: matches ? 1 : Tokens.disabledOpacity
+                            spacing: Tokens.spaceHalf
+                            topPadding: index > 0 ? Tokens.space2 : 0
 
-                            activeFocusOnTab: true
-                            Accessible.role: Accessible.PageTab
+                            Accessible.role: Accessible.Grouping
                             Accessible.name: modelData.title
-                            Accessible.selected: current
-                            Keys.onReturnPressed: root.pick(modelData.id)
-                            Keys.onSpacePressed: root.pick(modelData.id)
-                            Keys.onUpPressed: nextItemInFocusChain(false)?.forceActiveFocus()
-                            Keys.onDownPressed: nextItemInFocusChain(true)?.forceActiveFocus()
 
-                            ColorSpring {
-                                id: navBg
-                                spec: Motion.effectsFast
-                                target: navRow.current ? Colors.secondaryContainer : Qt.alpha(Colors.secondaryContainer, 0)
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: height / 2
-                                color: navBg.value
-                                border.width: navRow.activeFocus ? 2 : 0
-                                border.color: Colors.primary
+                            Repeater {
+                                model: group.modelData.pages
 
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: parent.radius
-                                    color: Colors.on.surface
-                                    opacity: navMouse.pressed ? Tokens.statePressedOpacity : navMouse.containsMouse && !navRow.current ? Tokens.stateHoverOpacity : 0
+                                Item {
+                                    id: navRow
+                                    required property string modelData
+                                    required property int index
+                                    readonly property var pageInfo: SettingsState.pageById(modelData)
+                                    readonly property bool first: index === 0
+                                    readonly property bool last: index === group.modelData.pages.length - 1
+                                    readonly property bool current: !root.searching && SettingsState.page === modelData
+                                    readonly property bool matches: !root.searching || root.results.some(r => r.page === modelData)
+                                    readonly property string tint: group.modelData.tint
+
+                                    width: parent.width
+                                    height: Tokens.settingsNavRow
+                                    opacity: matches ? 1 : Tokens.disabledOpacity
+
+                                    activeFocusOnTab: true
+                                    Accessible.role: Accessible.PageTab
+                                    Accessible.name: pageInfo?.title ?? modelData
+                                    Accessible.selected: current
+                                    Keys.onReturnPressed: root.pick(modelData)
+                                    Keys.onSpacePressed: root.pick(modelData)
+                                    Keys.onUpPressed: nextItemInFocusChain(false)?.forceActiveFocus()
+                                    Keys.onDownPressed: nextItemInFocusChain(true)?.forceActiveFocus()
+
+                                    ColorSpring {
+                                        id: navBg
+                                        spec: Motion.effectsFast
+                                        target: navRow.current ? Colors.secondaryContainer : Colors.surfaceContainerLow
+                                    }
+                                    // The selected row becomes a pill; the others keep the card's corners.
+                                    Spring {
+                                        id: outer
+                                        spec: Motion.spatialFast
+                                        target: navRow.current ? navRow.height / 2 : Tokens.radiusXl
+                                    }
+                                    Spring {
+                                        id: inner
+                                        spec: Motion.spatialFast
+                                        target: navRow.current ? navRow.height / 2 : Tokens.radiusXs
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        topLeftRadius: navRow.first ? outer.value : inner.value
+                                        topRightRadius: navRow.first ? outer.value : inner.value
+                                        bottomLeftRadius: navRow.last ? outer.value : inner.value
+                                        bottomRightRadius: navRow.last ? outer.value : inner.value
+                                        color: navBg.value
+                                        border.width: navRow.activeFocus ? 2 : 0
+                                        border.color: Colors.primary
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            topLeftRadius: parent.topLeftRadius
+                                            topRightRadius: parent.topRightRadius
+                                            bottomLeftRadius: parent.bottomLeftRadius
+                                            bottomRightRadius: parent.bottomRightRadius
+                                            color: Colors.on.surface
+                                            opacity: navMouse.pressed ? Tokens.statePressedOpacity : navMouse.containsMouse && !navRow.current ? Tokens.stateHoverOpacity : 0
+                                        }
+                                    }
+                                    Row {
+                                        x: (navRow.height - Tokens.settingsNavIcon) / 2
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: Tokens.space3
+                                        // The icon on a circle in the group's tint.
+                                        Rectangle {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Tokens.settingsNavIcon
+                                            height: Tokens.settingsNavIcon
+                                            radius: width / 2
+                                            color: navRow.tint === "tertiary" ? Colors.tertiaryContainer
+                                                : navRow.tint === "secondary" ? Colors.secondaryContainer : Colors.primaryContainer
+                                            Icon {
+                                                anchors.centerIn: parent
+                                                name: navRow.pageInfo?.icon ?? ""
+                                                filled: navRow.current
+                                                size: Tokens.iconMd
+                                                color: navRow.tint === "tertiary" ? Colors.on.tertiaryContainer
+                                                    : navRow.tint === "secondary" ? Colors.on.secondaryContainer : Colors.on.primaryContainer
+                                            }
+                                        }
+                                        StyledText {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            style: navRow.current ? "tileLabel" : "segmentLabel"
+                                            color: navRow.current ? Colors.on.secondaryContainer : Colors.on.surface
+                                            text: navRow.pageInfo?.title ?? navRow.modelData
+                                        }
+                                    }
+                                    MouseArea {
+                                        id: navMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.pick(navRow.modelData)
+                                    }
                                 }
-                            }
-                            Row {
-                                x: Tokens.space3_5
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Tokens.space3
-                                Icon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    name: navRow.modelData.icon
-                                    filled: navRow.current
-                                    size: Tokens.iconMd
-                                    color: navRow.current ? Colors.on.secondaryContainer : Colors.on.surface
-                                }
-                                StyledText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    style: navRow.current ? "tileLabel" : "segmentLabel"
-                                    color: navRow.current ? Colors.on.secondaryContainer : Colors.on.surface
-                                    text: navRow.modelData.title
-                                }
-                            }
-                            MouseArea {
-                                id: navMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.pick(navRow.modelData.id)
                             }
                         }
                     }

@@ -45,40 +45,58 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
 
--- Default keybinds (SURFACES.md → Keybinds), laid out to match Caelestia's where the two
--- share an action. Each fires a Reef global shortcut (reef/modules/Commands.qml).
--- In Reef's Hyprland config, user/variables.lua can move or free any of them by action:
+-- Default keybinds (SURFACES.md → Keybinds). Super plus a letter reaches every part of the
+-- shell; each fires a Reef global shortcut (reef/modules/Commands.qml). Where Reef and
+-- Caelestia's layout meet, Reef's elements won the plain Super keys (Coral is Super+C,
+-- the overview Super+O, home Super+H). In Reef's Hyprland config, user/variables.lua can
+-- move or free any of them by action:
 --     shellKeys = { coral = "SUPER + Y", editMode = false }
 -- A list gives one action several keys. `reef doctor` checks for clashes.
 local keys = {
-    -- Tap either Super key on its own for search. Release binds fire only when no other
-    -- key was pressed while Super was held, so Super+V and friends don't open it.
-    search        = { { "SUPER + SUPER_L", "SUPER + SUPER_R" }, { release = true } },
+    -- Search: a tap of either Super key on its own (see the end of this file), and no key.
+    -- shellKeys = { search = "SUPER + F1" } gives it a key instead; false turns the tap off.
+    search        = { {} },
     -- Holding either Super key shows the workspaces in the bar until it's let go (Reef
     -- gets the press and the release of this global; a hold doesn't open search).
     superHold     = { { "SUPER + SUPER_L", "SUPER + SUPER_R" } },
-    clipboard     = { { "SUPER + V", "SUPER + ALT + V" } },
-    emoji         = { "SUPER + period" },
-    coral         = { "SUPER + A" },
-    coralApp      = { "SUPER + SHIFT + A" },
-    controlCenter = { "SUPER + N" },
-    island        = { { "SUPER + I", "SUPER + K" } },
+    -- Home (the first empty workspace), the overview, edit mode.
+    home          = { { "SUPER + H", "SUPER + D" } },
+    overview      = { { "SUPER + O", "SUPER + Tab" } },
+    editMode      = { "SUPER + SHIFT + E" },
+    -- The Island and its tabs.
+    island        = { { "SUPER + I", "SUPER + M" } },
     islandSwap    = { "SUPER + SHIFT + I" },
-    overview      = { "SUPER + Tab" },
+    clipboard     = { { "SUPER + V", "SUPER + ALT + V" } },
+    shelf         = { "SUPER + SHIFT + V" },
+    tools         = { "SUPER + T" },
+    emoji         = { "SUPER + period" },
+    colorPicker   = { "SUPER + SHIFT + P" },
+    -- Coral: voice (the chat until voice is set up), and the app.
+    coral         = { "SUPER + C" },
+    coralApp      = { "SUPER + SHIFT + C" },
+    -- The control center, its tiles to customize, Do not disturb.
+    controlCenter = { { "SUPER + N", "SUPER + A" } },
+    controlCenterEdit = { "CTRL + SUPER + N" },
+    dnd           = { "SUPER + SHIFT + N" },
+    -- Settings, and its Keyboard & shortcuts page.
+    settings      = { "SUPER + comma" },
+    shortcuts     = { "SUPER + slash" },
+    -- The next keyboard layout (Settings → Keyboard & shortcuts lists them).
+    keyboardNext  = { "SUPER + space" },
     -- Hold Alt and press Tab to step through windows; letting go of Alt switches.
     switcher      = { "ALT + Tab", { repeating = true } },
     switcherBack  = { "ALT + SHIFT + Tab", { repeating = true } },
-    editMode      = { "SUPER + SHIFT + E" },
     focusBar      = { "SUPER + B" },
     lock          = { "SUPER + L" },
     sleep         = { "SUPER + SHIFT + L", { locked = true } },
-    power         = { "CTRL + ALT + Delete" },
+    power         = { { "CTRL + ALT + Delete", "SUPER + Escape" } },
     clearNotifications = { "CTRL + ALT + C", { locked = true } },
-    -- Screenshots: the screen, or a region (saved and copied; Reef's Screenshot service).
+    -- Screenshots: the screen, a window, or a region (saved and copied).
     screenshotScreen = { "Print", { locked = true } },
+    screenshotWindow = { "ALT + Print" },
     screenshot    = { { "SUPER + SHIFT + S", "SUPER + SHIFT + ALT + S" } },
     -- Recording (again to stop): the screen, with sound, or a region.
-    record        = { "CTRL + ALT + R" },
+    record        = { { "SUPER + R", "CTRL + ALT + R" } },
     recordSound   = { "SUPER + ALT + R" },
     recordRegion  = { "SUPER + SHIFT + ALT + R" },
     -- Volume, brightness and media: Reef changes the level and shows the OSD.
@@ -97,7 +115,7 @@ local keys = {
 local vars = package.loaded["reef.vars"]
 local over = type(vars) == "table" and type(vars.shellKeys) == "table" and vars.shellKeys or {}
 
--- In a fixed order (search's release bind before superHold's press, as always).
+-- In a fixed order, so the same config always binds the same way.
 local names = {}
 for action in pairs(keys) do names[#names + 1] = action end
 table.sort(names)
@@ -111,4 +129,26 @@ for _, action in ipairs(names) do
             hl.bind(key, hl.dsp.global("reef:" .. action), b[2])
         end
     end
+end
+
+-- Tapping either Super key on its own opens search. Hyprland reports every key (xkb
+-- keycodes: 133 is the left Super, 134 the right); a Super press followed by its release
+-- with no other key in between is a tap. (A release bind on SUPER_L never fired next to
+-- superHold's press bind on the same key.) Holding Super is superHold's: Reef skips search
+-- after a hold, so a long press or a Super-drag doesn't open it.
+local super_keys = { [133] = true, [134] = true }
+if over.search == nil then
+    local alone = false
+    hl.on("input.keyboard.key", function(code, _, state)
+        if super_keys[code] then
+            if state == 1 then
+                alone = true
+            elseif alone then
+                alone = false
+                hl.dispatch(hl.dsp.global("reef:search"))
+            end
+        elseif state == 1 then
+            alone = false
+        end
+    end)
 end

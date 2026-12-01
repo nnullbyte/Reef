@@ -135,7 +135,7 @@ They are synthesized, not recorded: each is one or two soft sine notes with gent
 | --- | --- |
 | Look | Palette (Wallpaper or a classic palette), Colorfulness (Mono / Neutral / Tinted / Vivid / Deep), Light/Dark/Auto, Transparency (Solid / Frosted), Static seed color, Home logo |
 | Apps | Default apps (browser, files, terminal, mail, text, images, video, music, PDF), the Dock's pins and their order, which apps search lists |
-| Widgets | Clock: shape, numbers (none / 12 3 6 9 / all / big hour), face color, hour ticks, second hand |
+| Widgets | Clock: shape, numbers (none / 12 3 6 9 / all / big hour), face color, hour ticks, second hand, date bubble |
 | Scale | Text size, Spacing, Corner roundness (multipliers on the tokens) |
 | Motion | Reduce motion, Animation speed multiplier, Island hover reveal on/off |
 | Per monitor | Show bar, show Island, bar position (bottom / left) |

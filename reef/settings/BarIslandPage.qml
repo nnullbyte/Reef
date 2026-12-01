@@ -33,6 +33,13 @@ Column {
         }
         SwitchRow {
             width: parent.width
+            text: "Unified bar"
+            description: "One backdrop along the screen edge behind the cays."
+            checked: root.bar.unified
+            onToggled: Config.options.bar.unified = !checked
+        }
+        SwitchRow {
+            width: parent.width
             text: "Workspaces in their own cay"
             description: "Numbered and always shown; the Navigator's grid button opens the overview."
             checked: root.bar.workspacesCay
@@ -124,6 +131,22 @@ Column {
                 options: [{ value: "weather", label: "Weather" }, { value: "system", label: "System" }, { value: "none", label: "Nothing" }]
                 current: root.bar.spotlight.fallback
                 onSelected: v => Config.options.bar.spotlight.fallback = v
+            }
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            visible: root.bar.spotlight.fallback === "system"
+            StyledText {
+                style: "rowLabel"
+                text: "System shows"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "System shows"
+                options: [{ value: "usage", label: "Usage" }, { value: "temperature", label: "Temperature" }]
+                current: root.bar.spotlight.system
+                onSelected: v => Config.options.bar.spotlight.system = v
             }
         }
     }
@@ -263,6 +286,27 @@ Column {
             description: "Search looks for files in your home folder."
             checked: Config.options.search.files
             onToggled: Config.options.search.files = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Calculator in search"
+            description: "Math is worked out as you type; start with = for units and functions (qalc)."
+            checked: Config.options.search.calculator
+            onToggled: Config.options.search.calculator = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Run commands from search"
+            description: "Start with > to run a command."
+            checked: Config.options.search.run
+            onToggled: Config.options.search.run = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Commands in search"
+            description: "Matching commands appear with every search; / lists them all."
+            checked: Config.options.search.commands
+            onToggled: Config.options.search.commands = !checked
         }
         SliderRow {
             width: parent.width

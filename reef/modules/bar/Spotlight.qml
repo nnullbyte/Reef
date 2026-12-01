@@ -9,9 +9,10 @@ import qs.modules
 // in this order (each can be turned off in Settings → Bar & Island → Spotlight):
 //   media (artwork, title, artist, play/pause) · a timer (remaining, pause/resume) ·
 //   the stopwatch (elapsed, pause/resume) · today's next calendar event (title, when).
-// With none of them, it shows its default widget: the weather, system load, or nothing
-// (then it folds away). Off entirely with Show Spotlight cay.
-// On the left (`vertical`) it's just the tile over its button.
+// With none of them, it shows its default widget: the weather, the system (CPU, memory and
+// GPU side by side, each with its icon: their use, or the CPU and GPU temperatures, a
+// setting), or nothing (then it folds away). Off entirely with Show Spotlight cay.
+// On the left (`vertical`) it's just the tile over its button, or the stats stacked.
 Cay {
     id: root
 
@@ -79,6 +80,19 @@ Cay {
             system: `RAM ${SystemStats.memText}`
         })[kind] ?? ""
     readonly property bool hasButton: ["media", "timer", "stopwatch"].includes(kind)
+    // The system view: CPU, memory and GPU, each with its icon. The list only changes when
+    // a GPU appears, so its rows aren't rebuilt on every reading.
+    readonly property bool temps: settings.system === "temperature"
+    readonly property var stats: kind !== "system" ? [] : SystemStats.hasGpu ? ["cpu", "mem", "gpu"] : ["cpu", "mem"]
+    readonly property var statIcons: ({ cpu: "memory", mem: "memory_alt", gpu: "developer_board" })
+    readonly property var statLabels: ({ cpu: "CPU", mem: "Memory", gpu: "GPU" })
+    function statValue(id) {
+        if (id === "cpu")
+            return temps && SystemStats.hasCpuTemp ? SystemStats.cpuTempText : SystemStats.cpuText;
+        if (id === "mem")
+            return SystemStats.memPercentText;
+        return !temps && SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : SystemStats.gpuText;
+    }
     readonly property bool buttonPlaying: kind === "media" ? Media.playing : kind === "timer" ? !Countdown.paused : Stopwatch.running
     function pressButton() {
         if (kind === "media")
@@ -112,7 +126,8 @@ Cay {
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: `Spotlight: ${root.title}${root.subtitle ? ", " + root.subtitle : ""}`
+    Accessible.name: kind === "system" ? "System: " + stats.map(id => `${statLabels[id]} ${statValue(id)}`).join(", ")
+        : `Spotlight: ${root.title}${root.subtitle ? ", " + root.subtitle : ""}`
 
     MouseArea {
         anchors.fill: parent
@@ -123,15 +138,50 @@ Cay {
 
     Grid {
         id: row
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        // Centered across the cay by position, not anchors: an anchor released when the bar
+        // changes sides would leave it where it was.
+        x: root.vertical ? (parent.width - width) / 2 : 0
+        y: root.vertical ? 0 : (parent.height - height) / 2
         columns: root.vertical ? 1 : 99   // one row, or one column on the left
-        spacing: Tokens.space2
+        spacing: root.kind === "system" ? Tokens.space3 : Tokens.space2
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
 
+        // ── system: each stat with its own icon ──
+        Repeater {
+            model: root.stats
+
+            Grid {
+                id: stat
+                required property string modelData
+                columns: root.vertical ? 1 : 2
+                spacing: root.vertical ? Tokens.spaceHalf : Tokens.space1
+                verticalItemAlignment: Grid.AlignVCenter
+                horizontalItemAlignment: Grid.AlignHCenter
+
+                Rectangle {
+                    width: Tokens.cayItemSm
+                    height: Tokens.cayItemSm
+                    radius: width / 2
+                    color: Colors.secondaryContainer
+                    Icon {
+                        anchors.centerIn: parent
+                        name: root.statIcons[stat.modelData]
+                        size: Tokens.iconXs
+                        filled: true
+                        color: Colors.on.secondaryContainer
+                    }
+                }
+                StyledText {
+                    style: root.vertical ? "barSubtitle" : "barTitle"
+                    text: root.statValue(stat.modelData)
+                }
+            }
+        }
+
         ClippingRectangle {
             id: art
+            visible: root.kind !== "system"
             width: Tokens.cayItemSm
             height: Tokens.cayItemSm
             radius: Tokens.radiusArtSm
@@ -161,7 +211,7 @@ Cay {
         }
 
         Column {
-            visible: !root.vertical
+            visible: !root.vertical && root.kind !== "system"
             width: Math.min(Tokens.spotlightTextMax, Math.max(titleText.implicitWidth, subtitleText.implicitWidth))
 
             StyledText {

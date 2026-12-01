@@ -5,7 +5,8 @@ import qs.components
 
 // The Island's Tools tab (parts/Island-Tools; the Island is island-tools-width here).
 // A switcher on island-container: the chosen tool widens to show its name, the others are
-// icons. Calculator, Emoji (Super+.), Color picker, Screenshot.
+// icons. Calculator, Emoji (Super+.), Color picker, Screenshot, Screen record (the screen,
+// with sound, or a region; Stop and the time while one runs).
 Column {
     id: root
 
@@ -15,7 +16,8 @@ Column {
         { id: "calculator", icon: "calculate", label: "Calculator" },
         { id: "emoji", icon: "mood", label: "Emoji" },
         { id: "color", icon: "colorize", label: "Color picker" },
-        { id: "screenshot", icon: "screenshot_region", label: "Screenshot" }
+        { id: "screenshot", icon: "screenshot_region", label: "Screenshot" },
+        { id: "record", icon: "screen_record", label: "Record" }
     ]
     readonly property string page: IslandState.toolsPage
 
@@ -406,5 +408,44 @@ Column {
                 }
             }
         }
+    }
+
+    // ── screen record ───────────────────────────────────────────
+    Row {
+        visible: root.page === "record" && !Recording.active
+        width: parent.width
+        spacing: Tokens.space2
+
+        Repeater {
+            model: [
+                { mode: "screen", icon: "screen_record", label: "Screen" },
+                { mode: "sound", icon: "volume_up", label: "With sound" },
+                { mode: "region", icon: "screenshot_region", label: "Region" }
+            ]
+            IslandTextButton {
+                required property var modelData
+                width: (parent.width - parent.spacing * 2) / 3
+                height: Tokens.dialogButtonHeight
+                text: modelData.label
+                icon: modelData.icon
+                textStyle: "buttonLabel"
+                onClicked: {
+                    IslandState.close();
+                    Recording.toggle(modelData.mode);
+                }
+            }
+        }
+    }
+    IslandTextButton {
+        visible: root.page === "record" && Recording.active
+        width: parent.width
+        height: Tokens.dialogButtonHeight
+        text: "Stop recording · " + Recording.text
+        label: "Stop recording"
+        icon: "stop_circle"
+        textStyle: "buttonLabel"
+        color: Colors.errorContainer
+        contentColor: Colors.on.errorContainer
+        onClicked: Recording.stop()
     }
 }

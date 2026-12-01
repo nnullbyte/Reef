@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 
 // A label over a pill text field (Settings: weather location, Coral's endpoint). The
@@ -13,6 +14,8 @@ Column {
     property string placeholder: ""
     property bool secret: false
     signal committed(string value)
+    // Every change while typing (a filter that narrows as you type).
+    signal edited(string value)
 
     // Empty the field (a saved secret shouldn't stay in it).
     function clear() {
@@ -45,13 +48,14 @@ Column {
             color: Colors.on.surface
             selectionColor: Colors.primaryContainer
             selectedTextColor: Colors.on.primaryContainer
-            font: Type.font("bodyMd")
+            font: Type.font("bodyMd", undefined, QsWindow.window?.textScale ?? 1)
             echoMode: root.secret ? TextInput.Password : TextInput.Normal
             text: root.value
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
             Accessible.name: root.text
             onEditingFinished: if (text !== root.value) root.committed(text)
+            onTextEdited: root.edited(text)
 
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter

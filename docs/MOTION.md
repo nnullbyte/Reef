@@ -48,7 +48,7 @@ The values in both tables live in `design/tokens.json` → `motion` (with the st
 | Moment | Motion |
 | --- | --- |
 | **Island → Pearl** (lock) | The resting Island drops from the top center, rounding into the Pearl's shape as it grows to `pearl-lock-size` on `spatial-bouncy`: it overshoots and bounces back, stretched along the fall and squashed as it lands (`pearl-squash`). The content inside fades in once it's nearly there. |
-| **Pearl alive** | Hops `pearl-hop` on the minute and when its activity changes; swells `pearl-pulse` per typed character; rocks `pearl-wobble` on a wrong password. All `spatial-bouncy` kicks, none with Reduce motion. |
+| **Pearl alive** | Hops `pearl-hop` on the minute and when its activity changes; rocks `pearl-wobble` on a wrong password. All `spatial-bouncy` kicks, none with Reduce motion. |
 | **Password shapes** | Each new shape pops up from below, spins in from `password-spin` and blooms from a circle into its shape (`spatial-bouncy`); its neighbours hop `password-hop`, less with distance, staggered. |
 | **Island hover reveal** (app open) | The Island hides up behind the top edge. A pointer at the top center for 150 ms drops it back down with `spatial-default` over the app, with `shadow-island`. It does not reserve space. |
 | **Power menu** (Ctrl+Alt+Delete) | Navigator cay icons scale to 0 with `effects-fast`. The cay re-forms to fit the power actions (`spatial-default`), and the new icons pop in staggered. A `scrim` fades in behind. The Island becomes the Pearl: it leaves the top center as the pill and drops into the Pearl's place on `spatial-bouncy`, rounding into its shape; closing folds it back into the Island (`spatial-default`), which then shows again. |

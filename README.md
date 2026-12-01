@@ -40,14 +40,14 @@ hypr/                ← Reef's Hyprland snippet (reef.lua: start, Reef's keys),
   config/            ← the whole Hyprland config around Reef (installed as ~/.config/hypr)
 config/              ← kitty, fastfetch, starship, fish and bash hooks
 greeter/  session/   ← greetd + the greeter's Hyprland; the Reef session entry and launcher
-bin/reef             ← the CLI: install, update, doctor, uninstall, greeter-sync, …
+bin/reef             ← the CLI: drives the shell (reef search, settings, record, layout, config…) and installs it
 install.sh           ← runs `bin/reef install`
 packaging/arch/      ← PKGBUILD for reef-git
 ```
 
 ## Status
 
-**M0–M4 are done**: tokens, live colors, motion, type, icons, shapes, config, a dev window (`qs -p ./reef ipc call reef dev`), the rounded screen, the four-cay bar, the Island (live activities, peek, Now tab, notifications), the floating OSD, toasts, the control center and quick menus. M4 is done too: search (tap Super), the workspace overview (Super+Tab) and the Alt+Tab switcher. M5 (lock, power actions, polkit), M6 (Island tabs) and M7 (edit mode and home widgets, the bar on the left, the Settings app: `qs -p ./reef ipc call reef settings`) are built and waiting on hands-on checks. M9 is built and waiting on hands-on checks: sounds, Vivid, performance mode, multi-monitor fixes, an accessibility pass and an installer; Frosted comes later. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**M0–M4 are done**: tokens, live colors, motion, type, icons, shapes, config, a dev window (`qs -p ./reef ipc call reef dev`), the rounded screen, the four-cay bar, the Island (live activities, peek, Now tab, notifications), the floating OSD, toasts, the control center and quick menus. M4 is done too: search (tap Super), the workspace overview (Super+Tab) and the Alt+Tab switcher. M5 (lock, power actions, polkit), M6 (Island tabs) and M7 (edit mode and home widgets, the bar on the left, the Settings app: `qs -p ./reef ipc call reef settings`) are built and waiting on hands-on checks. M9 is built and waiting on hands-on checks: sounds, Vivid, performance mode, multi-monitor fixes, an accessibility pass and an installer; Frosted comes later. M10 (the `reef` command for the shell, a key for everything, Settings and Coral as apps, search's calculator and run, sized and configurable widgets, a customizable control center with screen recording, the new lock screen, keyboard layouts, the unified bar) is built and waiting on daily use. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Install
 
@@ -62,13 +62,16 @@ That installs **the whole desktop**, not just a link:
 
 - **Packages** through pacman and your AUR helper (paru or yay): Hyprland, Quickshell, portals, PipeWire, NetworkManager, Bluetooth, power profiles, clipboard, screenshots and recording, kitty, fastfetch, starship, fonts and themes.
 - **The shell** in `/usr/share/reef` (also read by the greeter and the session), linked from `~/.config/quickshell/reef`, and Reef's fonts for every app.
-- **Hyprland's config** as `~/.config/hypr`: Reef's gaps, corners and springs, borders that follow the wallpaper, rules, gestures, and **Caelestia's key layout** (Super+Return terminal, Super+Q close, Super+E files, Super+W browser, Super+C editor, Super+1…0, Super+S/M/D/R special workspaces, Print, Ctrl+Alt+R recording…). No two binds share a key (`reef doctor` checks). Your keyboard layout, monitors and cursor come along; your changes go in `~/.config/hypr/user/` and are never replaced. Coral is **Super+A** and edit mode **Super+Shift+E**.
+- **Hyprland's config** as `~/.config/hypr`: Reef's gaps, corners and springs, borders that follow the wallpaper, rules, gestures, and a key for every part of the shell: tap **Super** for search, **Super+H** home, **Super+O** the overview, **Super+N** the control center, **Super+C** Coral, **Super+,** Settings, **Super+Space** the next keyboard layout, **Super+R** recording, **Super+/** every shortcut (SURFACES.md → Keybinds). The window manager keeps Super+Return terminal, Super+Q close, Super+E files, Super+W browser, Super+1…0 and Super+S. No two binds share a key (`reef doctor` checks). Your keyboard layout, monitors and cursor come along; your changes go in `~/.config/hypr/user/` and are never replaced.
 - **A terminal that belongs:** kitty, see-through and blurred, in Google Sans Code, with its colors (and the 16-color palette) following the wallpaper live; a **starship** prompt in rounded pills like the bar's cays; and a **fastfetch** greeting with the Reef mark.
 - **The session:** NetworkManager, Bluetooth, power profiles and PipeWire enabled, the **Reef** session in your login screen, and (if you want it) **Reef's login greeter** on greetd, with your colors and wallpaper. Idle locks, turns the screens off and sleeps (Settings → Power & performance).
 
 Everything replaced is kept beside it as `*.reef-bak.<date>`. Afterwards:
 
 ```bash
+reef help               # everything the reef command does: the shell and the install
+reef settings           # or Super+, ; `reef config set bar.unified true` changes any setting
+reef record             # record the screen (reef record stop); reef layout next; reef calc '2^10'
 reef doctor             # what's missing or wrong (programs, config, keybinds, services)
 reef update             # pull the latest Reef and refresh it; files you edited are left alone
 reef binds              # every keybind

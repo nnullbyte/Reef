@@ -60,10 +60,16 @@ Singleton {
     readonly property real widgetInset: 72 * spacingScale
     readonly property real rawWidgetInsetTop: 112
     readonly property real widgetInsetTop: 112 * spacingScale
-    readonly property real rawSettingsPagePadding: 28
-    readonly property real settingsPagePadding: 28 * spacingScale
-    readonly property real rawSettingsGap: 18
-    readonly property real settingsGap: 18 * spacingScale
+    readonly property real rawSettingsPagePadding: 40
+    readonly property real settingsPagePadding: 40 * spacingScale
+    readonly property real rawSettingsGap: 28
+    readonly property real settingsGap: 28 * spacingScale
+    readonly property real rawSettingsCardPadding: 24
+    readonly property real settingsCardPadding: 24 * spacingScale
+    readonly property real rawSettingsCardGap: 20
+    readonly property real settingsCardGap: 20 * spacingScale
+    readonly property real rawBarUnifiedPadding: 4
+    readonly property real barUnifiedPadding: 4 * spacingScale
 
     // Corner radius (M3 scale; concentric rule: inner = outer - padding)
     readonly property real rawRadiusFillCap: 6
@@ -212,20 +218,24 @@ Singleton {
     readonly property real lockButton: 40 * zoom
     readonly property real passwordFieldWidth: 280 * zoom
     readonly property real passwordFieldHeight: 48 * zoom
-    readonly property real passwordShape: 14 * zoom
+    readonly property real passwordShape: 18 * zoom
     readonly property real passwordSubmit: 36 * zoom
     readonly property real shakeDistance: 8 * zoom
     readonly property real powerCayHeight: 48 * zoom
     readonly property real powerButton: 36 * zoom
     readonly property real powerClockSize: 260 * zoom
-    readonly property real clockTick: 3 * zoom
-    readonly property real clockTickLength: 10 * zoom
-    readonly property real clockTickInset: 18 * zoom
-    readonly property real clockHourHand: 10 * zoom
-    readonly property real clockMinuteHand: 8 * zoom
+    readonly property real clockTick: 4 * zoom
+    readonly property real clockTickLength: 12 * zoom
+    readonly property real clockTickInset: 16 * zoom
+    readonly property real clockHourHand: 26 * zoom
+    readonly property real clockMinuteHand: 16 * zoom
     readonly property real clockHourLength: 58 * zoom
-    readonly property real clockMinuteLength: 88 * zoom
-    readonly property real clockCenter: 18 * zoom
+    readonly property real clockMinuteLength: 92 * zoom
+    readonly property real clockCenter: 8 * zoom
+    readonly property real clockDigitalPadding: 44 * zoom
+    readonly property real clockDigitalPill: 32 * zoom
+    readonly property real clockDateSize: 48 * zoom
+    readonly property real clockDateInset: 20 * zoom
     readonly property real dialogWidth: 400 * zoom
     readonly property real dialogIcon: 64 * zoom
     readonly property real dialogIconGlyph: 28 * zoom
@@ -276,18 +286,18 @@ Singleton {
     readonly property real islandEditingWidth: 240 * zoom
     readonly property real islandBannerHeight: 40 * zoom
     readonly property real islandBannerButton: 28 * zoom
-    readonly property real settingsWidth: 1000 * zoom
-    readonly property real settingsHeight: 696 * zoom
-    readonly property real settingsNavWidth: 248 * zoom
-    readonly property real settingsNavRow: 40 * zoom
-    readonly property real settingsSegmentHeight: 40 * zoom
+    readonly property real settingsWidth: 1240 * zoom
+    readonly property real settingsHeight: 860 * zoom
+    readonly property real settingsNavWidth: 340 * zoom
+    readonly property real settingsNavRow: 60 * zoom
+    readonly property real settingsSegmentHeight: 48 * zoom
     readonly property real settingsOptionHeight: 88 * zoom
     readonly property real settingsOptionGlyph: 32 * zoom
     readonly property real settingsSwatch: 32 * zoom
     readonly property real settingsPreviewWidth: 220 * zoom
     readonly property real settingsPreviewHeight: 138 * zoom
-    readonly property real settingsButtonHeight: 36 * zoom
-    readonly property real settingsRowHeight: 56 * zoom
+    readonly property real settingsButtonHeight: 44 * zoom
+    readonly property real settingsRowHeight: 68 * zoom
     readonly property real settingsClose: 32 * zoom
     readonly property real widgetMediaButtonIcon: 28 * zoom
     readonly property real editThumbIcon: 22 * zoom
@@ -310,16 +320,38 @@ Singleton {
     readonly property real settingsPaletteCard: 112 * zoom
     readonly property real settingsPaletteDot: 14 * zoom
     readonly property real settingsTwoColumnMin: 620 * zoom
+    readonly property real widgetScaleSmall: 0.75
+    readonly property real widgetScaleLarge: 1.3
+    readonly property real settingsTextScale: 1.2
+    readonly property real settingsNavIcon: 36 * zoom
+    readonly property real widgetDateSize: 180 * zoom
+    readonly property real widgetBatterySize: 180 * zoom
+    readonly property real widgetBatteryRing: 10 * zoom
+    readonly property real widgetNotesWidth: 240 * zoom
+    readonly property real widgetNotesHeight: 200 * zoom
+    readonly property real widgetPhotoSize: 220 * zoom
+    readonly property real widgetAppsWidth: 280 * zoom
+    readonly property real widgetAppsIcon: 40 * zoom
+    readonly property real editOutlineSelected: 3 * zoom
+    readonly property real lockBlur: 64 * zoom
+    readonly property real settingsSizePicker: 168 * zoom
+    readonly property real lockIslandHeight: 48 * zoom
+    readonly property real lockIslandButton: 36 * zoom
+    readonly property real lockIslandChip: 32 * zoom
+    readonly property real passwordCaret: 2 * zoom
+    readonly property real lockPasswordWidth: 260 * zoom
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
     readonly property var typeStyles: ({
         "numeralXl": {"family": "sans", "size": 112, "lineHeight": 104, "weight": 300, "letterSpacing": -2, "emphasized": false, "sample": "09:41"},
         "numeralLg": {"family": "sans", "size": 57, "lineHeight": 64, "weight": 400, "letterSpacing": -1, "emphasized": false, "sample": "24°"},
-        "pearlClock": {"family": "sans", "size": 64, "lineHeight": 64, "weight": 300, "letterSpacing": -2, "emphasized": false, "sample": "09:41"},
         "widgetTemperature": {"family": "sans", "size": 52, "lineHeight": 56, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "18°"},
         "clockNumeral": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "12"},
-        "clockBackdrop": {"family": "sans", "size": 120, "lineHeight": 120, "weight": 600, "letterSpacing": -4, "emphasized": false, "sample": "10"},
+        "clockBackdrop": {"family": "sans", "size": 150, "lineHeight": 150, "weight": 700, "letterSpacing": -6, "emphasized": false, "sample": "10"},
+        "clockDigital": {"family": "sans", "size": 72, "lineHeight": 76, "weight": 500, "letterSpacing": -2, "emphasized": false, "sample": "09:41"},
+        "clockDigitalLabel": {"family": "sans", "size": 15, "lineHeight": 20, "weight": 600, "letterSpacing": 0, "emphasized": false, "sample": "Tue 1 Dec"},
+        "clockDate": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 700, "letterSpacing": 0, "emphasized": false, "sample": "25"},
         "displaySm": {"family": "sans", "size": 36, "lineHeight": 44, "weight": 400, "letterSpacing": 0, "emphasized": false, "sample": "Good evening, Augusto"},
         "headlineSm": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "emphasized": false, "sample": "Control center"},
         "headlineSmEmphasized": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 700, "letterSpacing": 0, "emphasized": true, "sample": "Power off?"},
@@ -583,9 +615,10 @@ Singleton {
     readonly property real widgetSecondaryOpacity: 0.85
     readonly property real widgetTrackOpacity: 0.35
     readonly property real homeGridDotsOpacity: 0.35
-    readonly property real clockBackdropOpacity: 0.14
+    readonly property real clockBackdropOpacity: 0.2
     readonly property real pearlRingTrackOpacity: 0.45
     readonly property real coralOutlineOpacity: 0.45
+    readonly property real lockScrimOpacity: 0.25
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
     readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.6, "duration": 350, "bezier": [0.42, 1.67, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.8, "duration": 500, "bezier": [0.38, 1.21, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.8, "duration": 650, "bezier": [0.39, 1.29, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.42, "duration": 700, "bezier": [0.34, 1.9, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
@@ -618,8 +651,11 @@ Singleton {
     readonly property real pearlSquash: 0.14
     readonly property real pearlWobble: 8
     readonly property real passwordSpin: -120
-    readonly property real pearlPulse: 0.04
     readonly property real coralBeat: 520
     readonly property real coralBeatAngle: 60
     readonly property real coralPulse: 0.32
+    readonly property real lockCaptureWait: 800
+    readonly property real notesSaveDelay: 600
+    readonly property real lockCaptureSettle: 60
+    readonly property real lockSecureWait: 3000
 }

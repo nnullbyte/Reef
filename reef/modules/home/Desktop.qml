@@ -8,7 +8,8 @@ import qs.modules
 
 // The desktop layer (screens/Home, screens/EditMode): home widgets on a bottom-layer
 // surface over the wallpaper, inside the free desktop (it keeps clear of the bar's
-// exclusive zone). In edit mode the edit panel pushes it aside like the bar, an
+// exclusive zone). In edit mode the widgets shrink toward the right to make room for the
+// edit panel, so the whole desktop stays in reach (right edge included), an
 // edit-scrim of black dims the wallpaper, every widget gets its dashed outline and
 // remove badge and wiggles, and a widget thumbnail dropped here adds that widget.
 // Edit mode shows the home screen: if the monitor's workspace has windows, it goes to an
@@ -35,8 +36,14 @@ PanelWindow {
     readonly property string screenName: (modelData?.name ?? "")
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property var layout: Home.layout(screenName)
+    // A note on the desktop takes typing when clicked.
+    WlrLayershell.keyboardFocus: layout.some(w => w.kind === "notes") && !editing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    onEditingChanged: editing ? Workspaces.goHome(screenName) : Workspaces.leaveHome(screenName)
+    onEditingChanged: {
+        editing ? Workspaces.goHome(screenName) : Workspaces.leaveHome(screenName);
+        if (!editing && Home.selectedScreen === screenName)
+            Home.select("", "");
+    }
 
     property int _dragging: 0
     readonly property bool anyDragging: _dragging > 0
@@ -51,10 +58,10 @@ PanelWindow {
     }
     Item {
         id: widgetBounds
-        x: widgets.x + widgets.childrenRect.x
-        y: widgets.y + widgets.childrenRect.y
-        width: widgets.childrenRect.width
-        height: widgets.childrenRect.height
+        x: placed.childrenRect.x
+        y: placed.childrenRect.y
+        width: placed.childrenRect.width
+        height: placed.childrenRect.height
     }
 
     // ── edit mode ───────────────────────────────────────────────
@@ -86,36 +93,12 @@ PanelWindow {
         visible: opacity > 0.001
     }
 
-    // The snapping grid, in the widgets' own coordinates (it moves with the push).
+    // The snapping grid sits inside the widgets' layer, so it shrinks with them.
     Spring {
         id: gridFade
         spec: Motion.effectsDefault
         target: root.anyDragging ? 1 : 0
     }
-    Canvas {
-        id: grid
-        x: push.value
-        width: root.width
-        height: root.height
-        opacity: gridFade.value * Tokens.homeGridDotsOpacity
-        visible: opacity > 0.001
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.reset();
-            ctx.fillStyle = Colors.on.surface;
-            const g = Tokens.homeGrid, d = Tokens.homeGridDot;
-            for (let x = 0; x <= width; x += g)
-                for (let y = 0; y <= height; y += g)
-                    ctx.fillRect(x - d / 2, y - d / 2, d, d);
-        }
-        Connections {
-            target: Colors
-            function onRolesChanged() { if (grid.visible) grid.requestPaint(); }
-        }
-    }
-
     // A thumbnail dragged out of the edit panel adds its widget where it's dropped,
     // centered on the pointer.
     DropArea {
@@ -127,33 +110,64 @@ PanelWindow {
             if (!Home.kinds.includes(kind))
                 return;
             const size = Home.sizeOf(kind);
-            Home.add(root.screenName, kind, drop.x - push.value - size.width / 2, drop.y - size.height / 2);
+            const at = mapToItem(widgets, drop.x, drop.y);
+            Home.add(root.screenName, kind, at.x - size.width / 2, at.y - size.height / 2);
             drop.accept(Qt.CopyAction);
         }
     }
 
+    // The whole desktop, scaled into the space right of the edit panel while it's open.
     Item {
         id: widgets
-        x: push.value
         width: root.width
         height: root.height
+        transformOrigin: Item.Right
+        scale: root.width > 0 ? (root.width - push.value) / root.width : 1
         visible: Config.monitor(root.screenName).showWidgets
 
-        Repeater {
-            model: ScriptModel {
-                values: root.layout.map(w => w.id)
+        Canvas {
+            id: grid
+            width: root.width
+            height: root.height
+            opacity: gridFade.value * Tokens.homeGridDotsOpacity
+            visible: opacity > 0.001
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.fillStyle = Colors.on.surface;
+                const g = Tokens.homeGrid, d = Tokens.homeGridDot;
+                for (let x = 0; x <= width; x += g)
+                    for (let y = 0; y <= height; y += g)
+                        ctx.fillRect(x - d / 2, y - d / 2, d, d);
             }
-            HomeWidget {
-                required property string modelData
-                widgetId: modelData
-                entry: root.layout.find(w => w.id === modelData) ?? null
-                screenName: root.screenName
-                editing: root.editing
-                wigglePhase: root.phase
-                wiggleAmount: wiggle.value
-                boundsWidth: root.width
-                boundsHeight: root.height
-                onDraggingChanged: root._dragging += dragging ? 1 : -1
+            Connections {
+                target: Colors
+                function onRolesChanged() { if (grid.visible) grid.requestPaint(); }
+            }
+        }
+
+        Item {
+            id: placed
+            anchors.fill: parent
+
+            Repeater {
+                model: ScriptModel {
+                    values: root.layout.map(w => w.id)
+                }
+                HomeWidget {
+                    required property string modelData
+                    widgetId: modelData
+                    entry: root.layout.find(w => w.id === modelData) ?? null
+                    screenName: root.screenName
+                    editing: root.editing
+                    wigglePhase: root.phase
+                    wiggleAmount: wiggle.value
+                    boundsWidth: root.width
+                    boundsHeight: root.height
+                    onDraggingChanged: root._dragging += dragging ? 1 : -1
+                }
             }
         }
     }

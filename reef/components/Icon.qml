@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 
 // A Material Symbols Rounded glyph (DESIGN.md §6).
@@ -9,7 +10,7 @@ import qs.theme
 // effects-fast instead of animating the FILL axis: every new axis value makes Qt build a
 // new font instance from the variable font, which stalls the GUI thread for well over a
 // frame (the Island's tab circles ran at ~5 fps). Two fixed instances are cheap.
-// opsz follows the size. Icons are decorative to screen readers; the control that holds
+// opsz follows the size, and a window's `textScale` (Settings) enlarges it. Icons are decorative to screen readers; the control that holds
 // one carries the label.
 Item {
     id: root
@@ -21,9 +22,10 @@ Item {
     property real grade: 0
     property color color: Colors.on.surfaceVariant
     readonly property real fill: fillSpring.value
+    readonly property real shownSize: size * (QsWindow.window?.textScale ?? 1)
 
-    implicitWidth: size
-    implicitHeight: size
+    implicitWidth: shownSize
+    implicitHeight: shownSize
     Accessible.ignored: true
 
     Spring {
@@ -38,8 +40,8 @@ Item {
         text: root.name
         color: root.color
         font.family: Type.icons
-        font.pixelSize: root.size
-        font.variableAxes: ({ FILL: fillAxis, wght: root.weight, GRAD: root.grade, opsz: Math.max(20, Math.min(48, root.size)) })
+        font.pixelSize: root.shownSize
+        font.variableAxes: ({ FILL: fillAxis, wght: root.weight, GRAD: root.grade, opsz: Math.max(20, Math.min(48, root.shownSize)) })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering

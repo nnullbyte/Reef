@@ -8,7 +8,8 @@ import qs.modules.island
 // Entry points for keybinds and scripts; the actions themselves live in services/Actions.
 //
 //   Hyprland:  hl.bind("SUPER + V", hl.dsp.global("reef:clipboard"))   (see hypr/reef.lua)
-//   Shell:     qs -c reef ipc call reef run clipboard
+//   Shell:     reef clipboard            (bin/reef: the CLI wraps these targets)
+//              qs -c reef ipc call reef run clipboard
 //              qs -c reef ipc call reef dev
 Scope {
     id: root
@@ -18,12 +19,73 @@ Scope {
     // Idle (lock, screens off, sleep) and apps following the scheme (kitty, GTK).
     readonly property bool idle: Idle.enabled
     readonly property bool appTheme: AppTheme.options.kitty || AppTheme.options.gtk
+    // The keyboard layouts from Settings are applied to Hyprland from the start.
+    readonly property bool keyboard: Keyboard.multiple
+
+    // A Config value by dotted path ("bar.unified"), for `reef config`.
+    function _walk(path) {
+        const parts = String(path).split(".").filter(p => p !== "");
+        let obj = Config.options;
+        for (let i = 0; i < parts.length - 1; i++) {
+            obj = obj?.[parts[i]];
+            if (obj === undefined || obj === null)
+                return null;
+        }
+        return { obj: obj, key: parts[parts.length - 1] };
+    }
+    function _plain(v) {
+        if (v === null || v === undefined || typeof v !== "object")
+            return v;
+        if (Array.isArray(v) || typeof v.length === "number")
+            return Array.from(v).map(_plain);
+        const out = {};
+        for (const k of Object.keys(v))
+            if (typeof v[k] !== "function" && !k.startsWith("objectName") && !k.endsWith("Changed"))
+                out[k] = _plain(v[k]);
+        return out;
+    }
 
     IpcHandler {
         target: "reef"
 
-        function run(name: string): void {
+        function run(name: string): string {
+            if (!Actions.actions[name])
+                return "unknown action; `reef actions` lists them";
             Actions.run(name);
+            return "ok";
+        }
+
+        // Every action, one per line: "name<TAB>description".
+        function actions(): string {
+            return Object.keys(Actions.actions).sort().map(n => n + "\t" + Actions.actions[n][0]).join("\n");
+        }
+
+        // A setting, as JSON ("" for everything).
+        function get(path: string): string {
+            if (path === "")
+                return JSON.stringify(root._plain(Config.options), null, 1);
+            const w = root._walk(path);
+            if (!w || !(w.key in w.obj))
+                return "unknown setting";
+            return JSON.stringify(root._plain(w.obj[w.key]), null, 1);
+        }
+
+        // Change a setting; the value is JSON (true, 3, "text", […]) or else plain text.
+        function set(path: string, value: string): string {
+            const w = root._walk(path);
+            if (!w || !(w.key in w.obj) || typeof w.obj[w.key] === "function")
+                return "unknown setting";
+            let v;
+            try {
+                v = JSON.parse(value);
+            } catch (e) {
+                v = value;
+            }
+            const old = w.obj[w.key];
+            if (old !== null && typeof old === "object" && !Array.isArray(old) && typeof old.length !== "number" && (typeof v !== "object" || v === null))
+                return "that's a group of settings; set one of its keys";
+            w.obj[w.key] = v;
+            return "ok";
         }
 
         // Open the Settings app, optionally on a page (look, displays, bar, sound, network,
@@ -168,9 +230,168 @@ Scope {
     IpcHandler {
         target: "panel"
 
-        // "controlCenter", "search", "calendar", "wifi", "bluetooth", "audio"
+        // "controlCenter", "search", "overview", "editMode", "power", "calendar", "wifi",
+        // "bluetooth", "audio"
         function toggle(name: string): void { PanelState.toggle(name); }
+        function open(name: string): void { PanelState.open(name); }
         function close(): void { PanelState.closeAll(); }
+        // The control center in its edit state.
+        function edit(): void { PanelState.editControlCenter(); }
+        function current(): string { return PanelState.panel; }
+    }
+
+    IpcHandler {
+        target: "search"
+
+        // Open search, optionally with text in the field ("=2+2", ">htop", "/").
+        function open(text: string): void { PanelState.openSearch(text); }
+        function toggle(): void { PanelState.toggle("search"); }
+    }
+
+    IpcHandler {
+        target: "keyboard"
+
+        function next(): void { Keyboard.next(); }
+        function select(index: int): void { Keyboard.select(index); }
+        function current(): string { return Keyboard.layout; }
+        // The configured layouts, one per line: "us" or "us(intl)".
+        function list(): string {
+            const l = Keyboard.configured.length > 0 ? Keyboard.configured : Keyboard.codes.map(c => ({ layout: c, variant: "" }));
+            return l.map(x => x.layout + (x.variant ? "(" + x.variant + ")" : "")).join("\n");
+        }
+        function add(layout: string, variant: string): void { Keyboard.add(layout, variant); }
+        function remove(index: int): void { Keyboard.remove(index); }
+    }
+
+    IpcHandler {
+        target: "record"
+
+        // mode: screen | sound | region
+        function start(mode: string): string {
+            if (Recording.active)
+                return "already recording";
+            Recording.toggle(mode || "screen");
+            return "ok";
+        }
+        function stop(): string {
+            if (!Recording.active)
+                return "not recording";
+            Recording.stop();
+            return "ok";
+        }
+        function toggle(mode: string): void { Recording.toggle(mode || "screen"); }
+        function status(): string { return Recording.active ? "recording " + Recording.text : "idle"; }
+    }
+
+    IpcHandler {
+        target: "screenshot"
+
+        // mode: region | screen | window
+        function take(mode: string): void {
+            if (!mode || mode === "region")
+                Screenshot.region();
+            else
+                Screenshot.take(mode);
+        }
+    }
+
+    IpcHandler {
+        target: "audio"
+
+        // Percent: "40", "+5", "-5".
+        function volume(level: string): string {
+            if (level !== "") {
+                const n = Number(level.replace("%", ""));
+                if (isNaN(n))
+                    return "not a number";
+                Audio.setVolume(/^[+-]/.test(level) ? Audio.volume + n / 100 : n / 100);
+            }
+            return Math.round(Audio.volume * 100) + (Audio.muted ? "% (muted)" : "%");
+        }
+        function mute(): string {
+            Audio.toggleMute();
+            return Audio.muted ? "muted" : "unmuted";
+        }
+        function micMute(): string {
+            Audio.toggleMicMute();
+            return Audio.micMuted ? "muted" : "unmuted";
+        }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function set(level: string): string {
+            if (!Brightness.available)
+                return "no backlight";
+            if (level !== "") {
+                const n = Number(level.replace("%", ""));
+                if (isNaN(n))
+                    return "not a number";
+                /^[+-]/.test(level) ? Brightness.step(n / 100) : Brightness.set(n / 100);
+            }
+            return Math.round(Brightness.level * 100) + "%";
+        }
+    }
+
+    IpcHandler {
+        target: "media"
+
+        function toggle(): void { Media.togglePlaying(); }
+        function next(): void { Media.next(); }
+        function previous(): void { Media.previous(); }
+        function stop(): void { Media.stop(); }
+        function status(): string {
+            return Media.active ? `${Media.playing ? "playing" : "paused"}: ${Media.title}${Media.artist ? " · " + Media.artist : ""}` : "nothing playing";
+        }
+    }
+
+    IpcHandler {
+        target: "look"
+
+        function wallpaper(path: string): string {
+            if (path !== "")
+                Config.options.look.wallpaper = path;
+            return Config.options.look.wallpaper;
+        }
+        // auto | light | dark
+        function theme(mode: string): string {
+            if (["auto", "light", "dark"].includes(mode))
+                Config.options.look.theme = mode;
+            return Config.options.look.theme;
+        }
+        function nightLight(): string {
+            NightLight.toggle();
+            return NightLight.enabled ? "on" : "off";
+        }
+    }
+
+    IpcHandler {
+        target: "home"
+
+        // On the focused monitor.
+        function add(kind: string): string {
+            if (!Home.kinds.includes(kind))
+                return "Widgets: " + Home.kinds.join(", ");
+            Home.place(Monitors.focused, kind);
+            return "ok";
+        }
+        function list(): string {
+            return Home.layout(Monitors.focused).map(w => `${w.id}\t${w.kind}\t${w.size ?? "medium"}`).join("\n");
+        }
+        function remove(id: string): void { Home.remove(Monitors.focused, id); }
+        // small | medium | large
+        function size(id: string, size: string): void { Home.setSize(Monitors.focused, id, size); }
+        function reset(): void { Home.reset(Monitors.focused); }
+    }
+
+    IpcHandler {
+        target: "calc"
+
+        function evaluate(expression: string): string {
+            const v = Calculator.evaluate(expression);
+            return v === null ? "couldn't work that out" : Calculator.format(v);
+        }
     }
 
     // The workspace overview: `overview go 3` goes to workspace 3 the way Enter on its card

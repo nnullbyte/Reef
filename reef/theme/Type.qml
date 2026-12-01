@@ -39,14 +39,15 @@ Singleton {
         return spec(name).lineHeight * Tokens.textScale;
     }
 
-    // A font for a style. `axes` adds or overrides variable axes, e.g. { ROND: 100 }.
-    function font(name, axes) {
-        const s = spec(name);
+    // A font for a style. `axes` adds or overrides variable axes, e.g. { ROND: 100 };
+    // `scale` multiplies its size (a window's own text scale, as StyledText reads it).
+    function font(name, axes, scale) {
+        const s = spec(name), k = Tokens.textScale * (scale ?? 1);
         return Qt.font({
             family: s.family === "mono" ? mono : sans,
-            pixelSize: s.size * Tokens.textScale,
+            pixelSize: s.size * k,
             weight: s.weight,
-            letterSpacing: s.letterSpacing * Tokens.textScale,
+            letterSpacing: s.letterSpacing * k,
             variableAxes: Object.assign({ wght: s.weight }, axes ?? {})
         });
     }

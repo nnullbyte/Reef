@@ -278,7 +278,7 @@ Column {
                 color: Colors.on.surface
                 selectionColor: Colors.primaryContainer
                 selectedTextColor: Colors.on.primaryContainer
-                font: Type.font("segmentLabel")
+                font: Type.font("segmentLabel", undefined, QsWindow.window?.textScale ?? 1)
                 activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Filter apps"

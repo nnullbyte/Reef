@@ -16,9 +16,32 @@ Singleton {
     id: root
 
     property string panel: ""
-    onPanelChanged: if (panel === "power") Sounds.play("power")
+    onPanelChanged: {
+        if (panel === "power")
+            Sounds.play("power");
+        if (panel !== "controlCenter")
+            controlCenterEditing = false;
+    }
+    // Text search opens with (`reef search "…"`); the panel takes it once.
+    property string searchText: ""
+    function openSearch(text, screen) {
+        searchText = text ?? "";
+        open("search", screen);
+    }
+
+    // The control center's edit state: its tiles to rearrange, resize, add and remove.
+    property bool controlCenterEditing: false
+    function editControlCenter(screen) {
+        open("controlCenter", screen);
+        menu = "";
+        controlCenterEditing = true;
+    }
     property string menu: ""
     property string screenName: ""
+
+    // What the bar reserves along its edge: cay-height + space-2, or the unified bar's
+    // backdrop (cay-height plus bar-unified-padding on both sides).
+    readonly property real barZone: Config.options.bar.unified ? Tokens.cayHeight + Tokens.barUnifiedPadding * 2 : Tokens.cayHeight + Tokens.space2
 
     // The workspace the overview has selected. The overview and the Navigator cay's
     // workspaces both show and move it, so they always agree.
@@ -68,8 +91,8 @@ Singleton {
     }
 
     function toggle(name, screen) {
-        // The Super release that ends a hold isn't a tap.
-        if (name === "search" && (superHeld || Date.now() < _skipSearchUntil))
+        // The Super release that ends a hold isn't a tap, and the lock has the keyboard.
+        if (name === "search" && (superHeld || Date.now() < _skipSearchUntil || Lock.shown || Lock.capturing))
             return;
         const s = _screenFor(name, screen);
         if (menus.includes(name)) {
@@ -126,6 +149,27 @@ Singleton {
     Connections {
         target: Actions
         function onPanelRequested(name) { root.toggle(name); }
+        function onControlCenterEditRequested() {
+            if (root.panel === "controlCenter" && root.controlCenterEditing)
+                root.closeAll();
+            else
+                root.editControlCenter();
+        }
+    }
+    // Locking takes a picture of the desktop first: an open panel closes before it (the
+    // power actions stay; the bar hides them for the picture and closes them once locked).
+    Connections {
+        target: Lock
+        function onCapturingChanged() {
+            if (!Lock.capturing || root.panel === "" || root.panel === "power")
+                return;
+            root.closeAll();
+            Lock.captureHold = Motion.duration(Motion.spatialDefault);
+        }
+        function onLockedChanged() {
+            if (Lock.locked && root.panel === "power")
+                root.closeAll();
+        }
     }
     // A panel or menu on a monitor that was unplugged closes (it had no surface left to
     // close it), and a held Super there lets go.

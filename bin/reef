@@ -1,6 +1,25 @@
 #!/usr/bin/env bash
-# reef — install, update and look after the Reef desktop (Hyprland + Quickshell).
+# reef — use, install, update and look after the Reef desktop (Hyprland + Quickshell).
 #
+# The shell (Reef must be running):
+#   reef search ["text"] | overview | home | island [tab] | edit | power | lock [preview]
+#   reef control-center [edit]   the control center, or its tiles to customize
+#   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
+#                                bluetooth, coral, keyboard, power, accessibility, about
+#   reef coral [ask "…" | app | voice | stop | new]
+#   reef clipboard | emoji | shelf | tools | color-picker
+#   reef screenshot [region|screen|window]     reef record [screen|sound|region|stop|status]
+#   reef volume [N|+N|-N|mute]   reef mic-mute   reef brightness [N|+N|-N]
+#   reef media [toggle|next|previous|stop|status]
+#   reef layout [next|list|add <code> [variant]|remove <n>]   keyboard layouts (Super+Space)
+#   reef dnd | night-light | dark-mode | keep-awake [30m|off] | focus [minutes|stop]
+#   reef timer <5m|90s|stop>     reef calc <expression>
+#   reef wallpaper [image]       reef theme [auto|light|dark]    reef colors   (from the wallpaper)
+#   reef widget [list | add <kind> | remove <id> | size <id> small|medium|large | reset]
+#   reef config [get <key> | set <key> <value> | edit | path]   e.g. reef config set bar.unified true
+#   reef notifications [clear]   reef action <name>   reef actions   reef status   reef keys
+#
+# Looking after it:
 #   reef install [options]   set up the whole desktop: packages, the shell, Hyprland's config,
 #                            kitty/fastfetch/starship, fonts, the session, the greeter, services
 #   reef update              pull the latest Reef (in a git checkout) and refresh its files,
@@ -24,6 +43,7 @@
 #
 # Everything replaced is kept beside it as <name>.reef-bak.<date>. What was installed is
 # recorded in ~/.local/state/reef/ so `reef update` and `reef uninstall` know what's theirs.
+# REEF_SHELL=<path to reef/> sends the shell commands to `qs -p <path>` instead of `qs -c reef`.
 set -euo pipefail
 
 VERSION="1.0.0"
@@ -216,7 +236,13 @@ install_system() {
     root install -Dm755 "$SYS/session/reef-session" "$ROOTDIR/usr/local/bin/reef-session"
     root install -Dm644 "$SYS/session/reef.desktop" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop"
     root ln -sfn "$SYS/bin/reef" "$ROOTDIR/usr/local/bin/reef"
-    ok "reef-session and the Reef session entry; the reef command in /usr/local/bin"
+    # Settings and Coral as apps (search, the Dock and other launchers find them).
+    local app
+    for app in "$SYS"/session/applications/*.desktop; do
+        [ -e "$app" ] && root install -Dm644 "$app" "$ROOTDIR/usr/local/share/applications/$(basename "$app")"
+    done
+    [ -e "$SYS/reef/assets/icons/reef-coral.svg" ] && root install -Dm644 "$SYS/reef/assets/icons/reef-coral.svg" "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
+    ok "reef-session and the Reef session entry; the reef command in /usr/local/bin; Settings and Coral as apps"
 }
 
 # ── the shell ───────────────────────────────────────────────────
@@ -557,6 +583,7 @@ cmd_doctor() {
         "cava:the visualizer" "gpu-screen-recorder:screen recording" "hyprpicker:the color picker"
         "btop:the system monitor" "wtype:typing the newest clipboard entry" "whisper-cli:Coral listening locally"
         "piper-tts:Coral speaking locally" "pdftotext:PDF attachments" "greetd:the login greeter"
+        "qalc:units and functions in search's calculator"
     )
     local e
     for e in "${need[@]}"; do have "${e%%:*}" && ok "${e%%:*}" || { fail "${e%%:*} missing (${e#*:})"; bad=1; }; done
@@ -641,7 +668,9 @@ cmd_uninstall() {
             if [ -f $ROOTDIR/etc/greetd/config.toml.bak ]; then root mv $ROOTDIR/etc/greetd/config.toml.bak $ROOTDIR/etc/greetd/config.toml; fi
             info "greetd is still enabled; turn your old login screen back on with systemctl enable <sddm|gdm|…>"
         fi
-        root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop"
+        root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" \
+            "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
     fi
@@ -654,16 +683,122 @@ cmd_prefix() {
     copy_tree "$p$SYS"
     run install -Dm755 "$SRC/session/reef-session" "$p/usr/bin/reef-session"
     run install -Dm644 "$SRC/session/reef.desktop" "$p/usr/share/wayland-sessions/reef.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-settings.desktop" "$p/usr/share/applications/reef-settings.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-coral.desktop" "$p/usr/share/applications/reef-coral.desktop"
+    run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
     run ln -sfn "$SYS/reef" "$p/etc/xdg/quickshell/reef"
     run cp "$SRC"/design/fonts/LICENSE-*.txt "$p/usr/share/licenses/reef/"
 }
 
-usage() { sed -n '2,25p' "$SELF" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^# REEF_SHELL/p' "$SELF" | sed 's/^# \{0,1\}//'; }
+
+# ── the shell ───────────────────────────────────────────────────
+# Each command calls one of the shell's IPC targets (reef/modules/Commands.qml).
+qsargs() { if [ -n "${REEF_SHELL:-}" ]; then printf '%s\n' -p "$REEF_SHELL"; else printf '%s\n' -c reef; fi; }
+ipc() {
+    local a; mapfile -t a < <(qsargs)
+    qs "${a[@]}" ipc call "$@"
+}
+need_shell() {
+    local a; mapfile -t a < <(qsargs)
+    qs "${a[@]}" ipc show >/dev/null 2>&1 || die "Reef isn't running (reef restart starts it)"
+}
+# Print a reply unless it's a plain "ok".
+say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
+
+SHELL_CMDS=" search overview home island edit edit-mode power lock control-center cc settings coral clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+
+cmd_shell() {
+    local cmd="$1"; shift
+    case "$cmd" in config) ;; *) need_shell ;; esac
+    case "$cmd" in
+        search) if [ $# -gt 0 ]; then ipc search open "$*"; else ipc search toggle; fi ;;
+        overview) ipc panel toggle overview ;;
+        home) say ipc reef run home ;;
+        island) if [ -n "${1:-}" ]; then ipc island open "$1"; else ipc island toggle; fi ;;
+        edit|edit-mode) ipc panel toggle editMode ;;
+        power) ipc panel toggle power ;;
+        lock) case "${1:-}" in preview) ipc lock preview ;; "") ipc lock lock ;; *) die "lock [preview]" ;; esac ;;
+        control-center|cc) case "${1:-}" in edit) ipc panel edit ;; "") ipc panel toggle controlCenter ;; *) die "control-center [edit]" ;; esac ;;
+        settings) ipc reef settings "${1:-}" ;;
+        coral)
+            case "${1:-}" in
+                "") ipc coral open ;;
+                ask) shift; [ $# -gt 0 ] || die 'coral ask "question"'; ipc coral ask "$*" ;;
+                app) ipc coral app ;;
+                voice) ipc coral voice ;;
+                stop) ipc coral stop ;;
+                new|clear) ipc coral clear ;;
+                *) ipc coral ask "$*" ;;
+            esac ;;
+        clipboard|emoji|shelf|tools) say ipc reef run "$cmd" ;;
+        color-picker) say ipc reef run colorPicker ;;
+        screenshot) ipc screenshot take "${1:-region}" ;;
+        record)
+            case "${1:-screen}" in
+                screen|sound|region) say ipc record start "${1:-screen}" ;;
+                stop) say ipc record stop ;;
+                status) ipc record status ;;
+                toggle) ipc record toggle screen ;;
+                *) die "record [screen|sound|region|stop|status]" ;;
+            esac ;;
+        volume) case "${1:-}" in mute) ipc audio mute ;; *) ipc audio volume "${1:-}" ;; esac ;;
+        mic-mute) ipc audio micMute ;;
+        brightness) ipc brightness set "${1:-}" ;;
+        media) case "${1:-status}" in toggle|play|pause) ipc media toggle ;; next) ipc media next ;; previous|prev) ipc media previous ;; stop) ipc media stop ;; status) ipc media status ;; *) die "media [toggle|next|previous|stop|status]" ;; esac ;;
+        layout|keyboard)
+            case "${1:-list}" in
+                next) ipc keyboard next ;;
+                list) ipc keyboard list ;;
+                current) ipc keyboard current ;;
+                add) [ -n "${2:-}" ] || die "layout add <code> [variant]"; ipc keyboard add "$2" "${3:-}" ;;
+                remove) [ -n "${2:-}" ] || die "layout remove <number from 1>"; ipc keyboard remove "$(( $2 - 1 ))" ;;
+                *) die "layout [next|list|current|add <code> [variant]|remove <n>]" ;;
+            esac ;;
+        dnd) ipc notifications dnd ;;
+        night-light) ipc look nightLight ;;
+        dark-mode) say ipc reef run darkMode ;;
+        keep-awake) case "${1:-}" in off) ipc keepAwake off ;; "") ipc keepAwake toggle ;; *) ipc keepAwake on "$1" ;; esac ;;
+        focus) case "${1:-}" in stop) ipc focus stop ;; "") ipc focus toggle ;; *) ipc focus start "$1" ;; esac ;;
+        timer) case "${1:-}" in stop|cancel) ipc reef timerCancel ;; "") die "timer <5m|90s|1h30m|stop>" ;; *) say ipc reef timer "$1" ;; esac ;;
+        calc) [ $# -gt 0 ] || die "calc <expression>"; ipc calc evaluate "$*" ;;
+        wallpaper) ipc look wallpaper "$( [ -n "${1:-}" ] && readlink -f "$1" || true)" ;;
+        theme) ipc look theme "${1:-}" ;;
+        colors) say ipc reef scheme ;;
+        widget|widgets)
+            case "${1:-list}" in
+                list) ipc home list ;;
+                add) [ -n "${2:-}" ] || die "widget add <kind>"; say ipc home add "$2" ;;
+                remove) [ -n "${2:-}" ] || die "widget remove <id>"; ipc home remove "$2" ;;
+                size) [ -n "${3:-}" ] || die "widget size <id> small|medium|large"; ipc home size "$2" "$3" ;;
+                reset) ipc home reset ;;
+                *) die "widget [list|add <kind>|remove <id>|size <id> <size>|reset]" ;;
+            esac ;;
+        config)
+            local file="${XDG_CONFIG_HOME:-$HOME/.config}/reef/config.json"
+            case "${1:-get}" in
+                path) echo "$file" ;;
+                edit) exec "${EDITOR:-${VISUAL:-nano}}" "$file" ;;
+                get) need_shell; ipc reef get "${2:-}" ;;
+                set) [ $# -ge 3 ] || die "config set <key> <value>"; need_shell; say ipc reef set "$2" "${*:3}" ;;
+                *) die "config [get <key>|set <key> <value>|edit|path]" ;;
+            esac ;;
+        notifications) case "${1:-}" in clear) ipc notifications clear ;; *) die "notifications clear" ;; esac ;;
+        action) [ -n "${1:-}" ] || die "action <name> (reef actions lists them)"; say ipc reef run "$1" ;;
+        actions) ipc reef actions | column -t -s $'\t' ;;
+        status) ipc reef status ;;
+        keys) exec lua "$CONFIG_HOME/hypr/reef-shell/check-binds.lua" "$CONFIG_HOME/hypr" --list ;;
+    esac
+}
 
 # ── main ────────────────────────────────────────────────────────
 cmd="${1:-help}"; [ $# -gt 0 ] && shift
+if [[ "$SHELL_CMDS" == *" $cmd "* ]]; then
+    cmd_shell "$cmd" "$@"
+    exit $?
+fi
 # install.sh's old flags still work.
 case "$cmd" in --check) cmd=doctor ;; --uninstall) cmd=uninstall ;; --prefix) cmd=prefix ;; --link|--copy|--hypr|--hypr-config|-y|--yes|-n|--dry-run) set -- "$cmd" "$@"; cmd=install ;; esac
 
@@ -694,7 +829,7 @@ case "$cmd" in
     greeter-sync) greeter_sync ;;
     prefix) [ -n "$PREFIX" ] || die "prefix needs a directory"; cmd_prefix "$PREFIX" ;;
     restart) qs kill -c reef >/dev/null 2>&1 || true; exec qs -c reef -n -d ;;
-    ipc) exec qs -c reef ipc call "$@" ;;
+    ipc) mapfile -t qa < <(qsargs); exec qs "${qa[@]}" ipc call "$@" ;;
     binds) exec lua "$CONFIG_HOME/hypr/reef-shell/check-binds.lua" "$CONFIG_HOME/hypr" --list ;;
     version|--version|-v) echo "reef $VERSION" ;;
     help|-h|--help) usage ;;

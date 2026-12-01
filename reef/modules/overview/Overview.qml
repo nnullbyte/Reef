@@ -154,7 +154,7 @@ PanelWindow {
     readonly property var monitorSettings: Config.monitor((modelData?.name ?? ""))
     readonly property bool hasBar: monitorSettings.showBar
     readonly property bool barLeft: monitorSettings.barPosition === "left"
-    readonly property real barZone: hasBar ? Tokens.cayHeight + Tokens.space2 : 0
+    readonly property real barZone: hasBar ? PanelState.barZone : 0
     // Where this surface starts on the screen (it's beside a left bar).
     readonly property real originX: barLeft ? barZone : 0
 
@@ -228,8 +228,22 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Colors.scrim
-        opacity: fade.value * Tokens.scrimLightOpacity
+        opacity: root.dim * Tokens.scrimLightOpacity
         visible: root.shown
+    }
+    // The bar's strip mirrors this exactly (Bar.qml), so the two never differ.
+    readonly property real dim: root.shown ? fade.value : 0
+    Binding {
+        when: root.barWindow !== null
+        target: root.barWindow
+        property: "overviewDim"
+        value: root.dim
+    }
+    Binding {
+        when: root.barWindow !== null
+        target: root.barWindow
+        property: "overviewBlurred"
+        value: blurArea.width > 0
     }
     MouseArea {
         anchors.fill: parent

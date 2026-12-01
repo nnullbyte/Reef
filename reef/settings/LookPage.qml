@@ -51,15 +51,15 @@ Column {
     // ── wallpaper ──
     Rectangle {
         width: parent.width
-        height: wallpaperRow.implicitHeight + Tokens.space4 * 2
+        height: wallpaperRow.implicitHeight + Tokens.settingsCardPadding * 2
         radius: Tokens.radiusXl
         color: Colors.surfaceContainerHigh
 
         Row {
             id: wallpaperRow
-            x: Tokens.space4
-            y: Tokens.space4
-            width: parent.width - Tokens.space4 * 2
+            x: Tokens.settingsCardPadding
+            y: Tokens.settingsCardPadding
+            width: parent.width - Tokens.settingsCardPadding * 2
             spacing: Tokens.space5
 
             ShapeImage {

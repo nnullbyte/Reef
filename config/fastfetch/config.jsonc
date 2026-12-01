@@ -12,7 +12,7 @@
     },
     "display": {
         "separator": "  ",
-        "key": { "width": 11 },
+        "key": { "width": 14 },
         "color": { "keys": "38;5;16", "title": "38;5;16", "output": "default" },
         "bar": {
             "char": { "elapsed": "━", "total": "━" },

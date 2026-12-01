@@ -24,17 +24,18 @@ return {
     -- The main modifier for the workspace number keys (Reef's keys are in reef.lua).
     mod = "SUPER",
 
-    -- This config's keys (Caelestia's layout). Each is one key or a list; set one to
-    -- false to free it, e.g. keys = { browser = false } or { terminal = "SUPER + T" }.
-    -- Reef's own keys (search, Island, Coral, panels, lock, media…) are reef.lua's;
+    -- The window manager's keys. Each is one key or a list; set one to false to free it,
+    -- or give one a key: keys = { browser = false } or { editor = "SUPER + Y" }.
+    -- Reef's own keys (search, home, the overview, the Island, Coral, the control center,
+    -- Settings, layouts, lock, media…) are reef.lua's and take the plain Super letters;
     -- change those with shellKeys below. `reef doctor` checks that no two collide.
     keys = {
-        terminal       = { "SUPER + Return", "SUPER + T" },
+        terminal       = "SUPER + Return",
         browser        = "SUPER + W",
-        editor         = "SUPER + C",
+        editor         = false,              -- the editor has no key; search opens it
         files          = "SUPER + E",
         audio          = "CTRL + ALT + V",
-        picker         = "SUPER + SHIFT + C",
+        picker         = false,              -- Reef's color picker is SUPER + SHIFT + P
         sysmon         = "CTRL + SHIFT + Escape",
 
         close          = "SUPER + Q",
@@ -56,7 +57,7 @@ return {
         shorter        = { "SUPER + SHIFT + minus", "SUPER + ALT + up" },
         taller         = { "SUPER + SHIFT + equal", "SUPER + ALT + down" },
 
-        groupToggle    = { "SUPER + comma", "SUPER + G" },
+        groupToggle    = "SUPER + G",
         groupLock      = "SUPER + SHIFT + comma",
         ungroup        = "SUPER + U",
         groupNext      = { "CTRL + ALT + Tab", "SUPER + bracketright" },
@@ -76,7 +77,7 @@ return {
         scratchpad     = "SUPER + S",
         toScratchpad   = { "SUPER + ALT + S", "CTRL + SUPER + SHIFT + up" },
         fromSpecial    = "CTRL + SUPER + SHIFT + down",
-        nextMonitor    = "SUPER + O",
+        nextMonitor    = "SUPER + ALT + O",
         windowToMonitor = "SUPER + SHIFT + O",
 
         restartShell   = { "CTRL + SUPER + R", "CTRL + SUPER + ALT + R" },
@@ -168,12 +169,10 @@ return {
     -- NVIDIA environment variables: "auto" (when the driver is loaded), true or false.
     nvidia = "auto",
 
-    -- Apps that open in their own special workspace, shown with its key (Caelestia's).
-    -- `exec` starts when the workspace is shown empty.
+    -- Apps that open in their own special workspace, shown with its key. `exec` starts
+    -- when the workspace is shown empty. Only the system monitor has one by default; add
+    -- your own, e.g. music = { key = "SUPER + Y", classes = { "Spotify" }, titles = {} }.
     specials = {
-        music  = { key = "SUPER + M", classes = { "Spotify", "spotify", "feishin", "Cider", "com.github.th-ch.youtube-music" }, titles = { "Spotify", "Spotify Free" } },
-        chat   = { key = "SUPER + D", classes = { "discord", "vesktop", "equibop", "legcord", "WebCord", "org.telegram.desktop", "whatsapp" }, titles = {} },
-        todo   = { key = "SUPER + R", classes = { "todoist", "Todoist", "io.github.alainm23.planify", "org.gnome.Todo" }, titles = {} },
         sysmon = { classes = { "reef-sysmon" }, titles = {} },
     },
 

@@ -28,6 +28,8 @@ Item {
     // like the Status cay's hover circles).
     property bool clipContent: true
     property color color: Colors.surfaceContainer
+    // shadow-float; off on the unified bar's backdrop.
+    property bool shadow: true
     // True while the cay is bigger than the bar (grown or still shrinking back).
     readonly property bool grown: vertical ? widthSpring.value > Tokens.cayHeight + 0.5 : heightSpring.value > Tokens.cayHeight + 0.5
 
@@ -58,6 +60,7 @@ Item {
         blur: Colors.shadowFloat.blur
         color: Colors.shadowFloat.color
         cached: true
+        visible: root.shadow
     }
 
     Rectangle {

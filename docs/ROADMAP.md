@@ -66,3 +66,16 @@ Built and running; not ticked until checked by hand: sounds (synthesized from `t
 - [ ] Sounds, Frosted mode (blur), the Vivid scheme variant.
 - [ ] Performance mode, multi-monitor edge cases, accessibility pass (contrast, keyboard navigation, reduce motion).
 - [ ] An installer or package. `bin/reef` (run by `install.sh`) installs the whole desktop: packages, the shell, Hyprland's config (Caelestia's key layout, checked for clashes by `hypr/check-binds.lua`), kitty, fastfetch and starship that follow the scheme (services/AppTheme), fonts, the Reef session and the greeter; `reef update`, `reef doctor`, `reef uninstall`. Screen recording from keys (services/Recording). Waiting on a run on a fresh system.
+
+## M10 — Finished product
+Built and running; checked on a temporary second shell (the control center and its tile editor, edit mode with the Widget card, search's calculator, run and commands, the unified bar, the bar on the left with search and the power actions, the lock preview with the blurred desktop). Not ticked until used day to day.
+- [ ] The `reef` CLI drives the shell: panels, Settings, Coral, Island tabs, screenshots, recording, volume, brightness, media, keyboard layouts, toggles, timers, the calculator, wallpaper and theme, widgets and any setting (`reef config get|set`). The IPC targets behind it are in `modules/Commands.qml`.
+- [ ] A Super key for every part of the shell (home H/D, overview O/Tab, control center N/A, Coral C, Settings comma, shortcuts slash, layouts Space, tools T, shelf Shift+V, colors Shift+P, record R); the editor, color-picker app, chat, music and to-do keys are gone.
+- [ ] Settings and Coral as apps: in search (always), and as desktop entries for the Dock and other launchers; Settings and Edit home buttons in the control center.
+- [ ] Search: a short named command list with icons (matching ones appear with every search, `/` lists them all), a calculator (`=` for qalc), and `>` to run a command (or in a terminal).
+- [ ] Home widgets: date, battery, note, photo and apps join the five; every widget is Small, Medium or Large and has its own options (edit mode's Widget card; Settings → Widgets → Home screen).
+- [ ] Control center: sixteen tiles (dark theme, screen record, power saver, performance, color picker, keyboard, airplane mode and Coral are new), each small or large, customized in the control center itself (Edit, or edit mode's Customize control center).
+- [ ] Screen recording in the control center and the Island's Tools tab.
+- [ ] Lock screen: the desktop blurred behind it; the user, password and power islands centered, growing out of the bar.
+- [ ] Keyboard layouts: Settings → Keyboard & shortcuts adds, orders and removes them; Super+Space switches; the Status cay shows the current one.
+- [ ] The bar on the left: grown cays (search, Status menus) stay on screen and over their neighbours instead of pushing them along. A unified bar (one backdrop along the edge). The Spotlight's system view shows CPU, memory and GPU with their own icons (use or temperature).

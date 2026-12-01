@@ -36,8 +36,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "reef-island"
 
-    // While the Island is out being the Pearl (power actions), it isn't here.
-    readonly property bool away: IslandState.pearlScreen === (modelData?.name ?? "")
+    // While the Island is out being the Pearl (power actions), it isn't here; nor while the
+    // lock takes its picture of the desktop (the lock's Pearl comes out of it, so a blurred
+    // copy mustn't stay behind).
+    readonly property bool away: IslandState.pearlScreen === (modelData?.name ?? "") || Lock.capturing
     Binding {
         target: root.contentItem
         property: "opacity"
@@ -367,7 +369,8 @@ PanelWindow {
             id: activityRows
             x: Tokens.space3
             y: Tokens.space3
-            width: Tokens.islandExpandedWidth - Tokens.space3 * 2
+            // As wide as the Island is for its tab (Tools is narrower), so nothing is cut off.
+            width: root.expandedWidth - Tokens.space3 * 2
         }
     }
 

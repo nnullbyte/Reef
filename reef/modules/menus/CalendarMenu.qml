@@ -12,6 +12,8 @@ Column {
     spacing: Tokens.space2_5
 
     property date today: Time.now
+    // The next event under the month (the home widget can leave it out).
+    property bool showEvent: true
     property int year: today.getFullYear()
     property int month: today.getMonth()
 
@@ -127,7 +129,7 @@ Column {
         height: eventRow.implicitHeight + Tokens.space2_5 * 2
         radius: Tokens.radiusLg
         color: Colors.surfaceContainerHigh
-        visible: Calendar.next !== null
+        visible: root.showEvent && Calendar.next !== null
 
         Row {
             id: eventRow

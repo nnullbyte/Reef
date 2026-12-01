@@ -1,28 +1,27 @@
--- This config's keys, laid out like Caelestia's. Reef's own keys (search on a Super tap,
--- the Island, Coral, the control center, overview, Alt+Tab, lock, power, screenshots,
--- recording, media and brightness keys) are in reef.lua, and none of them is repeated
--- here. Every key below comes from vars.keys (reef/variables.lua), so user/variables.lua
--- can move or free any of them; `reef doctor` (scripts/check-binds.lua) checks that no
--- two binds share a key.
+-- The window manager's keys. Reef's own keys (search on a Super tap, home, the overview,
+-- the Island, Coral, the control center, Settings, keyboard layouts, lock, power,
+-- screenshots, recording, media and brightness keys) are in reef.lua and take the plain
+-- Super letters; none of them is repeated here. Every key below comes from vars.keys
+-- (reef/variables.lua), so user/variables.lua can move or free any of them; `reef doctor`
+-- (scripts/check-binds.lua) checks that no two binds share a key.
 --
---   SUPER + Return / T      terminal              SUPER + 1…0             go to workspace
+--   SUPER + Return          terminal              SUPER + 1…0             go to workspace
 --   SUPER + W               browser               SUPER + ALT + 1…0       move window there
---   SUPER + C               editor                SUPER + SHIFT + 1…0     send window there, stay
---   SUPER + E               files                 CTRL + SUPER + 1…0      workspace group 1…10
---   CTRL + ALT + V          volume mixer          SUPER + scroll / PgUp/Dn, CTRL + SUPER + ←/→
---   SUPER + SHIFT + C       color picker                                  previous / next workspace
---   CTRL + SHIFT + Escape   system monitor        SUPER + ALT + scroll / PgUp/Dn  move window along
---   SUPER + Q               close window          SUPER + S               scratchpad
---   SUPER + SHIFT + Q       kill window           SUPER + ALT + S         window to the scratchpad
---   SUPER + F / ALT + F     fullscreen / maximize SUPER + M / D / R       music / chat / to-do
---   SUPER + ALT + Space     float (SUPER+SHIFT+F) SUPER + O / SHIFT + O   other monitor / move there
---   SUPER + P               pin                   SUPER + comma / G       group / ungroup (SUPER + U)
---   SUPER + ALT + \         picture in picture    CTRL + ALT + Tab        next window in the group
---   CTRL + SUPER + \        center                SUPER + Z / X (+ mouse) move / resize
---   SUPER + arrows          focus                 SUPER + -/= (+ SHIFT)   narrower, wider (shorter, taller)
---   SUPER + SHIFT + arrows  move window           SUPER + SHIFT + R       resize mode (arrows, Esc)
---   SUPER + ALT + arrows    resize                SUPER + J / \           split / next layout
---   CTRL + SUPER + R        restart Reef          SUPER + ALT + L         restore the lock (after a crash)
+--   SUPER + E               files                 SUPER + SHIFT + 1…0     send window there, stay
+--   CTRL + ALT + V          volume mixer          CTRL + SUPER + 1…0      workspace group 1…10
+--   CTRL + SHIFT + Escape   system monitor        SUPER + scroll / PgUp/Dn, CTRL + SUPER + ←/→
+--   SUPER + Q               close window                                  previous / next workspace
+--   SUPER + SHIFT + Q       kill window           SUPER + ALT + scroll / PgUp/Dn  move window along
+--   SUPER + F / ALT + F     fullscreen / maximize SUPER + S               scratchpad
+--   SUPER + ALT + Space     float (SUPER+SHIFT+F) SUPER + ALT + S         window to the scratchpad
+--   SUPER + P               pin                   SUPER + ALT + O / SHIFT + O  other monitor / move there
+--   SUPER + ALT + \         picture in picture    SUPER + G               group (SUPER + U ungroups)
+--   CTRL + SUPER + \        center                CTRL + ALT + Tab        next window in the group
+--   SUPER + arrows          focus                 SUPER + Z / X (+ mouse) move / resize
+--   SUPER + SHIFT + arrows  move window           SUPER + -/= (+ SHIFT)   narrower, wider (shorter, taller)
+--   SUPER + ALT + arrows    resize                SUPER + SHIFT + R       resize mode (arrows, Esc)
+--   CTRL + SUPER + R        restart Reef          SUPER + J / \           split / next layout
+--   SUPER + ALT + L         restore the lock (after a crash)
 local vars = require("reef.vars")
 local lib  = require("reef.lib")
 local keys = vars.keys or {}

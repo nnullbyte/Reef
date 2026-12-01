@@ -3,15 +3,17 @@ import Quickshell
 import qs.theme
 import qs.services
 
-// A round analog clock (screens/PowerActions; the clock home widget). By default a
-// surface-container-high circle, twelve on-surface-variant ticks, an on-surface hour hand,
-// a primary minute hand and a primary dot at the center. Sizes are for a 260px face
-// (power-clock-size) and scale with `size`.
+// A round analog clock (screens/PowerActions; the clock home widget; the Pearl's analog
+// face). Chunky, so it fills its face: a surface-container-high face, twelve
+// on-surface-variant ticks, a wide on-surface hour hand, a primary minute hand over it and a
+// small pin in the face color at the center. Sizes are for a 260px face (power-clock-size)
+// and scale with `size`.
 //
 // The home widget sets the rest from Settings → Widgets → Clock:
 //   shape    any Shapes name (circle, squircle, cookie9, sunny, …)
-//   numbers  none | quarters (12 3 6 9) | all (1–12) | hour (the current hour, large,
-//            behind the hands; decorative, so it sits at clock-backdrop opacity)
+//   numbers  none | quarters (12 3 6 9) | all (1–12) | hour (the current hour, large
+//            behind the hands; decorative, at clock-backdrop opacity)
+//   date     the day of the month in a bubble at three o'clock
 //   ticks    hour ticks around the edge
 //   seconds  a thin second hand (the clock then ticks every second)
 //   tone     surface | primary | secondary | tertiary: the face's container color;
@@ -27,6 +29,7 @@ Item {
     property string numbers: "none"
     property bool ticks: true
     property bool seconds: false
+    property bool date: false
     property string tone: "surface"
     property bool face: true
 
@@ -49,6 +52,8 @@ Item {
         : tone === "island" ? Colors.on.islandVariant : inkColor
     readonly property color accentColor: tone === "island" ? Colors.islandAccent
         : tone === "tertiary" ? Colors.tertiary : Colors.primary
+    readonly property color onAccentColor: tone === "island" ? Colors.on.islandAccent
+        : tone === "tertiary" ? Colors.on.tertiary : Colors.on.primary
     readonly property color secondColor: tone === "tertiary" ? Colors.primary : Colors.tertiary
 
     // Wavy shapes and polygons dip inward; ticks and numerals move in by the dip.
@@ -88,10 +93,32 @@ Item {
         style: "clockBackdrop"
         font.pixelSize: Type.size("clockBackdrop") * root.k
         font.letterSpacing: Type.spec("clockBackdrop").letterSpacing * root.k
+        lineHeight: Type.spec("clockBackdrop").lineHeight * root.k
+        font.features: ({ tnum: 1 })
         color: root.inkColor
         opacity: Tokens.clockBackdropOpacity
         text: String(root.now.getHours() % 12 || 12)
         Accessible.ignored: true
+    }
+
+    // The day of the month, in a bubble at three o'clock.
+    Rectangle {
+        visible: root.date
+        width: Tokens.clockDateSize * root.k
+        height: width
+        radius: width / 2
+        x: root.size - Tokens.clockDateInset * root.k - root.dip - width
+        y: (root.size - height) / 2
+        color: root.accentColor
+        StyledText {
+            anchors.centerIn: parent
+            style: "clockDate"
+            font.pixelSize: Type.size("clockDate") * root.k
+            font.features: ({ tnum: 1 })
+            color: root.onAccentColor
+            text: String(root.now.getDate())
+            Accessible.ignored: true
+        }
     }
 
     // Ticks: each a rounded bar at the top, turned about the center.
@@ -101,6 +128,8 @@ Item {
             required property int index
             anchors.fill: parent
             rotation: index * 30
+            // Three o'clock is the date's.
+            visible: !(root.date && index === 3)
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Tokens.clockTickInset * root.k + root.dip
@@ -169,11 +198,12 @@ Item {
         color: root.secondColor
     }
 
+    // The pin, a hole in the face color through both hands.
     Rectangle {
         anchors.centerIn: parent
         width: Tokens.clockCenter * root.k
         height: width
         radius: width / 2
-        color: root.accentColor
+        color: root.faceColor
     }
 }

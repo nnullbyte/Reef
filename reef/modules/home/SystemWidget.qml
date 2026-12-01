@@ -3,13 +3,18 @@ import qs.theme
 import qs.services
 import qs.components
 
-// System performance home widget (screens/Home): CPU, memory and GPU temperature as mono
-// readouts over thin primary meters, on a surface-container-high radius-xl card.
+// System performance home widget (screens/Home): CPU, memory and GPU as mono readouts over
+// thin primary meters, on a surface-container-high radius-xl card. Its options pick usage or
+// temperature for the CPU and GPU (memory is always its use) and whether the GPU shows.
 Rectangle {
     id: root
 
     readonly property real outlineRadius: radius
     property bool interactive: true
+    property var options: ({})
+    property string size: "medium"
+    readonly property bool temps: options.show === "temperature"
+    readonly property bool showGpu: options.gpu !== false && SystemStats.hasGpu
 
     implicitWidth: Tokens.widgetSystemWidth
     implicitHeight: stats.implicitHeight + Tokens.tilePadding * 2
@@ -20,10 +25,11 @@ Rectangle {
     Component.onDestruction: SystemStats.release()
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: `System, CPU ${SystemStats.cpuText}, memory ${SystemStats.memText}` + (SystemStats.hasGpu ? `, GPU ${SystemStats.gpuText}` : "")
+    Accessible.name: `System, CPU ${cpu.value}, memory ${SystemStats.memText}` + (showGpu ? `, GPU ${gpu.value}` : "")
 
     component Stat: Column {
         id: stat
+        property string icon
         property string label
         property string value
         property real fraction
@@ -33,10 +39,19 @@ Rectangle {
         Item {
             width: parent.width
             height: valueText.implicitHeight
-            StyledText {
-                style: "widgetStat"
-                color: Colors.on.surfaceVariant
-                text: stat.label
+            Row {
+                spacing: Tokens.space1
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: stat.icon
+                    size: Tokens.iconXs
+                    color: Colors.primary
+                }
+                StyledText {
+                    style: "widgetStat"
+                    color: Colors.on.surfaceVariant
+                    text: stat.label
+                }
             }
             StyledText {
                 id: valueText
@@ -73,20 +88,25 @@ Rectangle {
         spacing: Tokens.space3
 
         Stat {
+            id: cpu
+            icon: "memory"
             label: "CPU"
-            value: SystemStats.cpuText
-            fraction: SystemStats.cpu
+            value: root.temps && SystemStats.hasCpuTemp ? SystemStats.cpuTempText : SystemStats.cpuText
+            fraction: root.temps && SystemStats.hasCpuTemp ? SystemStats.cpuTemp / 100 : SystemStats.cpu
         }
         Stat {
+            icon: "memory_alt"
             label: "RAM"
             value: SystemStats.memText
             fraction: SystemStats.mem
         }
         Stat {
-            visible: SystemStats.hasGpu
+            id: gpu
+            visible: root.showGpu
+            icon: "developer_board"
             label: "GPU"
-            value: SystemStats.gpuText
-            fraction: SystemStats.gpuTemp / 100
+            value: !root.temps && SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : SystemStats.gpuText
+            fraction: !root.temps && SystemStats.hasGpuUsage ? SystemStats.gpuUsage : SystemStats.gpuTemp / 100
         }
     }
 }

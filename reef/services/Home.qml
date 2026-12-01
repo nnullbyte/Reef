@@ -3,31 +3,107 @@ import QtQuick
 import Quickshell
 import qs.theme
 
-// Home widgets (SURFACES.md → Edit mode): which ones sit on each monitor's desktop and
-// where. A layout is a list of { id, kind, x, y }, with x and y measured from the
-// top-left of the free desktop (the screen minus the bar). Monitors without a saved
-// layout show the default one (screens/Home). Edit mode adds, moves and removes widgets,
-// and every change is saved to Config at once.
+// Home widgets (SURFACES.md → Home widgets, Edit mode): which ones sit on each monitor's
+// desktop, where, how big and set up how. A layout is a list of
+// { id, kind, x, y, size, options }, with x and y measured from the top-left of the free
+// desktop (the screen minus the bar). size is small, medium or large (widget-scale-small,
+// 1, widget-scale-large); options are the widget's own settings (optionSpecs). Monitors
+// without a saved layout show the default one (screens/Home). Edit mode adds, moves,
+// resizes, sets up and removes widgets; every change is saved to Config at once.
 Singleton {
     id: root
 
     // The kinds, in the order edit mode lists them.
-    readonly property var kinds: ["clock", "weather", "media", "system", "calendar"]
+    readonly property var kinds: ["clock", "weather", "media", "system", "calendar", "date", "battery", "notes", "photo", "apps"]
     readonly property var labels: ({
             clock: "Clock",
             weather: "Weather",
             media: "Media",
             system: "System",
-            calendar: "Calendar"
+            calendar: "Calendar",
+            date: "Date",
+            battery: "Battery",
+            notes: "Note",
+            photo: "Photo",
+            apps: "Apps"
+        })
+    readonly property var icons: ({
+            clock: "schedule",
+            weather: "partly_cloudy_day",
+            media: "music_note",
+            system: "memory",
+            calendar: "calendar_month",
+            date: "today",
+            battery: "battery_full",
+            notes: "sticky_note_2",
+            photo: "image",
+            apps: "apps"
+        })
+    readonly property var sizes: ["small", "medium", "large"]
+    readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
+
+    function scaleOf(size) {
+        return size === "small" ? Tokens.widgetScaleSmall : size === "large" ? Tokens.widgetScaleLarge : 1;
+    }
+
+    // Each kind's own settings, for edit mode's Widget card:
+    //   { key, label, type: "choice" | "switch" | "file", choices: [{ value, label }], default }
+    readonly property var optionSpecs: ({
+            clock: [
+                { key: "face", label: "Face", type: "choice", default: "analog", choices: [{ value: "analog", label: "Analog" }, { value: "digital", label: "Digital" }] }
+            ],
+            weather: [
+                { key: "description", label: "Show the condition", type: "switch", default: true }
+            ],
+            media: [
+                { key: "art", label: "Artwork", type: "choice", default: "clover4", choices: [{ value: "clover4", label: "Clover" }, { value: "circle", label: "Circle" }, { value: "squircle", label: "Square" }] }
+            ],
+            system: [
+                { key: "show", label: "Show", type: "choice", default: "usage", choices: [{ value: "usage", label: "Usage" }, { value: "temperature", label: "Temperature" }] },
+                { key: "gpu", label: "GPU", type: "switch", default: true }
+            ],
+            calendar: [
+                { key: "event", label: "Next event", type: "switch", default: true }
+            ],
+            date: [
+                { key: "color", label: "Color", type: "choice", default: "secondary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] },
+                { key: "year", label: "Show the year", type: "switch", default: false }
+            ],
+            battery: [
+                { key: "percent", label: "Show the percentage", type: "switch", default: true }
+            ],
+            notes: [
+                { key: "color", label: "Color", type: "choice", default: "tertiary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] }
+            ],
+            photo: [
+                { key: "path", label: "Picture", type: "file", default: "" },
+                { key: "shape", label: "Shape", type: "choice", default: "squircle", choices: [{ value: "squircle", label: "Square" }, { value: "cookie9", label: "Cookie" }, { value: "circle", label: "Circle" }] }
+            ],
+            apps: [
+                { key: "source", label: "Apps", type: "choice", default: "dock", choices: [{ value: "dock", label: "Dock" }, { value: "recent", label: "Recent" }] }
+            ]
         })
 
-    // About how big each kind is (to center a dropped widget on the pointer).
+    // A widget's options with the defaults filled in.
+    function optionsOf(entry) {
+        const out = {};
+        for (const spec of optionSpecs[entry?.kind] ?? [])
+            out[spec.key] = spec.default;
+        return Object.assign(out, entry?.options ?? {});
+    }
+
+    // About how big each kind is at medium (to center a dropped widget on the pointer).
     function sizeOf(kind) {
         switch (kind) {
         case "clock": return { width: Tokens.widgetClockSize, height: Tokens.widgetClockSize };
         case "weather": return { width: Tokens.widgetWeatherSize, height: Tokens.widgetWeatherSize };
         case "media": return { width: Tokens.widgetMediaWidth, height: Tokens.widgetMediaHeight };
         case "system": return { width: Tokens.widgetSystemWidth, height: Tokens.widgetSystemWidth * 2 / 3 };
+        case "date": return { width: Tokens.widgetDateSize, height: Tokens.widgetDateSize };
+        case "battery": return { width: Tokens.widgetBatterySize, height: Tokens.widgetBatterySize };
+        case "notes": return { width: Tokens.widgetNotesWidth, height: Tokens.widgetNotesHeight };
+        case "photo": return { width: Tokens.widgetPhotoSize, height: Tokens.widgetPhotoSize };
+        case "apps": return { width: Tokens.widgetAppsWidth, height: Tokens.widgetAppsWidth / 2 };
         }
         return { width: Tokens.widgetCalendarWidth, height: Tokens.widgetCalendarWidth };
     }
@@ -35,10 +111,10 @@ Singleton {
     function defaultLayout() {
         const col2 = Tokens.widgetInset + Tokens.widgetClockSize + Tokens.space6;
         return [
-            { id: "clock", kind: "clock", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.space2 },
-            { id: "weather", kind: "weather", x: col2, y: Tokens.widgetInsetTop },
-            { id: "system", kind: "system", x: col2, y: Tokens.widgetInsetTop + Tokens.widgetWeatherSize + Tokens.space6 },
-            { id: "media", kind: "media", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.widgetClockSize + Tokens.space12 * 2 + Tokens.space6 }
+            { id: "clock", kind: "clock", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.space2, size: "medium" },
+            { id: "weather", kind: "weather", x: col2, y: Tokens.widgetInsetTop, size: "medium" },
+            { id: "system", kind: "system", x: col2, y: Tokens.widgetInsetTop + Tokens.widgetWeatherSize + Tokens.space6, size: "medium" },
+            { id: "media", kind: "media", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.widgetClockSize + Tokens.space12 * 2 + Tokens.space6, size: "medium" }
         ];
     }
 
@@ -52,26 +128,55 @@ Singleton {
         let n = 1;
         while (list.some(w => w.id === kind + (n > 1 ? n : "")))
             n++;
-        list.push({ id: kind + (n > 1 ? n : ""), kind: kind, x: Math.round(x), y: Math.round(y) });
+        const id = kind + (n > 1 ? n : "");
+        list.push({ id: id, kind: kind, x: Math.round(x), y: Math.round(y), size: "medium" });
         Config.setWidgets(screen, list);
+        return id;
     }
 
     // Adds a widget without a drop point (a click or Enter on its thumbnail): near the
     // top-left, stepping down and right past the widgets already there.
     function place(screen, kind) {
         const n = layout(screen).length;
-        add(screen, kind, Tokens.widgetInset + n * Tokens.space6, Tokens.widgetInsetTop + n * Tokens.space6);
+        return add(screen, kind, Tokens.widgetInset + n * Tokens.space6, Tokens.widgetInsetTop + n * Tokens.space6);
+    }
+
+    function _update(screen, id, change) {
+        Config.setWidgets(screen, layout(screen).map(w => w.id === id ? Object.assign(w, change(w)) : w));
     }
 
     function move(screen, id, x, y) {
-        Config.setWidgets(screen, layout(screen).map(w => w.id === id ? Object.assign(w, { x: Math.round(x), y: Math.round(y) }) : w));
+        _update(screen, id, () => ({ x: Math.round(x), y: Math.round(y) }));
+    }
+
+    function setSize(screen, id, size) {
+        if (sizes.includes(size))
+            _update(screen, id, () => ({ size: size }));
+    }
+
+    function setOption(screen, id, key, value) {
+        _update(screen, id, w => ({ options: Object.assign({}, w.options ?? {}, { [key]: value }) }));
     }
 
     function remove(screen, id) {
+        if (selectedScreen === screen && selectedId === id)
+            select("", "");
         Config.setWidgets(screen, layout(screen).filter(w => w.id !== id));
     }
 
     function reset(screen) {
+        select("", "");
         Config.setWidgets(screen, defaultLayout());
+    }
+
+    // The widget being set up in edit mode (its Widget card), on one monitor.
+    property string selectedScreen: ""
+    property string selectedId: ""
+    function select(screen, id) {
+        selectedScreen = screen;
+        selectedId = id;
+    }
+    function selected(screen) {
+        return selectedScreen === screen ? layout(screen).find(w => w.id === selectedId) ?? null : null;
     }
 }

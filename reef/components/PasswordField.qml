@@ -6,9 +6,10 @@ import qs.theme
 //
 //   PasswordField { onSubmitted: text => Lock.submit(text) }
 //
-// New shapes pop up from below, spin in and bloom from a circle into their shape with
-// spatial-bouncy, and the ones beside them hop in a small wave (typing or erasing); the
-// newest is island-accent. fail() plays the
+// Each new shape pops up from below, spins in and blooms from a circle into its shape with
+// spatial-bouncy while the ones already there stay put (only a small hop ripples through
+// them, typing or erasing); erasing takes just the last one away. All of them are the
+// field's ink color; with `caret` a blinking caret follows them. fail() plays the
 // wrong-password moment (MOTION.md): every shape morphs back to a circle, the row shakes
 // ±shake-distance with spatial-fast and the field tints error-container for error-tint,
 // then it clears. The text itself is never drawn. A focus scope: giving the field focus
@@ -20,6 +21,15 @@ FocusScope {
     property bool ring: false
     property bool showSubmit: true
     property real submitSize: Tokens.passwordSubmit
+    // From the left edge to the first shape.
+    property real contentPadding: Tokens.passwordFieldPadding
+    // A blinking caret after the shapes while it has focus (the lock screen's).
+    property bool caret: false
+    // Its colors: a black pill by default; the lock screen draws it like a bar cay.
+    property color fillColor: Colors.island
+    property color inkColor: Colors.on.island
+    // The arrow button's corners (radius-md; the lock screen's is round like a cay button).
+    property real submitRadius: Tokens.radiusMd
     property string label: "Password"
     property string submitLabel: "Unlock"
     // Checking: typing is held until the answer.
@@ -65,7 +75,7 @@ FocusScope {
     ColorSpring {
         id: fill
         spec: Motion.effectsDefault
-        target: root._failing ? Colors.errorContainer : Colors.island
+        target: root._failing ? Colors.errorContainer : root.fillColor
     }
 
     Rectangle {
@@ -81,8 +91,8 @@ FocusScope {
         id: area
         anchors.left: parent.left
         anchors.right: submit.visible ? submit.left : parent.right
-        anchors.leftMargin: Tokens.passwordFieldPadding
-        anchors.rightMargin: submit.visible ? Tokens.space2_5 : Tokens.passwordFieldPadding
+        anchors.leftMargin: root.contentPadding
+        anchors.rightMargin: submit.visible ? Tokens.space2_5 : root.contentPadding
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         // The field's full height, so hops and bounces aren't cut off.
@@ -99,13 +109,16 @@ FocusScope {
             y: (area.height - Tokens.passwordShape) / 2
             spacing: Tokens.space2
 
+            // One entry per character, added and taken at the end, so the shapes already
+            // there are kept (a count as the model would rebuild the whole row each time).
             Repeater {
-                model: input.text.length
+                model: ListModel {
+                    id: glyphs
+                }
 
                 Item {
                     id: glyph
                     required property int index
-                    readonly property bool newest: index === input.text.length - 1
                     width: Tokens.passwordShape
                     height: Tokens.passwordShape
 
@@ -156,12 +169,6 @@ FocusScope {
                         }
                     }
 
-                    ColorSpring {
-                        id: tone
-                        spec: Motion.effectsDefault
-                        target: glyph.newest && !root._failing ? Colors.islandAccent : Colors.on.island
-                    }
-
                     ShapeMorph {
                         anchors.fill: parent
                         scale: Math.max(0, pop.value)
@@ -171,8 +178,33 @@ FocusScope {
                         }
                         spec: Motion.spatialBouncy
                         shape: root._failing || !glyph.bloomed ? "circle" : Shapes.passwordSequence[glyph.index % Shapes.passwordSequence.length]
-                        color: tone.value
+                        color: root.inkColor
                     }
+                }
+            }
+
+            // The caret, after the last shape: it blinks while the field is waiting.
+            Rectangle {
+                id: caretBar
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.caret && input.activeFocus && !root.busy && !root._failing
+                width: Tokens.passwordCaret
+                height: Tokens.passwordShape
+                radius: width / 2
+                color: root.inkColor
+                property bool on: true
+                opacity: on ? 1 : 0
+                Behavior on opacity { MotionAnimation { spec: Motion.effectsFast } }
+                Timer {
+                    running: caretBar.visible && !Motion.reduceMotion
+                    interval: Math.max(1, Qt.styleHints.cursorFlashTime / 2)
+                    repeat: true
+                    onRunningChanged: caretBar.on = true
+                    onTriggered: caretBar.on = !caretBar.on
+                }
+                Connections {
+                    target: input
+                    function onTextChanged() { caretBar.on = true; }
                 }
             }
         }
@@ -189,6 +221,10 @@ FocusScope {
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
         onTextChanged: {
             const n = text.length;
+            while (glyphs.count > n)
+                glyphs.remove(glyphs.count - 1);
+            while (glyphs.count < n)
+                glyphs.append({});
             if (n > root._length)
                 root.rippled(n - 1);
             else if (n < root._length && n > 0)
@@ -231,7 +267,7 @@ FocusScope {
         Spring {
             id: corner
             spec: Motion.spatialFast
-            target: submitMouse.pressed ? Tokens.radiusSm : Tokens.radiusMd
+            target: submitMouse.pressed ? Tokens.radiusSm : root.submitRadius
         }
 
         Rectangle {

@@ -10,6 +10,8 @@ Rectangle {
 
     readonly property real outlineRadius: radius
     property bool interactive: true
+    property var options: ({})
+    property string size: "medium"
 
     implicitWidth: Tokens.widgetCalendarWidth
     implicitHeight: month.implicitHeight + Tokens.tilePadding * 2
@@ -25,5 +27,6 @@ Rectangle {
         y: Tokens.tilePadding
         width: root.width - Tokens.tilePadding * 2
         enabled: root.interactive
+        showEvent: root.options.event !== false
     }
 }

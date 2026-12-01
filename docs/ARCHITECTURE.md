@@ -86,10 +86,12 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     polkit/                   ✓ (M5) AuthDialog (one per monitor, shown on the one that had focus)
                                 Power actions live in the bar: the Navigator's "power" form + Bar's scrim/clock
     home/                     ✓ (M7) Desktop (bottom layer: widgets, edit chrome, drops), HomeWidget (one widget +
-                                outline, badge, wiggle, drag), Clock/Weather/Media/System/CalendarWidget,
-                                Wallpaper (background layer, optional)
-    editmode/                 ✓ (M7) EditMode (left Tide panel: thumbnails, tile layout, bar card)
-    controlcenter/QuickTiles  ✓ (M7) the quick toggles' definitions and saved order (control center + edit mode)
+                                outline, badge, wiggle, drag, size, options, selection), Clock/Weather/Media/
+                                System/Calendar/Date/Battery/Notes/Photo/AppsWidget, Wallpaper (background, optional)
+    editmode/                 ✓ (M7) EditMode (left Tide panel: Widget card, thumbnails, Customize control center,
+                                bar card; it scrolls)
+    controlcenter/QuickTiles  ✓ (M10) the sixteen tiles: definitions, which are shown, order and sizes
+    controlcenter/TileEditor  ✓ (M10) the control center's edit state: drag, resize, remove
     greeter/                  ✓ (M5) GreeterSurface (one monitor: wallpaper, lockup, clock, avatar, field, users,
                                 session picker, accessibility, layout, power); state in services/Greeter
     pearl/
@@ -98,17 +100,23 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     Scheme.qml                ✓ the color scheme (schemegen.js: wallpaper seeds, M3 tones, classic palettes),
                                 caches ~/.cache/reef/scheme.json
     DefaultApps.qml           ✓ default apps through xdg-mime; the terminal in ~/.config/xdg-terminals.list
-    Actions.qml               ✓ named actions shared by keybinds, IPC and buttons (stubs log their milestone)
+    Actions.qml               ✓ named actions shared by keybinds, IPC, search's commands and buttons
     Workspaces  Apps  Audio  Network  Battery  Media  Time   ✓ (M1)
     Countdown  Recording  Brightness  Toasts  Visualizer     ✓ (M2)
     Privacy  Stopwatch  KeepAwake  BluetoothNotice           ✓ (M2 activities)
     Notifications  NightLight  Calendar  Focus  BluetoothState  Screenshot   ✓ (M3)
     Clipboard  Shelf  Calculator  Emoji  ColorPicker   ✓ (M6) cliphist + pins, the Shelf's items,
                                 a safe expression parser, assets/emoji.json + recents, grim/slurp pixel pick
-    Lock  Session  Keyboard  Polkit   ✓ (M5) lock state + PAM + lid (logind), power actions, keyboard layout, polkit agent
+    Lock  Session  Keyboard  Polkit   ✓ (M5) lock state + PAM + lid (logind) + the desktop's picture for the blur
+                                (grim per monitor) + the user's name and picture, power actions, keyboard layouts
+                                (read with hyprctl devices, applied with hyprctl eval, switched with
+                                switchxkblayout; the xkb catalog from evdev.lst), polkit agent
     Home  Weather  SystemStats  OsInfo   ✓ (M7) widget layouts per monitor, wttr.in through curl, /proc +
-                                nvidia-smi/hwmon readings (only while a widget holds them), /etc/os-release
-    Search                    ✓ (M4) results for search: apps, settings index, `/` commands, files (find)
+                                nvidia-smi/hwmon readings (CPU and GPU temperature and load; only while a widget
+                                holds them), /etc/os-release
+    Search                    ✓ (M4) results for search: calculator (Calculator's parser; qalc for "=" when
+                                installed), run (">"), apps (+ Reef's Settings and Coral), commands (a named list),
+                                settings index, files (find), Coral
                                 Apps also keeps when each app was last opened (~/.cache/reef/launches.json)
     Coral                     ✓ (M8) OpenAI-compatible streaming chat (curl, server-sent events), actions
     CoralVoice                ✓ (M8) ffmpeg (record + level), whisper-cli, piper, ffmpeg (play + level)
@@ -139,7 +147,11 @@ bin/reef                      ✓ the CLI: install (packages via pacman + paru/y
                                 starship/fish/bash/GTK, services, greetd), update (git pull + refresh, never a file you
                                 changed: checksums in ~/.local/state/reef), doctor, uninstall (restores *.reef-bak.*),
                                 greeter-sync, restart, ipc, binds, prefix DIR (packaging). REEF_ROOT stages the system
-                                side under a folder for testing. install.sh runs it.
+                                side under a folder for testing. install.sh runs it. It also drives the running shell
+                                (M10): search, overview, settings, coral, record, volume, layout, widget, config get/set…
+                                each a call to an IPC target in modules/Commands.qml (SURFACES.md → The reef command).
+session/applications/         ✓ (M10) reef-settings.desktop and reef-coral.desktop (`reef settings`, `reef coral app`),
+                                installed to /usr/local/share/applications (or /usr/share with the package)
 packaging/arch/PKGBUILD       ✓ (M9) reef-git: package() is `bin/reef prefix "$pkgdir"` (/usr/share/reef, /usr/bin/reef,
                                 reef-session, the session entry, /etc/xdg/quickshell/reef)
 config/                       ✓ kitty.conf, fastfetch (config.jsonc + reef.txt, the mark from scripts/gen-logo-text.py),
@@ -180,7 +192,8 @@ hypr/
 | Polkit | Quickshell's polkit agent if available, otherwise a small agent process that the UI talks to. |
 | Clipboard | `cliphist` plus `wl-clipboard`. The Clipboard tab lists, searches and pins entries. |
 | Shelf | Files and text dropped on the Island (`DropArea`) are kept in `$XDG_RUNTIME_DIR/reef/shelf` and dragged back out as file URIs. |
-| Screenshot / recording | `grim` plus `slurp` (or `hyprshot`), and `wf-recorder` / `gpu-screen-recorder`. |
+| Screenshot / recording | `grim` plus `slurp` (or `hyprshot`), and `wf-recorder` / `gpu-screen-recorder`. The lock screen's blurred desktop is a `grim -o` picture per monitor taken just before locking, blurred with `MultiEffect`. |
+| Calculator in search | Reef's own parser (`services/Calculator`); `qalc` (libqalculate, optional) for `=` queries it can't read. |
 | Audio visualizer | `cava` (raw output) feeding the Pearl and the Island waveform. Its frame rate is capped by the performance setting. |
 | Coral | An OpenAI-compatible HTTP client (streaming, configurable base URL, model and key). Optional voice: speech-to-text with whisper.cpp, text-to-speech with piper. Coral's "actions" (for example switching to Neutral) map to Reef IPC commands. |
 - **Coral (M8).** `services/Coral.qml` posts `/chat/completions` with `stream: true` through `curl -N` (one `Process` per request, so a stopped request's late output is ignored) and reads the server-sent events line by line. Quickshell's `SplitParser` leaves the blank line between events stuck to the next one (`"\ndata: …"`), so lines are split and trimmed again. The key is read from `coral.apiKeyEnv` and given to curl as a header file on fd 3 (`-H @/dev/fd/3`), never as an argument, since any process can read argv. With no model set, the first id from `/models` is used. Actions are written by the model as `[[Label|action:value]]`; Coral keeps only the ones in its `tools` table with valid values, shows them as buttons, and runs them (the same handlers as Reef's IPC and keybinds) only when pressed. IPC: `coral ask|open|app|voice|stop|clear`. Conversations are kept in `~/.local/share/reef/coral/chats.json` (`{ version, chats: [{ id, title, titled, created, updated, model, messages }] }`, written 400 ms after a change through a `FileView` with atomic writes); after the first reply a quiet non-streaming request asks the model for a 2–6 word title. Attachments: `file --mime-type` decides; images are scaled to 1536 px (ffmpeg) into `coral/files/<chat>/` and sent as base64 `image_url` parts (read with `base64 -w0` just before sending, so the JSON stays small), text and code are inlined as fenced blocks (200 KB), PDFs through `pdftotext`. Reasoning models' `delta.reasoning` / `reasoning_content` is kept with the reply. The app's message list is a `ListView` over `Coral.messages.length` whose delegates read `Coral.messages[index]`, so a streaming reply updates bindings instead of rebuilding every message. Local or cloud: chat goes to `coral.local` or `coral.cloud` (Groq by default: `openai/gpt-oss-120b`), per `coral.chat`; `Coral.curl(cloud, endpoint, path, args)` is the one place requests are built (the key file, else `keyEnv`, on fd 3; endpoints pasted whole are trimmed to their base), and voice uses it too. Groq's chat stream also carries a `reasoning` field, which is ignored. When `/models` is used to pick a model, speech, moderation and embedding models are skipped.
@@ -248,7 +261,7 @@ hypr/
 - **Hyprland's Lua config (hypr/config).** The API's authority is `/usr/share/hypr/stubs/hl.meta.lua` (names and types) and `/usr/share/hypr/hyprland.lua` (call shapes). `Hyprland --verify-config -c <file>` is strict: it rejects unknown option keys, wrong types, unknown rule fields and animation leaves (exit 1, errors listed after "Config parsing result"). Dispatcher arguments are checked when the dispatcher is built, so `hyprctl repl 'return tostring(hl.dsp.focus({ monitor = "+1" }))'` checks one without running it. `hl.timer` segfaults the checker (no event loop), so the config uses none. `require` resolves from the config's folder. Rule matches are regexes (`[0-9]`, `\\.`), not Lua patterns. `hyprctl eval '<lua>'` runs in the live config's state (its globals persist): that's how Reef recolors the borders with no reload. Hyprland reloads as soon as a file under ~/.config/hypr changes, so installing the config switches a running session at once.
 - **Checking QML without the live shell.** A throwaway `ShellRoot` file at the config root (so `qs.*` resolves) can `Qt.createComponent()` each file and log `errorString()` (run on the real display with nothing instantiated for layer-shell files, or with `QT_QPA_PLATFORM=offscreen` for the rest), and render Items or a `FloatingWindow`'s first child with `grabToImage`. Isolate it with `dbus-run-session`, no `HYPRLAND_INSTANCE_SIGNATURE`, and scratch `XDG_*` folders.
 - **Edit mode (M7).** Widgets live on a bottom-layer `PanelWindow` with `ExclusionMode.Normal` (it fits inside the bar's exclusive zone); its mask is the widgets' bounds, or the whole surface while editing so drops land. A thumbnail drags out of the panel with `Drag.Automatic` and the MIME type `application/x-reef-widget`; a click adds it too. The bar reserves its zone on the left by changing its anchors (top+bottom+left), so each cay has a `vertical` form.
-- IPC: `reef run <action>`, `reef settings [page]`, `reef dev`, `reef status`, `reef scheme`, `reef timer <duration>`, `reef toast <text>`, `reef timerCancel`, `island open <tab>`, `island close`, `island toggle`, `island swap`, `island simulate <key>` (shows an activity with its current values, to check how it looks), `stopwatch start|pause|toggle|lap|reset`, `keepAwake on <duration>|off|toggle`, `panel toggle <controlCenter|editMode|search|overview|calendar|wifi|bluetooth|audio>` (menus open inside the control center), `panel close`, `overview select <n>|go <n>` (drive the open overview without input, e.g. to record its motion with `grim` in a loop), `focus start <minutes>|stop|toggle`, `superHold down|up` (what holding Super does), `notifications dnd|clear`, `lock lock|preview`, `reef status` (also monitors, performance, panels and sounds), `reef sound <name>`; global shortcuts for every action in `Actions.shortcuts` (reef.lua binds them: screenshots, recording, media, sleep, clear notifications…) (lock, unlock, power, island, shelf, listen, reply, notification; as the sound settings allow). With more than one Reef running, target one with `qs ipc --pid <pid> call …`.
+- IPC (modules/Commands.qml; `reef help` lists the CLI over it): `reef run <action>`, `reef actions`, `reef get <key>`, `reef set <key> <json>`, `reef settings [page]`, `reef dev`, `reef status`, `reef scheme`, `reef timer <duration>`, `reef timerCancel`, `reef toast <text>`, `reef sound <name>`; `island open <tab>|close|toggle|swap|simulate <key>` (simulate shows an activity with its current values); `panel toggle|open <controlCenter|editMode|search|overview|power|calendar|wifi|bluetooth|audio>`, `panel close`, `panel edit` (the control center's edit state), `panel current`; `search open <text>|toggle`; `keyboard next|select <i>|current|list|add <layout> <variant>|remove <i>`; `record start <mode>|stop|toggle <mode>|status`; `screenshot take <region|screen|window>`; `audio volume <N|+N|-N>|mute|micMute`; `brightness set <N|+N|-N>`; `media toggle|next|previous|stop|status`; `look wallpaper <path>|theme <mode>|nightLight`; `home add <kind>|list|remove <id>|size <id> <size>|reset`; `calc evaluate <expr>`; `overview select <n>|go <n>` (drive the open overview without input, e.g. to record its motion with `grim` in a loop); `stopwatch start|pause|toggle|lap|reset`; `keepAwake on <duration>|off|toggle`; `focus start <minutes>|stop|toggle`; `superHold down|up`; `notifications dnd|clear`; `lock lock|preview`; `coral ask|open|app|voice|stop|clear`. Global shortcuts for every action in `Actions.shortcuts` (reef.lua binds them). With more than one Reef running, target one with `qs ipc --pid <pid> call …` (or `REEF_SHELL=<path> reef …`).
 
 ## Configuration
 
@@ -263,7 +276,11 @@ hypr/
   - **Apps** (Look → Apps): `appTheme.kitty`, `appTheme.kittyOpacity` (-1 = the token), `appTheme.gtk`. Recordings: `recordings.folder`, `recordings.fps`.
   - **Sound**: `sounds.enabled`, `sounds.volume`, and one switch per category (`lock`, `power`, `island`, `shelf`, `coralListen`, `coralReply`, `notification`).
   - **Coral**: endpoint, model, voice, keybind.
-  - **Widgets and tile layout**, as saved by edit mode: `home.layouts`, `controlCenter.tiles`, plus `home.weatherLocation`, `home.temperatureUnit`, `home.wiggle`.
+  - **Widgets and tiles**, as saved by edit mode and the control center's edit state: `home.layouts` (per monitor: `{ id, kind, x, y, size, options }`), `controlCenter.tiles` (the ones shown, in order), `controlCenter.sizes` (`small` | `large`), plus `home.weatherLocation`, `home.temperatureUnit`, `home.wiggle`.
+  - **Bar**: `bar.unified`, `bar.statusKeyboard`, `bar.spotlight.system` (`usage` | `temperature`), and the rest of `bar.*`.
+  - **Keyboard**: `keyboard.layouts` (`[{ layout, variant }]`; empty = Hyprland's `input.layout`), `keyboard.options`.
+  - **Lock**: `lock.background` (`blur` | `wallpaper`), `lock.user`, `lock.status`, `lock.powerButtons`, `lock.pearl.*`.
+  - **Search**: `search.files`, `search.calculator`, `search.run`, `search.commands`.
   - **Coral**: `coral.chat`, `coral.listen`, `coral.speech` (each `local` or `cloud`); `coral.local.{endpoint, model}`; `coral.cloud.{endpoint, keyEnv, model, listenModel, speechModel, speechVoice, speechLanguages}`; `coral.actions`, `coral.voice`, `coral.speak`, `coral.listenLanguage` and the listening thresholds. The cloud key is not in config.json: it's saved to `~/.config/reef/keys/cloud` (mode 600; Settings → Coral), or read from the variable named in `coral.cloud.keyEnv`.
 
 ## Fonts

@@ -10,6 +10,8 @@ Item {
 
     readonly property real outlineRadius: width / 2
     property bool interactive: true
+    property var options: ({})
+    property string size: "medium"
 
     implicitWidth: Tokens.widgetWeatherSize
     implicitHeight: Tokens.widgetWeatherSize
@@ -45,6 +47,7 @@ Item {
         }
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.options.description !== false
             width: Math.min(implicitWidth, root.width - Tokens.space12)
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight

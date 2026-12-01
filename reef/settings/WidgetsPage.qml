@@ -3,27 +3,110 @@ import qs.theme
 import qs.services
 import qs.components
 
-// Settings → Widgets: how the home widgets look. Clock: a live preview, then its shape,
-// numbers, face color, ticks and second hand (home.clock).
+// Settings → Widgets: the widgets on this monitor's home screen (each one's size, remove,
+// add, and Edit home for moving them and their own options), then how the clock looks:
+// a live preview, then its shape, numbers, face color, ticks and second hand (home.clock).
 Column {
     id: root
 
     spacing: Tokens.settingsGap
 
     readonly property var clock: Config.options.home.clock
+    readonly property string screen: Monitors.focused
+    readonly property var placed: Home.layout(screen)
+
+    // ── on the home screen ──
+    SettingsSection {
+        width: parent.width
+        title: "Home screen"
+
+        Repeater {
+            model: root.placed
+
+            Item {
+                id: placedRow
+                required property var modelData
+                width: parent.width
+                height: Tokens.editRowHeight
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Tokens.space3
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: Home.icons[placedRow.modelData.kind] ?? "widgets"
+                        size: Tokens.iconMd
+                        color: Colors.primary
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        style: "rowLabel"
+                        text: Home.labels[placedRow.modelData.kind] ?? placedRow.modelData.kind
+                    }
+                }
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Tokens.space2
+                    SegmentedButtons {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Tokens.settingsSizePicker
+                        label: "Size of " + (Home.labels[placedRow.modelData.kind] ?? "")
+                        options: Home.sizes.map(v => ({ value: v, label: v[0].toUpperCase() }))
+                        current: placedRow.modelData.size ?? "medium"
+                        onSelected: v => Home.setSize(root.screen, placedRow.modelData.id, v)
+                    }
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Remove"
+                        onClicked: Home.remove(root.screen, placedRow.modelData.id)
+                    }
+                }
+            }
+        }
+
+        StyledText {
+            style: "rowLabel"
+            text: "Add"
+        }
+        Flow {
+            width: parent.width
+            spacing: Tokens.space2
+            Repeater {
+                model: Home.kinds
+                Chip {
+                    required property string modelData
+                    text: Home.labels[modelData]
+                    onClicked: Home.place(root.screen, modelData)
+                }
+            }
+        }
+        Row {
+            spacing: Tokens.space2
+            Chip {
+                tone: "accent"
+                text: "Edit home"
+                onClicked: Actions.run("editMode")
+            }
+            Chip {
+                text: "Reset widgets"
+                onClicked: Home.reset(root.screen)
+            }
+        }
+    }
 
     // ── clock ──
     Rectangle {
         width: parent.width
-        height: clockRow.implicitHeight + Tokens.space4 * 2
+        height: clockRow.implicitHeight + Tokens.settingsCardPadding * 2
         radius: Tokens.radiusXl
         color: Colors.surfaceContainerHigh
 
         Row {
             id: clockRow
-            x: Tokens.space4
-            y: Tokens.space4
-            width: parent.width - Tokens.space4 * 2
+            x: Tokens.settingsCardPadding
+            y: Tokens.settingsCardPadding
+            width: parent.width - Tokens.settingsCardPadding * 2
             spacing: Tokens.space5
 
             AnalogClock {
@@ -33,13 +116,14 @@ Column {
                 numbers: root.clock.numbers
                 ticks: root.clock.ticks
                 seconds: root.clock.seconds
+                date: root.clock.date
                 tone: root.clock.color
             }
 
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - Tokens.settingsClockPreview - parent.spacing
-                spacing: Tokens.space4
+                spacing: Tokens.settingsCardGap
 
                 StyledText {
                     style: "settingsSection"
@@ -57,6 +141,12 @@ Column {
                     text: "Second hand"
                     checked: root.clock.seconds
                     onToggled: Config.options.home.clock.seconds = !root.clock.seconds
+                }
+                SwitchRow {
+                    width: parent.width
+                    text: "Date"
+                    checked: root.clock.date
+                    onToggled: Config.options.home.clock.date = !root.clock.date
                 }
             }
         }

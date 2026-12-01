@@ -1,28 +1,35 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
+import qs.theme
 import qs.services
 import qs.modules
 
-// The control center's quick toggles, shared by the control center and edit mode's tile
-// layout. Their order is Config controlCenter.tiles (edit mode rearranges it); rows are
-// packed four columns wide, with Wi-Fi, Bluetooth, Keep awake and Focus taking two.
+// The control center's quick toggles, shared by the control center and its edit state
+// (TileEditor). Config controlCenter.tiles is the ones shown, in order; the rest wait in the
+// editor's "Add tiles". Each tile is small (one of the four columns: the icon) or large (two:
+// the icon, its label and a status line), from controlCenter.sizes or its default. Rows are
+// packed four columns wide, the Pixel way.
 Singleton {
     id: root
 
-    readonly property var all: ["wifi", "bluetooth", "dnd", "nightLight", "screenshot", "micMute", "keepAwake", "focus"]
-    readonly property var wideTiles: ["wifi", "bluetooth", "keepAwake", "focus"]
+    readonly property var all: ["wifi", "bluetooth", "dnd", "nightLight", "darkMode", "micMute", "screenshot", "record", "keepAwake", "focus", "powerSaver", "performance", "colorPicker", "keyboard", "airplane", "coral"]
+    // Large unless resized.
+    readonly property var largeByDefault: ["wifi", "bluetooth", "keepAwake", "focus", "record"]
     readonly property int columns: 4
 
-    // The saved order, without unknown ids and with any new tiles at the end.
+    // The saved order, without unknown ids or repeats. Tiles left out are hidden.
     readonly property var order: {
         const saved = Array.from(Config.options.controlCenter.tiles).filter(t => all.includes(t));
-        const unique = saved.filter((t, i) => saved.indexOf(t) === i);
-        return unique.concat(all.filter(t => !unique.includes(t)));
+        return saved.filter((t, i) => saved.indexOf(t) === i);
     }
+    readonly property var hidden: all.filter(t => !order.includes(t))
+    readonly property var sizes: Config.options.controlCenter.sizes ?? {}
     readonly property var rows: pack(order)
 
-    function wide(id) { return wideTiles.includes(id); }
+    function size(id) { return sizes[id] ?? (largeByDefault.includes(id) ? "large" : "small"); }
+    function wide(id) { return size(id) === "large"; }
     function span(id) { return wide(id) ? 2 : 1; }
 
     // [[id, …], …]: a tile that doesn't fit in what's left of a row starts the next one.
@@ -59,6 +66,26 @@ Singleton {
     function setOrder(list) {
         Config.options.controlCenter.tiles = list;
     }
+    function setSize(id, s) {
+        Config.options.controlCenter.sizes = Object.assign({}, sizes, { [id]: s });
+    }
+    function toggleSize(id) {
+        setSize(id, wide(id) ? "small" : "large");
+    }
+    function add(id, at) {
+        if (order.includes(id) || !all.includes(id))
+            return;
+        const o = order.slice();
+        o.splice(at === undefined ? o.length : at, 0, id);
+        setOrder(o);
+    }
+    function remove(id) {
+        setOrder(order.filter(t => t !== id));
+    }
+    function reset() {
+        Config.options.controlCenter.tiles = ["wifi", "bluetooth", "dnd", "nightLight", "darkMode", "micMute", "record", "screenshot", "keepAwake", "focus"];
+        Config.options.controlCenter.sizes = {};
+    }
 
     function icon(id) {
         switch (id) {
@@ -66,10 +93,18 @@ Singleton {
         case "bluetooth": return "bluetooth";
         case "dnd": return "do_not_disturb_on";
         case "nightLight": return "nightlight";
+        case "darkMode": return "dark_mode";
         case "screenshot": return "screenshot_region";
+        case "record": return Recording.active ? "stop_circle" : "screen_record";
         case "micMute": return "mic_off";
         case "keepAwake": return "coffee";
         case "focus": return "self_improvement";
+        case "powerSaver": return "battery_saver";
+        case "performance": return "speed";
+        case "colorPicker": return "colorize";
+        case "keyboard": return "keyboard";
+        case "airplane": return "flight";
+        case "coral": return "graphic_eq";
         }
         return "";
     }
@@ -80,10 +115,18 @@ Singleton {
         case "bluetooth": return "Bluetooth";
         case "dnd": return "Do not disturb";
         case "nightLight": return "Night light";
+        case "darkMode": return "Dark theme";
         case "screenshot": return "Screenshot";
+        case "record": return "Screen record";
         case "micMute": return "Mute microphone";
         case "keepAwake": return "Keep awake";
         case "focus": return "Focus";
+        case "powerSaver": return "Power saver";
+        case "performance": return "Performance mode";
+        case "colorPicker": return "Color picker";
+        case "keyboard": return "Keyboard";
+        case "airplane": return "Airplane mode";
+        case "coral": return "Coral";
         }
         return "";
     }
@@ -94,6 +137,18 @@ Singleton {
         case "bluetooth": return BluetoothState.label;
         case "keepAwake": return KeepAwake.active ? (KeepAwake.until > 0 ? `${KeepAwake.text} left` : "On") : "Off";
         case "focus": return Focus.active ? `${Focus.phase === "focus" ? "Focus" : "Break"} · ${Focus.text}` : `${Config.options.focus.focusMinutes} min`;
+        case "record": return Recording.active ? Recording.text : "Off";
+        case "darkMode": return Config.options.look.theme === "auto" ? "Automatic" : checked(id) ? "On" : "Off";
+        case "keyboard": return Keyboard.layout || "Layout";
+        case "coral": return "Ask by voice";
+        case "colorPicker": return ColorPicker.hasColor ? ColorPicker.hex(ColorPicker.current) : "From the screen";
+        case "dnd":
+        case "nightLight":
+        case "micMute":
+        case "powerSaver":
+        case "performance":
+        case "airplane":
+            return checked(id) ? "On" : "Off";
         }
         return "";
     }
@@ -104,19 +159,42 @@ Singleton {
         case "bluetooth": return BluetoothState.enabled;
         case "dnd": return Notifications.dnd;
         case "nightLight": return NightLight.enabled;
+        case "darkMode": return Colors.dark;
         case "micMute": return Audio.micMuted;
+        case "record": return Recording.active;
         case "keepAwake": return KeepAwake.active;
         case "focus": return Focus.active;
+        case "powerSaver": return Battery.powerSaver;
+        case "performance": return Performance.active;
+        case "airplane": return !Network.wired && !Network.wifiEnabled && (!BluetoothState.available || !BluetoothState.enabled);
         }
         return false;
     }
 
     function available(id) {
-        return id === "bluetooth" ? BluetoothState.available : true;
+        switch (id) {
+        case "bluetooth": return BluetoothState.available;
+        case "powerSaver": return Battery.powerSaverAvailable;
+        case "keyboard": return Keyboard.multiple;
+        }
+        return true;
     }
 
     function hasMenu(id) {
         return id === "wifi" || id === "bluetooth";
+    }
+
+    // Tiles that act on the screen do it once the panel has slid away.
+    function _afterClose(fn) {
+        PanelState.closeAll();
+        closeDelay.fn = fn;
+        closeDelay.restart();
+    }
+    Timer {
+        id: closeDelay
+        property var fn: null
+        interval: Motion.duration(Motion.spatialDefault)
+        onTriggered: if (fn) fn()
     }
 
     function toggle(id) {
@@ -127,13 +205,31 @@ Singleton {
         case "bluetooth": BluetoothState.toggle(); break;
         case "dnd": Notifications.setDnd(!Notifications.dnd); break;
         case "nightLight": NightLight.toggle(); break;
-        case "screenshot":
-            PanelState.closeAll();
-            Screenshot.region();
+        case "darkMode": Config.options.look.theme = Colors.dark ? "light" : "dark"; break;
+        case "screenshot": _afterClose(() => Screenshot.region()); break;
+        case "record":
+            if (Recording.active)
+                Recording.stop();
+            else
+                _afterClose(() => Recording.toggle("screen"));
             break;
         case "micMute": Audio.toggleMicMute(); break;
         case "keepAwake": KeepAwake.toggle(0); break;
         case "focus": Focus.active ? Focus.stop() : Focus.start(0); break;
+        case "powerSaver":
+            PowerProfiles.profile = Battery.powerSaver ? PowerProfile.Balanced : PowerProfile.PowerSaver;
+            break;
+        case "performance": Config.options.performance.mode = Performance.active ? "off" : "on"; break;
+        case "colorPicker": _afterClose(() => ColorPicker.pick()); break;
+        case "keyboard": Keyboard.next(); break;
+        case "airplane": {
+            const on = !checked("airplane");
+            Network.setWifiEnabled(!on);
+            if (BluetoothState.available && BluetoothState.enabled === on)
+                BluetoothState.toggle();
+            break;
+        }
+        case "coral": _afterClose(() => Actions.run("coral")); break;
         }
     }
 

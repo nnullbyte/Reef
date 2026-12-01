@@ -43,6 +43,8 @@ Cay {
     targetRadius: form === "search" ? Tokens.radiusXl : form === "power" ? Tokens.powerCayHeight / 2 : Tokens.cayHeight / 2
     // The Power off tooltip sits above the cay.
     clipContent: form !== "power"
+    // On the left, the length it keeps in the bar's column while search grows it out.
+    readonly property real restHeight: form === "search" ? homeRow.implicitHeight + Tokens.space1 * 2 : targetHeight
 
     Accessible.role: Accessible.ToolBar
     Accessible.name: form === "power" ? "Power actions" : form === "search" ? "Search" : form === "workspaces" ? "Navigator, workspaces" : "Navigator"
@@ -102,8 +104,10 @@ Cay {
     // ── home ────────────────────────────────────────────────────
     Grid {
         id: homeRow
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        // Centered across the cay by position, not anchors: an anchor released when the bar
+        // changes sides would leave it where it was.
+        x: root.vertical ? (parent.width - width) / 2 : 0
+        y: root.vertical ? 0 : (parent.height - height) / 2
         columns: root.vertical ? 1 : 99   // one row, or one column on the left
         spacing: Tokens.space1
         opacity: homeOpacity.value
@@ -143,8 +147,10 @@ Cay {
     // ── workspaces ──────────────────────────────────────────────
     Grid {
         id: wsRow
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        // Centered across the cay by position, not anchors: an anchor released when the bar
+        // changes sides would leave it where it was.
+        x: root.vertical ? (parent.width - width) / 2 : 0
+        y: root.vertical ? 0 : (parent.height - height) / 2
         columns: root.vertical ? 1 : 99
         spacing: Tokens.spaceHalf
         verticalItemAlignment: Grid.AlignVCenter
@@ -178,8 +184,10 @@ Cay {
     // ── power ───────────────────────────────────────────────────
     Grid {
         id: powerRow
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
+        // Centered across the cay by position, not anchors: an anchor released when the bar
+        // changes sides would leave it where it was.
+        x: root.vertical ? (parent.width - width) / 2 : 0
+        y: root.vertical ? 0 : (parent.height - height) / 2
         columns: root.vertical ? 1 : 99
         spacing: Tokens.space1
         opacity: powerOpacity.value
@@ -195,9 +203,15 @@ Cay {
         Repeater {
             id: powerButtons
             model: [
-                { icon: "lock", label: "Lock", run: () => { PanelState.closeAll(); Session.lock(); } },
+                // Lock and Sleep keep the actions up while the lock takes its picture of the
+                // desktop (the bar hides them for it); they close once locked.
+                { icon: "lock", label: "Lock", run: () => Session.lock() },
                 { icon: "logout", label: "Log out", run: () => Session.logout() },
-                { icon: "bedtime", label: "Sleep", run: () => { PanelState.closeAll(); Session.suspend(); } },
+                { icon: "bedtime", label: "Sleep", run: () => {
+                        if (!Config.options.session.lockBeforeSleep)
+                            PanelState.closeAll();
+                        Session.suspend();
+                    } },
                 { icon: "restart_alt", label: "Restart", run: () => Session.reboot() },
                 { icon: "power_settings_new", label: "Power off", danger: true, run: () => Session.poweroff() },
                 { icon: "close", label: "Cancel", run: () => PanelState.closeAll() }

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=Reef Settings
+Comment=Look, displays, bar, apps, widgets, sound, network, keyboard and more
+Exec=reef settings
+Icon=preferences-system
+Categories=Settings;DesktopSettings;
+Keywords=reef;preferences;options;configure;control panel;
+StartupNotify=false

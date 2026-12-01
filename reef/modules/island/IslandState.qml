@@ -14,7 +14,7 @@ Singleton {
     onExpandedChanged: if (expanded) Sounds.play("island")
     property string screenName: ""
     property string tab: "now"
-    // The Tools tab's tool: calculator | emoji | color | screenshot (kept between opens).
+    // The Tools tab's tool: calculator | emoji | color | screenshot | record (kept between opens).
     property string toolsPage: "calculator"
 
     readonly property var settings: Config.options.island.activities
@@ -275,7 +275,7 @@ Singleton {
 
     // `tab` may also name a tool ("emoji", Super+.): the Tools tab opens on it.
     function open(tab, screen) {
-        if (["calculator", "emoji", "color", "screenshot"].includes(tab)) {
+        if (["calculator", "emoji", "color", "screenshot", "record"].includes(tab)) {
             toolsPage = tab;
             tab = "tools";
         }

@@ -16,7 +16,12 @@ import qs.modules
 // panel's edge by the panel's width, with the panel's own spring (spatial-default).
 // Bar on the left (per monitor, screens/BarLeft): the cays stack down the left edge
 // space-2 from it, the Status cay at the bottom, and it reserves cay-height + space-2
-// on the left instead.
+// on the left instead. There a cay that grows (search, a Status menu) grows away from the
+// screen edge and up from its own bottom, kept on the screen, and its neighbours stay put.
+// Unified (bar.unified): one surface-container-low backdrop runs along the whole edge
+// behind the cays, flush with the screen, with concave fillets where it meets the desktop;
+// the cays sit on it bar-unified-padding from its edges, without shadows, and it reserves
+// its own thickness. Tide panels push it like the cays.
 PanelWindow {
     id: root
 
@@ -37,7 +42,10 @@ PanelWindow {
     // loop. Only the cays take input, and the exclusive zone stays cay-height + space-2.
     implicitHeight: (modelData?.height ?? 0)
     implicitWidth: (modelData?.width ?? 0)
-    exclusiveZone: Tokens.cayHeight + Tokens.space2
+    readonly property bool unified: Config.options.bar.unified
+    // The cays' distance from the screen edge, and the strip they reserve.
+    readonly property real edgeGap: unified ? Tokens.barUnifiedPadding : Tokens.space2
+    exclusiveZone: PanelState.barZone
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "reef-bar"
@@ -177,39 +185,76 @@ PanelWindow {
         }
     }
 
-    // ── behind the bar while the overview is open ──────────────
-    // The overview blurs the screen behind it and dims it lightly; the bar's strip gets the
-    // same compositor blur and scrim, so the whole background reads as one and the cays
-    // stay in front.
-    readonly property bool overviewOpen: PanelState.panel === "overview" && PanelState.screenName === (modelData?.name ?? "")
+    // ── unified: one backdrop along the edge ────────────────────
     Spring {
-        id: overviewFade
-        spec: Motion.effectsSlow
-        target: root.overviewOpen ? 1 : 0
+        id: unifiedFade
+        spec: Motion.effectsDefault
+        target: root.unified ? 1 : 0
     }
     Item {
-        id: overviewStrip
-        y: root.barLeft ? 0 : root.height - root.exclusiveZone
-        width: root.barLeft ? root.exclusiveZone : root.width
-        height: root.barLeft ? root.height : root.exclusiveZone
-        opacity: overviewFade.value
+        id: backdrop
+        readonly property real thickness: root.exclusiveZone
+        x: root.barLeft ? 0 : leftInset.value
+        y: root.barLeft ? 0 : root.height - thickness
+        width: root.barLeft ? thickness : root.width - leftInset.value - rightInset.value
+        height: root.barLeft ? root.height : thickness
+        opacity: unifiedFade.value
         visible: opacity > 0.001
 
         Rectangle {
             anchors.fill: parent
-            color: Colors.scrim
-            opacity: Tokens.scrimLightOpacity
+            color: Colors.surfaceContainerLow
         }
+        // Where it meets the desktop, at both ends.
+        EdgeFillet {
+            x: root.barLeft ? parent.width : 0
+            y: root.barLeft ? 0 : -height
+            corner: root.barLeft ? "topLeft" : "bottomLeft"
+            color: Colors.surfaceContainerLow
+        }
+        EdgeFillet {
+            x: root.barLeft ? parent.width : parent.width - width
+            y: root.barLeft ? parent.height - height : -height
+            corner: root.barLeft ? "bottomLeft" : "bottomRight"
+            color: Colors.surfaceContainerLow
+        }
+    }
+
+    // ── behind the bar while the overview or edit mode is open ─
+    // Both dim the screen beside the bar (the overview also blurs it); the bar's strip gets
+    // the same scrim, at the same opacity frame by frame, so the whole background reads as
+    // one and the cays stay in front. The overview drives overviewDim and overviewBlurred
+    // (Overview.qml); edit mode's dim follows the desktop's edit scrim (Desktop.qml).
+    readonly property bool overviewOpen: PanelState.panel === "overview" && PanelState.screenName === (modelData?.name ?? "")
+    property real overviewDim: 0
+    property bool overviewBlurred: false
+    Spring {
+        id: editDim
+        spec: Motion.effectsSlow
+        target: PanelState.panel === "editMode" && PanelState.screenName === (root.modelData?.name ?? "") ? 1 : 0
+    }
+    Rectangle {
+        id: overviewStrip
+        y: root.barLeft ? 0 : root.height - root.exclusiveZone
+        width: root.barLeft ? root.exclusiveZone : root.width
+        height: root.barLeft ? root.height : root.exclusiveZone
+        color: Colors.scrim
+        // One layer of scrim, as the panel beside it draws.
+        opacity: 1 - (1 - root.overviewDim * Tokens.scrimLightOpacity) * (1 - editDim.value * Tokens.editScrimOpacity)
+        visible: opacity > 0.001
     }
     Item {
         id: overviewBlur
         x: overviewStrip.x
         y: overviewStrip.y
-        width: root.overviewOpen && Performance.blur ? overviewStrip.width : 0
-        height: root.overviewOpen && Performance.blur ? overviewStrip.height : 0
+        width: root.overviewBlurred ? overviewStrip.width : 0
+        height: root.overviewBlurred ? overviewStrip.height : 0
     }
 
     // ── power actions: heavy scrim, the Pearl, time and date ────────
+    // While the lock takes its picture of the desktop, none of it (nor the Navigator's
+    // power form) is drawn, so the lock screen's blur shows the desktop, not the menu.
+    readonly property bool hideForLock: Lock.capturing && (power || pearlOut || powerFade.value > 0.001)
     Spring {
         id: powerFade
         spec: Motion.effectsSlow
@@ -225,13 +270,13 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Colors.scrimHeavy
-        opacity: powerFade.value
+        opacity: root.hideForLock ? 0 : powerFade.value
         visible: opacity > 0.001
     }
     Item {
         id: powerBlur
-        width: root.power && Performance.blur ? root.width : 0
-        height: root.power && Performance.blur ? root.height : 0
+        width: root.power && Performance.blur && !root.hideForLock ? root.width : 0
+        height: root.power && Performance.blur && !root.hideForLock ? root.height : 0
     }
     BackgroundEffect.blurRegion: Region {
         Region { item: powerBlur }
@@ -250,7 +295,7 @@ PanelWindow {
         x: Tokens.powerClockInset
         y: (root.height - (root.barLeft ? 0 : root.exclusiveZone) - height) / 2
         spacing: Tokens.powerClockGap
-        opacity: powerContent.value
+        opacity: root.hideForLock ? 0 : powerContent.value
         visible: opacity > 0.01
 
         // Where the Pearl lands (it's drawn below, so it can fly in from the Island).
@@ -300,6 +345,12 @@ PanelWindow {
     Connections {
         target: Lock
         function onAboutToLock() {
+            // The lock's islands grow out of these cays (screen coordinates: the surface
+            // covers the monitor).
+            const r = c => c.visible && c.width > 0.5 ? { x: c.x, y: c.y, w: c.width, h: c.height } : null;
+            const from = Object.assign({}, Lock.barFrom);
+            from[root.modelData?.name ?? ""] = { dock: r(dock), navigator: r(navigator), status: r(status) };
+            Lock.barFrom = from;
             if (!powerPearl.visible)
                 return;
             Lock.handoff = { screen: (root.modelData?.name ?? ""), x: powerPearl.x, y: powerPearl.y, w: powerPearl.width, h: powerPearl.height };
@@ -319,10 +370,12 @@ PanelWindow {
         width: root.pearlFrom.w + (Tokens.powerClockSize - root.pearlFrom.w) * t
         height: root.pearlFrom.h + (Tokens.powerClockSize - root.pearlFrom.h) * t
         visible: root.pearlOut && !root.pearlHandedOff
+        opacity: root.hideForLock ? 0 : 1
 
         activity: Config.options.lock.activity
         resting: pearlForm.target !== 1
         spec: pearlForm.spec
+        islandTint: 1 - pearlForm.value
         contentOpacity: pearlContent.value
         travel: pearlForm.velocity * (placeY - root.pearlFrom.y)
     }
@@ -353,7 +406,17 @@ PanelWindow {
         const c = cays[id];
         if (!c || !inLayout(id))
             return 0;
-        return barLeft ? c.targetHeight : c.targetWidth;
+        return barLeft ? restLength(id) : c.targetWidth;
+    }
+    // On the left, the length a cay keeps in the column: search and a Status menu grow it
+    // out over its neighbours instead of pushing them along.
+    function restLength(id) {
+        const c = cays[id];
+        if (id === "navigator")
+            return c.restHeight;
+        if (id === "status")
+            return c.rowHeight;
+        return c.targetHeight;
     }
     function inLayout(id) {
         if (power && id !== "navigator" && id !== "status")
@@ -403,14 +466,19 @@ PanelWindow {
     function xFor(id, along) {
         const c = cays[id];
         if (barLeft)
-            return Tokens.space2 + leftInset.value;
+            return edgeGap + leftInset.value;
         return fromEnd(id) ? alongTarget(id) + (c.targetWidth - c.width) : along;
     }
+    // On the left: the end group keeps its bottom edge; the start group keeps its top edge
+    // unless the cay grows past its rest length, which grows it upward from its bottom.
+    // Either way it stays on the screen.
     function yFor(id, along) {
         const c = cays[id];
         if (!barLeft)
-            return height - Tokens.space2 - c.height;
-        return fromEnd(id) ? alongTarget(id) + (c.targetHeight - c.height) : along;
+            return height - edgeGap - c.height;
+        const rest = restLength(id);
+        const y = fromEnd(id) ? along + rest - c.height : along - Math.max(0, c.height - rest);
+        return Math.max(Tokens.space2, Math.min(height - Tokens.space2 - c.height, y));
     }
     Spring { id: dockAlong; spec: Motion.spatialDefault; target: root.alongTarget("dock") }
     Spring { id: navigatorAlong; spec: Motion.spatialDefault; target: root.alongTarget("navigator") }
@@ -420,6 +488,7 @@ PanelWindow {
 
     Dock {
         id: dock
+        shadow: !root.unified
         x: root.xFor("dock", dockAlong.value)
         y: root.yFor("dock", dockAlong.value)
         vertical: root.barLeft
@@ -428,6 +497,10 @@ PanelWindow {
     }
     Navigator {
         id: navigator
+        shadow: !root.unified
+        opacity: root.hideForLock ? 0 : 1
+        // Grown into search or the power actions, it's drawn over its neighbours.
+        z: searching || power ? 1 : 0
         x: root.xFor("navigator", navigatorAlong.value)
         y: root.yFor("navigator", navigatorAlong.value)
         vertical: root.barLeft
@@ -435,6 +508,7 @@ PanelWindow {
     }
     WorkspacesCay {
         id: workspaces
+        shadow: !root.unified
         x: root.xFor("workspaces", workspacesAlong.value)
         y: root.yFor("workspaces", workspacesAlong.value)
         vertical: root.barLeft
@@ -445,6 +519,7 @@ PanelWindow {
     }
     Spotlight {
         id: spotlight
+        shadow: !root.unified
         x: root.xFor("spotlight", spotlightAlong.value)
         y: root.yFor("spotlight", spotlightAlong.value)
         vertical: root.barLeft
@@ -496,6 +571,8 @@ PanelWindow {
 
     Status {
         id: status
+        shadow: !root.unified
+        z: menuOpen ? 1 : 0
         x: root.xFor("status", statusAlong.value)
         y: root.yFor("status", statusAlong.value)
         vertical: root.barLeft

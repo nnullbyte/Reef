@@ -1,19 +1,20 @@
 import QtQuick
+import QtQuick.Dialogs
 import Quickshell
 import Quickshell.Wayland
 import qs.theme
 import qs.services
 import qs.components
 import qs.modules
-import qs.modules.controlcenter
 import qs.modules.bar
 
 // Edit mode (SURFACES.md → Edit mode; screens/EditMode). A Tide panel on the left edge:
 // full height, edit-panel-width wide, surface-container-low, concave fillets on its right
 // edge, sliding in with spatial-default and pushing the bar and the home widgets aside.
-// Four cards: the header with Done; home widget thumbnails (click to add, or drag one
-// onto the desktop); the control center's quick toggles, which drag to rearrange; and
-// the bar (move it to the left, the Spotlight cay, the bar on other monitors).
+// Cards: the header with Done; the selected widget (its size and own options); home widget
+// thumbnails (click to add, or drag one onto the desktop); the control center (a button
+// that opens it in its own edit state); and the bar (move it to the left, unified, the
+// Spotlight cay, the bar on other monitors). The cards scroll when they don't fit.
 // Done, Escape or Super+Shift+E leave. It holds the keyboard while open; the desktop and the
 // Island stay usable beside it.
 PanelWindow {
@@ -86,107 +87,211 @@ PanelWindow {
             Accessible.role: Accessible.Pane
             Accessible.name: "Edit mode"
 
-            Column {
-                id: cards
+            Flickable {
+                id: scroller
                 anchors.fill: parent
                 anchors.margins: Tokens.space3
-                spacing: Tokens.space2_5
+                contentHeight: cards.height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                // ── header ──
-                Card {
-                    id: headerCard
-                    width: parent.width
-                    title: "Edit mode"
-                    header: [
-                        Chip {
-                            id: done
-                            tone: "accent"
-                            text: "Done"
-                            onClicked: PanelState.closeAll()
-                        }
-                    ]
-                }
+                Column {
+                    id: cards
+                    width: scroller.width
+                    spacing: Tokens.space2_5
 
-                // ── home widgets ──
-                Card {
-                    id: widgetsCard
-                    width: parent.width
-                    title: "Home widgets"
-
-                    // Two per row; Media takes a row of its own.
-                    Flow {
-                        id: thumbs
+                    // ── header ──
+                    Card {
+                        id: headerCard
                         width: parent.width
-                        spacing: Tokens.space2
-                        readonly property real cell: (width - spacing) / 2
+                        title: "Edit mode"
+                        header: [
+                            Chip {
+                                id: done
+                                tone: "accent"
+                                text: "Done"
+                                onClicked: PanelState.closeAll()
+                            }
+                        ]
+                    }
+
+                    // ── the selected widget ──
+                    Card {
+                        id: widgetCard
+                        readonly property var entry: Home.selected(root.screenName)
+                        readonly property var opts: Home.optionsOf(entry)
+                        visible: entry !== null
+                        width: parent.width
+                        title: entry ? Home.labels[entry.kind] : ""
+                        header: [
+                            Chip {
+                                text: "Remove"
+                                onClicked: Home.remove(root.screenName, widgetCard.entry.id)
+                            },
+                            Chip {
+                                text: "Close"
+                                onClicked: Home.select("", "")
+                            }
+                        ]
+
+                        SegmentedButtons {
+                            width: parent.width
+                            label: "Size"
+                            options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
+                            current: widgetCard.entry?.size ?? "medium"
+                            onSelected: v => Home.setSize(root.screenName, widgetCard.entry.id, v)
+                        }
 
                         Repeater {
-                            model: Home.kinds
-                            WidgetThumb {
-                                required property string modelData
-                                kind: modelData
-                                width: modelData === "media" ? thumbs.width : thumbs.cell
+                            model: widgetCard.entry ? Home.optionSpecs[widgetCard.entry.kind] ?? [] : []
+
+                            Column {
+                                id: option
+                                required property var modelData
+                                width: parent.width
+                                spacing: Tokens.space1
+
+                                StyledText {
+                                    visible: option.modelData.type !== "switch"
+                                    style: "tileSublabel"
+                                    color: Colors.on.surfaceVariant
+                                    text: option.modelData.label
+                                }
+                                SegmentedButtons {
+                                    visible: option.modelData.type === "choice"
+                                    width: parent.width
+                                    label: option.modelData.label
+                                    options: option.modelData.choices ?? []
+                                    current: String(widgetCard.opts[option.modelData.key] ?? "")
+                                    onSelected: v => Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, v)
+                                }
+                                SwitchRow {
+                                    visible: option.modelData.type === "switch"
+                                    width: parent.width
+                                    text: option.modelData.label
+                                    checked: widgetCard.opts[option.modelData.key] === true
+                                    onToggled: Home.setOption(root.screenName, widgetCard.entry.id, option.modelData.key, !checked)
+                                }
+                                RowButton {
+                                    visible: option.modelData.type === "file"
+                                    width: parent.width
+                                    icon: "image"
+                                    trailingIcon: "folder_open"
+                                    text: {
+                                        const p = String(widgetCard.opts[option.modelData.key] ?? "");
+                                        return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : "Choose a picture";
+                                    }
+                                    onClicked: {
+                                        pictureDialog.key = option.modelData.key;
+                                        pictureDialog.open();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // ── home widgets ──
+                    Card {
+                        id: widgetsCard
+                        width: parent.width
+                        title: "Home widgets"
+
+                        // Two per row; Media takes a row of its own.
+                        Flow {
+                            id: thumbs
+                            width: parent.width
+                            spacing: Tokens.space2
+                            readonly property real cell: (width - spacing) / 2
+
+                            Repeater {
+                                model: Home.kinds
+                                WidgetThumb {
+                                    required property string modelData
+                                    kind: modelData
+                                    width: modelData === "media" ? thumbs.width : thumbs.cell
+                                }
+                            }
+                        }
+                    }
+
+                    // ── control center: customized in the control center itself ──
+                    Card {
+                        id: tilesCard
+                        width: parent.width
+                        title: "Control center"
+
+                        RowButton {
+                            width: parent.width
+                            icon: "tune"
+                            trailingIcon: "arrow_forward"
+                            text: "Customize control center"
+                            onClicked: PanelState.editControlCenter(root.screenName)
+                        }
+                    }
+
+                    // ── bar ──
+                    Card {
+                        id: barCard
+                        width: parent.width
+                        title: "Bar"
+
+                        readonly property bool barLeft: Config.monitor(root.screenName).barPosition === "left"
+                        readonly property var others: Quickshell.screens.map(s => s.name).filter(n => n !== root.screenName)
+
+                        RowButton {
+                            width: parent.width
+                            icon: barCard.barLeft ? "dock_to_bottom" : "dock_to_left"
+                            trailingIcon: barCard.barLeft ? "arrow_downward" : "arrow_back"
+                            text: barCard.barLeft ? "Move bar to bottom" : "Move bar to left"
+                            onClicked: Config.setMonitor(root.screenName, "barPosition", barCard.barLeft ? "bottom" : "left")
+                        }
+                        CayOrder {
+                            width: parent.width
+                        }
+                        SwitchRow {
+                            width: parent.width
+                            text: "Unified bar"
+                            checked: Config.options.bar.unified
+                            onToggled: Config.options.bar.unified = !checked
+                        }
+                        SwitchRow {
+                            width: parent.width
+                            text: "Workspaces in their own cay"
+                            checked: Config.options.bar.workspacesCay
+                            onToggled: Config.options.bar.workspacesCay = !checked
+                        }
+                        SwitchRow {
+                            width: parent.width
+                            text: "Show Spotlight cay"
+                            checked: Config.options.bar.showSpotlight
+                            onToggled: Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight
+                        }
+                        SwitchRow {
+                            width: parent.width
+                            text: "Bar on other monitors"
+                            enabled: barCard.others.length > 0
+                            checked: barCard.others.length > 0 && barCard.others.every(n => Config.monitor(n).showBar)
+                            onToggled: {
+                                const on = !checked;
+                                for (const n of barCard.others)
+                                    Config.setMonitor(n, "showBar", on);
                             }
                         }
                     }
                 }
-
-                // ── control center layout ──
-                Card {
-                    id: tilesCard
-                    width: parent.width
-                    title: "Control center"
-
-                    TileLayout {
-                        width: parent.width
-                    }
-                }
-
-                // ── bar ──
-                Card {
-                    id: barCard
-                    width: parent.width
-                    height: Math.max(implicitHeight, parent.height - headerCard.height - widgetsCard.height - tilesCard.height - parent.spacing * 3)
-                    title: "Bar"
-
-                    readonly property bool barLeft: Config.monitor(root.screenName).barPosition === "left"
-                    readonly property var others: Quickshell.screens.map(s => s.name).filter(n => n !== root.screenName)
-
-                    RowButton {
-                        width: parent.width
-                        icon: barCard.barLeft ? "dock_to_bottom" : "dock_to_left"
-                        trailingIcon: barCard.barLeft ? "arrow_downward" : "arrow_back"
-                        text: barCard.barLeft ? "Move bar to bottom" : "Move bar to left"
-                        onClicked: Config.setMonitor(root.screenName, "barPosition", barCard.barLeft ? "bottom" : "left")
-                    }
-                    CayOrder {
-                        width: parent.width
-                    }
-                    SwitchRow {
-                        width: parent.width
-                        text: "Workspaces in their own cay"
-                        checked: Config.options.bar.workspacesCay
-                        onToggled: Config.options.bar.workspacesCay = !checked
-                    }
-                    SwitchRow {
-                        width: parent.width
-                        text: "Show Spotlight cay"
-                        checked: Config.options.bar.showSpotlight
-                        onToggled: Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight
-                    }
-                    SwitchRow {
-                        width: parent.width
-                        text: "Bar on other monitors"
-                        enabled: barCard.others.length > 0
-                        checked: barCard.others.length > 0 && barCard.others.every(n => Config.monitor(n).showBar)
-                        onToggled: {
-                            const on = !checked;
-                            for (const n of barCard.others)
-                                Config.setMonitor(n, "showBar", on);
-                        }
-                    }
-                }
             }
+        }
+    }
+
+    FileDialog {
+        id: pictureDialog
+        property string key: "path"
+        title: "Choose a picture"
+        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"]
+        onAccepted: {
+            const e = Home.selected(root.screenName);
+            if (e)
+                Home.setOption(root.screenName, e.id, key, decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")));
         }
     }
 
@@ -202,8 +307,8 @@ PanelWindow {
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: "Add " + Home.labels[kind] + " widget"
-        Keys.onReturnPressed: Home.place(root.screenName, kind)
-        Keys.onSpacePressed: Home.place(root.screenName, kind)
+        Keys.onReturnPressed: Home.select(root.screenName, Home.place(root.screenName, kind))
+        Keys.onSpacePressed: Home.select(root.screenName, Home.place(root.screenName, kind))
 
         Drag.dragType: Drag.Automatic
         Drag.supportedActions: Qt.CopyAction
@@ -298,6 +403,20 @@ PanelWindow {
                         size: Tokens.editThumbCalendarIcon
                         color: Colors.secondary
                     }
+                    // the rest: their glyph on a tinted squircle
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: !["clock", "weather", "media", "system", "calendar"].includes(thumb.kind)
+                        radius: Tokens.radiusTile
+                        color: thumb.kind === "notes" ? Colors.tertiaryContainer : thumb.kind === "date" ? Colors.secondaryContainer : Colors.surfaceContainerHighest
+                        Icon {
+                            anchors.centerIn: parent
+                            name: Home.icons[thumb.kind] ?? "widgets"
+                            filled: true
+                            size: Tokens.editThumbIcon
+                            color: thumb.kind === "notes" ? Colors.on.tertiaryContainer : thumb.kind === "date" ? Colors.on.secondaryContainer : Colors.primary
+                        }
+                    }
                 }
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -312,145 +431,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: Home.place(root.screenName, thumb.kind)
-        }
-    }
-
-    // The control center's quick toggles as small tiles in their four-column layout.
-    // Drag one to a new place (the others make room as it moves), or move the focused
-    // one with the arrow keys. Saved when let go.
-    component TileLayout: Item {
-        id: layout
-        readonly property real gap: Tokens.cayPaddingTight
-        readonly property real cell: (width - gap * (QuickTiles.columns - 1)) / QuickTiles.columns
-        // While dragging: the order with the dragged tile moved to where it would land.
-        property string dragging: ""
-        property int dropIndex: -1
-        readonly property var shown: {
-            const o = QuickTiles.order.slice();
-            if (dragging === "" || dropIndex < 0)
-                return o;
-            o.splice(o.indexOf(dragging), 1);
-            o.splice(Math.min(dropIndex, o.length), 0, dragging);
-            return o;
-        }
-        readonly property var slots: QuickTiles.slots(shown)
-        implicitHeight: QuickTiles.pack(shown).length * (Tokens.editTileHeight + gap) - gap
-
-        function slotX(id) { const s = slots[id]; return s ? s.col * (cell + gap) : 0; }
-        function slotY(id) { const s = slots[id]; return s ? s.row * (Tokens.editTileHeight + gap) : 0; }
-        function slotW(id) { const s = slots[id]; return s ? s.span * cell + (s.span - 1) * gap : 0; }
-
-        // The index in the order whose slot is nearest to (x, y).
-        function nearest(id, x, y) {
-            const others = QuickTiles.order.filter(t => t !== id);
-            let best = 0, bestD = Infinity;
-            for (let i = 0; i <= others.length; i++) {
-                const trial = others.slice();
-                trial.splice(i, 0, id);
-                const s = QuickTiles.slots(trial)[id];
-                const cx = s.col * (cell + gap) + (s.span * cell + (s.span - 1) * gap) / 2;
-                const cy = s.row * (Tokens.editTileHeight + gap) + Tokens.editTileHeight / 2;
-                const d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
-                if (d < bestD) {
-                    bestD = d;
-                    best = i;
-                }
-            }
-            return best;
-        }
-
-        function moveBy(id, step) {
-            const o = QuickTiles.order.slice();
-            const i = o.indexOf(id), j = Math.max(0, Math.min(o.length - 1, i + step));
-            if (i === j)
-                return;
-            o.splice(i, 1);
-            o.splice(j, 0, id);
-            QuickTiles.setOrder(o);
-        }
-
-        Repeater {
-            model: QuickTiles.all
-
-            Item {
-                id: mini
-                required property string modelData
-                readonly property bool on: QuickTiles.checked(modelData)
-                readonly property bool held: tileDrag.active
-
-                width: layout.slotW(modelData)
-                height: Tokens.editTileHeight
-                z: held ? 1 : 0
-
-                Spring { id: mx; spec: Motion.spatialDefault; target: layout.slotX(mini.modelData) }
-                Spring { id: my; spec: Motion.spatialDefault; target: layout.slotY(mini.modelData) }
-                // Where the drag started and its offset, kept here: the others reflow under
-                // it while it moves, and DragHandler zeroes its translation as it lets go.
-                property real startX: 0
-                property real startY: 0
-                property real dx: 0
-                property real dy: 0
-                x: held ? startX + dx : mx.value
-                y: held ? startY + dy : my.value
-                scale: held && !Motion.reduceMotion ? 1.05 : 1
-
-                activeFocusOnTab: true
-                Accessible.role: Accessible.Button
-                Accessible.name: `${QuickTiles.label(modelData)}, ${QuickTiles.order.indexOf(modelData) + 1} of ${QuickTiles.order.length}`
-                Keys.onLeftPressed: layout.moveBy(modelData, -1)
-                Keys.onRightPressed: layout.moveBy(modelData, 1)
-                Keys.onUpPressed: layout.moveBy(modelData, -2)
-                Keys.onDownPressed: layout.moveBy(modelData, 2)
-
-                DragHandler {
-                    id: tileDrag
-                    target: null
-                    cursorShape: Qt.ClosedHandCursor
-                    onActiveChanged: {
-                        if (active) {
-                            mini.startX = mx.value;
-                            mini.startY = my.value;
-                            mini.dx = 0;
-                            mini.dy = 0;
-                            layout.dragging = mini.modelData;
-                        } else {
-                            // Spring from where it was let go into its new place.
-                            mx.restartFrom(mini.startX + mini.dx);
-                            my.restartFrom(mini.startY + mini.dy);
-                            const order = layout.shown;
-                            layout.dragging = "";
-                            layout.dropIndex = -1;
-                            QuickTiles.setOrder(order);
-                        }
-                    }
-                    onActiveTranslationChanged: {
-                        if (!active)
-                            return;
-                        mini.dx = activeTranslation.x;
-                        mini.dy = activeTranslation.y;
-                        layout.dropIndex = layout.nearest(mini.modelData, mini.startX + mini.dx + mini.width / 2, mini.startY + mini.dy + mini.height / 2);
-                    }
-                }
-                HoverHandler {
-                    cursorShape: Qt.OpenHandCursor
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: mini.on ? height / 2 : Tokens.radiusMd
-                    color: mini.on ? Colors.primaryContainer : Colors.surfaceContainerHigh
-                    border.width: mini.activeFocus || mini.held ? 2 : 0
-                    border.color: Colors.primary
-                }
-                Icon {
-                    anchors.centerIn: parent
-                    name: QuickTiles.icon(mini.modelData)
-                    filled: true
-                    size: Tokens.iconSm
-                    color: mini.on ? Colors.on.primaryContainer : Colors.on.surfaceVariant
-                }
-            }
+            onClicked: Home.select(root.screenName, Home.place(root.screenName, thumb.kind))
         }
     }
 

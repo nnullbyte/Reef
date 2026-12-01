@@ -17,15 +17,15 @@ Column {
     // ── the Pearl ──
     Rectangle {
         width: parent.width
-        height: pearlRow.implicitHeight + Tokens.space4 * 2
+        height: pearlRow.implicitHeight + Tokens.settingsCardPadding * 2
         radius: Tokens.radiusXl
         color: Colors.surfaceContainerHigh
 
         Row {
             id: pearlRow
-            x: Tokens.space4
-            y: Tokens.space4
-            width: parent.width - Tokens.space4 * 2
+            x: Tokens.settingsCardPadding
+            y: Tokens.settingsCardPadding
+            width: parent.width - Tokens.settingsCardPadding * 2
             spacing: Tokens.space5
 
             // On the wallpaper, as on the lock screen, with room for the progress ring.
@@ -47,7 +47,7 @@ Column {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - Tokens.settingsPearlPreview - (Tokens.pearlRingGap + Tokens.pearlRingWidth + Tokens.space2) * 2 - parent.spacing
-                spacing: Tokens.space4
+                spacing: Tokens.settingsCardGap
 
                 StyledText {
                     style: "settingsSection"
@@ -151,10 +151,32 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Lock screen"
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Background"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Background"
+                options: [{ value: "blur", label: "Blurred desktop" }, { value: "wallpaper", label: "Wallpaper" }]
+                current: root.lock.background
+                onSelected: v => Config.options.lock.background = v
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "You"
+            description: "Your picture, name and keyboard layout beside the password."
+            checked: root.lock.user
+            onToggled: Config.options.lock.user = !root.lock.user
+        }
         SwitchRow {
             width: parent.width
             text: "Status"
-            description: "Network, battery and keyboard layout."
+            description: "The battery, beside the islands."
             checked: root.lock.status
             onToggled: Config.options.lock.status = !root.lock.status
         }

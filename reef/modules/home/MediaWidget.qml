@@ -10,6 +10,8 @@ Rectangle {
 
     readonly property real outlineRadius: radius
     property bool interactive: true
+    property var options: ({})
+    property string size: "medium"
 
     implicitWidth: Tokens.widgetMediaWidth
     implicitHeight: Tokens.widgetMediaHeight
@@ -29,7 +31,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.widgetMediaArt
             height: Tokens.widgetMediaArt
-            shape: "clover4"
+            shape: root.options.art ?? "clover4"
             source: Media.artUrl
             icon: "music_note"
             iconSize: Tokens.widgetMediaArtIcon

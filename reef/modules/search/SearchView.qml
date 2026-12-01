@@ -38,7 +38,8 @@ Item {
 
     // Start a new search: empty field, keyboard in it.
     function open() {
-        input.text = "";
+        input.text = PanelState.searchText;
+        PanelState.searchText = "";
         selected = 0;
         input.forceActiveFocus();
     }

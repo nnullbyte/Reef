@@ -22,6 +22,11 @@ import qs.theme
 // it go only once the lock is secure (every monitor covered), so the screen never shows
 // the desktop on wake; logind still decides whether the lid sleeps (HandleLidSwitch).
 // logind is watched with `gdbus monitor` (glib, systemd). Both helpers end with the shell.
+//
+// Background (lock.background "blur"): just before locking, grim takes a picture of every
+// monitor (Config.cacheDir/lock-<output>.png) and the lock screen shows it blurred, so the
+// desktop seems to stay behind it. The lock waits for the pictures at most lock-capture-wait;
+// a lock already waiting counts as locked for the sleep inhibitor.
 Singleton {
     id: root
 
@@ -48,15 +53,45 @@ Singleton {
     // Just before locking, so a Pearl on screen can hand itself over.
     signal aboutToLock
 
+    // The bar's cays the lock's islands grow out of, per monitor: { "<output>": { dock,
+    // navigator, status: { x, y, w, h } } }. The bar fills it in on aboutToLock.
+    property var barFrom: ({})
+    // Pictures of the desktop, for the blurred background: { "<output>": "file:///…?n" }.
+    property var snapshots: ({})
+    readonly property bool blurBackground: Config.options.lock.background === "blur"
+    // Taking the pictures; the lock follows.
+    property bool capturing: false
+    property bool _previewAfter: false
+
     function lock() {
-        if (locked)
+        if (locked || capturing)
             return;
-        preview = false;
-        unlocking = false;
-        handoff = null;
-        aboutToLock();
-        locked = true;
-        Sounds.play("lock");
+        _previewAfter = false;
+        _capture();
+    }
+
+    // Lock, then run `fn` once every monitor is covered (or after lock-secure-wait).
+    // Sleep uses it, so the screen never shows the desktop on wake.
+    property var _then: null
+    function lockThen(fn) {
+        _then = fn;
+        lock();
+        if (secure)
+            _runThen();
+        else
+            thenTimeout.restart();
+    }
+    function _runThen() {
+        thenTimeout.stop();
+        const fn = _then;
+        _then = null;
+        if (fn)
+            fn();
+    }
+    Timer {
+        id: thenTimeout
+        interval: Tokens.lockSecureWait
+        onTriggered: root._runThen()
     }
 
     function showPreview(on) {
@@ -64,7 +99,103 @@ Singleton {
             return;
         unlocking = false;
         previewScreen = Monitors.focused;
-        preview = on;
+        if (on && !preview) {
+            _previewAfter = true;
+            _capture();
+        } else {
+            preview = on;
+        }
+    }
+
+    function _capture() {
+        if (!blurBackground) {
+            _captured();
+            return;
+        }
+        // Listeners hide what shouldn't be in the picture (the power actions) or close it,
+        // raising captureHold for as long as that takes.
+        captureHold = 0;
+        capturing = true;
+        settle.interval = Math.max(Tokens.lockCaptureSettle, captureHold);
+        settle.restart();
+    }
+    // How long the shell needs before the picture (set while `capturing` turns on).
+    property real captureHold: 0
+    Timer {
+        id: settle
+        onTriggered: {
+            if (!root.capturing)
+                return;
+            const dir = Config.cacheDir;
+            const names = Quickshell.screens.map(s => s.name);
+            capture.names = names;
+            capture.command = ["sh", "-c", 'dir="$1"; shift; mkdir -p "$dir"; for o in "$@"; do grim -l 0 -o "$o" "$dir/lock-$o.png" & done; wait', "reef-lock", dir].concat(names);
+            capture.running = true;
+            captureTimeout.restart();
+        }
+    }
+    function _captured() {
+        captureTimeout.stop();
+        if (capturing) {
+            const shots = {};
+            const stamp = Date.now();
+            for (const n of capture.names)
+                shots[n] = "file://" + Config.cacheDir + "/lock-" + n + ".png?" + stamp;
+            snapshots = shots;
+        }
+        capturing = false;
+        if (_previewAfter) {
+            _previewAfter = false;
+            handoff = null;
+            barFrom = {};
+            aboutToLock();
+            preview = true;
+            return;
+        }
+        if (locked)
+            return;
+        preview = false;
+        unlocking = false;
+        handoff = null;
+        barFrom = {};
+        aboutToLock();
+        locked = true;
+        Sounds.play("lock");
+    }
+    Process {
+        id: capture
+        property var names: []
+        onExited: if (root.capturing) root._captured()
+    }
+    Timer {
+        id: captureTimeout
+        interval: Tokens.lockCaptureWait
+        onTriggered: {
+            if (!root.capturing)
+                return;
+            capture.running = false;
+            root.snapshots = {};
+            root.capturing = false;
+            root._captured();
+        }
+    }
+
+    // The person at the keyboard: login, full name (GECOS) and picture, for the lock screen.
+    readonly property string userName: Quickshell.env("USER") ?? ""
+    property string realName: ""
+    property string avatar: ""
+    readonly property string displayName: realName !== "" ? realName : userName
+    Process {
+        running: true
+        command: ["sh", "-c", 'getent passwd "$USER" | cut -d: -f5 | cut -d, -f1; for f in "/var/lib/AccountsService/icons/$USER" "$HOME/.face" "$HOME/.face.icon"; do [ -s "$f" ] && { echo "$f"; break; }; done']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split("\n");
+                root.realName = (lines[0] ?? "").trim();
+                const pic = (lines[1] ?? "").trim();
+                root.avatar = pic !== "" ? "file://" + pic : "";
+            }
+        }
     }
 
     function submit(password) {
@@ -121,12 +252,14 @@ Singleton {
         if (lidClosed && watchLid)
             lock();
         // Let the sleep go now, or once the lock is up (see onSecureChanged).
-        if (!locked || secure)
+        if (!(locked || capturing) || secure)
             _inhibit = false;
     }
     onSecureChanged: {
         if (secure && _sleeping)
             _inhibit = false;
+        if (secure && _then)
+            _runThen();
     }
     onWatchLidChanged: _inhibit = watchLid && !_sleeping
 

@@ -5,9 +5,12 @@ import Quickshell.Io
 import qs.theme
 
 // Search results (SURFACES.md → Search; screens/Search). The search panel sets `query`
-// and `active`, shows `sections` and calls activate(). Sections, in order: Apps,
-// Settings, Files (from `find` in the home folder), Coral. A query starting with "/"
-// lists commands instead: the built actions (Actions) plus /scheme.
+// and `active`, shows `sections` and calls activate(). Sections, in order: Calculator
+// (math, worked out as you type; "=" sends the rest to qalc), Run (">" runs a command,
+// in the background or a terminal), Apps (with Reef's own Settings and Coral), Commands
+// (the few that match), Settings, Files (from `find` in the home folder), Coral. A query
+// starting with "/" lists every command instead. Commands are a short named list with
+// icons (commandIndex); the rest of Reef's actions are for keys and the `reef` CLI.
 //
 // Each result: { kind, title, subtitle, icon, iconSource, run }; apps also carry
 // `entryId` (for the app menu). Apps hidden in Settings → Apps aren't listed.
@@ -21,6 +24,9 @@ Singleton {
     readonly property string text: query.trim()
     readonly property string q: text.toLowerCase()
     readonly property bool commandMode: text.startsWith("/")
+    readonly property bool runMode: Config.options.search.run && text.startsWith(">")
+    // Anything else that isn't a plain search.
+    readonly property bool special: commandMode || runMode
 
     readonly property int maxApps: 5
     readonly property int maxSettings: 3
@@ -89,20 +95,40 @@ Singleton {
         };
     }
 
+    // Reef's own apps, listed like any other even without their desktop files (which the
+    // installer adds, so they can also be pinned and found by other launchers).
+    readonly property var reefApps: [
+        { id: "reef-settings", name: "Settings", keys: "preferences options configure control panel reef", icon: "settings", run: () => Actions.openSettings("") },
+        { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() }
+    ]
+    function reefAppResult(a) {
+        const entry = DesktopEntries.byId(a.id);
+        return {
+            kind: a.id === "reef-coral" ? "coral" : "app",
+            entryId: entry ? a.id : "",
+            title: a.name,
+            subtitle: "Reef",
+            icon: a.icon,
+            iconSource: "",
+            run: a.run
+        };
+    }
+
     // Nothing is computed while the panel is closed.
     readonly property var apps: {
-        if (!active || commandMode)
+        if (!active || special)
             return [];
         const hidden = Config.options.apps.hidden;
-        const entries = DesktopEntries.applications.values.filter(e => !e.noDisplay && !hidden.includes(e.id));
+        const entries = DesktopEntries.applications.values.filter(e => !e.noDisplay && !hidden.includes(e.id) && !e.id.startsWith("reef-"));
+        const own = reefApps.filter(a => q === "" || score(a.name, q, true) > 0 || wordScore(a.keys, q) > 0).map(reefAppResult);
         const last = Apps.lastOpened;
         if (q === "") {
             // Every app: recently opened first, then the rest A–Z (the panel scrolls).
             const recent = entries.filter(e => last[e.id]).sort((a, b) => last[b.id] - last[a.id]);
             const seen = new Set(recent.map(e => e.id));
-            const rest = entries.filter(e => !seen.has(e.id) && (seen.add(e.id), true))
-                .sort((a, b) => a.name.localeCompare(b.name));
-            return recent.concat(rest).map(appResult);
+            const rest = entries.filter(e => !seen.has(e.id) && (seen.add(e.id), true)).map(appResult)
+                .concat(own).sort((a, b) => a.title.localeCompare(b.title));
+            return recent.map(appResult).concat(rest);
         }
         const scored = [];
         for (const e of entries) {
@@ -113,7 +139,7 @@ Singleton {
                 scored.push({ e: e, s: s + (last[e.id] ? 5 : 0) });
         }
         scored.sort((a, b) => b.s - a.s || (last[b.e.id] ?? 0) - (last[a.e.id] ?? 0));
-        return scored.slice(0, maxApps).map(x => appResult(x.e));
+        return own.concat(scored.slice(0, maxApps - own.length).map(x => appResult(x.e)));
     }
 
     // ── settings ────────────────────────────────────────────────
@@ -157,7 +183,7 @@ Singleton {
     ]
 
     readonly property var settings: {
-        if (!active || commandMode || q === "")
+        if (!active || special || q === "")
             return [];
         return settingsIndex
             .map(s => ({ s: s, score: Math.max(score(s.title, q), wordScore(s.keys, q) * 0.6, wordScore(s.path, q) * 0.5) }))
@@ -174,21 +200,126 @@ Singleton {
             }));
     }
 
-    // ── commands ("/") ──────────────────────────────────────────
+    // ── commands ────────────────────────────────────────────────
+    // A short list with names people use. `on` marks the toggles.
+    readonly property var commandIndex: [
+        { title: "Settings", icon: "settings", keys: "preferences options", run: () => Actions.run("settings") },
+        { title: "Edit home", icon: "dashboard_customize", keys: "widgets edit mode customize desktop", run: () => Actions.run("editMode") },
+        { title: "Customize control center", icon: "tune", keys: "tiles quick toggles edit", run: () => Actions.run("controlCenterEdit") },
+        { title: "Control center", icon: "toggle_on", keys: "quick settings notifications", run: () => Actions.run("controlCenter") },
+        { title: "Workspace overview", icon: "grid_view", keys: "workspaces windows expose", run: () => Actions.run("overview") },
+        { title: "Ask Coral", icon: "graphic_eq", keys: "assistant ai voice", run: () => Actions.run("coral") },
+        { title: "Take a screenshot", icon: "screenshot_region", keys: "capture region print", run: () => Actions.run("screenshot") },
+        { title: Recording.active ? "Stop recording" : "Record the screen", icon: Recording.active ? "stop_circle" : "screen_record", keys: "video capture recording", run: () => Actions.run("record") },
+        { title: "Pick a color", icon: "colorize", keys: "eyedropper picker hex", run: () => Actions.run("colorPicker") },
+        { title: "Clipboard history", icon: "content_paste", keys: "copy paste", run: () => Actions.run("clipboard") },
+        { title: "Emoji", icon: "mood", keys: "emoticons symbols", run: () => Actions.run("emoji") },
+        { title: "Do not disturb", icon: "do_not_disturb_on", keys: "dnd quiet silence", on: Notifications.dnd, run: () => Actions.run("dnd") },
+        { title: "Night light", icon: "nightlight", keys: "warm blue light", on: NightLight.enabled, run: () => Actions.run("nightLight") },
+        { title: "Dark theme", icon: "dark_mode", keys: "light theme appearance", on: Colors.dark, run: () => Actions.run("darkMode") },
+        { title: "Keep awake", icon: "coffee", keys: "caffeine idle", on: KeepAwake.active, run: () => Actions.run("keepAwake") },
+        { title: "Focus session", icon: "self_improvement", keys: "pomodoro work", on: Focus.active, run: () => Actions.run("focus") },
+        { title: "Next keyboard layout", icon: "keyboard", keys: "language input switch", run: () => Actions.run("keyboardNext") },
+        { title: "New colors from the wallpaper", icon: "palette", keys: "scheme regenerate", run: () => Actions.run("scheme") },
+        { title: "Keyboard shortcuts", icon: "keyboard_command_key", keys: "keybinds hotkeys", run: () => Actions.run("shortcuts") },
+        { title: "Lock", icon: "lock", keys: "screen", run: () => Actions.run("lock") },
+        { title: "Power off, restart, sleep", icon: "power_settings_new", keys: "shutdown reboot suspend log out", run: () => Actions.run("power") }
+    ]
+
     readonly property var commands: {
-        if (!active || !commandMode)
+        if (!active || runMode || (!commandMode && (q === "" || !Config.options.search.commands)))
             return [];
-        const want = q.slice(1);
-        const list = Object.keys(Actions.handlers).map(name => ({ name: name, description: Actions.actions[name]?.[0] ?? name, run: () => Actions.run(name) }));
-        list.push({ name: "scheme", description: "Regenerate colors from the wallpaper", run: () => Scheme.regenerate() });
-        return list
-            .map(c => ({ c: c, score: want === "" ? 1 : Math.max(score(c.name, want), score(c.description, want) * 0.6) }))
+        const want = commandMode ? q.slice(1).trim() : q;
+        const list = commandIndex
+            .map((c, i) => ({ c: c, i: i, score: want === "" ? 1 : Math.max(score(c.title, want), wordScore(c.keys, want) * 0.6) }))
             .filter(x => x.score > 0)
-            .sort((a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name))
-            // A bare "/" lists them all; typing narrows to the best few.
-            .slice(0, want === "" ? list.length : maxCommands)
-            .map(x => ({ kind: "command", title: "/" + x.c.name, subtitle: x.c.description, icon: "keyboard_command_key", iconSource: "", run: x.c.run }));
+            .sort((a, b) => b.score - a.score || a.i - b.i);
+        // A bare "/" lists them all, in order; typing narrows to the best few.
+        return (want === "" ? list : list.slice(0, commandMode ? maxCommands : maxSettings))
+            .map(x => ({
+                kind: "command",
+                title: x.c.title,
+                subtitle: x.c.on === undefined ? "Command" : x.c.on ? "On" : "Off",
+                icon: x.c.icon,
+                iconSource: "",
+                run: x.c.run
+            }));
     }
+
+    // ── calculator ──────────────────────────────────────────────
+    // Plain math is worked out here (Calculator's parser); "=" sends the rest to qalc
+    // (units, functions, currencies) when it's installed.
+    readonly property string mathText: text.startsWith("=") ? text.slice(1).trim() : text
+    readonly property var localResult: {
+        if (!active || special || !Config.options.search.calculator || mathText === "")
+            return null;
+        // Something to work out: an operator between numbers, not just a number.
+        if (!/\d/.test(mathText) || !/[-+*\/^%×÷−()]/.test(mathText.replace(/^-/, "")))
+            return null;
+        const v = Calculator.evaluate(mathText.replace(/\*/g, "×").replace(/\//g, "÷").replace(/\s+/g, ""));
+        return v === null || !isFinite(v) ? null : Calculator.format(v);
+    }
+    property string qalcResult: ""
+    property string _qalcFor: ""
+    onMathTextChanged: {
+        qalcResult = "";
+        if (active && Config.options.search.calculator && text.startsWith("=") && mathText !== "" && localResult === null)
+            qalcDelay.restart();
+    }
+    Timer {
+        id: qalcDelay
+        interval: Tokens.searchFileDelay
+        onTriggered: {
+            root._qalcFor = root.mathText;
+            qalc.command = ["sh", "-c", 'command -v qalc >/dev/null && exec qalc -t -- "$1"', "reef-calc", root.mathText];
+            qalc.running = true;
+        }
+    }
+    Process {
+        id: qalc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.trim().split("\n").pop() ?? "";
+                if (root._qalcFor === root.mathText && out !== "" && !/^error/i.test(out))
+                    root.qalcResult = out;
+            }
+        }
+    }
+    function copy(value) {
+        Quickshell.execDetached(["wl-copy", "--", value]);
+        Toasts.show({ text: `${value} copied`, icon: "content_copy" });
+    }
+    readonly property var calculator: {
+        const r = localResult ?? (qalcResult !== "" ? qalcResult : null);
+        if (r === null)
+            return [];
+        return [{
+            kind: "calculator",
+            title: "= " + r,
+            subtitle: mathText,
+            icon: "calculate",
+            iconSource: "",
+            run: (v => () => root.copy(v.replace(/−/g, "-")))(r)
+        }];
+    }
+
+    // ── run (">") ───────────────────────────────────────────────
+    readonly property string runText: runMode ? text.slice(1).trim() : ""
+    function runCommand(cmd, terminal) {
+        if (!terminal) {
+            Quickshell.execDetached(["sh", "-c", cmd]);
+            return;
+        }
+        // The user's terminal (xdg-terminal-exec when there is one), kept open afterwards.
+        const keep = cmd + '; printf "\\n[done] "; read -r _';
+        Quickshell.execDetached(["sh", "-c", 'c="$1"; if command -v xdg-terminal-exec >/dev/null; then exec xdg-terminal-exec sh -c "$c"; fi; '
+            + 'for t in kitty foot ghostty alacritty wezterm konsole gnome-terminal; do command -v $t >/dev/null || continue; '
+            + 'case $t in wezterm) exec wezterm start -- sh -c "$c";; gnome-terminal) exec gnome-terminal -- sh -c "$c";; *) exec $t -e sh -c "$c";; esac; done', "reef-run", keep]);
+    }
+    readonly property var run: runText === "" ? [] : [
+        { kind: "run", title: runText, subtitle: "Run", icon: "play_arrow", iconSource: "", run: (c => () => root.runCommand(c, false))(runText) },
+        { kind: "run", title: runText, subtitle: "Run in a terminal", icon: "terminal", iconSource: "", run: (c => () => root.runCommand(c, true))(runText) }
+    ]
 
     // ── files ───────────────────────────────────────────────────
     readonly property string home: Quickshell.env("HOME")
@@ -199,7 +330,7 @@ Singleton {
 
     function refreshFiles() {
         files = [];
-        if (active && Config.options.search.files && !commandMode && q.length >= 2)
+        if (active && Config.options.search.files && !special && q.length >= 2 && localResult === null)
             fileDelay.restart();
         else {
             fileDelay.stop();
@@ -262,14 +393,7 @@ Singleton {
     }
 
     // ── Coral ───────────────────────────────────────────────────
-    readonly property var coral: !active || commandMode || q === "" ? [] : ("coral chat conversations assistant ai".split(" ").some(w => w.startsWith(q) && q.length >= 2) ? [{
-        kind: "coral",
-        title: "Coral",
-        subtitle: "Your conversations",
-        icon: "",
-        iconSource: "",
-        run: () => Coral.openApp()
-    }] : []).concat([{
+    readonly property var coral: !active || special || q === "" || localResult !== null ? [] : [{
         kind: "coral",
         title: `Ask Coral about “${text}”`,
         subtitle: "Answers in the Island",
@@ -279,12 +403,14 @@ Singleton {
                 Coral.ask(question);
                 Actions.islandRequested("coral");
             })(text)
-    }])
+    }]
 
     // ── together ────────────────────────────────────────────────
     readonly property var sections: [
-        { title: "Commands", items: commands },
+        { title: "Calculator", items: calculator },
+        { title: "Run", items: run },
         { title: "Apps", items: apps },
+        { title: "Commands", items: commands },
         { title: "Settings", items: settings },
         { title: "Files", items: files },
         { title: "Coral", items: coral }

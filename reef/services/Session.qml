@@ -17,10 +17,13 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", `command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || ${exit}`]);
     }
 
+    // Locks first (session.lockBeforeSleep) and sleeps once the lock covers every monitor.
     function suspend() {
-        if (Config.options.session.lockBeforeSleep)
-            Lock.lock();
-        Quickshell.execDetached(["systemctl", "suspend"]);
+        const sleep = () => Quickshell.execDetached(["systemctl", "suspend"]);
+        if (Config.options.session.lockBeforeSleep && !Lock.locked)
+            Lock.lockThen(sleep);
+        else
+            sleep();
     }
 
     function reboot() {
