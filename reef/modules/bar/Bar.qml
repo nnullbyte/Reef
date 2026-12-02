@@ -21,7 +21,8 @@ import qs.modules
 // Unified (bar.unified): one surface-container-low backdrop runs along the whole edge
 // behind the cays, flush with the screen, with concave fillets where it meets the desktop;
 // the cays sit on it bar-unified-padding from its edges, without shadows, and it reserves
-// its own thickness. Tide panels push it like the cays.
+// its own thickness. Tide panels push it like the cays. Frosted, only the backdrop is glass
+// (at the lighter `frosted-backdrop`); the cays on it stay solid.
 PanelWindow {
     id: root
 
@@ -203,7 +204,7 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Colors.chrome(Colors.surfaceContainerLow)
+            color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
         }
         // Where it meets the desktop, at both ends.
         EdgeFillet {
@@ -211,14 +212,14 @@ PanelWindow {
             x: root.barLeft ? parent.width : 0
             y: root.barLeft ? 0 : -height
             corner: root.barLeft ? "topLeft" : "bottomLeft"
-            color: Colors.chrome(Colors.surfaceContainerLow)
+            color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
         }
         EdgeFillet {
             id: endFillet
             x: root.barLeft ? parent.width : parent.width - width
             y: root.barLeft ? parent.height - height : -height
             corner: root.barLeft ? "bottomLeft" : "bottomRight"
-            color: Colors.chrome(Colors.surfaceContainerLow)
+            color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
         }
     }
 
@@ -287,7 +288,8 @@ PanelWindow {
         height: root.power && Performance.blur && !root.hideForLock ? root.height : 0
     }
     // Blur: behind the power actions and the overview strip, and, frosted, behind exactly
-    // the cays, the app menu and the unified backdrop with its fillets.
+    // the cays (not on the unified bar, where they're solid), the app menu and the unified
+    // backdrop with its fillets.
     BackgroundEffect.blurRegion: Region {
         Region { item: powerBlur }
         Region { item: overviewBlur }
@@ -308,27 +310,27 @@ PanelWindow {
             size: endFillet.size
         }
         FrostRegion {
-            shown: dock.visible && dock.opacity > 0.5
+            shown: !root.unified && dock.visible && dock.opacity > 0.5
             area: Qt.rect(dock.x, dock.y, dock.width, dock.height)
             cornerRadius: dock.shapeRadius
         }
         FrostRegion {
-            shown: navigator.visible && navigator.opacity > 0.5
+            shown: !root.unified && navigator.visible && navigator.opacity > 0.5
             area: Qt.rect(navigator.x, navigator.y, navigator.width, navigator.height)
             cornerRadius: navigator.shapeRadius
         }
         FrostRegion {
-            shown: workspaces.visible && workspaces.opacity > 0.5
+            shown: !root.unified && workspaces.visible && workspaces.opacity > 0.5
             area: Qt.rect(workspaces.x, workspaces.y, workspaces.width, workspaces.height)
             cornerRadius: workspaces.shapeRadius
         }
         FrostRegion {
-            shown: spotlight.visible && spotlight.opacity > 0.5
+            shown: !root.unified && spotlight.visible && spotlight.opacity > 0.5
             area: Qt.rect(spotlight.x, spotlight.y, spotlight.width, spotlight.height)
             cornerRadius: spotlight.shapeRadius
         }
         FrostRegion {
-            shown: status.visible && status.opacity > 0.5
+            shown: !root.unified && status.visible && status.opacity > 0.5
             area: Qt.rect(status.x, status.y, status.width, status.height)
             cornerRadius: status.shapeRadius
         }
@@ -545,6 +547,7 @@ PanelWindow {
     Dock {
         id: dock
         shadow: !root.unified
+        solid: root.unified
         x: root.xFor("dock", dockAlong.value)
         y: root.yFor("dock", dockAlong.value)
         vertical: root.barLeft
@@ -554,6 +557,7 @@ PanelWindow {
     Navigator {
         id: navigator
         shadow: !root.unified
+        solid: root.unified
         opacity: root.hideForLock ? 0 : 1
         // Grown into search or the power actions, it's drawn over its neighbours.
         z: searching || power ? 1 : 0
@@ -565,6 +569,7 @@ PanelWindow {
     WorkspacesCay {
         id: workspaces
         shadow: !root.unified
+        solid: root.unified
         x: root.xFor("workspaces", workspacesAlong.value)
         y: root.yFor("workspaces", workspacesAlong.value)
         vertical: root.barLeft
@@ -576,6 +581,7 @@ PanelWindow {
     Spotlight {
         id: spotlight
         shadow: !root.unified
+        solid: root.unified
         x: root.xFor("spotlight", spotlightAlong.value)
         y: root.yFor("spotlight", spotlightAlong.value)
         vertical: root.barLeft
@@ -628,6 +634,7 @@ PanelWindow {
     Status {
         id: status
         shadow: !root.unified
+        solid: root.unified
         z: menuOpen ? 1 : 0
         x: root.xFor("status", statusAlong.value)
         y: root.yFor("status", statusAlong.value)

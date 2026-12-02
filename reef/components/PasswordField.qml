@@ -42,6 +42,8 @@ FocusScope {
     readonly property alias text: input.text
     readonly property bool failing: _failing
     signal submitted(string text)
+    // A character typed (erased false) or erased; the lock screen ticks a sound on it.
+    signal keystroke(bool erased)
 
     implicitWidth: Tokens.passwordFieldWidth
     implicitHeight: Tokens.passwordFieldHeight
@@ -249,6 +251,9 @@ FocusScope {
                 root.rippled(n - 1);
             else if (n < root._length && n > 0)
                 root.rippled(n);
+            // Typed or erased by hand (not cleared after a wrong password).
+            if (n !== root._length && !root._failing && Math.abs(n - root._length) === 1)
+                root.keystroke(n < root._length);
             root._length = n;
         }
         Accessible.role: Accessible.EditableText

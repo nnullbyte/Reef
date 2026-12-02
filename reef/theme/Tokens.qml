@@ -659,6 +659,7 @@ Singleton {
     readonly property real lockClockOverlapOpacity: 0.82
     readonly property real lockClockShadowOpacity: 0.3
     readonly property real frostedOpacity: 0.78
+    readonly property real frostedBackdropOpacity: 0.9
     readonly property real frostedEdgeOpacity: 0.12
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.

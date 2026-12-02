@@ -6,7 +6,7 @@ import qs.modules.lock
 
 // Settings → Lock screen (lock.*): a live preview of the locked stage with its two choices
 // (the face: clock or Pearl; the password: minimal or windowed), then what the chosen face
-// and password show, what else the lock screen shows, and when it locks. Your picture and
+// and password show (windowed: the windows themselves, edited in place, LockWindowsEditor), what else the lock screen shows, and when it locks. Your picture and
 // name are on the You page. Last, the login screen (SDDM), which mirrors the lock screen
 // or picks its own face, password style and wallpaper (services/GreeterExport).
 Column {
@@ -293,44 +293,17 @@ Column {
         }
     }
 
-    // ── the windowed password: your window's alignment, the side windows ──
+    // ── the windowed password, edited in place: your window's alignment, the side windows ──
     Column {
         visible: root.lock.password === "windowed"
         width: parent.width
         spacing: Tokens.space2
         StyledText {
             style: "settingsSection"
-            text: "Your window"
+            text: "Windows"
         }
-        SegmentedButtons {
+        LockWindowsEditor {
             width: parent.width
-            label: "Your window's alignment"
-            options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
-            current: root.lock.windowAlign
-            onSelected: v => Config.options.lock.windowAlign = v
-        }
-    }
-    Column {
-        visible: root.lock.password === "windowed"
-        width: parent.width
-        spacing: Tokens.space2
-        StyledText {
-            style: "settingsSection"
-            text: "Side windows"
-        }
-        Row {
-            width: parent.width
-            spacing: Tokens.settingsGap
-            WindowList {
-                width: (parent.width - parent.spacing) / 2
-                side: "left"
-                title: "Left"
-            }
-            WindowList {
-                width: (parent.width - parent.spacing) / 2
-                side: "right"
-                title: "Right"
-            }
         }
     }
 
@@ -498,145 +471,6 @@ Column {
             text: "Lock before sleep"
             checked: Config.options.session.lockBeforeSleep
             onToggled: Config.options.session.lockBeforeSleep = !checked
-        }
-    }
-
-    // One side window's widgets, in order: each with its size (the ones it allows), move up,
-    // down or to the other window, and remove (a photo also picks its picture); below, chips
-    // that add each kind. A note says when some don't fit the window's rows.
-    component WindowList: Rectangle {
-        id: list
-        property string side: "left"
-        property string title: ""
-        readonly property string other: side === "left" ? "right" : "left"
-        readonly property var entries: LockWidgets.entries(side)
-        readonly property int dropped: LockWidgets.pack(entries).dropped
-
-        function edit(fn) {
-            const e = entries.map(x => Object.assign({}, x));
-            fn(e);
-            LockWidgets.save(side, e);
-        }
-
-        height: listColumn.implicitHeight + Tokens.settingsCardPadding * 2
-        radius: Tokens.radiusXl
-        color: Colors.surfaceContainerHigh
-        Accessible.role: Accessible.Grouping
-        Accessible.name: title + " window"
-
-        Column {
-            id: listColumn
-            x: Tokens.settingsCardPadding
-            y: Tokens.settingsCardPadding
-            width: parent.width - Tokens.settingsCardPadding * 2
-            spacing: Tokens.space3
-
-            StyledText {
-                style: "rowLabel"
-                text: list.title
-            }
-            StyledText {
-                visible: list.entries.length === 0
-                style: "bodyMd"
-                color: Colors.on.surfaceVariant
-                text: "Empty: this window is hidden"
-            }
-            StyledText {
-                visible: list.dropped > 0
-                width: parent.width
-                wrapMode: Text.Wrap
-                style: "bodyMd"
-                color: Colors.error
-                text: list.dropped === 1 ? "One widget doesn't fit; make some smaller." : list.dropped + " widgets don't fit; make some smaller."
-            }
-            Repeater {
-                model: list.entries
-                Column {
-                    id: entry
-                    required property var modelData
-                    required property int index
-                    readonly property string label: LockWidgets.labels[modelData.kind] ?? modelData.kind
-                    width: listColumn.width
-                    spacing: Tokens.space2
-
-                    Item {
-                        width: parent.width
-                        height: Tokens.listRowHeight
-                        ListRow {
-                            width: parent.width - buttons.width - Tokens.space2
-                            icon: LockWidgets.icons[entry.modelData.kind] ?? "widgets"
-                            title: entry.label
-                        }
-                        Row {
-                            id: buttons
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Tokens.spaceHalf
-                            CayButton {
-                                icon: "arrow_upward"
-                                label: "Move " + entry.label + " up"
-                                filled: false
-                                opacity: entry.index > 0 ? 1 : Tokens.disabledOpacity
-                                enabled: entry.index > 0
-                                onClicked: list.edit(e => [e[entry.index - 1], e[entry.index]] = [e[entry.index], e[entry.index - 1]])
-                            }
-                            CayButton {
-                                icon: "arrow_downward"
-                                label: "Move " + entry.label + " down"
-                                filled: false
-                                opacity: entry.index < list.entries.length - 1 ? 1 : Tokens.disabledOpacity
-                                enabled: entry.index < list.entries.length - 1
-                                onClicked: list.edit(e => [e[entry.index + 1], e[entry.index]] = [e[entry.index], e[entry.index + 1]])
-                            }
-                            CayButton {
-                                icon: list.side === "left" ? "arrow_forward" : "arrow_back"
-                                label: "Move " + entry.label + " to the " + list.other + " window"
-                                filled: false
-                                onClicked: {
-                                    const moved = entry.modelData;
-                                    list.edit(e => e.splice(entry.index, 1));
-                                    LockWidgets.save(list.other, LockWidgets.entries(list.other).concat([moved]));
-                                }
-                            }
-                            CayButton {
-                                icon: "close"
-                                label: "Remove " + entry.label
-                                filled: false
-                                onClicked: list.edit(e => e.splice(entry.index, 1))
-                            }
-                        }
-                    }
-                    SegmentedButtons {
-                        visible: (LockWidgets.allowed[entry.modelData.kind] ?? []).length > 1
-                        width: parent.width
-                        label: entry.label + " size"
-                        options: (LockWidgets.allowed[entry.modelData.kind] ?? []).slice()
-                            .sort((a, b) => LockWidgets.sizes.indexOf(a) - LockWidgets.sizes.indexOf(b))
-                            .map(v => ({ value: v, label: LockWidgets.sizeLabels[v] }))
-                        current: entry.modelData.size
-                        onSelected: v => list.edit(e => e[entry.index].size = v)
-                    }
-                    PillButton {
-                        visible: entry.modelData.kind === "photo"
-                        text: entry.modelData.options?.path ? "Change picture" : "Choose picture"
-                        onClicked: FilePicker.open({ title: "Choose a picture", images: true },
-                            paths => list.edit(e => e[entry.index].options = Object.assign({}, e[entry.index].options, { path: paths[0] })))
-                    }
-                }
-            }
-            Flow {
-                width: parent.width
-                spacing: Tokens.space2
-                topPadding: Tokens.space1
-                Repeater {
-                    model: LockWidgets.kinds
-                    Chip {
-                        required property string modelData
-                        text: "+ " + (LockWidgets.labels[modelData] ?? modelData)
-                        onClicked: list.edit(e => e.push({ kind: modelData }))
-                    }
-                }
-            }
         }
     }
 }

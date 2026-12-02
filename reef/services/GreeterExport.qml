@@ -97,7 +97,8 @@ Singleton {
                 island: pick(c.island, ["color"]),
                 bar: pick(c.bar, ["unified", "clockFormat"]),
                 battery: c.battery,
-                notifications: c.notifications
+                notifications: c.notifications,
+                sounds: pick(c.sounds, ["enabled", "volume", "typing"])
             },
             scheme: ownColors ? _ownScheme : Scheme.scheme,
             people: people

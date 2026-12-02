@@ -676,6 +676,7 @@ FocusScope {
             submitRadius: Tokens.lockIslandButton / 2
             busy: Lock.busy || Lock.unlocking
             onSubmitted: text => Lock.submit(text)
+            onKeystroke: erased => Sounds.keystroke(erased)
         }
     }
 

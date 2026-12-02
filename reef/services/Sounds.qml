@@ -9,6 +9,7 @@ import Quickshell.Io
 // scripts/gen-sounds.py, and played with pw-play (or paplay) in the background.
 //
 //   Sounds.play("shelf")
+//   Sounds.keystroke(erased)     the password's typing tick (three in turn, or the erase)
 Singleton {
     id: root
 
@@ -16,8 +17,18 @@ Singleton {
     // Sound name → its Config toggle (sounds.<category>).
     readonly property var categories: ({
         lock: "lock", unlock: "lock", power: "power", island: "island", shelf: "shelf",
-        listen: "coralListen", reply: "coralReply", notification: "notification"
+        listen: "coralListen", reply: "coralReply", notification: "notification",
+        "keystroke-1": "typing", "keystroke-2": "typing", "keystroke-3": "typing", "keystroke-erase": "typing"
     })
+    property int _key: 0
+    function keystroke(erased) {
+        if (erased) {
+            play("keystroke-erase");
+        } else {
+            _key = (_key + 1) % 3;
+            play(`keystroke-${_key + 1}`);
+        }
+    }
     // "pw-play", "paplay", or "" (none found: sounds stay quiet).
     property string player: ""
     property bool _checked: false
@@ -35,9 +46,10 @@ Singleton {
         }
         if (player === "")
             return;
-        // The same sound twice within a moment (two monitors reacting) plays once.
+        // The same sound twice within a moment (two monitors reacting) plays once; typing
+        // ticks only drop true doubles.
         const now = Date.now();
-        if (now - (_last[name] ?? 0) < 80)
+        if (now - (_last[name] ?? 0) < (category === "typing" ? 15 : 80))
             return;
         _last[name] = now;
         const file = Quickshell.shellPath(`assets/sounds/${name}.wav`);

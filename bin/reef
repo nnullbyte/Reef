@@ -33,10 +33,12 @@
 #   reef binds               list every keybind         reef version
 #
 # install options:
+# It shows what it's going to do, asks once, asks for your password once (sudo) and then
+# runs every step, stopping with the step and command if one fails.
 #   -y, --yes        don't ask; take the default answer everywhere
 #   -n, --dry-run    show what would happen, change nothing
 #   --link           point your config at this checkout (edits apply live), for development
-#   --greeter        set up the login screen (SDDM) even if another display manager is enabled
+#   --greeter        set up the login screen (SDDM) without asking, even over another display manager
 #   --no-greeter     leave the display manager alone
 #   --no-packages    don't install packages
 #   --no-apps        leave kitty, fastfetch, starship and the shell hooks alone
@@ -47,6 +49,7 @@
 # recorded in ~/.local/state/reef/ so `reef update` and `reef uninstall` know what's theirs.
 # REEF_SHELL=<path to reef/> sends the shell commands to `qs -p <path>` instead of `qs -c reef`.
 set -euo pipefail
+ARGS=("$@")
 
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 SRC="$(cd "$(dirname "$SELF")/.." && pwd)"          # this Reef: a checkout or /usr/share/reef
@@ -74,7 +77,7 @@ if [ -t 1 ]; then
 else
     B="" D="" R="" A="" G="" Y="" E=""
 fi
-step() { printf '\n%s◆%s %s%s%s\n' "$A" "$R" "$B" "$*" "$R"; }
+step() { CURRENT_STEP="$*"; printf '\n%s◆%s %s%s%s\n' "$A" "$R" "$B" "$*" "$R"; }
 info() { printf '  %s\n' "$*"; }
 ok()   { printf '  %s✓%s %s\n' "$G" "$R" "$*"; }
 warn() { printf '  %s!%s %s\n' "$Y" "$R" "$*"; }
@@ -96,16 +99,68 @@ ask() {
 }
 
 # ── doing things (or showing them with --dry-run) ───────────────
+LAST_CMD=""
 run() {
     if [ "$DRY" = 1 ]; then printf '  %s$ %s%s\n' "$D" "$*" "$R"; return 0; fi
+    LAST_CMD="$*"
     "$@"
 }
 root() {
     if [ "$(id -u)" = 0 ] || [ -n "$ROOTDIR" ]; then run "$@"; else run sudo "$@"; fi
 }
+
+# Ask for the password once, up front, and keep sudo's ticket fresh until we're done, so no
+# step waits on a prompt halfway (or fails with "permission denied" when one was missed).
+SUDO_KEEPER=""
+sudo_start() {
+    [ "$DRY" = 1 ] || [ -n "$ROOTDIR" ] || [ "$(id -u)" = 0 ] && return 0
+    have sudo || die "sudo isn't installed: Reef needs it to put the session and the login screen in /usr and /etc"
+    if ! sudo -n true 2>/dev/null; then
+        info "Reef puts the session, the login screen and the reef command in /usr and /etc,"
+        info "so sudo asks for your password once now."
+        [ -r /dev/tty ] || die "no terminal to ask for the password on: run reef install from a terminal (or sudo -v first)"
+        sudo -v </dev/tty || die "sudo didn't accept the password; nothing was changed"
+    fi
+    ( while sleep 45; do kill -0 $$ 2>/dev/null || exit 0; sudo -n -v 2>/dev/null || exit 0; done ) &
+    SUDO_KEEPER=$!
+    trap sudo_stop EXIT
+}
+sudo_stop() { [ -n "$SUDO_KEEPER" ] && kill "$SUDO_KEEPER" 2>/dev/null; SUDO_KEEPER=""; return 0; }
+
+# An earlier `sudo ./install.sh` left root-owned files in your home: hand them back to you,
+# or every later step there fails with "permission denied".
+reclaim() {
+    local p bad=()
+    for p in "$STATE" "$CONFIG_HOME/quickshell" "$CONFIG_HOME/hypr" "$CONFIG_HOME/reef" "$CONFIG_HOME/kitty" \
+             "$CONFIG_HOME/fastfetch" "$CONFIG_HOME/gtk-3.0" "$CONFIG_HOME/gtk-4.0" "$CONFIG_HOME/xdg-desktop-portal" \
+             "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/reef" "${XDG_DATA_HOME:-$HOME/.local/share}/reef"; do
+        [ -e "$p" ] || continue
+        [ -n "$(find "$p" ! -user "$(id -u)" -print -quit 2>/dev/null)" ] && bad+=("$p")
+    done
+    [ ${#bad[@]} -eq 0 ] && return 0
+    warn "some of your files belong to root (from running the installer with sudo): ${bad[*]/#$HOME/\~}"
+    root chown -R "$(id -u):$(id -g)" "${bad[@]}"
+    ok "they're yours again"
+}
+
+# A failed step says which one and what failed, instead of stopping silently.
+CURRENT_STEP=""
+on_error() {
+    local code=$? line="$1" cmd="$2"
+    # A $(…) that fails on purpose (no such file yet) is the caller's to judge.
+    [ "$BASH_SUBSHELL" = 0 ] || return 0
+    [ "$cmd" = '"$@"' ] && cmd="$LAST_CMD"
+    sudo_stop
+    printf '\n  %s✗%s %s stopped%s: %s %s(exit %s, line %s)%s\n' "$E" "$R" "${CURRENT_STEP:-reef}" "$R" "$cmd" "$D" "$code" "$line" "$R" >&2
+    case "$cmd" in
+        *sudo*|*Permission*|*permission*) info "it needed sudo: check that your user may use sudo (groups: $(id -nG))" >&2 ;;
+    esac
+    info "nothing after this step ran; fix the cause and run reef install again (it picks up where it can)" >&2
+    exit "$code"
+}
 have() { command -v "$1" >/dev/null 2>&1; }
 
-sha() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+sha() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1 || true; }
 record() {   # record <installed path>: remember its checksum, so update knows it's untouched
     [ "$DRY" = 1 ] && return 0
     mkdir -p "$STATE"
@@ -113,7 +168,7 @@ record() {   # record <installed path>: remember its checksum, so update knows i
     printf '%s  %s\n' "$(sha "$1")" "$1" >> "$STATE/files.tmp"
     mv "$STATE/files.tmp" "$STATE/files"
 }
-recorded_sha() { grep -F "  $1" "$STATE/files" 2>/dev/null | tail -1 | cut -d' ' -f1; }
+recorded_sha() { grep -F "  $1" "$STATE/files" 2>/dev/null | tail -1 | cut -d' ' -f1 || true; }
 
 # Keep a file or folder that's about to be replaced.
 backup() {
@@ -324,10 +379,10 @@ carry_over_hypr() {
     CARRY=""
     have hyprctl && hyprctl version >/dev/null 2>&1 || return 0
     local layout variant options cursor csize mons
-    opt() { hyprctl getoption "$1" 2>/dev/null | sed -n 's/^str: //p' | sed 's/^\[\[EMPTY\]\]$//'; }
+    opt() { hyprctl getoption "$1" 2>/dev/null | sed -n 's/^str: //p' | sed 's/^\[\[EMPTY\]\]$//' || true; }
     layout="$(opt input:kb_layout)"; variant="$(opt input:kb_variant)"; options="$(opt input:kb_options)"
-    cursor="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'")"
-    csize="$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null)"
+    cursor="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'" || true)"
+    csize="$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null || true)"
     mons="$(hyprctl monitors -j 2>/dev/null | python3 -c '
 import json, sys
 for m in json.load(sys.stdin):
@@ -455,9 +510,11 @@ install_services() {
 # change, and the theme reads it through theme.conf.user, a link there.
 other_dm() {
     local dm
+    have systemctl || return 0
     for dm in gdm lightdm ly lxdm greetd; do
-        systemctl is-enabled "$dm.service" >/dev/null 2>&1 && { echo "$dm"; return; }
+        systemctl is-enabled "$dm.service" >/dev/null 2>&1 && { echo "$dm"; return 0; }
     done
+    return 0   # none: under `set -e`, a failing $(other_dm) would end the install silently
 }
 reef_theme_on() { grep -qs '^Current=reef$' "$SDDM_CONF"; }
 theme_owned() { have pacman && pacman -Qoq "$THEME" >/dev/null 2>&1; }
@@ -467,8 +524,8 @@ decide_greeter() {
     local dm; dm="$(other_dm)"
     if [ -n "$dm" ]; then
         info "$dm is your login screen now."
-        if ask "Replace it with SDDM showing Reef's login screen? $dm stays installed" n; then GREETER=yes; else GREETER=no; fi
-    elif systemctl is-enabled sddm.service >/dev/null 2>&1 && ! reef_theme_on; then
+        if ask "Replace it with SDDM showing Reef's login screen? $dm stays installed" y; then GREETER=yes; else GREETER=no; fi
+    elif have systemctl && systemctl is-enabled sddm.service >/dev/null 2>&1 && ! reef_theme_on; then
         ask "Show Reef's login screen in SDDM (it mirrors the lock screen)?" y && GREETER=yes || GREETER=no
     else
         ask "Use Reef's login screen (SDDM, mirroring the lock screen)?" y && GREETER=yes || GREETER=no
@@ -496,7 +553,10 @@ install_theme() {
 install_greeter() {
     [ "$GREETER" = yes ] || return 0
     step "Login screen"
-    have sddm || [ "$DRY" = 1 ] || { warn "SDDM isn't installed (it's in the package list)"; return 0; }
+    if ! have sddm && [ "$DRY" = 0 ]; then
+        if have pacman && ask "SDDM isn't installed. Install it now?" y; then root pacman -S --needed --noconfirm sddm
+        else warn "SDDM isn't installed: install the sddm package, then run reef install --greeter"; return 0; fi
+    fi
     install_theme || return 0
     # Your look goes here; the shell keeps it current.
     root install -d -m755 -o "$(id -un)" -g "$(id -gn)" "$GREETER_DIR"
@@ -534,16 +594,56 @@ greeter_test() {
 }
 
 # ── commands ────────────────────────────────────────────────────
+# Started with sudo: carry on as the person who ran it (files in their home stay theirs).
+as_user() {
+    [ "$(id -u)" = 0 ] && [ -z "$ROOTDIR" ] || return 0
+    local u="${SUDO_USER:-}"
+    [ -n "$u" ] && [ "$u" != root ] || die "run it as yourself, not root (it asks for sudo when it needs it)"
+    info "started with sudo: carrying on as $u (it uses sudo itself where it must)"
+    local uid; uid="$(id -u "$u")"
+    exec sudo -u "$u" -H env XDG_RUNTIME_DIR="/run/user/$uid" \
+        ${HYPRLAND_INSTANCE_SIGNATURE:+HYPRLAND_INSTANCE_SIGNATURE="$HYPRLAND_INSTANCE_SIGNATURE"} \
+        ${WAYLAND_DISPLAY:+WAYLAND_DISPLAY="$WAYLAND_DISPLAY"} \
+        "$SELF" "${ARGS[@]}"
+}
+
+# What's about to happen, in one list, before anything does.
+plan() {
+    step "Reef will"
+    [ "$PACKAGES" = 1 ] && info "• install the packages it runs on (pacman, and paru/yay for the AUR)"
+    info "• put its files in $SYS, the Reef session and the reef command in /usr/local"
+    info "• link the shell into ${CONFIG_HOME/#$HOME/\~}/quickshell/reef$([ "$LINK" = 1 ] && echo " (this checkout, live)")"
+    if [ "$KEEP_HYPR" = 1 ]; then info "• leave ~/.config/hypr alone"; else info "• set up ~/.config/hypr (the old one is kept as a .reef-bak)"; fi
+    [ "$APPS" = 1 ] && info "• set up kitty, fastfetch, starship and GTK colors"
+    [ "$UPDATE" = 1 ] || info "• enable NetworkManager, Bluetooth, power profiles and PipeWire"
+    case "$GREETER" in
+        yes) info "• show Reef's login screen in SDDM$( dm="$(other_dm)"; [ -n "$dm" ] && echo " (in place of $dm)")" ;;
+        update) info "• rebuild the login screen" ;;
+        *) info "• leave the login screen as it is" ;;
+    esac
+}
+
 cmd_install() {
     printf '%sReef%s %s  %s(from %s)%s\n' "$B$A" "$R" "$VERSION" "$D" "$SRC" "$R"
     [ "$DRY" = 1 ] && info "dry run: nothing will change"
-    [ "$(id -u)" = 0 ] && die "run it as yourself, not root (it asks for sudo when it needs it)"
+    as_user
+    set -E
+    trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+
+    if [ "$UPDATE" = 1 ]; then GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
+    plan
+    if [ "$YES" = 0 ] && [ "$DRY" = 0 ]; then
+        echo
+        ask "Go ahead?" y || { info "nothing changed"; exit 0; }
+        # One answer is enough: every later question takes its default.
+        YES=1
+    fi
+    sudo_start
+    [ "$DRY" = 1 ] || reclaim
     if [ "$DRY" = 0 ]; then
         mkdir -p "$STATE"
         printf 'src=%s\nlink=%s\ninstalled=%s\n' "$SRC" "$LINK" "$STAMP" > "$STATE/install"
     fi
-
-    if [ "$UPDATE" = 1 ]; then GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
     [ "$PACKAGES" = 1 ] && install_packages
     install_system
     install_shell
@@ -571,6 +671,7 @@ cmd_install() {
         info "Log in to the Reef session (or run reef-session from a TTY)."
     fi
     info "Keys: Super tap = search, Super+Return = terminal, Super+A = Coral. \`reef binds\` lists them all."
+    sudo_stop
 }
 
 cmd_update() {
@@ -622,7 +723,7 @@ cmd_doctor() {
     if systemctl is-enabled sddm.service >/dev/null 2>&1 && reef_theme_on && [ -f "$THEME/Main.qml" ]; then
         ok "login screen: SDDM with Reef's theme"
         [ -w "$GREETER_DIR" ] && ok "login screen: $GREETER_DIR is yours" || warn "login screen: $GREETER_DIR missing or not yours (reef install --greeter)"
-    else info "login screen: $(other_dm || echo sddm)${D} (not Reef's)$R"; fi
+    else local odm; odm="$(other_dm)"; info "login screen: ${odm:-sddm}${D} (not Reef's)$R"; fi
 
     step "Hyprland config"
     if [ -f "$CONFIG_HOME/hypr/hyprland.lua" ] && have Hyprland; then
@@ -687,6 +788,7 @@ cmd_uninstall() {
     run rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/reef" "${XDG_DATA_HOME:-$HOME/.local/share}/reef/reef.bash"
     ok "Reef's terminal, prompt and GTK files"
     if ask "Remove the Reef session, the login screen and $SYS (needs sudo)?" y; then
+        sudo_start
         if reef_theme_on || [ -d "$GREETER_DIR" ]; then
             root rm -f "$SDDM_CONF"
             [ -f "$ROOTDIR/etc/sddm.conf.reef-bak" ] && root mv "$ROOTDIR/etc/sddm.conf.reef-bak" "$ROOTDIR/etc/sddm.conf"
@@ -828,7 +930,12 @@ if [[ "$SHELL_CMDS" == *" $cmd "* ]]; then
     exit $?
 fi
 # install.sh's old flags still work.
-case "$cmd" in --check) cmd=doctor ;; --uninstall) cmd=uninstall ;; --prefix) cmd=prefix ;; --link|--copy|--hypr|--hypr-config|-y|--yes|-n|--dry-run) set -- "$cmd" "$@"; cmd=install ;; esac
+# Any other option on its own (./install.sh --greeter, --no-packages, …) is install's.
+case "$cmd" in
+    --check) cmd=doctor ;; --uninstall) cmd=uninstall ;; --prefix) cmd=prefix ;;
+    -h|--help|-v|--version) ;;
+    -*) set -- "$cmd" "$@"; cmd=install ;;
+esac
 
 while [ $# -gt 0 ]; do
     case "$1" in

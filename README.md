@@ -58,7 +58,7 @@ cd Reef
 ./install.sh
 ```
 
-The installer asks before each big step and keeps a backup of everything it replaces (`*.reef-bak.<date>`). It sets up:
+The installer shows its plan, asks once (and for your password once), and keeps a backup of everything it replaces (`*.reef-bak.<date>`). It sets up:
 
 - **Packages** through pacman and your AUR helper (paru or yay).
 - **The shell**, in `/usr/share/reef`, linked from `~/.config/quickshell/reef`.

@@ -20,7 +20,7 @@ Along the bottom: you, the weather and battery, and Sleep, Power off and Restart
 ### Password
 
 - **Minimal**: the face stays and the bottom row becomes you, the password field and the power buttons.
-- **Windowed**: three windows open: your picture, name and password in the middle, and lock widgets (weather, music, notifications, calendar, photo, system meters, network) in the side windows. Choose which widgets go where in Settings → Lock screen → Side windows.
+- **Windowed**: three windows open: your picture, name and password in the middle, and lock widgets (weather, music, notifications, calendar, photo, system meters, network) in the side windows. Arrange them in Settings → Lock screen → Windows, a scaled copy of the real windows: click your window to align it, drag widgets between windows, and select one to resize or remove it.
 
 Each character you type appears as a different shape. A wrong password shakes them back into circles.
 

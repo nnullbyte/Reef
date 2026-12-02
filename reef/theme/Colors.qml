@@ -54,6 +54,15 @@ ColorRoles {
         const q = Qt.color(c);
         return Qt.rgba(q.r, q.g, q.b, q.a * frost);
     }
+    // The unified bar's backdrop: a lighter frost (`frosted-backdrop`), the cays on it solid.
+    property real backdropFrost: frosted ? Tokens.frostedBackdropOpacity : 1
+    Behavior on backdropFrost {
+        MotionAnimation { spec: Motion.effectsDefault }
+    }
+    function chromeBackdrop(c) {
+        const q = Qt.color(c);
+        return Qt.rgba(q.r, q.g, q.b, q.a * backdropFrost);
+    }
     readonly property color frostEdge: Qt.alpha(on.surface, (1 - frost) / (1 - Tokens.frostedOpacity) * Tokens.frostedEdgeOpacity)
 
     // Pick a role by token name at runtime (dev window, settings previews).

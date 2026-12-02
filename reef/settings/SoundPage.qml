@@ -75,6 +75,7 @@ Column {
         { key: "shelf", label: "Added to the Shelf", sample: "shelf" },
         { key: "coralListen", label: "Coral listening", sample: "listen" },
         { key: "coralReply", label: "Coral replied", sample: "reply" },
-        { key: "notification", label: "Notifications", sample: "notification" }
+        { key: "notification", label: "Notifications", sample: "notification" },
+        { key: "typing", label: "Typing a password", sample: "keystroke-1" }
     ]
 }

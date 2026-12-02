@@ -11,7 +11,7 @@ import qs.theme
 //   sizes: small (1×1), wide (2×1), tall (1×2), large (2×2); each kind allows some.
 //
 //   LockWidgets.entries("left")       the side's widgets, normalized
-//   LockWidgets.pack(entries)         [{ entry, col, row, cols, rows }] and how many rows
+//   LockWidgets.pack(entries)         [{ entry, index, col, row, cols, rows }] and how many rows
 Singleton {
     id: root
 
@@ -84,7 +84,8 @@ Singleton {
             used.push([false, false]);
         const placed = [];
         let height = 0;
-        for (const e of list) {
+        for (let index = 0; index < list.length; index++) {
+            const e = list[index];
             const [w, h] = spans[e.size] ?? [1, 1];
             let spot = null;
             for (let r = 0; r + h <= rows && !spot; r++)
@@ -101,7 +102,7 @@ Singleton {
             for (let y = spot.row; y < spot.row + h; y++)
                 for (let x = spot.col; x < spot.col + w; x++)
                     used[y][x] = true;
-            placed.push({ entry: e, col: spot.col, row: spot.row, cols: w, rows: h });
+            placed.push({ entry: e, index: index, col: spot.col, row: spot.row, cols: w, rows: h });
             height = Math.max(height, spot.row + h);
         }
         return { tiles: placed, rows: height, dropped: list.length - placed.length };

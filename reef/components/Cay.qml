@@ -32,6 +32,9 @@ Item {
     property color color: Colors.surfaceContainer
     // shadow-float; off on the unified bar's backdrop.
     property bool shadow: true
+    // Never frosted: on the unified bar the backdrop is the glass and the cays sit on it solid.
+    property bool solid: false
+    readonly property bool frostedLook: Colors.frosted && !solid
     // True while the cay is bigger than the bar (grown or still shrinking back).
     // Its corner radius as drawn (the bar's blur region follows it).
     readonly property real shapeRadius: bg.radius
@@ -64,15 +67,15 @@ Item {
         blur: Colors.shadowFloat.blur
         color: Colors.shadowFloat.color
         cached: true
-        visible: root.shadow && !Colors.frosted
+        visible: root.shadow && !root.frostedLook
     }
 
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Math.min(radiusSpring.value, height / 2, width / 2)
-        color: Colors.chrome(root.color)
-        border.width: Colors.frosted ? 1 : 0
+        color: root.solid ? root.color : Colors.chrome(root.color)
+        border.width: root.frostedLook ? 1 : 0
         border.color: Colors.frostEdge
     }
 

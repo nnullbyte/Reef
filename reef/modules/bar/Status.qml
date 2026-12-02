@@ -19,7 +19,9 @@ import qs.modules.menus
 // notifications and shows Do not disturb.
 // With the bar on the left (`vertical`, screens/BarLeft) the row is a column: the clock
 // stacked as 09 over 41 in narrowed numerals, then network, volume, bell and battery.
-// A menu grows the cay up and to the right, above the column.
+// A menu grows the cay out to the right, beside the column (which stays where it is): the
+// menu sits to the column's right, its bottom on the column's bottom, and the cay grows up
+// only when the menu is taller than the column.
 Cay {
     id: root
 
@@ -58,13 +60,18 @@ Cay {
         onTriggered: root.shown = root.menu
     }
 
-    readonly property real menuWidth: content.item ? content.item.width + Tokens.space4 * 2 : 0
-    readonly property real menuHeight: content.item ? content.item.height + Tokens.space4 + Tokens.space2 : 0
+    // Along the bottom the menu sits above the row (space-4 around it, space-2 to the row);
+    // on the left it sits beside the column (space-2 to the column, space-4 elsewhere).
+    readonly property real menuWidth: !content.item ? 0
+        : vertical ? content.item.width + Tokens.space2 + Tokens.space4 : content.item.width + Tokens.space4 * 2
+    readonly property real menuHeight: !content.item ? 0
+        : vertical ? content.item.height + Tokens.space4 * 2 : content.item.height + Tokens.space4 + Tokens.space2
 
     readonly property real rowHeight: vertical ? layout.height + leftPadding + rightPadding : Tokens.cayHeight
-    targetHeight: menuOpen && content.item ? rowHeight + menuHeight : rowHeight
+    targetHeight: !(menuOpen && content.item) ? rowHeight
+        : vertical ? Math.max(rowHeight, menuHeight) : rowHeight + menuHeight
     targetWidth: !vertical ? contentWidth + leftPadding + rightPadding
-        : menuOpen && content.item ? Math.max(Tokens.cayHeight, menuWidth) : Tokens.cayHeight
+        : menuOpen && content.item ? Tokens.cayHeight + menuWidth : Tokens.cayHeight
     targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
     contentWidth: layout.width
 
@@ -82,22 +89,23 @@ Cay {
         target: root.menuOpen && root.shown === root.menu ? 1 : 0
     }
 
-    // The menu area above the row, clipped so the menu is uncovered as the cay grows.
+    // The menu area above the row (beside the column on the left), clipped so the menu is
+    // uncovered as the cay grows.
     Item {
         id: menuArea
-        x: root.vertical ? 0 : -root.leftPadding
+        x: root.vertical ? Tokens.cayHeight : -root.leftPadding
         y: root.vertical ? -root.leftPadding : 0
-        width: root.width
-        height: row.y - y
+        width: root.vertical ? Math.max(0, root.width - Tokens.cayHeight) : root.width
+        height: root.vertical ? root.height : row.y - y
         clip: true
 
         MenuContent {
             id: content
             menu: root.shown
             live: root.menuOpen
-            x: Tokens.space4
-            // Sits on the row.
-            y: menuArea.height - Tokens.space2 - height
+            x: root.vertical ? Tokens.space2 : Tokens.space4
+            // Sits on the row; beside the column, level with its bottom.
+            y: menuArea.height - (root.vertical ? Tokens.space4 : Tokens.space2) - height
             opacity: contentFade.value
             visible: opacity > 0.01
             enabled: root.menuOpen

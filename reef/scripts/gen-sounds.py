@@ -49,7 +49,7 @@ def main():
     for sound in cfg["sounds"]:
         samples = render(sound, cfg)
         peak = max(abs(s) for s in samples) or 1
-        scale = cfg["peak"] / peak
+        scale = sound.get("peak", cfg["peak"]) / peak
         path = OUT / f"{sound['name']}.wav"
         with wave.open(str(path), "wb") as w:
             w.setnchannels(1)

@@ -15,7 +15,7 @@ cd Reef
 ./install.sh
 ```
 
-The installer asks before each big step. When it's done, log out, choose **Reef** in your login screen, and log in.
+The installer lists what it's going to do and asks once, then asks for your password once (sudo, kept fresh while it runs) and goes through every step without stopping to ask again. If a step fails it says which one and the command that failed. Run it as yourself: started with `sudo`, it carries on as the user who ran it, and files an earlier root run left in your home are handed back to you. When it's done, log out, choose **Reef** in your login screen, and log in.
 
 ### What it installs
 
@@ -38,7 +38,7 @@ Anything the installer replaces is kept next to it as `<name>.reef-bak.<date>`. 
 | `-y`, `--yes` | Don't ask; take the default answer everywhere |
 | `-n`, `--dry-run` | Show what would happen and change nothing |
 | `--link` | Point your config at this checkout so edits apply live (for working on Reef) |
-| `--greeter` | Set up the login screen (SDDM) even if another display manager is enabled |
+| `--greeter` | Set up the login screen (SDDM) without asking, even over another display manager (it's the default answer either way) |
 | `--no-greeter` | Leave the display manager alone |
 | `--no-packages` | Don't install packages |
 | `--no-apps` | Leave kitty, fastfetch, starship and the shell hooks alone |

@@ -14,7 +14,7 @@ screen (reef/modules/lock/LockSurface.qml and everything it uses) copied into OU
     and a qmldir in each folder (SDDM has no `qs` module path);
   * services/defaults.js: Config.qml's defaults as a JS object, for the shimmed Config;
   * services/embedded.js: the text files read with FileView (the Reef mark);
-  * the fonts, and sddm/Main.qml, metadata.desktop and theme.conf at the top.
+  * the fonts, the password's typing sounds, and sddm/Main.qml, metadata.desktop and theme.conf at the top.
 
 Only what LockSurface reaches is copied; a type it reaches that needs Quickshell and has no
 shim stops the build with its name. Test the result with
@@ -222,6 +222,12 @@ def main():
                 "var files = " + json.dumps(embedded) + ";\n")
 
     shutil.copytree(os.path.join(SHELL, "assets/fonts"), os.path.join(out, "reef/assets/fonts"))
+    # The password's typing ticks (services/Sounds, the shim plays them with QtMultimedia).
+    if "services/Sounds.qml" in files:
+        os.makedirs(os.path.join(out, "reef/assets/sounds"), exist_ok=True)
+        for f in sorted(os.listdir(os.path.join(SHELL, "assets/sounds"))):
+            if f.startswith("keystroke"):
+                shutil.copyfile(os.path.join(SHELL, "assets/sounds", f), os.path.join(out, "reef/assets/sounds", f))
     for f in ("Main.qml", "metadata.desktop", "theme.conf"):
         shutil.copyfile(os.path.join(SDDM, f), os.path.join(out, f))
     print(f"build-sddm: {len(files)} QML files → {out}")

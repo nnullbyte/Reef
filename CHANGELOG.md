@@ -2,6 +2,17 @@
 
 All notable changes to Reef are listed here. Reef follows [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Fixed
+- **Installer**: `reef install` no longer stops silently after printing the version when no other display manager is enabled, so the session, the shell and the login screen are set up again. It shows its plan and asks once, asks for the password once up front and keeps sudo fresh (no more "permission denied" halfway), says which step failed and why, hands back files an earlier `sudo ./install.sh` left owned by root, carries on as your user when started with sudo, offers to install SDDM if it's missing, and accepts every install option straight from `./install.sh` (`--greeter`, `--no-packages`, …).
+- **Bar on the left**: the Status cay's quick menus open to the right of the column instead of above it.
+- **Unified bar**: the cays on it are solid; with Frosted only the backdrop is glass, at a lighter frost.
+
+### Added
+- A soft typing tick for each character of the lock screen's password (and a lower one for erasing), with its own switch in Settings → Sound; the login screen ticks too when SDDM's greeter has QtMultimedia.
+- Settings → Lock screen → Windows: the windowed password edited in place, a scaled copy of the real windows where you click to align your window, select, drag and resize widgets, and add new ones.
+
 ## [1.0.0]
 
 The first release: a complete desktop shell for Hyprland 0.57+ and Quickshell 0.3.2+.

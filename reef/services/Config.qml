@@ -135,6 +135,7 @@ Singleton {
                 property bool coralListen: true          // Coral starts listening
                 property bool coralReply: true           // Coral finishes a reply
                 property bool notification: true        // a notification arrives (never with Do not disturb)
+                property bool typing: true               // a soft tick per character typed into the lock screen's password
             }
 
             // Settings → Bar & Island
