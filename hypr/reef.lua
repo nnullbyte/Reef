@@ -61,11 +61,11 @@ local keys = {
     -- gets the press and the release of this global; a hold doesn't open search).
     superHold     = { { "SUPER + SUPER_L", "SUPER + SUPER_R" } },
     -- Home (the first empty workspace), the overview, edit mode.
-    home          = { { "SUPER + H", "SUPER + D" } },
+    home          = { "SUPER + H" },
     overview      = { { "SUPER + O", "SUPER + Tab" } },
     editMode      = { "SUPER + SHIFT + E" },
     -- The Island and its tabs.
-    island        = { { "SUPER + I", "SUPER + M" } },
+    island        = { "SUPER + I" },
     islandSwap    = { "SUPER + SHIFT + I" },
     clipboard     = { { "SUPER + V", "SUPER + ALT + V" } },
     shelf         = { "SUPER + SHIFT + V" },

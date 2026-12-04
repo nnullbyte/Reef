@@ -145,6 +145,7 @@ Singleton {
                 // Cay order: before "|" from the start of the bar, after it from the far end.
                 property list<string> cays: ["dock", "navigator", "workspaces", "spotlight", "|", "status"]
                 property bool workspacesCay: false       // workspace numbers in their own cay, always shown
+                property bool specialWorkspaces: true    // a special workspace shown: the numbers blur behind a list of them
                 // What the Spotlight cay shows: the first of these that's live, else `fallback`.
                 property JsonObject spotlight: JsonObject {
                     property bool media: true

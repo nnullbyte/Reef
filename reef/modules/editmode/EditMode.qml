@@ -29,7 +29,8 @@ import qs.modules.bar
 // Editing the bar or the wallpaper with the bar along the bottom, the islands fly to the top
 // and the Island steps aside to the top-left (PanelState.editAtTop). Escape steps back (a
 // carried widget, a widget's card, the cay order, the section), then leaves; so do Done,
-// the Island's Done and Super+Shift+E.
+// the Island's Done and Super+Shift+E. Left/Right go through the islands and what's open
+// in them, Up into what's above (the strip, a widget's card) and Down back.
 PanelWindow {
     id: root
 
@@ -130,6 +131,64 @@ PanelWindow {
     Item {
         id: keys
         focus: true
+        // The first arrow goes to the islands (Left from the end of the row).
+        Keys.onLeftPressed: doneIsland.forceActiveFocus()
+        Keys.onRightPressed: homeIsland.forceActiveFocus()
+        Keys.onUpPressed: homeIsland.forceActiveFocus()
+        Keys.onDownPressed: homeIsland.forceActiveFocus()
+    }
+
+    // ── arrow keys ──────────────────────────────────────────────
+    // Left/Right go through the islands and what's open in them (Tab's order, the row's
+    // order on screen); Up goes into what's above (the wallpaper strip, a widget's card)
+    // and Down comes back. Enter or Space uses what has the keyboard.
+    function within(item, area) {
+        for (let p = item; p; p = p.parent)
+            if (p === area)
+                return true;
+        return false;
+    }
+    function islandOf(item) {
+        for (let p = item; p; p = p.parent)
+            if (islands.indexOf(p) >= 0)
+                return p;
+        return null;
+    }
+    function usable(item) {
+        return item.visible && item.enabled && item.opacity > 0.01;
+    }
+    function stepFocus(from, forward) {
+        let it = from;
+        for (let i = 0; i < 400; i++) {
+            it = it.nextItemInFocusChain(forward);
+            if (!it || it === from)
+                return;
+            if (islandOf(it) && usable(it)) {
+                it.forceActiveFocus();
+                return;
+            }
+        }
+    }
+    function focusFirstIn(area) {
+        let it = area;
+        for (let i = 0; i < 400; i++) {
+            it = it.nextItemInFocusChain(true);
+            if (!it || (i > 0 && it === area))
+                return false;
+            if (it !== area && within(it, area) && usable(it)) {
+                it.forceActiveFocus();
+                return true;
+            }
+        }
+        return false;
+    }
+    function focusUp(from) {
+        if (section === "wallpaper" && islandOf(from) === wallpaperIsland && strip)
+            strip.forceActiveFocus();
+        else if (hoverKind !== "")
+            focusFirstIn(hoverCard);
+        else if (selectedCard.showing)
+            focusFirstIn(selectedCard);
     }
     Shortcut {
         sequence: "Escape"
@@ -347,7 +406,13 @@ PanelWindow {
         Accessible.role: Accessible.Button
         Accessible.name: key !== "" ? (active ? openLabel + ", open" : label) : label
         Keys.onReturnPressed: toggle()
+        Keys.onEnterPressed: toggle()
         Keys.onSpacePressed: toggle()
+        // Arrows from the island or anything in it that doesn't take them itself.
+        Keys.onLeftPressed: root.stepFocus(isl.Window.activeFocusItem ?? isl, false)
+        Keys.onRightPressed: root.stepFocus(isl.Window.activeFocusItem ?? isl, true)
+        Keys.onUpPressed: root.focusUp(isl.Window.activeFocusItem ?? isl)
+        Keys.onDownPressed: {}
         function toggle() {
             if (key === "")
                 activated();
@@ -471,7 +536,10 @@ PanelWindow {
         id: hoverClose
         interval: Tokens.menuCloseDelay
         onTriggered: {
-            if (!cardHover.hovered && !(root.hoverTile?.hovered ?? false))
+            // Not while the pointer or the keyboard is on the tile or in its card.
+            const focused = keys.Window.activeFocusItem;
+            if (!cardHover.hovered && !(root.hoverTile?.hovered ?? false)
+                    && !(root.hoverTile && focused === root.hoverTile) && !root.within(focused, hoverCard))
                 root.hoverKind = "";
         }
     }
@@ -514,8 +582,9 @@ PanelWindow {
         Accessible.role: Accessible.Button
         Accessible.name: "Add " + Home.labels[kind] + " widget"
         Keys.onReturnPressed: root.addPlaced(kind)
+        Keys.onEnterPressed: root.addPlaced(kind)
         Keys.onSpacePressed: root.addPlaced(kind)
-        onActiveFocusChanged: if (activeFocus) root.hoverOn(tile)
+        onActiveFocusChanged: activeFocus ? root.hoverOn(tile) : root.hoverOff()
 
         ColorSpring {
             id: tileColor
@@ -559,6 +628,8 @@ PanelWindow {
     // name and Add. Leaving it and the tile folds it back into the tile.
     Item {
         id: hoverCard
+        // Down goes back to its tile.
+        Keys.onDownPressed: (root.hoverTile ?? homeIsland).forceActiveFocus()
 
         property string kind: ""
         property string size: "medium"
@@ -711,6 +782,7 @@ PanelWindow {
     // The widget selected on the desktop: its size and options, in a card above its island.
     Item {
         id: selectedCard
+        Keys.onDownPressed: homeIsland.forceActiveFocus()
         readonly property var entry: root.section === "home" && Home.carryId === "" ? Home.selected(root.screenName) : null
         readonly property var opts: Home.optionsOf(entry)
         property var shown: null
@@ -1179,9 +1251,10 @@ PanelWindow {
                 Accessible.name: "Wallpapers, " + root.wallpaperName
                 Keys.onLeftPressed: root.stepWallpaper(-1)
                 Keys.onRightPressed: root.stepWallpaper(1)
-                Keys.onUpPressed: root.stepWallpaper(-1)
-                Keys.onDownPressed: root.stepWallpaper(1)
+                Keys.onUpPressed: {}
+                Keys.onDownPressed: wallpaperIsland.forceActiveFocus()
                 Keys.onReturnPressed: root.chooseWallpaper(root.wallpaperIndex)
+                Keys.onEnterPressed: root.chooseWallpaper(root.wallpaperIndex)
                 Keys.onSpacePressed: root.chooseWallpaper(root.wallpaperIndex)
 
                 // The selected picture stays in view, centered where it can be.

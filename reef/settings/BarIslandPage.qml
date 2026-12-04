@@ -47,6 +47,13 @@ Column {
         }
         SwitchRow {
             width: parent.width
+            text: "List special workspaces"
+            description: "While one is shown, the workspace numbers blur behind the special workspaces and their apps."
+            checked: root.bar.specialWorkspaces
+            onToggled: Config.options.bar.specialWorkspaces = !checked
+        }
+        SwitchRow {
+            width: parent.width
             text: "Show Spotlight cay"
             checked: root.bar.showSpotlight
             onToggled: Config.options.bar.showSpotlight = !checked

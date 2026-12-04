@@ -163,7 +163,7 @@ Column {
             model: [
                 ["Super", "Search"],
                 ["Hold Super", "Show the workspaces in the bar"],
-                ["Super + H  or  D", "Home"],
+                ["Super + H", "Home"],
                 ["Super + O  or  Tab", "Workspace overview"],
                 ["Super + N  or  A", "Control center"],
                 ["Ctrl + Super + N", "Customize the control center"],
@@ -173,7 +173,7 @@ Column {
                 ["Super + ,", "Settings"],
                 ["Super + /", "Keyboard shortcuts"],
                 ["Super + Space", "Next keyboard layout"],
-                ["Super + I  or  M", "Open the Island"],
+                ["Super + I", "Open the Island"],
                 ["Super + Shift + I", "Swap the Island's activities"],
                 ["Super + V", "Clipboard"],
                 ["Super + Shift + V", "Shelf"],

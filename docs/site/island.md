@@ -9,7 +9,7 @@ The Island is the black pill at the top center of the screen. It shows what's ha
 - **On the home screen** (no windows open), it's always there. Hover it to see a peek of the current activity with its main control.
 - **Over an app**, it hides. Point at the top center for a moment and it drops in over the app; move away and it leaves. It never takes space from your windows.
 
-Press `Super + I` (or `Super + M`) or click it to open it. Escape, the same keys or a click elsewhere close it.
+Press `Super + I` or click it to open it. Escape, the same keys or a click elsewhere close it.
 
 ## Live activities
 

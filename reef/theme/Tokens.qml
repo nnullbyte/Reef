@@ -343,6 +343,7 @@ Singleton {
     readonly property real widgetAppsWidth: 280 * zoom
     readonly property real widgetAppsIcon: 40 * zoom
     readonly property real editOutlineSelected: 3 * zoom
+    readonly property real workspacesSpecialBlur: 12 * zoom
     readonly property real lockBlur: 64 * zoom
     readonly property real settingsSizePicker: 168 * zoom
     readonly property real lockIslandHeight: 52 * zoom

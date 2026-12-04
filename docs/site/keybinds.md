@@ -10,7 +10,7 @@ You can see this list at any time with `Super + /` (Settings → Keyboard & shor
 | --- | --- |
 | `Super` (left or right, tapped alone) | Search |
 | `Super` (held) | Show the workspaces in the bar |
-| `Super + H` or `Super + D` | Home (an empty workspace) |
+| `Super + H` | Home (an empty workspace) |
 | `Super + O` or `Super + Tab` | Workspace overview |
 | `Alt + Tab` (hold Alt) | Window switcher; `Alt + Shift + Tab` steps back |
 | `Super + N` or `Super + A` | Control and notification center |
@@ -30,7 +30,7 @@ You can see this list at any time with `Super + /` (Settings → Keyboard & shor
 
 | Keys | Action |
 | --- | --- |
-| `Super + I` or `Super + M` | Open or close the Island |
+| `Super + I` | Open or close the Island |
 | `Super + Shift + I` | Swap the second activity onto the Island |
 | `Super + V` (or `Super + Alt + V`) | Clipboard history |
 | `Super + Shift + V` | Shelf |
@@ -94,7 +94,11 @@ Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
 | `Super + Alt + O` | Focus the other monitor |
 | `Super + Shift + O` | Move the window to the other monitor |
 | `Super + S` | Scratchpad |
+| `Super + M` | Music (Spotify and other players open there; it starts one if it's empty) |
+| `Super + D` | Messaging (Discord, Telegram, Signal… open there; it starts one if it's empty) |
 | `Ctrl + Shift + Escape` | System monitor |
+
+While a special workspace is shown, the workspace numbers in the bar blur behind a list of the special workspaces, each with its icon and the apps open in it; click one to switch to it.
 
 ## Recovering the shell
 

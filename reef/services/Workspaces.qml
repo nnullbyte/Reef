@@ -137,6 +137,67 @@ Singleton {
             t?.wayland?.activate();
     }
 
+    // ── special workspaces ──────────────────────────────────────
+    // Hyprland's named special workspaces (the scratchpad, music, messaging…), shown over
+    // a monitor's workspace. specialOn(monitor) is the one shown there, without its
+    // "special:" ("" for none); Hyprland tells which as it changes (activespecial).
+    readonly property var specials: Hyprland.workspaces.values
+        .filter(w => w.id < 0 && (w.name ?? "").startsWith("special:"))
+        .sort((a, b) => a.name.localeCompare(b.name))
+    property var _specialOn: ({})
+    function specialOn(monitorName) {
+        return _specialOn[monitorName] ?? "";
+    }
+    function specialName(w) {
+        return (w?.name ?? "").replace(/^special:/, "");
+    }
+    function _setSpecial(monitorName, name) {
+        const map = Object.assign({}, _specialOn);
+        map[monitorName] = name.replace(/^special:/, "");
+        _specialOn = map;
+    }
+    property Connections _specialEvents: Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "activespecial")
+                return;
+            const [name, monitor] = event.parse(2);
+            root._setSpecial(monitor, name);
+        }
+    }
+    // Where things stand when Reef starts.
+    property Process _monitors: Process {
+        running: true
+        command: ["hyprctl", "monitors", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    for (const m of JSON.parse(text))
+                        root._setSpecial(m.name, m.specialWorkspace?.name ?? "");
+                } catch (e) {}
+            }
+        }
+    }
+    // Show a special workspace on the focused monitor, or hide it if it's shown.
+    function toggleSpecial(name) {
+        if (Hyprland.usingLua)
+            Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${name}")`);
+        else
+            Hyprland.dispatch(`togglespecialworkspace ${name}`);
+    }
+    // Its windows' apps, each once: { id, icon, name }.
+    function appsOn(w) {
+        const out = [];
+        for (const t of w?.toplevels?.values ?? []) {
+            const appId = t.wayland?.appId ?? t.lastIpcObject?.class ?? "";
+            if (appId === "" || out.some(a => a.id === appId))
+                continue;
+            const entry = Apps.entryFor(appId);
+            out.push({ id: appId, icon: Quickshell.iconPath(entry?.icon ?? appId, "application-x-executable"), name: entry?.name ?? appId });
+        }
+        return out;
+    }
+
     // Run `f` once a surface that held the keyboard (overview, switcher) has let it go.
     // Done at once, Hyprland's refocus of the previous window would undo the switch.
     function afterHandoff(f) {

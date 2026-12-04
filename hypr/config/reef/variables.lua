@@ -176,11 +176,26 @@ return {
     -- NVIDIA environment variables: "auto" (when the driver is loaded), true or false.
     nvidia = "auto",
 
-    -- Apps that open in their own special workspace, shown with its key. `exec` starts
-    -- when the workspace is shown empty. Only the system monitor has one by default; add
-    -- your own, e.g. music = { key = "SUPER + Y", classes = { "Spotify" }, titles = {} }.
+    -- Apps that open in their own special workspace, shown with its key (the bar's
+    -- workspaces cay lists them while one is shown). `exec` starts when the workspace is
+    -- shown empty: the first one installed. Turn one off with music = false, or add your
+    -- own, e.g. notes = { key = "SUPER + Y", classes = { "obsidian" }, titles = {} }.
     specials = {
         sysmon = { classes = { "reef-sysmon" }, titles = {} },
+        music = {
+            key     = "SUPER + M",
+            classes = { "[Ss]potify", "com.github.th_ch.youtube_music", "YouTube Music", "Cider", "tidal-hifi",
+                        "feishin", "io.bassi.Amberol", "org.gnome.Rhythmbox3", "org.gnome.Lollypop" },
+            titles  = { "Spotify( Premium)?" },
+            exec    = lib.which({ "spotify-launcher", "spotify", "youtube-music", "cider", "tidal-hifi", "feishin" }),
+        },
+        messaging = {
+            key     = "SUPER + D",
+            classes = { "discord", "vesktop", "[Ww]eb[Cc]ord", "legcord", "org.telegram.desktop", "[Ss]ignal",
+                        "whatsapp-for-linux", "com.rtosta.zapzap", "ZapZap", "[Ee]lement", "teams-for-linux", "[Ss]lack" },
+            titles  = {},
+            exec    = lib.which({ "vesktop", "discord", "legcord", "telegram-desktop", "signal-desktop", "whatsapp-for-linux", "zapzap" }),
+        },
     },
 
     -- More commands to start with Hyprland.
