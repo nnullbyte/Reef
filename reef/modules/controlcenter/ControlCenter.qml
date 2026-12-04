@@ -14,9 +14,9 @@ import qs.modules.menus
 // concave fillets where its inner edge meets the top and bottom of the screen. It slides
 // in from its edge with spatial-default. Three cards: notifications (fills the free
 // space), quick toggles, sliders. Escape, the Status cay or a click outside closes it.
-// The quick toggles' header holds Edit (the panel's own edit state), Edit home, Settings
-// and the power actions. In its edit state the panel holds the tile editor (drag, resize,
-// remove) and the tiles that can be added; Done or Escape go back.
+// The quick toggles' header holds Edit home, Settings and the power actions. Its edit state
+// is edit mode's Control center section (beside the edit island): the tile editor (drag,
+// resize, remove) and the tiles that can be added; Done or Escape go back to edit mode.
 // Quick menus opened while it's open (a tile's menu, the Island's output button, a
 // keybind) float inside it as an elevated card over a scrim; Escape or a click on the
 // scrim closes just the menu. The bar moves aside for it (Bar.qml).
@@ -39,7 +39,8 @@ PanelWindow {
     WlrLayershell.namespace: "reef-controlcenter"
     implicitWidth: Tokens.panelWidth + Tokens.radiusXl
 
-    readonly property bool open: PanelState.panel === "controlCenter" && PanelState.screenName === (modelData?.name ?? "")
+    // Also open in edit mode's Control center section, in its edit state.
+    readonly property bool open: (PanelState.panel === "controlCenter" || PanelState.controlCenterEditing) && PanelState.screenName === (modelData?.name ?? "")
     readonly property bool editing: open && PanelState.controlCenterEditing
     onEditingChanged: if (open) focusFirst.restart()
     readonly property string menu: open ? PanelState.menu : ""
@@ -68,7 +69,11 @@ PanelWindow {
 
     mask: Region { item: panel }
     // Frosted: the compositor blurs behind exactly the panel and its fillets.
+    // An empty item anchors the region: with every part below off (solid, or fading) the
+    // region would otherwise be empty, which the compositor takes as the whole surface.
+    Item { id: noBlur }
     BackgroundEffect.blurRegion: Region {
+        Region { item: noBlur }
         FrostRegion {
             area: Qt.rect(panel.x + body.x, body.y, body.width, body.height)
         }
@@ -114,7 +119,7 @@ PanelWindow {
         sequence: "Escape"
         enabled: root.open
         onActivated: root.menuOpen ? PanelState.closeMenu()
-            : root.editing ? (PanelState.controlCenterEditing = false) : PanelState.closeAll()
+            : root.editing ? (PanelState.editSection = "") : PanelState.closeAll()
     }
     HyprlandFocusGrab {
         id: grab
@@ -235,14 +240,9 @@ PanelWindow {
                         visible: !root.editing
                         width: parent.width
                         title: "Quick toggles"
-                        // Edit the tiles here; edit home; Settings; the power actions (the panel
-                        // closes and the Navigator re-forms into them).
+                        // Edit mode (its Control center section edits the tiles); Settings; the
+                        // power actions (the panel closes and the Navigator re-forms into them).
                         header: [
-                            CayButton {
-                                icon: "edit"
-                                label: "Edit tiles"
-                                onClicked: PanelState.controlCenterEditing = true
-                            },
                             CayButton {
                                 icon: "dashboard_customize"
                                 label: "Edit home"
@@ -346,7 +346,7 @@ PanelWindow {
                                     Chip {
                                         tone: "accent"
                                         text: "Done"
-                                        onClicked: PanelState.controlCenterEditing = false
+                                        onClicked: PanelState.editSection = ""
                                     }
                                 ]
 

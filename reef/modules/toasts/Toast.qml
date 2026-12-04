@@ -32,7 +32,11 @@ PanelWindow {
 
     mask: Region { item: pill }
     // Frosted: the compositor blurs behind exactly the pill.
+    // An empty item anchors the region: with every part below off (solid, or fading) the
+    // region would otherwise be empty, which the compositor takes as the whole surface.
+    Item { id: noBlur }
     BackgroundEffect.blurRegion: Region {
+        Region { item: noBlur }
         FrostRegion {
             shown: fade.value > 0.5
             area: Qt.rect(pill.x, pill.y, pill.width, pill.height)

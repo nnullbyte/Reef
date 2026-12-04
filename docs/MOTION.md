@@ -8,15 +8,15 @@ These are M3 Expressive's spring tokens. Spatial springs bounce; effects springs
 
 | Token | Stiffness | Damping | Use in Reef |
 | --- | --- | --- | --- |
-| `spatial-fast` | 800 | 0.6 | Toggle thumb, pressed-button squash, cay hover grow, wrong-password shake |
-| `spatial-default` | 380 | 0.8 | The Island expanding and collapsing, Tide panels sliding in, search popping up from the Navigator cay |
-| `spatial-slow` | 200 | 0.8 | Island to Pearl morph (power actions, voice), workspace overview zoom, bar moving to the left in edit mode |
-| `spatial-bouncy` | 320 | 0.42 | Reef's own, beyond M3E: playful hops. The Pearl dropping into the lock screen and hopping, password shapes landing |
+| `spatial-fast` | 800 | 0.7 | Toggle thumb, pressed-button squash, cay hover grow, wrong-password shake |
+| `spatial-default` | 380 | 0.85 | The Island expanding and collapsing, Tide panels sliding in, search popping up from the Navigator cay |
+| `spatial-slow` | 200 | 0.85 | Island to Pearl morph (power actions, voice), workspace overview zoom, the edit islands flying to the top for the Bar and Wallpaper sections (and the Island stepping aside to the top-left) |
+| `spatial-bouncy` | 320 | 0.5 | Reef's own, beyond M3E: playful hops. The Pearl dropping into the lock screen and hopping, password shapes landing, the search growing up out of the bottom edge (bar on the left) |
 | `effects-fast` | 3800 | 1 | Icon FILL, label weight on press, hover tint |
 | `effects-default` | 1600 | 1 | Fades of panel content, color changes when a toggle turns on |
 | `effects-slow` | 800 | 1 | Wallpaper-scheme crossfade, scrim in and out |
 
-Damping here is the M3 damping ratio: 1 means no bounce, lower means more bounce.
+Damping here is the M3 damping ratio: 1 means no bounce, lower means more bounce. Reef damps the spatial springs a little more than M3E's own values (0.6, 0.8, 0.8 and 0.42), for a calmer shell that still overshoots.
 
 ### Implementing in Quickshell / QML
 QML's built-in `SpringAnimation` uses different parameters, so pick one of two routes:
@@ -26,9 +26,9 @@ QML's built-in `SpringAnimation` uses different parameters, so pick one of two r
 
 | Token | Duration | Curve |
 | --- | --- | --- |
-| `spatial-fast` | 350 ms | `0.42, 1.67, 0.21, 0.90` |
-| `spatial-default` | 500 ms | `0.38, 1.21, 0.22, 1.00` |
-| `spatial-slow` | 650 ms | `0.39, 1.29, 0.35, 0.98` |
+| `spatial-fast` | 350 ms | `0.42, 1.45, 0.21, 0.90` |
+| `spatial-default` | 500 ms | `0.38, 1.12, 0.22, 1.00` |
+| `spatial-slow` | 650 ms | `0.39, 1.18, 0.35, 0.98` |
 | `effects-fast` | 150 ms | `0.31, 0.94, 0.34, 1.00` |
 | `effects-default` | 200 ms | `0.34, 0.80, 0.34, 1.00` |
 | `effects-slow` | 300 ms | `0.34, 0.88, 0.34, 1.00` |
@@ -62,7 +62,8 @@ The values in both tables live in `design/tokens.json` → `motion` (with the st
 | **Wrong password** | All typed shapes morph back to circles, then shake horizontally ±8px with `spatial-fast`, and the field tints `error-container` for 600 ms. |
 | **Toggle on** | Squircle to pill (`spatial-fast`), fill to `primary-container` (`effects-default`), icon FILL 0→1 (`effects-fast`, as a crossfade from the outlined glyph to the filled one). |
 | **Button groups** (press) | The pressed button widens by `press-grow` and the others in its row give up that width between them, all with `spatial-fast` (a small overshoot); its corners squash toward `radius-md`. On release everything springs back and the button morphs to its new on/off shape. Off with Reduce motion. |
-| **Status cay → quick menu** | The cay's width, height and corners spring to the menu's card (`spatial-default`) from its bottom edge; the items slide to their new places with the same spring; the menu fades in (`effects-default`) and crossfades when switching. |
+| **Edit islands** | Rise out of the bottom edge one after another (`spatial-default`, staggered) as the bar slides off its edge with the same spring. A hovered island grows to show its name; an opened section grows its island in place into the section while the others keep their size and slide aside, the section's controls fading in (`effects-default`). A widget tile grows up and wide out of its island into its card above it (`spatial-default`, interpolating the tile's rect into the card's, corners `radius-md` → `radius-xl`), its content fading in once it's mostly open, and folds back into the tile. Reorder crossfades the toggles into the cay order (`effects-fast`) while the Bar island morphs. Added widgets spring after the pointer until put down. Wallpapers pop in staggered (`spatial-bouncy`, from 90% size); the strip springs to keep the selected one centered, and pictures blur in as they scroll under the island's sides. |
+| **Status cay → quick menu** | The cay's width, height and corners spring to the menu's card (`spatial-default`) from its bottom edge; the items slide to their new places with the same spring; the menu fades in (`effects-default`) and crossfades when switching. On the left the column stretches with the cay, the unified backdrop bulges out around it and the cays in its group slide along, all on the same spring. |
 
 ## Reduce motion
 

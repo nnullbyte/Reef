@@ -13,7 +13,7 @@ import qs.modules
 // (spatial-fast scale, effects-fast fade). Up/Down move, Enter picks, Escape or a click
 // anywhere else closes it.
 //
-// On the desktop: Edit home, Change wallpaper, Wallpaper & style, Widget settings, Open
+// On the desktop: Edit home, Change wallpaper (edit mode's wallpaper switcher), Wallpaper & style, Widget settings, Open
 // terminal and Display settings. On a widget: its icon and name, its size (Small / Medium /
 // Large), Customize (edit mode with it selected) and Remove.
 //
@@ -100,11 +100,7 @@ PanelWindow {
             { icon: "delete", text: "Remove", danger: true, run: () => Home.remove(root.screenName, root.widget.id) }
         ] : [
             { icon: "widgets", text: "Edit home", run: () => PanelState.open("editMode", root.screenName) },
-            { icon: "wallpaper", text: "Change wallpaper", run: () => {
-                    const w = Config.wallpaper;
-                    FilePicker.open({ title: "Choose a wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
-                        paths => Config.options.look.wallpaper = paths[0]);
-                } },
+            { icon: "wallpaper", text: "Change wallpaper", run: () => PanelState.edit("wallpaper", root.screenName) },
             { icon: "palette", text: "Wallpaper & style", run: () => Actions.openSettings("look") },
             { icon: "dashboard_customize", text: "Widget settings", run: () => Actions.openSettings("widgets") },
             { icon: "terminal", text: "Open terminal", run: () => Quickshell.execDetached(["sh", "-c",
@@ -127,7 +123,11 @@ PanelWindow {
     function _clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
     // Frosted: the compositor blurs behind exactly the card.
+    // An empty item anchors the region: with every part below off (solid, or fading) the
+    // region would otherwise be empty, which the compositor takes as the whole surface.
+    Item { id: noBlur }
     BackgroundEffect.blurRegion: Region {
+        Region { item: noBlur }
         FrostRegion {
             shown: root.open
             area: Qt.rect(menu.x, menu.y, menu.width, menu.height)

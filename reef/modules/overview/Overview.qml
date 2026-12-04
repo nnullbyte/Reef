@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -305,7 +306,9 @@ PanelWindow {
                 // Built only while the overview shows (each window is a live capture).
                 model: root.shown ? root.ids : []
 
-                Rectangle {
+                // Clips to its rounded corners (a plain Rectangle's clip is square), so the
+                // wallpaper and the windows inside are rounded like the ring around it.
+                ClippingRectangle {
                     id: card
                     required property int modelData
                     required property int index
@@ -326,7 +329,6 @@ PanelWindow {
                     height: root.cardHeight
                     radius: Tokens.radiusXl
                     color: Colors.surfaceContainerLowest
-                    clip: true
 
                     // The wallpaper, as on the screen.
                     Image {
@@ -380,7 +382,7 @@ PanelWindow {
                     // The ring around the current workspace.
                     Rectangle {
                         anchors.fill: parent
-                        radius: parent.radius
+                        radius: card.radius
                         color: "transparent"
                         border.width: Tokens.overviewRing
                         border.color: Colors.primary

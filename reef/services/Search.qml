@@ -205,7 +205,6 @@ Singleton {
     readonly property var commandIndex: [
         { title: "Settings", icon: "settings", keys: "preferences options", run: () => Actions.run("settings") },
         { title: "Edit home", icon: "dashboard_customize", keys: "widgets edit mode customize desktop", run: () => Actions.run("editMode") },
-        { title: "Customize control center", icon: "tune", keys: "tiles quick toggles edit", run: () => Actions.run("controlCenterEdit") },
         { title: "Control center", icon: "toggle_on", keys: "quick settings notifications", run: () => Actions.run("controlCenter") },
         { title: "Workspace overview", icon: "grid_view", keys: "workspaces windows expose", run: () => Actions.run("overview") },
         { title: "Ask Coral", icon: "graphic_eq", keys: "assistant ai voice", run: () => Actions.run("coral") },

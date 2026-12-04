@@ -186,6 +186,8 @@ Singleton {
     readonly property real menuCalendarWidth: 320 * zoom
     readonly property real listRowHeight: 48 * zoom
     readonly property real searchWidth: 340 * zoom
+    readonly property real searchWidthFloating: 448 * zoom
+    readonly property real searchHeightFloating: 432 * zoom
     readonly property real searchFieldHeight: 48 * zoom
     readonly property real searchRowHeight: 52 * zoom
     readonly property real searchRowIcon: 36 * zoom
@@ -284,6 +286,14 @@ Singleton {
     readonly property real editThumbGlyph: 40 * zoom
     readonly property real editTileHeight: 36 * zoom
     readonly property real editRowHeight: 44 * zoom
+    readonly property real editIslandHeight: 48 * zoom
+    readonly property real editIslandButton: 36 * zoom
+    readonly property real editHoverWidth: 320 * zoom
+    readonly property real wallpaperThumbWidth: 256 * zoom
+    readonly property real wallpaperThumbHeight: 144 * zoom
+    readonly property real wallpaperStripWidth: 1048 * zoom
+    readonly property real wallpaperEdgeWidth: 40 * zoom
+    readonly property real wallpaperEdgeBlur: 32 * zoom
     readonly property real islandEditingWidth: 240 * zoom
     readonly property real islandBannerHeight: 40 * zoom
     readonly property real islandBannerButton: 28 * zoom
@@ -659,11 +669,11 @@ Singleton {
     readonly property real lockClockOverlapOpacity: 0.82
     readonly property real lockClockShadowOpacity: 0.3
     readonly property real frostedOpacity: 0.78
-    readonly property real frostedBackdropOpacity: 0.9
+    readonly property real frostedBackdropOpacity: 0.8
     readonly property real frostedEdgeOpacity: 0.12
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
-    readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.6, "duration": 350, "bezier": [0.42, 1.67, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.8, "duration": 500, "bezier": [0.38, 1.21, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.8, "duration": 650, "bezier": [0.39, 1.29, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.42, "duration": 700, "bezier": [0.34, 1.9, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
+    readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.7, "duration": 350, "bezier": [0.42, 1.45, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.85, "duration": 500, "bezier": [0.38, 1.12, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.85, "duration": 650, "bezier": [0.39, 1.18, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.5, "duration": 700, "bezier": [0.34, 1.65, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
     readonly property real staggerStep: 20
     readonly property real staggerMax: 8
     readonly property real contentFadeDelay: 50
@@ -672,6 +682,7 @@ Singleton {
     readonly property real islandRevealDelay: 150
     readonly property real islandHideDelay: 400
     readonly property real menuHoverDelay: 150
+    readonly property real wallpaperApplyDelay: 350
     readonly property real menuCloseDelay: 350
     readonly property real searchFileDelay: 200
     readonly property real focusHandoffDelay: 80

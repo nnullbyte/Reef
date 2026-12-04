@@ -13,7 +13,8 @@ import qs.modules.search
 // screens/PowerActions): the icons scale away, the cay re-forms to the power actions
 // (power-cay-height) and they pop in staggered; hovering Power off turns it
 // error-container with a tooltip.
-// On the left (`vertical`) every form stacks; search grows out to the right.
+// On the left (`vertical`) every form stacks; search opens as a floating panel at the
+// bottom center of the screen (Bar.qml) and the search button stays lit while it's open.
 Cay {
     id: root
 
@@ -27,7 +28,8 @@ Cay {
     readonly property bool power: PanelState.panel === "power" && PanelState.screenName === screenName
     // With the separate Workspaces cay the Navigator stays in its home form.
     readonly property bool ownCay: Config.options.bar.workspacesCay
-    readonly property string form: power ? "power" : searching ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
+    // On the left search floats at the bottom center instead (Bar.qml) and the cay stays.
+    readonly property string form: power ? "power" : searching && !vertical ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
     property string shownForm: form
 
     leftPadding: form === "search" ? Tokens.space2 : form === "power" ? Tokens.cayPaddingTight : Tokens.space1
@@ -135,6 +137,7 @@ Cay {
         CayButton {
             icon: "search"
             label: "Search"
+            selected: root.searching
             onClicked: PanelState.toggle("search", root.screenName)
         }
         CayButton {

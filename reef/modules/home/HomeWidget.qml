@@ -39,6 +39,17 @@ Item {
     readonly property real factor: zoom.value
     readonly property real outlineRadius: (content?.outlineRadius ?? Tokens.radiusXl) * factor
     readonly property bool dragging: drag.active
+    // Just added from the edit island: it rides on the pointer (centered on it) until a click
+    // puts it down (Desktop.qml calls putDown()).
+    property bool carried: false
+    property point carryAt: Qt.point(0, 0)
+    readonly property bool moving: dragging || carried
+    function putDown() {
+        const fx = freeX, fy = freeY;
+        px.restartFrom(fx);
+        py.restartFrom(fy);
+        Home.move(screenName, widgetId, snapX(fx), snapY(fy));
+    }
 
     implicitWidth: (content?.implicitWidth ?? 0) * factor
     implicitHeight: (content?.implicitHeight ?? 0) * factor
@@ -64,18 +75,23 @@ Item {
     // before onActiveChanged runs.
     property real dx: 0
     property real dy: 0
-    readonly property real freeX: clampX((entry?.x ?? 0) + dx)
-    readonly property real freeY: clampY((entry?.y ?? 0) + dy)
+    readonly property real freeX: carried ? clampX(carryAt.x - width / 2) : clampX((entry?.x ?? 0) + dx)
+    readonly property real freeY: carried ? clampY(carryAt.y - height / 2) : clampY((entry?.y ?? 0) + dy)
     readonly property real landX: snapX(freeX)
     readonly property real landY: snapY(freeY)
 
     Spring { id: px; spec: Motion.spatialDefault; target: root.clampX(root.entry?.x ?? 0) }
     Spring { id: py; spec: Motion.spatialDefault; target: root.clampY(root.entry?.y ?? 0) }
-    x: dragging ? freeX : px.value
-    y: dragging ? freeY : py.value
-    z: dragging ? 1 : 0
-    rotation: dragging ? 0 : Tokens.editWiggle * wiggleAmount * Math.sin(wigglePhase * 2 * Math.PI + index * 1.7)
-    scale: dragging && !Motion.reduceMotion ? 1.02 : 1
+    // Carried, it follows the pointer with the spatial spring so it swings in from where it
+    // was added; dragged, it sticks to the pointer.
+    Spring { id: cx; spec: Motion.spatialDefault; target: root.freeX }
+    Spring { id: cy; spec: Motion.spatialDefault; target: root.freeY }
+    onCarriedChanged: if (carried) { cx.restartFrom(px.value); cy.restartFrom(py.value); }
+    x: dragging ? freeX : carried ? cx.value : px.value
+    y: dragging ? freeY : carried ? cy.value : py.value
+    z: moving ? 1 : 0
+    rotation: moving ? 0 : Tokens.editWiggle * wiggleAmount * Math.sin(wigglePhase * 2 * Math.PI + index * 1.7)
+    scale: moving && !Motion.reduceMotion ? 1.02 : 1
 
     Loader {
         id: loader
@@ -117,7 +133,7 @@ Item {
         width: root.width
         height: root.height
         z: -1
-        visible: root.dragging
+        visible: root.moving
         radius: Math.min(root.outlineRadius, width / 2, height / 2)
         color: Qt.alpha(Colors.primary, Tokens.dropTargetOpacity)
         border.width: Tokens.editOutline

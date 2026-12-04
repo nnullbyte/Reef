@@ -12,6 +12,17 @@ Column {
     id: root
 
     property bool active: false
+    // Stretches a taller menu (minHeight) so the button sits at its bottom.
+    property real minHeight: 0
+    readonly property real natural: {
+        let h = 0, n = 0;
+        for (const c of children)
+            if (c !== stretch && c.visible) {
+                h += c.height;
+                n++;
+            }
+        return h + Math.max(0, n - 1) * spacing;
+    }
 
     width: Tokens.menuWifiWidth - Tokens.space4 * 2
     spacing: Tokens.space2_5
@@ -62,6 +73,13 @@ Column {
             color: Colors.on.surfaceVariant
             text: !BluetoothState.available ? "No Bluetooth adapter" : !BluetoothState.enabled ? "Bluetooth is off" : "No paired devices"
         }
+    }
+
+    Item {
+        id: stretch
+        width: 1
+        height: Math.max(0, root.minHeight - root.natural - root.spacing)
+        visible: height > 0
     }
 
     MenuButton {

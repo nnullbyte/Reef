@@ -14,6 +14,8 @@ Item {
     id: root
 
     property int selected: 0
+    // Tallest it grows (the field and the results); longer results scroll.
+    property real maxHeight: Tokens.searchMaxHeight
 
     // An app result's menu: { id, entry }, the row, and the pointer in it (null: the row).
     signal menuRequested(var app, Item row, var at)
@@ -33,7 +35,7 @@ Item {
     }
 
     readonly property bool hasResults: Search.results.length > 0
-    readonly property real resultsHeight: Math.min(list.contentHeight, Tokens.searchMaxHeight - Tokens.searchFieldHeight - Tokens.space2 * 3)
+    readonly property real resultsHeight: Math.min(list.contentHeight, maxHeight - Tokens.searchFieldHeight - Tokens.space2 * 3)
     implicitHeight: (hasResults ? resultsHeight + Tokens.space2 : 0) + Tokens.searchFieldHeight
 
     // Start a new search: empty field, keyboard in it.

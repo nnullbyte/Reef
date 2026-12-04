@@ -49,10 +49,10 @@ return {
     -- Hyprland's spring curves take a damping coefficient: 2 * ratio * sqrt(stiffness).
     -- duration (ms) and bezier are MOTION.md's fallback curve for each.
     springs = {
-        ["spatial-fast"] = { stiffness = 800, damping = 0.6, duration = 350, bezier = { 0.42, 1.67, 0.21, 0.9 } },
-        ["spatial-default"] = { stiffness = 380, damping = 0.8, duration = 500, bezier = { 0.38, 1.21, 0.22, 1.0 } },
-        ["spatial-slow"] = { stiffness = 200, damping = 0.8, duration = 650, bezier = { 0.39, 1.29, 0.35, 0.98 } },
-        ["spatial-bouncy"] = { stiffness = 320, damping = 0.42, duration = 700, bezier = { 0.34, 1.9, 0.45, 0.85 } },
+        ["spatial-fast"] = { stiffness = 800, damping = 0.7, duration = 350, bezier = { 0.42, 1.45, 0.21, 0.9 } },
+        ["spatial-default"] = { stiffness = 380, damping = 0.85, duration = 500, bezier = { 0.38, 1.12, 0.22, 1.0 } },
+        ["spatial-slow"] = { stiffness = 200, damping = 0.85, duration = 650, bezier = { 0.39, 1.18, 0.35, 0.98 } },
+        ["spatial-bouncy"] = { stiffness = 320, damping = 0.5, duration = 700, bezier = { 0.34, 1.65, 0.45, 0.85 } },
         ["effects-fast"] = { stiffness = 3800, damping = 1, duration = 150, bezier = { 0.31, 0.94, 0.34, 1.0 } },
         ["effects-default"] = { stiffness = 1600, damping = 1, duration = 200, bezier = { 0.34, 0.8, 0.34, 1.0 } },
         ["effects-slow"] = { stiffness = 800, damping = 1, duration = 300, bezier = { 0.34, 0.88, 0.34, 1.0 } },

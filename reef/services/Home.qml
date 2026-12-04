@@ -149,13 +149,13 @@ Singleton {
         return saved ? saved.map(w => Object.assign({}, w)) : defaultLayout();
     }
 
-    function add(screen, kind, x, y) {
+    function add(screen, kind, x, y, size) {
         const list = layout(screen);
         let n = 1;
         while (list.some(w => w.id === kind + (n > 1 ? n : "")))
             n++;
         const id = kind + (n > 1 ? n : "");
-        list.push({ id: id, kind: kind, x: Math.round(x), y: Math.round(y), size: "medium" });
+        list.push({ id: id, kind: kind, x: Math.round(x), y: Math.round(y), size: sizes.includes(size) ? size : "medium" });
         Config.setWidgets(screen, list);
         return id;
     }
@@ -235,5 +235,30 @@ Singleton {
     }
     function selected(screen) {
         return selectedScreen === screen ? layout(screen).find(w => w.id === selectedId) ?? null : null;
+    }
+
+    // A widget just added from the edit island's Add: it follows the pointer over the desktop
+    // until a click puts it down (Desktop.qml); right-click or Escape takes it back out.
+    // `at` is where the pointer is, in the desktop's own coordinates.
+    property string carryScreen: ""
+    property string carryId: ""
+    property point carryStart: Qt.point(0, 0)
+    function addCarried(screen, kind, size, at) {
+        const s = sizeOf(kind), f = scaleOf(size, kind);
+        const id = add(screen, kind, at.x - s.width * f / 2, at.y - s.height * f / 2, size);
+        carryStart = at;
+        carryScreen = screen;
+        carryId = id;
+        select(screen, id);
+        return id;
+    }
+    function endCarry() {
+        carryScreen = "";
+        carryId = "";
+    }
+    function cancelCarry() {
+        if (carryId !== "")
+            remove(carryScreen, carryId);
+        endCarry();
     }
 }

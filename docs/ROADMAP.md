@@ -50,7 +50,7 @@ Build Reef in thin, working slices. Each milestone should be usable every day be
 
 ## M7 — Customize
 Built and running; not ticked until checked by hand: edit mode (it now goes to an empty workspace, and widgets snap to a visible grid), the left bar, and Settings. Also done here: a Monochrome colorfulness, the Island accent and power scrim following the scheme (with real blur), the overview blurring the bar and hiding Hyprland's slide, and Spotlight sources with a default widget; Bluetooth in the Status cay, reorderable cays, an optional Workspaces cay, a shell-wide zoom, and the home button opening an empty workspace.
-- [ ] Edit mode Tide panel and desktop widgets: clock, weather, media, system, calendar.
+- [ ] Edit mode (the edit island: Home widgets with hover cards and carried adds, Control center, Bar toggles and cay order, the wallpaper switcher) and desktop widgets: clock, weather, media, system, calendar.
 - [ ] Bar on the left.
 - [ ] Settings app: Look, Displays, Bar & Island, Sound, Network, Bluetooth, Coral, Keyboard, Power & performance, Accessibility, About.
 
@@ -73,8 +73,8 @@ Built and running; checked on a temporary second shell (the control center and i
 - [ ] A Super key for every part of the shell (home H/D, overview O/Tab, control center N/A, Coral C, Settings comma, shortcuts slash, layouts Space, tools T, shelf Shift+V, colors Shift+P, record R); the editor, color-picker app, chat, music and to-do keys are gone.
 - [ ] Settings and Coral as apps: in search (always), and as desktop entries for the Dock and other launchers; Settings and Edit home buttons in the control center.
 - [ ] Search: a short named command list with icons (matching ones appear with every search, `/` lists them all), a calculator (`=` for qalc), and `>` to run a command (or in a terminal).
-- [ ] Home widgets: date, battery, note, photo and apps join the five; every widget is Small, Medium or Large and has its own options (edit mode's Widget card; Settings → Widgets → Home screen).
-- [ ] Control center: sixteen tiles (dark theme, screen record, power saver, performance, color picker, keyboard, airplane mode and Coral are new), each small or large, customized in the control center itself (Edit, or edit mode's Customize control center).
+- [ ] Home widgets: date, battery, note, photo and apps join the five; every widget is Small, Medium or Large and has its own options (edit mode's Home widgets section; Settings → Widgets → Home screen).
+- [ ] Control center: sixteen tiles (dark theme, screen record, power saver, performance, color picker, keyboard, airplane mode and Coral are new), each small or large, customized in edit mode's Control center section (the panel opens beside the edit island in its edit state).
 - [ ] Screen recording in the control center and the Island's Tools tab.
 - [ ] Lock screen: the desktop blurred behind it; the user, password and power islands centered, growing out of the bar.
 - [ ] Keyboard layouts: Settings → Keyboard & shortcuts adds, orders and removes them; Super+Space switches; the Status cay shows the current one.

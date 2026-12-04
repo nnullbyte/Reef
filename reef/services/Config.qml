@@ -89,6 +89,7 @@ Singleton {
                 property string transparency: "solid"    // solid | frosted
                 property string staticColor: ""          // a hex seed; empty = from the wallpaper
                 property string wallpaper: ""            // image path the scheme is generated from
+                property string wallpaperFolder: ""      // the wallpaper switcher's pictures; "" = the wallpaper's own folder
                 property string homeLogo: "reef"         // reef | distro | custom
                 property string homeLogoPath: ""
                 property bool drawWallpaper: true        // Reef draws the wallpaper itself (off: another program does)

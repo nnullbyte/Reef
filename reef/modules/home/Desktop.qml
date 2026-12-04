@@ -8,10 +8,9 @@ import qs.modules
 
 // The desktop layer (screens/Home, screens/EditMode): home widgets on a bottom-layer
 // surface over the wallpaper, inside the free desktop (it keeps clear of the bar's
-// exclusive zone). In edit mode the widgets shrink toward the right to make room for the
-// edit panel, so the whole desktop stays in reach (right edge included), an
-// edit-scrim of black dims the wallpaper, every widget gets its dashed outline and
-// remove badge and wiggles, and a widget thumbnail dropped here adds that widget.
+// exclusive zone). In edit mode an edit-scrim of black dims the wallpaper, every widget gets
+// its dashed outline and remove badge and wiggles, and a widget added from the edit island
+// follows the pointer until a click puts it down (right-click or Escape takes it back).
 // Edit mode shows the home screen: if the monitor's workspace has windows, it goes to an
 // empty one (Workspaces.goHome) and comes back when edit mode ends. While a widget is
 // dragged, dots show the home-grid it snaps to.
@@ -43,10 +42,16 @@ PanelWindow {
         editing ? Workspaces.goHome(screenName) : Workspaces.leaveHome(screenName);
         if (!editing && Home.selectedScreen === screenName)
             Home.select("", "");
+        if (!editing && Home.carryScreen === screenName)
+            Home.endCarry();
     }
 
     property int _dragging: 0
-    readonly property bool anyDragging: _dragging > 0
+    // A widget just added from the edit island rides on the pointer (Home.addCarried).
+    readonly property bool carrying: editing && Home.carryScreen === screenName && Home.carryId !== ""
+    property point carryAt: Qt.point(0, 0)
+    readonly property bool anyDragging: _dragging > 0 || carrying
+    onCarryingChanged: if (carrying) carryAt = Home.carryStart
 
     // The whole desktop takes input: the widgets, drops while editing, and a right-click
     // anywhere for the home menu (windows sit above this layer, so only bare desktop gets it).
@@ -86,14 +91,10 @@ PanelWindow {
 
     // ── edit mode ───────────────────────────────────────────────
     Spring {
-        id: push
-        spec: Motion.spatialDefault
-        target: root.editing && Config.options.bar.panelsPushBar ? Tokens.editPanelWidth : 0
-    }
-    Spring {
         id: scrim
         spec: Motion.effectsSlow
-        target: root.editing ? 1 : 0
+        // Not while the bar or the wallpaper is edited: those are seen as they are.
+        target: root.editing && PanelState.editSection !== "bar" && PanelState.editSection !== "wallpaper" ? 1 : 0
     }
     Spring {
         id: wiggle
@@ -136,13 +137,10 @@ PanelWindow {
         }
     }
 
-    // The whole desktop, scaled into the space right of the edit panel while it's open.
     Item {
         id: widgets
         width: root.width
         height: root.height
-        transformOrigin: Item.Right
-        scale: root.width > 0 ? (root.width - push.value) / root.width : 1
         visible: Config.monitor(root.screenName).showWidgets
 
         // A screen-sized canvas holds a screen-sized picture: it exists only while it shows
@@ -182,6 +180,7 @@ PanelWindow {
                     values: root.layout.map(w => w.id)
                 }
                 HomeWidget {
+                    id: placedWidget
                     required property string modelData
                     widgetId: modelData
                     entry: root.layout.find(w => w.id === modelData) ?? null
@@ -193,8 +192,42 @@ PanelWindow {
                     boundsHeight: root.height
                     onDraggingChanged: root._dragging += dragging ? 1 : -1
                     onMenuRequested: at => menu.showWidget(entry, at.x, at.y)
+                    carried: root.carrying && Home.carryId === modelData
+                    carryAt: root.carryAt
+                    Connections {
+                        target: carryInput
+                        function onPutDown() {
+                            if (placedWidget.carried)
+                                placedWidget.putDown();
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    // While a widget rides on the pointer: it follows every move, a click puts it down where
+    // its outline shows (snapped to the grid) and selects it; a right-click takes it back out.
+    MouseArea {
+        id: carryInput
+        signal putDown
+        anchors.fill: parent
+        z: 2
+        enabled: root.carrying
+        visible: enabled
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.ClosedHandCursor
+        onPositionChanged: mouse => root.carryAt = Qt.point(mouse.x, mouse.y)
+        onEntered: root.carryAt = Qt.point(mouseX, mouseY)
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                Home.cancelCarry();
+                return;
+            }
+            root.carryAt = Qt.point(mouse.x, mouse.y);
+            putDown();
+            Home.endCarry();
         }
     }
 }

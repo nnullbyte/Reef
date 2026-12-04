@@ -34,7 +34,11 @@ PanelWindow {
 
     mask: Region { item: panel }
     // Frosted: the compositor blurs behind exactly the card.
+    // An empty item anchors the region: with every part below off (solid, or fading) the
+    // region would otherwise be empty, which the compositor takes as the whole surface.
+    Item { id: noBlur }
     BackgroundEffect.blurRegion: Region {
+        Region { item: noBlur }
         FrostRegion {
             area: Qt.rect(panel.x, panel.y, panel.width, panel.height)
             cornerRadius: Tokens.radiusXl

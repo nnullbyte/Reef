@@ -6,7 +6,8 @@ import qs.services
 import qs.theme
 
 // Which Tide panel and quick menu are open, and on which monitor.
-//   panel: "" | "controlCenter" | "search" | "overview"
+//   panel: "" | "controlCenter" | "search" | "overview" | "editMode" | "power"
+//   editSection (edit mode's island): "" | "home" | "controlCenter" | "bar" | "wallpaper"
 //   menu:  "" | "calendar" | "wifi" | "bluetooth" | "audio"
 // A quick menu has two homes (SURFACES.md → Quick menus):
 //   - with the control center open, it floats inside it. This is the default: opening
@@ -19,8 +20,8 @@ Singleton {
     onPanelChanged: {
         if (panel === "power")
             Sounds.play("power");
-        if (panel !== "controlCenter")
-            controlCenterEditing = false;
+        if (panel !== "editMode")
+            editSection = "";
     }
     // Text search opens with (`reef search "…"`); the panel takes it once.
     property string searchText: ""
@@ -29,12 +30,28 @@ Singleton {
         open("search", screen);
     }
 
-    // The control center's edit state: its tiles to rearrange, resize, add and remove.
-    property bool controlCenterEditing: false
+    // Edit mode's section (EditMode.qml): the edit island's open section, "" for its row of
+    // sections. Opening one opens edit mode on that monitor.
+    property string editSection: ""
+    function edit(section, screen) {
+        if (panel !== "editMode" || screenName !== _screen(screen))
+            open("editMode", screen);
+        editSection = section ?? "";
+    }
+
+    // Editing the bar or the wallpaper with the bar along the bottom: the edit islands go to
+    // the top of the screen (the bar stays in sight) and the Island steps aside to the
+    // top-left corner to give them the room.
+    function editAtTop(screen) {
+        return panel === "editMode" && screenName === screen && (editSection === "bar" || editSection === "wallpaper")
+            && Config.monitor(screen).barPosition !== "left";
+    }
+
+    // The control center's edit state: its tiles to rearrange, resize, add and remove. It's
+    // edit mode's Control center section: the panel opens beside the edit island.
+    readonly property bool controlCenterEditing: panel === "editMode" && editSection === "controlCenter"
     function editControlCenter(screen) {
-        open("controlCenter", screen);
-        menu = "";
-        controlCenterEditing = true;
+        edit("controlCenter", screen);
     }
     property string menu: ""
     property string screenName: ""
@@ -150,7 +167,7 @@ Singleton {
         target: Actions
         function onPanelRequested(name) { root.toggle(name); }
         function onControlCenterEditRequested() {
-            if (root.panel === "controlCenter" && root.controlCenterEditing)
+            if (root.controlCenterEditing)
                 root.closeAll();
             else
                 root.editControlCenter();

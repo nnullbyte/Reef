@@ -19,9 +19,11 @@ import qs.modules.menus
 // notifications and shows Do not disturb.
 // With the bar on the left (`vertical`, screens/BarLeft) the row is a column: the clock
 // stacked as 09 over 41 in narrowed numerals, then network, volume, bell and battery.
-// A menu grows the cay out to the right, beside the column (which stays where it is): the
-// menu sits to the column's right, its bottom on the column's bottom, and the cay grows up
-// only when the menu is taller than the column.
+// A menu grows the cay out to the right, beside the column: the menu sits to the column's
+// right, at the top of the cay. Column and menu stretch to the taller of the two (a menu's
+// button goes to its bottom); the column re-forms like the row (the clock at the top, the
+// chosen control alone at the bottom), and the unified bar bulges around the cay and moves
+// the cays in its group out of the way (Bar.qml).
 Cay {
     id: root
 
@@ -67,9 +69,9 @@ Cay {
     readonly property real menuHeight: !content.item ? 0
         : vertical ? content.item.height + Tokens.space4 * 2 : content.item.height + Tokens.space4 + Tokens.space2
 
+    // On the left the column already stretches to the menu's height.
     readonly property real rowHeight: vertical ? layout.height + leftPadding + rightPadding : Tokens.cayHeight
-    targetHeight: !(menuOpen && content.item) ? rowHeight
-        : vertical ? Math.max(rowHeight, menuHeight) : rowHeight + menuHeight
+    targetHeight: !(menuOpen && content.item) || vertical ? rowHeight : rowHeight + menuHeight
     targetWidth: !vertical ? contentWidth + leftPadding + rightPadding
         : menuOpen && content.item ? Tokens.cayHeight + menuWidth : Tokens.cayHeight
     targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
@@ -104,8 +106,12 @@ Cay {
             menu: root.shown
             live: root.menuOpen
             x: root.vertical ? Tokens.space2 : Tokens.space4
-            // Sits on the row; beside the column, level with its bottom.
-            y: menuArea.height - (root.vertical ? Tokens.space4 : Tokens.space2) - height
+            // Sits on the row; beside the column, at the top of the cay (the column may be
+            // taller than the menu, and the menu starts right under the cay's top edge).
+            y: root.vertical ? Tokens.space4 : menuArea.height - Tokens.space2 - height
+            // On the left a menu is at least as tall as the column beside it, so its button
+            // sits at the bottom, level with the chosen control.
+            minHeight: root.vertical ? root.columnNatural + root.leftPadding + root.rightPadding - Tokens.space4 * 2 : 0
             opacity: contentFade.value
             visible: opacity > 0.01
             enabled: root.menuOpen
@@ -117,17 +123,48 @@ Cay {
     // ── the row ─────────────────────────────────────────────────
     // x of every item (holder coordinates) and the row's width.
     readonly property var layout: vertical ? columnLayout : rowLayout
-    // On the left: one column, no re-forming around a menu.
+    // On the left: one column that re-forms around a menu like the row does along the
+    // bottom. The column stretches to the menu's height; the clock stays at its top, the
+    // chosen control goes to the bottom alone (level with the menu's bottom) and the others
+    // close up under the clock. With the calendar (or no control chosen) the controls pack
+    // at the bottom, away from the clock.
+    readonly property var columnControls: [kb, net, bt, vol, bell, battery].filter(i => i.visible)
+    // The column's own height, before stretching to a menu.
+    readonly property real columnNatural: {
+        const gap = Tokens.space2;
+        const controls = columnControls;
+        const sum = controls.reduce((s, i) => s + i.implicitHeight, 0);
+        if (controls.some(i => i.menu !== "" && i.menu === root.menu))
+            return clock.implicitHeight + (controls.length - 1) * gap + Tokens.cayStatusSplit + sum;
+        return clock.implicitHeight + (controls.length > 0 ? controls.length * gap + sum : 0);
+    }
     readonly property var columnLayout: {
-        const ys = {};
-        let y = 0;
-        for (const i of [clock, kb, net, bt, vol, bell, battery].filter(i => i.visible)) {
-            if (y > 0)
-                y += Tokens.space2;
-            ys[i.key] = y;
-            y += i.implicitHeight;
+        const gap = Tokens.space2;
+        const controls = columnControls;
+        const selected = controls.find(i => i.menu !== "" && i.menu === root.menu) ?? null;
+        const inner = root.menuOpen && content.item ? root.menuHeight - root.leftPadding - root.rightPadding : 0;
+        const ys = { clock: 0 };
+        if (selected) {
+            let y = clock.implicitHeight;
+            for (const i of controls) {
+                if (i === selected)
+                    continue;
+                y += gap;
+                ys[i.key] = y;
+                y += i.implicitHeight;
+            }
+            const h = Math.max(root.columnNatural, inner);
+            ys[selected.key] = h - selected.implicitHeight;
+            return { xs: {}, ys: ys, width: Tokens.cayHeight, height: h };
         }
-        return { xs: {}, ys: ys, width: Tokens.cayHeight, height: y };
+        const controlsHeight = controls.reduce((s, i, n) => s + i.implicitHeight + (n > 0 ? gap : 0), 0);
+        const h = Math.max(root.columnNatural, inner);
+        let y = h - controlsHeight;
+        for (const i of controls) {
+            ys[i.key] = y;
+            y += i.implicitHeight + gap;
+        }
+        return { xs: {}, ys: ys, width: Tokens.cayHeight, height: h };
     }
     readonly property var rowLayout: {
         const gap = Tokens.cayGapStatus;

@@ -29,6 +29,20 @@ PanelWindow {
     // Anchored to the top only, so it's centered and just as wide as it needs to be:
     // the Island's animations then only redraw that part of the screen.
     anchors.top: true
+    // Edit mode's islands at the top (editing the bar or the wallpaper with the bar along the
+    // bottom): the Island steps aside to the top-left corner (spatial-slow) to give them the
+    // room. The surface spans the screen only while it's aside or on its way.
+    readonly property bool aside: PanelState.editAtTop(modelData?.name ?? "")
+    Spring {
+        id: asideSpring
+        spec: Motion.spatialSlow
+        target: root.aside ? 1 : 0
+    }
+    readonly property bool wide: aside || asideSpring.value > 0.001
+    anchors.left: wide
+    anchors.right: wide
+    // Where the body sits: centered, or space-4 from the left edge.
+    readonly property real bodyX: (width - body.width) / 2 * (1 - asideSpring.value) + Tokens.space4 * asideSpring.value
     implicitWidth: Math.max(Tokens.islandNotificationWidth, Tokens.islandPeekWidth + (Tokens.space2 + Tokens.islandCollapsedHeight) * 2,
         Tokens.islandExpandedWidth + (Tokens.space2 + Tokens.islandTab) * 2) + shadowRoom * 2
     exclusionMode: ExclusionMode.Ignore
@@ -154,7 +168,7 @@ PanelWindow {
     // and the strip would bring it straight back, over and over.
     Item {
         id: revealStrip
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: body.x + (body.width - width) / 2
         y: 0
         width: Math.max(Tokens.islandPeekWidth, body.width + (Tokens.space2 + Tokens.islandCollapsedHeight) * 2)
         height: !root.hidesOverApps ? 0
@@ -351,7 +365,7 @@ PanelWindow {
 
     Rectangle {
         id: activitiesPill
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: body.x + (body.width - width) / 2
         y: body.y + body.height + Tokens.space2 * besideOut.value
         width: body.width
         height: activitiesH.value
@@ -387,7 +401,7 @@ PanelWindow {
 
     Rectangle {
         id: body
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: root.bodyX
         y: ySpring.value
         width: wSpring.value
         height: hSpring.value
@@ -457,7 +471,7 @@ PanelWindow {
             }
         }
 
-        // Edit mode: "Editing home" and Done.
+        // Edit mode: what's being edited (the edit island's section) and Done.
         Item {
             id: editingContent
             anchors.fill: parent
@@ -475,7 +489,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 style: "tileLabel"
                 color: Colors.on.island
-                text: "Editing home"
+                text: ({ bar: "Editing the bar", controlCenter: "Editing tiles", wallpaper: "Wallpaper" })[PanelState.editSection] ?? "Editing home"
             }
             IslandTextButton {
                 anchors.right: parent.right

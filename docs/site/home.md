@@ -28,14 +28,15 @@ Lyrics come from an `.lrc` file next to a local track, the player itself, or lrc
 
 ![Edit mode](../../design/mockups/screens/EditMode.png)
 
-Press `Super + Shift + E`, choose **Edit home** in the control center, or right-click the desktop → **Edit home**. A panel slides in from the left and the home screen shrinks beside it so everything stays in reach. Widgets wiggle and show a dashed outline.
+Press `Super + Shift + E`, choose **Edit home** in the control center, or right-click the desktop → **Edit home**. The bar slides away and a row of small islands rises in its place: Home widgets, Control center, Bar, Wallpaper, Settings and Done. Rest the pointer on one to see its name; click it to open that section. Widgets wiggle and show a dashed outline.
 
-- **Add** a widget: click its thumbnail in the panel, or drag it onto the desktop.
+- **Add** a widget: in Home widgets, rest the pointer on a widget's tile. Its card opens above the islands with its size and main option; click **+** and the widget follows your pointer until you click where it goes (right-click or Escape takes it back).
 - **Move** a widget: drag it. Dots show the grid it snaps to.
-- **Set it up**: click a widget to select it. The panel's Widget card has its size and options.
-- **Remove** it: the badge on its corner, Delete, or Remove in the Widget card.
-- **The bar**: the panel's Bar card moves the bar to the left on this monitor, changes the cay order, and turns on the unified bar or the workspaces cay.
-- **The control center**: "Customize control center" opens its tile editor.
+- **Set it up**: click a widget to select it. Its size and options open above the island.
+- **Remove** it: the badge on its corner, Delete, or Remove in its settings.
+- **The bar**: the Bar section shows the bar and a toggle for each bar setting (rest on one to see its name). **Reorder cays** turns the island into the cay order.
+- **The control center**: the Control center section opens its tile editor.
+- **The wallpaper**: the Wallpaper section shows the pictures in your wallpaper's folder with the selected one's name. Click one, or step through them with the arrow keys or the mouse wheel. Right-click the desktop → Change wallpaper opens it too.
 
 Press **Done** or Escape to finish.
 

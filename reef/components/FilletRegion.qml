@@ -14,7 +14,11 @@ Region {
     property string corner: "topLeft"
     property real size: Tokens.radiusXl
     property bool shown: true
-    readonly property bool on: Colors.frosted && shown
+    // The window's own rect: off unless the fillet is wholly inside it (see FrostRegion).
+    property rect bounds: Qt.rect(0, 0, 0, 0)
+    readonly property bool within: bounds.width <= 0 || (at.x >= bounds.x && at.y >= bounds.y
+        && at.x + size <= bounds.x + bounds.width && at.y + size <= bounds.y + bounds.height)
+    readonly property bool on: Colors.frosted && shown && within && size >= 1
 
     x: on ? Math.round(at.x) : 0
     y: on ? Math.round(at.y) : 0

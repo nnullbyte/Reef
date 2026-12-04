@@ -12,6 +12,17 @@ Column {
 
     // Inside Settings → Sound the button opens the mixer instead of Settings.
     property bool inSettings: false
+    // Stretches a taller menu (minHeight) so the button sits at its bottom.
+    property real minHeight: 0
+    readonly property real natural: {
+        let h = 0, n = 0;
+        for (const c of children)
+            if (c !== stretch && c.visible) {
+                h += c.height;
+                n++;
+            }
+        return h + Math.max(0, n - 1) * spacing;
+    }
 
     width: Tokens.menuWifiWidth - Tokens.space4 * 2
     spacing: Tokens.space2_5
@@ -46,6 +57,13 @@ Column {
                 onClicked: Audio.setOutput(modelData)
             }
         }
+    }
+
+    Item {
+        id: stretch
+        width: 1
+        height: Math.max(0, root.minHeight - root.natural - root.spacing)
+        visible: height > 0
     }
 
     MenuButton {

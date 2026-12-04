@@ -242,9 +242,22 @@ Scope {
         function toggle(name: string): void { PanelState.toggle(name); }
         function open(name: string): void { PanelState.open(name); }
         function close(): void { PanelState.closeAll(); }
-        // The control center in its edit state.
+        // The control center in its edit state (edit mode's Control center section).
         function edit(): void { PanelState.editControlCenter(); }
         function current(): string { return PanelState.panel; }
+    }
+
+    // Edit mode's island, opened at a section: "" (its row), "home", "controlCenter", "bar"
+    // or "wallpaper" (the wallpaper switcher).
+    IpcHandler {
+        target: "editMode"
+
+        function open(section: string): void { PanelState.edit(section); }
+        function close(): void {
+            if (PanelState.panel === "editMode")
+                PanelState.closeAll();
+        }
+        function section(): string { return PanelState.panel === "editMode" ? PanelState.editSection : ""; }
     }
 
     IpcHandler {

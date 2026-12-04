@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -8,6 +9,7 @@ import qs.components
 import qs.modules.lock
 import qs.modules.island
 import qs.modules
+import qs.modules.search
 
 // The bar (SURFACES.md → Bar): four separate cays along the bottom edge,
 // space-2 apart and space-2 above the edge. Only the cays take input; the gaps
@@ -16,8 +18,9 @@ import qs.modules
 // panel's edge by the panel's width, with the panel's own spring (spatial-default).
 // Bar on the left (per monitor, screens/BarLeft): the cays stack down the left edge
 // space-2 from it, the Status cay at the bottom, and it reserves cay-height + space-2
-// on the left instead. There a cay that grows (search, a Status menu) grows away from the
-// screen edge and up from its own bottom, kept on the screen, and its neighbours stay put.
+// on the left instead. There a Status menu grows the cay away from the screen edge and up
+// from its own bottom, kept on the screen, moving the cays in its group along; search floats
+// at the bottom center of the screen, wider, instead of growing out of the Navigator.
 // Unified (bar.unified): one surface-container-low backdrop runs along the whole edge
 // behind the cays, flush with the screen, with concave fillets where it meets the desktop;
 // the cays sit on it bar-unified-padding from its edges, without shadows, and it reserves
@@ -46,6 +49,22 @@ PanelWindow {
     readonly property bool unified: Config.options.bar.unified
     // The cays' distance from the screen edge, and the strip they reserve.
     readonly property real edgeGap: unified ? Tokens.barUnifiedPadding : Tokens.space2
+    // How far the cays reach across the bar from the screen edge (their springs as drawn): the
+    // power actions' taller cay, and on the left a Status menu growing the cay out. The unified
+    // backdrop bulges out around such a cay (Bulge below); edit mode slides it all away.
+    readonly property real backdropReach: {
+        let r = 0;
+        for (const c of [dock, navigator, workspaces, spotlight, status]) {
+            if (!c.visible || c.opacity < 0.01)
+                continue;
+            if (!barLeft && c === status)
+                continue;
+            if (c === navigator && searching && !barLeft)
+                continue;
+            r = Math.max(r, barLeft ? c.width : c.height);
+        }
+        return Math.max(exclusiveZone, r + edgeGap * 2);
+    }
     exclusiveZone: PanelState.barZone
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
@@ -90,7 +109,7 @@ PanelWindow {
     Timer {
         id: focusSearch
         interval: 1
-        onTriggered: navigator.focusSearch()
+        onTriggered: root.barLeft ? floatingSearchView.open() : navigator.focusSearch()
     }
 
     Connections {
@@ -160,10 +179,14 @@ PanelWindow {
         spec: Motion.spatialDefault
         target: root.pushable && PanelState.panel === "controlCenter" ? Tokens.panelWidth : 0
     }
+    // The edit island (EditMode.qml) takes the bar's place: the bar slides off its edge,
+    // except while the bar itself or the wallpaper is being edited.
+    readonly property bool editHidden: PanelState.panel === "editMode" && PanelState.screenName === (modelData?.name ?? "")
+        && PanelState.editSection !== "bar" && PanelState.editSection !== "wallpaper"
     Spring {
-        id: leftInset
+        id: editHide
         spec: Motion.spatialDefault
-        target: root.pushable && PanelState.panel === "editMode" ? Tokens.editPanelWidth : 0
+        target: root.editHidden ? root.backdropReach + Tokens.radiusXl + Tokens.space4 : 0
     }
 
     // Keep awake also holds on monitors without an Island.
@@ -195,9 +218,10 @@ PanelWindow {
     Item {
         id: backdrop
         readonly property real thickness: root.exclusiveZone
-        x: root.barLeft ? 0 : leftInset.value
-        y: root.barLeft ? 0 : root.height - thickness
-        width: root.barLeft ? thickness : root.width - leftInset.value - rightInset.value
+        readonly property real length: root.barLeft ? height : width
+        x: root.barLeft ? -editHide.value : 0
+        y: root.barLeft ? 0 : root.height - thickness + editHide.value
+        width: root.barLeft ? thickness : root.width - rightInset.value
         height: root.barLeft ? root.height : thickness
         opacity: unifiedFade.value
         visible: opacity > 0.001
@@ -207,12 +231,14 @@ PanelWindow {
             color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
         }
         // Where it meets the desktop, at both ends.
+        // (A bulge that reaches an end takes that end's fillet out to its own edge.)
         EdgeFillet {
             id: startFillet
             x: root.barLeft ? parent.width : 0
             y: root.barLeft ? 0 : -height
             corner: root.barLeft ? "topLeft" : "bottomLeft"
             color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
+            visible: !statusBulge.atStart && !navigatorBulge.atStart
         }
         EdgeFillet {
             id: endFillet
@@ -220,7 +246,100 @@ PanelWindow {
             y: root.barLeft ? parent.height - height : -height
             corner: root.barLeft ? "bottomLeft" : "bottomRight"
             color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
+            visible: !statusBulge.atEnd && !navigatorBulge.atEnd
         }
+
+        // Only the part of the backdrop around a cay that reaches further out grows with it.
+        Bulge {
+            id: statusBulge
+            cay: status
+            active: root.barLeft
+        }
+        Bulge {
+            id: navigatorBulge
+            cay: navigator
+            active: !(navigator.searching && !root.barLeft)
+        }
+    }
+
+    // A bulge of the unified backdrop around one cay: as long as the cay plus
+    // bar-unified-padding on both sides, as deep as the cay reaches past the backdrop, with
+    // radius-xl outer corners and concave fillets where it leaves the backdrop. Touching an end
+    // of the bar, its corner there runs flush along the screen edge and flares out instead.
+    // Drawn beside the backdrop, never over it, so a frosted (translucent) one doesn't double.
+    // Coordinates are the backdrop's; "along" runs down the left bar or across the bottom one.
+    component Bulge: Item {
+        id: bulge
+        property Item cay
+        property bool active: true
+        readonly property color fill: Colors.chromeBackdrop(Colors.surfaceContainerLow)
+        readonly property real thickness: backdrop.thickness
+        readonly property real outer: !cay ? 0 : root.barLeft ? cay.x - backdrop.x + cay.width + root.edgeGap
+            : backdrop.y + backdrop.height - cay.y + root.edgeGap
+        readonly property real depth: active && cay && cay.visible && cay.opacity > 0.01 ? Math.max(0, outer - thickness) : 0
+        readonly property real u0: !cay ? 0 : Math.max(0, (root.barLeft ? cay.y - backdrop.y : cay.x - backdrop.x) - root.edgeGap)
+        readonly property real u1: !cay ? 0 : Math.min(backdrop.length, (root.barLeft ? cay.y - backdrop.y + cay.height : cay.x - backdrop.x + cay.width) + root.edgeGap)
+        readonly property real len: Math.max(0, u1 - u0)
+        readonly property bool shown: depth > 0.5 && len > 0.5
+        readonly property bool atStart: shown && u0 < 0.5
+        readonly property bool atEnd: shown && u1 > backdrop.length - 0.5
+        readonly property real f: Math.min(Tokens.radiusXl, depth)
+        readonly property real r: Math.min(Tokens.radiusXl, depth, len / 2)
+        // The bulge itself, in the backdrop's coordinates.
+        readonly property rect area: root.barLeft ? Qt.rect(thickness, u0, depth, len) : Qt.rect(u0, -depth, len, depth)
+        readonly property alias fillA: fillA
+        readonly property alias fillB: fillB
+        readonly property alias flare: flare
+        visible: shown
+
+        Item {
+            x: bulge.area.x
+            y: bulge.area.y
+            width: bulge.area.width
+            height: bulge.area.height
+            clip: true
+            // Rounded all round, with the corners that mustn't be clipped away.
+            Rectangle {
+                x: root.barLeft ? -bulge.r : (bulge.atStart ? -bulge.r : 0)
+                y: root.barLeft ? (bulge.atStart ? -bulge.r : 0) : 0
+                width: parent.width + bulge.r * (root.barLeft ? 1 : (bulge.atStart ? 1 : 0) + (bulge.atEnd ? 1 : 0))
+                height: parent.height + bulge.r * (root.barLeft ? (bulge.atStart ? 1 : 0) + (bulge.atEnd ? 1 : 0) : 1)
+                radius: bulge.r
+                color: bulge.fill
+            }
+        }
+        // Where it leaves the backdrop, at each side.
+        EdgeFillet {
+            id: fillA
+            visible: !bulge.atStart
+            size: bulge.f
+            x: root.barLeft ? bulge.thickness : bulge.u0 - size
+            y: root.barLeft ? bulge.u0 - size : -size
+            corner: root.barLeft ? "bottomLeft" : "bottomRight"
+            color: bulge.fill
+        }
+        EdgeFillet {
+            id: fillB
+            visible: !bulge.atEnd
+            size: bulge.f
+            x: root.barLeft ? bulge.thickness : bulge.u1
+            y: root.barLeft ? bulge.u1 : -size
+            corner: root.barLeft ? "topLeft" : "bottomLeft"
+            color: bulge.fill
+        }
+        // At an end of the bar: the backdrop's own fillet, out at the bulge's edge.
+        EdgeFillet {
+            id: flare
+            visible: bulge.atStart || bulge.atEnd
+            x: root.barLeft ? bulge.thickness + bulge.depth : (bulge.atStart ? 0 : backdrop.length - size)
+            y: root.barLeft ? (bulge.atStart ? 0 : backdrop.length - size) : -bulge.depth - size
+            corner: root.barLeft ? (bulge.atStart ? "topLeft" : "bottomLeft") : (bulge.atStart ? "bottomLeft" : "bottomRight")
+            color: bulge.fill
+        }
+    }
+    function bulgeArea(b) {
+        return root.barLeft ? Qt.rect(backdrop.x + b.thickness - b.r, backdrop.y + b.u0, b.depth + b.r, b.len)
+            : Qt.rect(backdrop.x + b.u0, backdrop.y - b.depth, b.len, b.depth + b.r);
     }
 
     // ── behind the overview and edit mode ───────────────────────
@@ -236,7 +355,7 @@ PanelWindow {
     Spring {
         id: editDim
         spec: Motion.effectsSlow
-        target: PanelState.panel === "editMode" && PanelState.screenName === (root.modelData?.name ?? "") ? 1 : 0
+        target: root.editHidden ? 1 : 0
     }
     Rectangle {
         id: overviewBackdrop
@@ -294,47 +413,129 @@ PanelWindow {
         Region { item: powerBlur }
         Region { item: overviewBlur }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: backdrop.visible && backdrop.opacity > 0.5
             area: Qt.rect(backdrop.x, backdrop.y, backdrop.width, backdrop.height)
         }
+        FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && statusBulge.shown
+            area: root.bulgeArea(statusBulge)
+            cornerRadius: statusBulge.r
+        }
+        FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && navigatorBulge.shown
+            area: root.bulgeArea(navigatorBulge)
+            cornerRadius: navigatorBulge.r
+        }
         FilletRegion {
-            shown: backdrop.visible && backdrop.opacity > 0.5
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && statusBulge.shown && statusBulge.fillA.visible
+            at: Qt.point(backdrop.x + statusBulge.fillA.x, backdrop.y + statusBulge.fillA.y)
+            corner: statusBulge.fillA.corner
+            size: statusBulge.fillA.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && statusBulge.shown && statusBulge.fillB.visible
+            at: Qt.point(backdrop.x + statusBulge.fillB.x, backdrop.y + statusBulge.fillB.y)
+            corner: statusBulge.fillB.corner
+            size: statusBulge.fillB.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && statusBulge.shown && statusBulge.flare.visible
+            at: Qt.point(backdrop.x + statusBulge.flare.x, backdrop.y + statusBulge.flare.y)
+            corner: statusBulge.flare.corner
+            size: statusBulge.flare.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && navigatorBulge.shown && navigatorBulge.fillA.visible
+            at: Qt.point(backdrop.x + navigatorBulge.fillA.x, backdrop.y + navigatorBulge.fillA.y)
+            corner: navigatorBulge.fillA.corner
+            size: navigatorBulge.fillA.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && navigatorBulge.shown && navigatorBulge.fillB.visible
+            at: Qt.point(backdrop.x + navigatorBulge.fillB.x, backdrop.y + navigatorBulge.fillB.y)
+            corner: navigatorBulge.fillB.corner
+            size: navigatorBulge.fillB.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && startFillet.visible
             at: Qt.point(backdrop.x + startFillet.x, backdrop.y + startFillet.y)
             corner: startFillet.corner
             size: startFillet.size
         }
         FilletRegion {
-            shown: backdrop.visible && backdrop.opacity > 0.5
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: backdrop.visible && backdrop.opacity > 0.5 && endFillet.visible
             at: Qt.point(backdrop.x + endFillet.x, backdrop.y + endFillet.y)
             corner: endFillet.corner
             size: endFillet.size
         }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: !root.unified && dock.visible && dock.opacity > 0.5
             area: Qt.rect(dock.x, dock.y, dock.width, dock.height)
             cornerRadius: dock.shapeRadius
         }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: !root.unified && navigator.visible && navigator.opacity > 0.5
             area: Qt.rect(navigator.x, navigator.y, navigator.width, navigator.height)
             cornerRadius: navigator.shapeRadius
         }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: !root.unified && workspaces.visible && workspaces.opacity > 0.5
             area: Qt.rect(workspaces.x, workspaces.y, workspaces.width, workspaces.height)
             cornerRadius: workspaces.shapeRadius
         }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: !root.unified && spotlight.visible && spotlight.opacity > 0.5
             area: Qt.rect(spotlight.x, spotlight.y, spotlight.width, spotlight.height)
             cornerRadius: spotlight.shapeRadius
         }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: !root.unified && status.visible && status.opacity > 0.5
             area: Qt.rect(status.x, status.y, status.width, status.height)
             cornerRadius: status.shapeRadius
         }
+        // The edge search: its rounded top, its square bottom half and the two fillets.
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: floatingSearch.visible && floatingSearch.opacity > 0.5
+            area: Qt.rect(floatingSearch.x, floatingSearch.y, floatingSearch.width, floatingSearch.height)
+            cornerRadius: floatingSearch.corner
+        }
+        FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: floatingSearch.visible && floatingSearch.opacity > 0.5
+            area: Qt.rect(floatingSearch.x, floatingSearch.y + floatingSearch.height / 2, floatingSearch.width, floatingSearch.height / 2)
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: floatingSearch.visible && floatingSearch.opacity > 0.5
+            at: Qt.point(floatingSearch.x + searchFilletLeft.x, floatingSearch.y + searchFilletLeft.y)
+            corner: searchFilletLeft.corner
+            size: searchFilletLeft.size
+        }
+        FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
+            shown: floatingSearch.visible && floatingSearch.opacity > 0.5
+            at: Qt.point(floatingSearch.x + searchFilletRight.x, floatingSearch.y + searchFilletRight.y)
+            corner: searchFilletRight.corner
+            size: searchFilletRight.size
+        }
+        FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: appMenu.open
             area: Qt.rect(appMenu.x, appMenu.y, appMenu.width, appMenu.height)
             cornerRadius: Tokens.radiusXl
@@ -444,6 +645,7 @@ PanelWindow {
         Region { item: appMenu }
         Region { item: dock }
         Region { item: navigator }
+        Region { item: floatingSearch }
         Region { item: workspaces }
         Region { item: spotlight }
         Region { item: status }
@@ -466,14 +668,12 @@ PanelWindow {
             return 0;
         return barLeft ? restLength(id) : c.targetWidth;
     }
-    // On the left, the length a cay keeps in the column: search and a Status menu grow it
-    // out over its neighbours instead of pushing them along.
+    // On the left, the length a cay keeps in the column. A Status menu stretches the cay's
+    // column, so the cays in its group move along to stay in view.
     function restLength(id) {
         const c = cays[id];
         if (id === "navigator")
             return c.restHeight;
-        if (id === "status")
-            return c.rowHeight;
         return c.targetHeight;
     }
     function inLayout(id) {
@@ -506,7 +706,7 @@ PanelWindow {
     // Along the bar: x along the bottom, y on the left.
     function alongTarget(id) {
         const c = cays[id];
-        const startInset = barLeft ? 0 : leftInset.value;
+        const startInset = 0;
         const endInset = barLeft ? 0 : rightInset.value;
         const length = barLeft ? height : width;
         return fromEnd(id) ? length - Tokens.space2 - endInset - offsetOf(id) - sizeOf(id)
@@ -524,7 +724,7 @@ PanelWindow {
     function xFor(id, along) {
         const c = cays[id];
         if (barLeft)
-            return edgeGap + leftInset.value;
+            return edgeGap - editHide.value;
         return fromEnd(id) ? alongTarget(id) + (c.targetWidth - c.width) : along;
     }
     // On the left: the end group keeps its bottom edge; the start group keeps its top edge
@@ -533,7 +733,7 @@ PanelWindow {
     function yFor(id, along) {
         const c = cays[id];
         if (!barLeft)
-            return height - edgeGap - c.height;
+            return height - edgeGap - c.height + editHide.value;
         const rest = restLength(id);
         const y = fromEnd(id) ? along + rest - c.height : along - Math.max(0, c.height - rest);
         return Math.max(Tokens.space2, Math.min(height - Tokens.space2 - c.height, y));
@@ -588,6 +788,107 @@ PanelWindow {
         opacity: asideFade.value
         enabled: !root.power
     }
+    // ── search, on the bottom edge (bar on the left) ───────────
+    // A search panel at the bottom center of the screen, hugging the bottom edge: its top
+    // corners round (radius-xl) and concave fillets join it to the edge, the results above
+    // and the field along its bottom. It grows up out of the edge (spatial-bouncy: it
+    // reaches a little past its height, its content riding up with its top, then settles)
+    // and sinks back on spatial-fast; while it shows its height follows the results on
+    // spatial-default.
+    readonly property bool floatOpen: barLeft && searching
+    Spring {
+        id: floatPop
+        spec: root.floatOpen ? Motion.spatialBouncy : Motion.spatialFast
+        target: root.floatOpen ? 1 : 0
+    }
+    Spring {
+        id: floatFade
+        spec: Motion.effectsDefault
+        target: root.floatOpen ? 1 : 0
+    }
+    Spring {
+        id: floatHeight
+        spec: Motion.spatialDefault
+        target: floatingSearchView.implicitHeight + Tokens.space2 * 2
+    }
+    // Opening, it rises to its full height (only the grow moves), results and all.
+    function settleFloatHeight() {
+        if (floatOpen && floatFade.value < 0.5) {
+            floatHeight.value = floatHeight.target;
+            floatHeight.velocity = 0;
+        }
+    }
+    onFloatOpenChanged: settleFloatHeight()
+    Connections {
+        target: floatHeight
+        function onTargetChanged() { root.settleFloatHeight(); }
+    }
+    Item {
+        id: floatingSearch
+        z: 1
+        width: Tokens.searchWidthFloating
+        height: Math.max(0, floatHeight.value * floatPop.value)
+        x: (root.width - width) / 2
+        y: root.height - height
+        // Reduce motion: it doesn't grow, it fades.
+        opacity: Motion.reduceMotion ? floatFade.value : 1
+        visible: height >= 1 && opacity > 0.01
+        enabled: root.floatOpen
+        Accessible.role: Accessible.Dialog
+        Accessible.name: "Search"
+
+        readonly property real corner: Math.min(Tokens.radiusXl, height)
+        readonly property color fill: Colors.chrome(Colors.surfaceContainer)
+
+        RectangularShadow {
+            anchors.fill: parent
+            radius: floatingSearch.corner
+            offset.x: Colors.shadowMenu.x
+            offset.y: Colors.shadowMenu.y
+            blur: Colors.shadowMenu.blur
+            color: Colors.shadowMenu.color
+            cached: true
+            visible: !Colors.frosted
+        }
+        Rectangle {
+            anchors.fill: parent
+            topLeftRadius: floatingSearch.corner
+            topRightRadius: floatingSearch.corner
+            color: floatingSearch.fill
+        }
+        EdgeFillet {
+            id: searchFilletLeft
+            corner: "bottomRight"
+            size: floatingSearch.corner
+            x: -size
+            y: parent.height - size
+            color: floatingSearch.fill
+        }
+        EdgeFillet {
+            id: searchFilletRight
+            corner: "bottomLeft"
+            size: floatingSearch.corner
+            x: parent.width
+            y: parent.height - size
+            color: floatingSearch.fill
+        }
+
+        // The content, at its full height from the top edge: it rides up as the panel grows.
+        Item {
+            anchors.fill: parent
+            clip: true
+            SearchView {
+                id: floatingSearchView
+                maxHeight: Tokens.searchHeightFloating - Tokens.space2 * 2
+                x: Tokens.space2
+                y: floatHeight.value - Tokens.space2 - height
+                width: parent.width - Tokens.space2 * 2
+                height: implicitHeight
+                onMenuRequested: (app, row, at) => appMenu.show(app, "search", row, at)
+            }
+        }
+    }
+
     // ── the app menu ────────────────────────────────────────────
     // While it's open a click anywhere else on this screen closes it (and goes no further).
     MouseArea {
@@ -606,7 +907,7 @@ PanelWindow {
         property Item returnTo: null
         onDismissed: {
             if (root.searching)
-                navigator.refocusSearch();
+                root.barLeft ? floatingSearchView.refocus() : navigator.refocusSearch();
             else if (returnTo && root.keyboardActive)
                 returnTo.forceActiveFocus();
             returnTo = null;
