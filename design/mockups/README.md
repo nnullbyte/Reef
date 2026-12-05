@@ -26,6 +26,11 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Greeter | screens/Greeter.png | Login greeter (retired: the login screen is now the lock screen; SURFACES.md → Login screen) |
 | Coral voice | screens/CoralVoice.png | Coral |
 | Bar component | screens/Bar.png | Bar |
+| Bar styles (proposed): Cays, Atoll, Sandbar (+ beached), Harbor, Shoreline, Jetty, Strait, Buoys | screens/BarStyle-*.png | `design/briefs/bar-styles.md` |
+| Bar on top: the Island slot, and its peek | screens/BarTop.png, screens/BarTop-Peek.png | `design/briefs/bar-styles.md` |
+| Bar on the right, control center on the left | screens/BarRight.png | `design/briefs/bar-styles.md` |
+| New cays: Flotsam, Helm, Sonar, Lagoon, Shanty, Clock, Spacer | parts/Cays-New.png | `design/briefs/bar-styles.md` |
+| Bar behavior: Auto-hide and Dodge | parts/Bar-Behavior.png | `design/briefs/bar-styles.md` |
 | Island at rest & live activities | parts/Island-Rest.png | Island |
 | Island tabs | parts/Island-Now/Shelf/Clipboard/Tools/Coral.png | Island |
 | Pearl states | parts/Pearl-States.png | Pearl |
