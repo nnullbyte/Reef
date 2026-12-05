@@ -69,6 +69,7 @@ PanelWindow {
     // unregister under the name it registered with.
     property string _registeredAs: ""
     Component.onCompleted: {
+        publishSlot();
         _registeredAs = modelData?.name ?? "";
         IslandState.registerBody(_registeredAs, _bodyRect);
     }
@@ -106,11 +107,29 @@ PanelWindow {
     // Edit mode on this monitor: "Editing home · Done" (screens/EditMode), even over apps.
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === (modelData?.name ?? "")
 
+    // ── the Island slot (SURFACES.md → Bar on top) ──────────────
+    // With the bar on top the Island sits in the middle of its center zone: on the cay line
+    // (floating styles) or hanging from the backdrop as a notch (flush styles). It's always
+    // shown there (inside the bar's exclusive zone), and its peek, expanded body and
+    // notifications flare out below the bar from a neck as wide as its resting form.
+    readonly property string screenName: modelData?.name ?? ""
+    readonly property bool slotted: BarLayout.islandSlot(screenName)
+    readonly property bool notched: BarLayout.notch(screenName)
+    readonly property real barThickness: BarLayout.thickness(screenName)
+    readonly property bool flared: slotted && ["peek", "expanded", "notification", "editing"].includes(form)
+    readonly property real restWidth: activityWidth(IslandState.isActivity(activity) ? activity : "")
+    function publishSlot() {
+        BarLayout.setIslandWidth(screenName, restWidth, secondaryShown ? Tokens.space2 + Tokens.islandCollapsedHeight : 0);
+    }
+    onRestWidthChanged: publishSlot()
+    onSecondaryShownChanged: publishSlot()
+    onSlottedChanged: publishSlot()
+
     readonly property string mode: expanded ? "expanded"
         : showsPopup ? "notification"
         : editing ? "editing"
         : (hovered && activity !== "" && Config.options.island.peek) ? "peek"
-        : (hidesOverApps && !revealed && !hovered) ? "hidden"
+        : (hidesOverApps && !revealed && !hovered && !slotted) ? "hidden"
         : activity !== "" ? activity : "rest"
 
     // The form the body takes; while hidden it keeps its last visible form.
@@ -204,12 +223,16 @@ PanelWindow {
     Spring {
         id: ySpring
         spec: Motion.spatialDefault
-        target: root.mode === "hidden" ? -(root.formHeight + root.shadowRoom) : Tokens.space2
+        target: root.mode === "hidden" ? -(root.formHeight + root.shadowRoom)
+            : root.flared ? root.barThickness + (root.notched ? Tokens.barNotchDepth : 0)
+            : root.notched ? root.barThickness + Tokens.barNotchDepth - root.formHeight
+            : root.slotted ? BarLayout.slotCenter(root.screenName) - root.formHeight / 2
+            : Tokens.space2
     }
     Spring {
         id: shadowOpacity
         spec: Motion.effectsDefault
-        target: root.overApps || ["peek", "expanded", "notification"].includes(root.form) ? 1 : 0
+        target: root.slotted ? (root.flared ? 1 : 0) : root.overApps || ["peek", "expanded", "notification"].includes(root.form) ? 1 : 0
     }
 
     // ── secondary activity ──────────────────────────────────────
@@ -397,6 +420,69 @@ PanelWindow {
         color: Colors.shadowIsland.color
         opacity: shadowOpacity.value
         visible: opacity > 0.01 && body.y > -body.height
+    }
+
+    // The neck (and the notch): the Island's resting width, joining the slot to a body
+    // that flares out below the bar, or hanging the notch from the top edge.
+    Spring {
+        id: neckFade
+        spec: Motion.effectsDefault
+        target: root.slotted && (root.flared || root.notched) ? 1 : 0
+    }
+    Spring {
+        id: neckWidth
+        spec: Motion.spatialDefault
+        target: root.flared ? root.restWidth : wSpring.target
+    }
+    Item {
+        id: neck
+        readonly property real topY: root.notched ? 0 : BarLayout.slotCenter(root.screenName) - Tokens.islandCollapsedHeight / 2
+        x: (root.width - width) / 2
+        y: topY
+        width: root.flared ? neckWidth.value : body.width
+        height: Math.max(0, body.y - topY + Math.min(body.height / 2, Tokens.radiusXl))
+        opacity: neckFade.value
+        visible: opacity > 0.01
+        Rectangle {
+            anchors.fill: parent
+            topLeftRadius: root.notched ? 0 : Tokens.islandCollapsedHeight / 2
+            topRightRadius: topLeftRadius
+            color: Colors.island
+        }
+        // Where the body flares out of the neck.
+        EdgeFillet {
+            visible: root.flared
+            size: Tokens.islandNeckFillet
+            x: -size
+            y: body.y - neck.y - size
+            corner: "bottomRight"
+            color: Colors.island
+        }
+        EdgeFillet {
+            visible: root.flared
+            size: Tokens.islandNeckFillet
+            x: parent.width
+            y: body.y - neck.y - size
+            corner: "bottomLeft"
+            color: Colors.island
+        }
+        // Where the notch leaves the flush bar.
+        EdgeFillet {
+            visible: root.notched
+            size: Tokens.barNotchFillet
+            x: -size
+            y: root.barThickness - neck.y
+            corner: "topRight"
+            color: Colors.island
+        }
+        EdgeFillet {
+            visible: root.notched
+            size: Tokens.barNotchFillet
+            x: parent.width
+            y: root.barThickness - neck.y
+            corner: "topLeft"
+            color: Colors.island
+        }
     }
 
     Rectangle {
