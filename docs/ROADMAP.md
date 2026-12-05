@@ -80,6 +80,18 @@ Built and running; checked on a temporary second shell (the control center and i
 - [ ] Keyboard layouts: Settings → Keyboard & shortcuts adds, orders and removes them; Super+Space switches; the Status cay shows the current one.
 - [ ] The bar on the left: grown cays (search, Status menus) stay on screen and over their neighbours instead of pushing them along. A unified bar (one backdrop along the edge). The Spotlight's system view shows CPU, memory and GPU with their own icons (use or temperature).
 
+## M11 — Bar styles
+The bar becomes three settings and a layout: a style (eight), an edge (four, per monitor), a behavior (three), and three zones holding any of twelve cays (SURFACES.md → Bar; brief: `design/briefs/bar-styles.md`). Not part of v1.0.
+- [ ] Spec and tokens: DESIGN.md, SURFACES.md, ARCHITECTURE.md and this milestone updated; the brief's tokens in `tokens.json`, the theme regenerated.
+- [ ] Config model and migration: `bar.style`, `bar.behavior`, `bar.handle`, `bar.zones` + `bar.layoutEdited`, per-monitor `barEdge`/`barStyle`/`barBehavior`, `bar.strait.*`; `bar.cays`, `bar.unified` and `barPosition` migrated; a cay registry in place of the hardcoded order. No visual change.
+- [ ] Edges: the bar on any edge (`screens/BarRight.png`), vertical forms mirrored on the right, menus and search growing the right way, the control center opening from the left, the OSD offset, the edit islands' placement.
+- [ ] The Island slot on the top edge (`screens/BarTop.png`, `screens/BarTop-Peek.png`): peek and expanded flaring from the neck, the second-activity circle in the bar line, Spotlight skipping the Island's activity, and leaving the slot when it must.
+- [ ] Clock split out of Status (docked by default) and Spacer.
+- [ ] Styles, each matching its mockup before the next: Atoll (the unified bar renamed), Sandbar (with beaching), Harbor, Buoys, Jetty, Shoreline, Strait.
+- [ ] New cays (`parts/Cays-New.png`): Flotsam (with the Tray service), Helm, Sonar, Lagoon, Shanty.
+- [ ] Behavior (`parts/Bar-Behavior.png`): Always, Dodge, Auto-hide, the handle, the reveal triggers, Strait's per-edge behavior.
+- [ ] Editors: edit mode's Bar section (Edge, Style, the zones editor with Add cays), Settings → Bar & Island, the CLI; then `docs/site/bar.md` and `docs/site/settings.md`.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).
@@ -87,3 +99,9 @@ Everything above is built. Before tagging `v1.0.0`:
 - [ ] M5–M10 checked by hand and ticked.
 - [ ] `./install.sh` run on a fresh Arch install, and a real login through Reef's SDDM theme.
 - [ ] Tag `v1.0.0`, date the CHANGELOG, and publish the GitHub release with screenshots.
+
+## Later
+Ideas kept for after M11, not designed yet:
+- Spare cays: **Logbook** (a sticky note's line), a **Coral** cay (a prompt field), **Anchor** (power, profile and battery).
+- **Lighthouse**: a bar style placed in a screen corner.
+- **Riptide**: a drawer rail that slides out from an edge.

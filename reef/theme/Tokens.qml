@@ -102,6 +102,12 @@ Singleton {
     readonly property real radiusFull: 9999 * cornerScale
     readonly property real rawRadiusOption: 20
     readonly property real radiusOption: 20 * cornerScale
+    readonly property real rawRadiusHarborTile: 14
+    readonly property real radiusHarborTile: 14 * cornerScale
+    readonly property real rawBarNotchFillet: 6
+    readonly property real barNotchFillet: 6 * cornerScale
+    readonly property real rawIslandNeckFillet: 8
+    readonly property real islandNeckFillet: 8 * cornerScale
 
     // Fixed sizes for shell chrome (pixel sizes follow the zoom)
     readonly property real cayHeight: 40 * zoom
@@ -368,6 +374,21 @@ Singleton {
     readonly property real lockClockDrop: 0.6
     readonly property real lockSideDepth: 0.96
     readonly property real lockClockGrab: 0.04
+    readonly property real barShorelineHeight: 32 * zoom
+    readonly property real barNotchDepth: 12 * zoom
+    readonly property real barHarborTile: 44 * zoom
+    readonly property real barHarborTileNear: 50 * zoom
+    readonly property real barHarborTileHover: 56 * zoom
+    readonly property real barHarborDockHeight: 60 * zoom
+    readonly property real barJettyIndicatorWidth: 16 * zoom
+    readonly property real barJettyIndicatorHeight: 3 * zoom
+    readonly property real barJettyRunningWidth: 6 * zoom
+    readonly property real barHandleWidth: 72 * zoom
+    readonly property real barHandleHeight: 4 * zoom
+    readonly property real barHelmTextMax: 220 * zoom
+    readonly property real barShantyTextMax: 190 * zoom
+    readonly property real barSonarSparkWidth: 32 * zoom
+    readonly property real barSonarSparkHeight: 14 * zoom
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
@@ -672,6 +693,7 @@ Singleton {
     readonly property real frostedOpacity: 0.78
     readonly property real frostedBackdropOpacity: 0.8
     readonly property real frostedEdgeOpacity: 0.12
+    readonly property real barHandleOpacity: 0.6
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
     readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.7, "duration": 350, "bezier": [0.42, 1.45, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.85, "duration": 500, "bezier": [0.38, 1.12, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.85, "duration": 650, "bezier": [0.39, 1.18, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.5, "duration": 700, "bezier": [0.34, 1.65, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
@@ -718,4 +740,6 @@ Singleton {
     readonly property real lockSecureWait: 3000
     readonly property real lockIdleReturn: 15000
     readonly property real lockWindowStagger: 70
+    readonly property real barRevealDelay: 250
+    readonly property real barHideDelay: 600
 }

@@ -70,6 +70,17 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 (M7) WorkspacesCay + WorkspaceNumbers (shared with the Navigator), BarCays
                                 (singleton: the saved cay order), CayOrder (drag-to-reorder chips),
                                 AppMenu (right-click a Dock tile or a search app: pin, hide, actions)
+                                (M11) BarStyles (singleton: the eight styles as data: floating/flush, pills
+                                or bare items, their bar-style-* values, default layouts per edge), BarLayout
+                                (singleton, replaces BarCays: the resolved style, edge, behavior and zones per
+                                monitor, migration from bar.cays/bar.unified/barPosition), CayRegistry (id →
+                                component, vertical form, present), BarZones (places start/center/end and the
+                                Island slot; replaces Bar's hardcoded order), BarBackdrop (the flush surface:
+                                Atoll, Jetty, Shoreline, Sandbar beached; bulges and notch), BarReveal (Dodge,
+                                Auto-hide, the handle, reveal triggers), ZonesEditor (replaces CayOrder),
+                                ClockCay, FlotsamCay, HelmCay, SonarCay (+ Sparkline), LagoonCay, ShantyCay,
+                                SpacerCay. Cays take `vertical`, `bare`, `compact` and `buoy` variants rather
+                                than a file per style
     island/                   ✓ Island (one morphing body), IslandState (singleton: activities in priority
                                 order, swap, simulate), Activity (one activity's data), IslandActivity,
                                 IslandPeek, NowTab, IslandTabs (circles), IslandActivities + ActivityRow
@@ -142,6 +153,13 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     Performance               ✓ (M9) what the heavy effects may do now: performance.* switches, all off in
                                 Performance mode (on, or on battery / Power saver); surfaces read this, not Config
     Monitors                  ✓ (M9) connected names, the focused one (with a fallback), showing("bar"|"island")
+    Tray                      (M11) background apps for Flotsam over Quickshell.Services.SystemTray (0.3.2 has
+                                it): items, activate, and their menus through QsMenuOpener, drawn as Reef menus
+    ActiveWindow              (M11) Helm's window source: Hyprland.activeToplevel (Quickshell.Hyprland, 0.3.2)
+                                for the focused window's class, title and state; Pin, Float, Fullscreen and
+                                Close through Hyprland dispatches (hyprctl dispatch). Also tells Sandbar and
+                                Dodge whether a window on the active workspace touches or overlaps the bar
+                                (hyprctl clients -j on window events, only while one of them is in use)
     CompositorTheme           ✓ (M9) pushes the settled scheme to Hyprland: `hyprctl eval reef_apply_colors(mode, roles)`
     AppTheme                  ✓ apps follow the scheme: kitty (~/.config/kitty/reef-colors.conf: surface, text, 16 ANSI
                                 colors from schemegen.terminal + tokens color.terminal, accents in 256-color slots 16–20,
@@ -294,6 +312,7 @@ hypr/
 - **Hyprland's Lua config (hypr/config).** The API's authority is `/usr/share/hypr/stubs/hl.meta.lua` (names and types) and `/usr/share/hypr/hyprland.lua` (call shapes). `Hyprland --verify-config -c <file>` is strict: it rejects unknown option keys, wrong types, unknown rule fields and animation leaves (exit 1, errors listed after "Config parsing result"). Dispatcher arguments are checked when the dispatcher is built, so `hyprctl repl 'return tostring(hl.dsp.focus({ monitor = "+1" }))'` checks one without running it. `hl.timer` segfaults the checker (no event loop), so the config uses none. `require` resolves from the config's folder. Rule matches are regexes (`[0-9]`, `\\.`), not Lua patterns. `hyprctl eval '<lua>'` runs in the live config's state (its globals persist): that's how Reef recolors the borders with no reload. Hyprland reloads as soon as a file under ~/.config/hypr changes, so installing the config switches a running session at once.
 - **Checking QML without the live shell.** A throwaway `ShellRoot` file at the config root (so `qs.*` resolves) can `Qt.createComponent()` each file and log `errorString()` (run on the real display with nothing instantiated for layer-shell files, or with `QT_QPA_PLATFORM=offscreen` for the rest), and render Items or a `FloatingWindow`'s first child with `grabToImage`. Isolate it with `dbus-run-session`, no `HYPRLAND_INSTANCE_SIGNATURE`, and scratch `XDG_*` folders.
 - **Edit mode (M7).** Widgets live on a bottom-layer `PanelWindow` with `ExclusionMode.Normal` (it fits inside the bar's exclusive zone); its mask is the widgets' bounds, or the whole surface while editing so drops land. A thumbnail drags out of the panel with `Drag.Automatic` and the MIME type `application/x-reef-widget`; a click adds it too. The bar reserves its zone on the left by changing its anchors (top+bottom+left), so each cay has a `vertical` form.
+- **Bar edges and styles (M11).** One `Bar` PanelWindow per monitor (two for Strait) anchored to its edge (the edge plus both neighbours), its exclusive zone the style's thickness (0 for Dodge and Auto-hide, which use `ExclusionMode.Ignore` and slide inside a surface created at full size, as the Status menus do, so the pointer never sees a resize). The right edge mirrors the left: the same vertical forms with their edge-side details (the running dot, menus, tooltips) flipped by `BarLayout.edge`. A flush style's backdrop, bulges and the Island notch are one `FilletRegion` shape, and its `FrostRegion` blur stays inside the window's bounds. The Island slot is the Island's own window moving into the bar's zone (it keeps its morphing body; the bar leaves the slot's width free and draws the notch's fillets), so peek and expanded flare out of it without a second Island.
 - IPC (modules/Commands.qml; `reef help` lists the CLI over it): `reef run <action>`, `reef actions`, `reef get <key>`, `reef set <key> <json>`, `reef settings [page]`, `reef dev`, `reef status`, `reef scheme`, `reef timer <duration>`, `reef timerCancel`, `reef toast <text>`, `reef sound <name>`; `island open <tab>|close|toggle|swap|simulate <key>` (simulate shows an activity with its current values); `panel toggle|open <controlCenter|editMode|search|overview|power|calendar|wifi|bluetooth|audio>`, `panel close`, `panel edit` (the control center's edit state), `panel current`; `search open <text>|toggle`; `keyboard next|select <i>|current|list|add <layout> <variant>|remove <i>`; `record start <mode>|stop|toggle <mode>|status`; `screenshot take <region|screen|window>`; `audio volume <N|+N|-N>|mute|micMute`; `brightness set <N|+N|-N>`; `media toggle|next|previous|stop|status`; `look wallpaper <path>|theme <mode>|nightLight`; `home add <kind>|list|remove <id>|size <id> <size>|reset`; `calc evaluate <expr>`; `overview select <n>|go <n>` (drive the open overview without input, e.g. to record its motion with `grim` in a loop); `stopwatch start|pause|toggle|lap|reset`; `keepAwake on <duration>|off|toggle`; `focus start <minutes>|stop|toggle`; `superHold down|up`; `notifications dnd|clear`; `lock lock|preview`; `coral ask|open|app|voice|stop|clear`. Global shortcuts for every action in `Actions.shortcuts` (reef.lua binds them). With more than one Reef running, target one with `qs ipc --pid <pid> call …` (or `REEF_SHELL=<path> reef …`).
 
 ## Configuration
@@ -303,14 +322,15 @@ hypr/
   - **Look**: colorfulness, theme, transparency, seed or static color, home logo.
   - **Scale**: text, spacing and corner multipliers.
   - **Motion**: reduce motion, speed, Island hover reveal.
-  - **Per monitor**: bar on/off, Island on/off, bar position.
+  - **Per monitor** (`monitors.<output>`): `showBar`, `showIsland`, `barEdge` (`bottom` | `top` | `left` | `right`; replaces `barPosition`, which held bottom | left), and `barStyle` / `barBehavior` when they differ from the global default (empty = follow it).
   - **Performance**: `performance.mode` (off | battery | on), blur, shape morphs, visualizer FPS, live thumbnails.
   - **Idle** (Power & performance → When idle): `idle.enabled`, `lockMinutes`, `screenOffMinutes`, `suspendMinutes`, `suspendOnBatteryMinutes`, `whileMedia`.
   - **Apps** (Look → Apps): `appTheme.kitty`, `appTheme.kittyOpacity` (-1 = the token), `appTheme.gtk`. Recordings: `recordings.folder`, `recordings.fps`.
   - **Sound**: `sounds.enabled`, `sounds.volume`, and one switch per category (`lock`, `power`, `island`, `shelf`, `coralListen`, `coralReply`, `notification`).
   - **Coral**: endpoint, model, voice, keybind.
   - **Widgets and tiles**, as saved by edit mode and the control center's edit state: `home.layouts` (per monitor: `{ id, kind, x, y, size, options }`), `controlCenter.tiles` (the ones shown, in order), `controlCenter.sizes` (`small` | `large`), plus `home.weatherLocation`, `home.temperatureUnit`, `home.wiggle`.
-  - **Bar**: `bar.unified`, `bar.statusKeyboard`, `bar.spotlight.system` (`usage` | `temperature`), and the rest of `bar.*`.
+  - **Bar**: `bar.style` (`cays` | `atoll` | `sandbar` | `harbor` | `shoreline` | `jetty` | `strait` | `buoys`), `bar.behavior` (`always` | `dodge` | `autohide`), `bar.handle`, `bar.zones` (`{ start: [], center: [], end: [] }`, cay ids; `spacer` may repeat) and `bar.layoutEdited` (false = the style's default layout), `bar.strait.controlsEdge` (`top` | `bottom` | `left` | `right`; the Dock on the opposite edge) and `bar.strait.dockBehavior`, `bar.clockDate`, `bar.flotsam.visible`, `bar.helm.secondary`, `bar.sonar.metrics` (`["cpu", "memory", "gpu"]`), `bar.lagoon.tiles` (QuickTiles ids, 3–5), `bar.statusKeyboard`, `bar.spotlight.*`, and the rest of `bar.*`.
+    - **Migration** (once, on load): `bar.cays` → `bar.zones` (before `|` to `start`, after it to `end`, `center` empty; `status` gains a docked `clock` before it) with `bar.layoutEdited` true if the order differed from the old default; `bar.unified: true` → `bar.style: "atoll"`; `monitors.<output>.barPosition` → `barEdge`; `bar.workspacesCay` and `bar.showSpotlight` → whether `workspaces` and `spotlight` are in the zones. The old keys are then removed.
   - **Keyboard**: `keyboard.layouts` (`[{ layout, variant }]`; empty = Hyprland's `input.layout`), `keyboard.options`.
   - **Lock**: `lock.background` (`blur` | `wallpaper`), `lock.user`, `lock.status`, `lock.powerButtons`, `lock.pearl.*`.
   - **Search**: `search.files`, `search.calculator`, `search.run`, `search.commands`.
