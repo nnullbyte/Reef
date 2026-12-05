@@ -28,10 +28,14 @@ PanelWindow {
     property var barWindow: null
     screen: modelData
 
+    // From the right, or from the left when the bar (or Strait's controls) is on the right
+    // (SURFACES.md → Control center): mirrored, its fillets on its right edge.
+    readonly property bool fromLeft: BarLayout.edge(modelData?.name ?? "") === "right" && BarLayout.shown(modelData?.name ?? "")
     anchors {
         top: true
         bottom: true
-        right: true
+        right: !fromLeft
+        left: fromLeft
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -63,9 +67,9 @@ PanelWindow {
     Spring {
         id: slide
         spec: Motion.spatialDefault
-        target: root.open ? 0 : root.implicitWidth
+        target: root.open ? 0 : root.fromLeft ? -root.implicitWidth : root.implicitWidth
     }
-    visible: open || slide.value < root.implicitWidth - 0.5
+    visible: open || Math.abs(slide.value) < root.implicitWidth - 0.5
 
     mask: Region { item: panel }
     // Frosted: the compositor blurs behind exactly the panel and its fillets.
@@ -149,21 +153,21 @@ PanelWindow {
         EdgeFillet {
             id: topFillet
             anchors.top: parent.top
-            anchors.right: body.left
-            corner: "topRight"
+            x: root.fromLeft ? body.width : body.x - width
+            corner: root.fromLeft ? "topLeft" : "topRight"
             color: Colors.chrome(Colors.surfaceContainerLow)
         }
         EdgeFillet {
             id: bottomFillet
             anchors.bottom: parent.bottom
-            anchors.right: body.left
-            corner: "bottomRight"
+            x: root.fromLeft ? body.width : body.x - width
+            corner: root.fromLeft ? "bottomLeft" : "bottomRight"
             color: Colors.chrome(Colors.surfaceContainerLow)
         }
 
         Rectangle {
             id: body
-            anchors.right: parent.right
+            x: root.fromLeft ? 0 : parent.width - width
             width: Tokens.panelWidth
             height: parent.height
             color: Colors.chrome(Colors.surfaceContainerLow)

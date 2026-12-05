@@ -80,9 +80,12 @@ PanelWindow {
         + wallpaperIsland.width + settingsIsland.width + doneIsland.width + gap * 5
     // Centered on the screen; at the bottom-left, away from the control center; beside a
     // left bar; clear of the Island at the top-left.
-    readonly property real centerX: section === "controlCenter" ? Tokens.space4 + totalWidth / 2
+    // The control center opens from the left beside a right-edge bar: the islands go right.
+    readonly property bool ccFromLeft: barEdge === "right" && monitor.showBar
+    readonly property real desktopRight: width - BarLayout.reservedOn(screenName, "right")
+    readonly property real centerX: section === "controlCenter" ? (ccFromLeft ? width - Tokens.space4 - totalWidth / 2 : Tokens.space4 + totalWidth / 2)
         : atTop ? Math.max(width / 2, islandAside + totalWidth / 2)
-        : barLeft && (section === "bar" || section === "wallpaper") ? (desktopX + width) / 2 : width / 2
+        : (section === "bar" || section === "wallpaper") ? (desktopX + desktopRight) / 2 : width / 2
     function islandX(index) {
         let x = centerSpring.value - totalWidth / 2;
         for (let i = 0; i < index; i++)
@@ -300,7 +303,7 @@ PanelWindow {
         id: barIsland
         index: 2
         key: "bar"
-        icon: root.barLeft ? "dock_to_left" : "dock_to_bottom"
+        icon: ({ left: "dock_to_left", right: "dock_to_right", top: "top_panel_open" })[root.barEdge] ?? "dock_to_bottom"
         label: "Bar"
         body: barBody
     }
