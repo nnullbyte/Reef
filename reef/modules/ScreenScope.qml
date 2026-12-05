@@ -40,6 +40,15 @@ Scope {
         active: root.settings.showBar
         Bar { modelData: root.modelData }
     }
+    // What the bar reserves: its edge, and Strait's Dock edge.
+    LazyLoader {
+        active: root.settings.showBar
+        BarZone { modelData: root.modelData; side: BarLayout.edge(root.modelData?.name ?? "") }
+    }
+    LazyLoader {
+        active: root.settings.showBar && BarLayout.dockEdge(root.modelData?.name ?? "") !== ""
+        BarZone { modelData: root.modelData; side: BarLayout.dockEdge(root.modelData?.name ?? "") }
+    }
 
     LazyLoader {
         active: root.settings.showIsland

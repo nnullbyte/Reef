@@ -88,8 +88,8 @@ Cay {
                 // (under the tile; left of it with the bar on the left).
                 Rectangle {
                     readonly property real offset: (Tokens.cayHeight - Tokens.dockTile) / 4 - width / 2
-                    x: root.vertical ? -offset - width : (parent.width - width) / 2
-                    y: root.vertical ? (parent.height - height) / 2 : parent.height + offset
+                    x: root.edge === "left" ? -offset - width : root.edge === "right" ? parent.width + offset : (parent.width - width) / 2
+                    y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? -offset - height : parent.height + offset
                     width: Tokens.runningDot
                     height: Tokens.runningDot
                     radius: width / 2

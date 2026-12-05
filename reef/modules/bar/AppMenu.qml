@@ -16,7 +16,9 @@ import qs.modules
 Item {
     id: root
 
-    property bool barLeft: false
+    // The bar's edge: the menu pops away from it.
+    property string edge: "bottom"
+    readonly property bool _side: edge === "left" || edge === "right"
     readonly property bool open: _open
     // The app: { id, entry } (entry may be null for a window without a desktop entry).
     property var app: null
@@ -85,12 +87,15 @@ Item {
     width: Tokens.appMenuWidth
     height: column.implicitHeight + Tokens.space2 * 2
     x: _atPointer ? _clamp(_anchor.x, Tokens.space2, _maxX)
-        : barLeft ? _anchor.x + _anchor.width + Tokens.space2
+        : edge === "left" ? _anchor.x + _anchor.width + Tokens.space2
+        : edge === "right" ? _anchor.x - width - Tokens.space2
         : _clamp(_anchor.x + _anchor.width / 2 - width / 2, Tokens.space2, _maxX)
     y: _atPointer ? (_anchor.y - height >= Tokens.space2 ? _anchor.y - height : _clamp(_anchor.y, Tokens.space2, _maxY))
-        : barLeft ? _clamp(_anchor.y + _anchor.height / 2 - height / 2, Tokens.space2, _maxY)
+        : _side ? _clamp(_anchor.y + _anchor.height / 2 - height / 2, Tokens.space2, _maxY)
+        : edge === "top" ? _anchor.y + _anchor.height + Tokens.space2
         : _anchor.y - height - Tokens.space2
-    transformOrigin: _atPointer ? Item.BottomLeft : barLeft ? Item.Left : Item.Bottom
+    transformOrigin: _atPointer ? Item.BottomLeft : edge === "left" ? Item.Left : edge === "right" ? Item.Right
+        : edge === "top" ? Item.Top : Item.Bottom
 
     opacity: fade.value
     scale: pop.value

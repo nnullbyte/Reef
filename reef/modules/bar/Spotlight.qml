@@ -25,13 +25,16 @@ Cay {
         const s = e.start;
         return s.getFullYear() === today.getFullYear() && s.getMonth() === today.getMonth() && s.getDate() === today.getDate() || s.getTime() <= Date.now() ? e : null;
     }
-    readonly property string kind: !Config.options.bar.showSpotlight ? ""
-        : settings.media && Media.active ? "media"
-        : settings.timers && Countdown.active ? "timer"
-        : settings.timers && Stopwatch.active ? "stopwatch"
-        : settings.events && event ? "event"
+    // In the Island slot (bar on top) the Island already shows its activity: skip that one.
+    property string skip: ""
+    // Sonar shows the system already: the System default hides while it's in the bar.
+    property bool noSystem: false
+    readonly property string kind: settings.media && Media.active && skip !== "media" ? "media"
+        : settings.timers && Countdown.active && skip !== "timer" ? "timer"
+        : settings.timers && Stopwatch.active && skip !== "stopwatch" ? "stopwatch"
+        : settings.events && event && skip !== "event" ? "event"
         : settings.fallback === "weather" ? "weather"
-        : settings.fallback === "system" ? "system"
+        : settings.fallback === "system" && !noSystem ? "system"
         : ""
     readonly property bool shown: kind !== ""
 
@@ -125,6 +128,7 @@ Cay {
     contentWidth: shown ? Math.ceil(row.childrenRect.width) : 0
     contentHeight: shown ? Math.ceil(row.childrenRect.height) : 0
     visible: width > 0.5
+    folded: !shown
     opacity: fade.value
 
     Spring {

@@ -70,10 +70,12 @@ Item {
 
     // One list of every result, built lazily (only rows in view exist), with a section
     // header above the first row of each section.
+    // The field at the top, the results under it (the bar on the top edge).
+    property bool fieldOnTop: false
+
     ListView {
         id: list
-        anchors.bottom: field.top
-        anchors.bottomMargin: Tokens.space2
+        y: root.fieldOnTop ? field.height + Tokens.space2 : field.y - Tokens.space2 - height
         width: parent.width
         height: root.resultsHeight
         visible: root.hasResults
@@ -119,7 +121,7 @@ Item {
 
     Rectangle {
         id: field
-        anchors.bottom: parent.bottom
+        y: root.fieldOnTop ? 0 : parent.height - height
         width: parent.width
         height: Tokens.searchFieldHeight
         radius: height / 2

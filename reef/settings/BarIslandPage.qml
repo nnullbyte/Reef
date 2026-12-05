@@ -33,30 +33,10 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Unified bar"
-            description: "One backdrop along the screen edge behind the cays."
-            checked: root.bar.unified
-            onToggled: Config.options.bar.unified = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Workspaces in their own cay"
-            description: "Numbered and always shown; the Navigator's grid button opens the overview."
-            checked: root.bar.workspacesCay
-            onToggled: Config.options.bar.workspacesCay = !checked
-        }
-        SwitchRow {
-            width: parent.width
             text: "List special workspaces"
             description: "While one is shown, the workspace numbers blur behind the special workspaces and their apps."
             checked: root.bar.specialWorkspaces
             onToggled: Config.options.bar.specialWorkspaces = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Show Spotlight cay"
-            checked: root.bar.showSpotlight
-            onToggled: Config.options.bar.showSpotlight = !checked
         }
         SwitchRow {
             width: parent.width

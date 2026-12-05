@@ -30,6 +30,14 @@ Cay {
     required property string screenName
     // The bar is in keyboard mode (Super+B): menus then stay until Escape.
     property bool keyboardActive: false
+    // The Clock cay docked here (placed just before Status in its zone): the clock on the
+    // left of the row (the top of the column) as it's always been. Undocked, it's its own cay.
+    property bool showClock: true
+    // Harbor's compact Status: the clock, network and battery only.
+    property bool compact: false
+    // Which side the menu grows to: away from the bar's edge.
+    readonly property bool menuBelow: edge === "top"
+    readonly property bool menuLeft: edge === "right"
 
     leftPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
     rightPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
@@ -95,20 +103,20 @@ Cay {
     // uncovered as the cay grows.
     Item {
         id: menuArea
-        x: root.vertical ? Tokens.cayHeight : -root.leftPadding
-        y: root.vertical ? -root.leftPadding : 0
+        x: root.vertical ? (root.menuLeft ? 0 : Tokens.cayHeight) : -root.leftPadding
+        y: root.vertical ? -root.leftPadding : root.menuBelow ? row.height : 0
         width: root.vertical ? Math.max(0, root.width - Tokens.cayHeight) : root.width
-        height: root.vertical ? root.height : row.y - y
+        height: root.vertical ? root.height : root.menuBelow ? Math.max(0, root.height - row.height) : row.y - y
         clip: true
 
         MenuContent {
             id: content
             menu: root.shown
             live: root.menuOpen
-            x: root.vertical ? Tokens.space2 : Tokens.space4
+            x: root.vertical ? (root.menuLeft ? Tokens.space4 : Tokens.space2) : Tokens.space4
             // Sits on the row; beside the column, at the top of the cay (the column may be
             // taller than the menu, and the menu starts right under the cay's top edge).
-            y: root.vertical ? Tokens.space4 : menuArea.height - Tokens.space2 - height
+            y: root.vertical ? Tokens.space4 : root.menuBelow ? Tokens.space2 : menuArea.height - Tokens.space2 - height
             // On the left a menu is at least as tall as the column beside it, so its button
             // sits at the bottom, level with the chosen control.
             minHeight: root.vertical ? root.columnNatural + root.leftPadding + root.rightPadding - Tokens.space4 * 2 : 0
@@ -128,16 +136,18 @@ Cay {
     // chosen control goes to the bottom alone (level with the menu's bottom) and the others
     // close up under the clock. With the calendar (or no control chosen) the controls pack
     // at the bottom, away from the clock.
-    readonly property var columnControls: [kb, net, bt, vol, bell, battery].filter(i => i.visible)
+    readonly property var columnControls: [kb, net, bt, vol, bell, battery].filter(i => i.visible && i.shownHere)
     // The column's own height, before stretching to a menu.
     readonly property real columnNatural: {
         const gap = Tokens.space2;
         const controls = columnControls;
         const sum = controls.reduce((s, i) => s + i.implicitHeight, 0);
         if (controls.some(i => i.menu !== "" && i.menu === root.menu))
-            return clock.implicitHeight + (controls.length - 1) * gap + Tokens.cayStatusSplit + sum;
-        return clock.implicitHeight + (controls.length > 0 ? controls.length * gap + sum : 0);
+            return clockSize + (controls.length - 1) * gap + Tokens.cayStatusSplit + sum;
+        return clockSize + (controls.length > 0 ? controls.length * gap + sum : 0) - (root.showClock ? 0 : gap);
     }
+    // The docked clock's length along the column or the row (none when it's undocked).
+    readonly property real clockSize: showClock ? (vertical ? clock.implicitHeight : clock.implicitWidth) : 0
     readonly property var columnLayout: {
         const gap = Tokens.space2;
         const controls = columnControls;
@@ -145,7 +155,7 @@ Cay {
         const inner = root.menuOpen && content.item ? root.menuHeight - root.leftPadding - root.rightPadding : 0;
         const ys = { clock: 0 };
         if (selected) {
-            let y = clock.implicitHeight;
+            let y = clockSize - (root.showClock ? 0 : gap);
             for (const i of controls) {
                 if (i === selected)
                     continue;
@@ -168,13 +178,13 @@ Cay {
     }
     readonly property var rowLayout: {
         const gap = Tokens.cayGapStatus;
-        const controls = [kb, bell, net, bt, vol, battery].filter(i => i.visible);
+        const controls = [kb, bell, net, bt, vol, battery].filter(i => i.visible && i.shownHere);
         const selected = controls.find(i => i.menu !== "" && i.menu === root.menu) ?? null;
         const inner = root.menuOpen ? root.menuWidth - root.leftPadding - root.rightPadding : 0;
         const xs = { clock: 0 };
         if (selected) {
             // The others close up after the clock; the chosen one goes to the end alone.
-            let x = clock.implicitWidth;
+            let x = clockSize - (root.showClock ? 0 : gap);
             for (const i of controls) {
                 if (i === selected)
                     continue;
@@ -187,7 +197,7 @@ Cay {
             return { xs: xs, width: w };
         }
         const controlsWidth = controls.reduce((s, i, n) => s + i.implicitWidth + (n > 0 ? gap : 0), 0);
-        const w = Math.max(clock.implicitWidth + Tokens.cayStatusSplit + controlsWidth, inner);
+        const w = Math.max(clockSize + (root.showClock ? (root.compact ? gap : Tokens.cayStatusSplit) : 0) + controlsWidth, inner);
         let x = w - controlsWidth;
         for (const i of controls) {
             xs[i.key] = x;
@@ -200,13 +210,15 @@ Cay {
         id: row
         width: root.vertical ? Tokens.cayHeight : parent.width
         height: root.vertical ? root.layout.height : Tokens.cayHeight
-        y: parent.height - height
+        x: root.menuLeft ? parent.width - width : 0
+        y: root.menuBelow ? 0 : parent.height - height
 
         StatusItem {
             id: clock
             screenName: root.screenName
             menu: "calendar"
             key: "clock"
+            visible: root.showClock
             label: `${Time.time}. Calendar`
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -240,6 +252,7 @@ Cay {
         StatusItem {
             id: kb
             screenName: root.screenName
+            shownHere: !root.compact
             key: "keyboard"
             label: "Keyboard layout " + Keyboard.layout
             visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== ""
@@ -256,6 +269,7 @@ Cay {
         StatusItem {
             id: bell
             screenName: root.screenName
+            shownHere: !root.compact
             key: "bell"
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -287,6 +301,7 @@ Cay {
         StatusItem {
             id: bt
             screenName: root.screenName
+            shownHere: !root.compact
             menu: "bluetooth"
             label: `Bluetooth, ${BluetoothState.label}`
             visible: BluetoothState.available && Config.options.bar.statusBluetooth
@@ -304,6 +319,7 @@ Cay {
         StatusItem {
             id: vol
             screenName: root.screenName
+            shownHere: !root.compact
             menu: "audio"
             label: Audio.label
             targetX: root.layout.xs[key] ?? 0
@@ -345,8 +361,8 @@ Cay {
         id: rowMouse
         parent: root
         z: 1
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
+        x: root.menuLeft ? parent.width - width : 0
+        y: root.menuBelow ? 0 : parent.height - height
         width: root.vertical ? Tokens.cayHeight : parent.width
         height: root.rowHeight
         hoverEnabled: true
@@ -360,10 +376,10 @@ Cay {
         function itemAt(px, py) {
             const half = (root.vertical ? Tokens.space2 : Tokens.cayGapStatus) / 2;
             for (const i of [clock, kb, bell, net, bt, vol, battery]) {
-                if (!i.visible)
+                if (!i.visible || !i.shownHere)
                     continue;
                 if (root.vertical) {
-                    const top = height - root.rightPadding - row.height + i.y;
+                    const top = (root.menuBelow ? root.leftPadding : height - root.rightPadding - row.height) + i.y;
                     if (py >= top - half && py <= top + i.height + half)
                         return i;
                 } else {

@@ -44,7 +44,7 @@ Singleton {
     // top-left corner to give them the room.
     function editAtTop(screen) {
         return panel === "editMode" && screenName === screen && (editSection === "bar" || editSection === "wallpaper")
-            && Config.monitor(screen).barPosition !== "left";
+            && BarLayout.edge(screen) === "bottom";
     }
 
     // The control center's edit state: its tiles to rearrange, resize, add and remove. It's
@@ -55,10 +55,6 @@ Singleton {
     }
     property string menu: ""
     property string screenName: ""
-
-    // What the bar reserves along its edge: cay-height + space-2, or the unified bar's
-    // backdrop (cay-height plus bar-unified-padding on both sides).
-    readonly property real barZone: Config.options.bar.unified ? Tokens.cayHeight + Tokens.barUnifiedPadding * 2 : Tokens.cayHeight + Tokens.space2
 
     // The workspace the overview has selected. The overview and the Navigator cay's
     // workspaces both show and move it, so they always agree.

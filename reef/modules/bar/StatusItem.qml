@@ -21,6 +21,9 @@ Item {
     property real targetY: 0
     property bool vertical: false
     property bool hovered: false             // set by the Status cay
+    // Harbor's compact Status leaves some items out (they fade and leave the row).
+    property bool shownHere: true
+    opacity: shownHere ? 1 : 0
     default property alias content: holder.data
     readonly property bool active: menu !== "" && PanelState.barMenu(screenName) === menu
 

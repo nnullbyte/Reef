@@ -17,6 +17,13 @@ Item {
 
     default property alias content: holder.data
     property bool vertical: false
+    // The screen edge the bar is on (bottom | top | left | right): a cay grows away from it.
+    property string edge: vertical ? "left" : "bottom"
+    // Bare: no pill of its own, an item on a style's shared surface (Sandbar, Shoreline,
+    // Jetty). The bar still places it and it still re-forms; only the pill isn't drawn.
+    property bool bare: false
+    // Nothing to show: the bar folds it away (width to 0, its gap with it).
+    property bool folded: false
     property real leftPadding: Tokens.space2
     property real rightPadding: Tokens.space2
     // Size the content wants along the bar; override to drive the re-form yourself.
@@ -67,15 +74,15 @@ Item {
         blur: Colors.shadowFloat.blur
         color: Colors.shadowFloat.color
         cached: true
-        visible: root.shadow && !root.frostedLook
+        visible: root.shadow && !root.frostedLook && !root.bare
     }
 
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Math.min(radiusSpring.value, height / 2, width / 2)
-        color: root.solid ? root.color : Colors.chrome(root.color)
-        border.width: root.frostedLook ? 1 : 0
+        color: root.bare ? "transparent" : root.solid ? root.color : Colors.chrome(root.color)
+        border.width: root.frostedLook && !root.bare ? 1 : 0
         border.color: Colors.frostEdge
     }
 

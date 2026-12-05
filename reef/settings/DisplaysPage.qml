@@ -50,14 +50,14 @@ Column {
                 visible: screenSection.inUse && screenSection.m.showBar
                 StyledText {
                     style: "rowLabel"
-                    text: "Bar position"
+                    text: "Bar edge"
                 }
                 SegmentedButtons {
                     width: parent.width
-                    label: "Bar position"
-                    options: [{ value: "bottom", label: "Bottom" }, { value: "left", label: "Left" }]
-                    current: screenSection.m.barPosition
-                    onSelected: v => Config.setMonitor(screenSection.name, "barPosition", v)
+                    label: "Bar edge"
+                    options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
+                    current: screenSection.m.barEdge
+                    onSelected: v => Config.setMonitor(screenSection.name, "barEdge", v)
                 }
             }
             SwitchRow {

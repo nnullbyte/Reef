@@ -155,10 +155,10 @@ PanelWindow {
     // The bar's strip (its exclusive zone): part of the blurred background.
     readonly property var monitorSettings: Config.monitor((modelData?.name ?? ""))
     readonly property bool hasBar: monitorSettings.showBar
-    readonly property bool barLeft: monitorSettings.barPosition === "left"
-    readonly property real barZone: hasBar ? PanelState.barZone : 0
+    // Where this surface starts on the screen: beside a bar on the left, under one on top.
+    readonly property real originY: BarLayout.reservedOn(modelData?.name ?? "", "top")
     // Where this surface starts on the screen (it's beside a left bar).
-    readonly property real originX: barLeft ? barZone : 0
+    readonly property real originX: BarLayout.reservedOn(modelData?.name ?? "", "left")
 
     // ── motion ──────────────────────────────────────────────────
     Spring {
@@ -278,7 +278,7 @@ PanelWindow {
             // it is in the strip, so nothing slides as it grows.
             Translate {
                 x: root.focusX * root.z - root.focusX * root.zoomScale - root.originX * (1 - root.z)
-                y: root.cardTop * root.z - root.cardTop * root.zoomScale
+                y: root.cardTop * root.z - root.cardTop * root.zoomScale - root.originY * (1 - root.z)
             }
         ]
 

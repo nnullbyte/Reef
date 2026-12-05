@@ -52,9 +52,10 @@ PanelWindow {
     readonly property bool open: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property string section: open ? PanelState.editSection : ""
     readonly property var monitor: Config.monitor(screenName)
-    readonly property bool barLeft: monitor.barPosition === "left"
+    readonly property string barEdge: BarLayout.edge(screenName)
+    readonly property bool barLeft: barEdge === "left" && monitor.showBar
     // Where the desktop starts on the screen (beside a left bar): Home's coordinates.
-    readonly property real desktopX: barLeft && monitor.showBar ? PanelState.barZone : 0
+    readonly property real desktopX: BarLayout.reservedOn(screenName, "left")
 
     // Bar section: its island is the cay order.
     property bool ordering: false
@@ -946,14 +947,6 @@ PanelWindow {
     // ── Bar ─────────────────────────────────────────────────────
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
     readonly property var barToggles: [
-        { icon: "dock_to_left", label: "Bar on the left", on: barLeft,
-            run: () => Config.setMonitor(screenName, "barPosition", barLeft ? "bottom" : "left") },
-        { icon: "view_day", label: "Unified bar", on: Config.options.bar.unified,
-            run: () => Config.options.bar.unified = !Config.options.bar.unified },
-        { icon: "filter_1", label: "Workspaces in their own cay", on: Config.options.bar.workspacesCay,
-            run: () => Config.options.bar.workspacesCay = !Config.options.bar.workspacesCay },
-        { icon: "music_note", label: "Spotlight cay", on: Config.options.bar.showSpotlight,
-            run: () => Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
             run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
         { icon: "width", label: "Panels push the bar", on: Config.options.bar.panelsPushBar,

@@ -34,7 +34,11 @@ Singleton {
             showIsland: m.showIsland ?? true,
             showCorners: m.showCorners ?? true,
             showWidgets: m.showWidgets ?? true,
-            barPosition: m.barPosition ?? "bottom",
+            // The bar's edge (bottom | top | left | right), and its style and behavior here
+            // ("" = the global bar.style / bar.behavior). barPosition is the pre-M11 key.
+            barEdge: m.barEdge ?? m.barPosition ?? "bottom",
+            barStyle: m.barStyle ?? "",
+            barBehavior: m.barBehavior ?? "",
             disabled: m.disabled ?? false       // turned off (services/Displays)
         };
     }
@@ -51,6 +55,58 @@ Singleton {
         adapter.home.layouts = all;
     }
 
+    // Pre-M11 bar settings, read once from the file as written (the adapter no longer has
+    // them, so the next write drops them): bar.cays (one list, "|" the gap), bar.unified,
+    // bar.workspacesCay, bar.showSpotlight and monitors.<output>.barPosition.
+    property bool _migrating: false
+    function _migrate(text) {
+        let raw;
+        try {
+            raw = JSON.parse(text);
+        } catch (e) {
+            return false;
+        }
+        const bar = raw?.bar ?? {};
+        let changed = false;
+        if ((bar.unified !== undefined || bar.cays !== undefined || bar.workspacesCay !== undefined || bar.showSpotlight !== undefined))
+            changed = true;     // the old keys go with this write
+        if (bar.unified === true && bar.style === undefined)
+            adapter.bar.style = "atoll";
+        if (Array.isArray(bar.cays) && bar.zones === undefined) {
+            let cays = bar.cays.slice();
+            if (bar.workspacesCay !== true)
+                cays = cays.filter(id => id !== "workspaces");
+            if (bar.showSpotlight === false)
+                cays = cays.filter(id => id !== "spotlight");
+            const split = cays.indexOf("|");
+            const start = split < 0 ? cays : cays.slice(0, split);
+            const end = split < 0 ? [] : cays.slice(split + 1);
+            // The clock was part of Status: it stays docked, just before it.
+            const dock = list => list.reduce((out, id) => out.concat(id === "status" ? ["clock", "status"] : [id]), []);
+            const zones = { start: dock(start), center: [], end: dock(end) };
+            const old = JSON.stringify({ start: ["dock", "navigator", "spotlight"], center: [], end: ["clock", "status"] });
+            if (JSON.stringify(zones) !== old) {
+                adapter.bar.layoutEdited = true;
+                adapter.bar.zones = zones;
+            }
+        }
+        const monitors = Object.assign({}, adapter.monitors);
+        for (const name in monitors) {
+            const m = monitors[name];
+            if (m?.barPosition !== undefined) {
+                const copy = Object.assign({}, m);
+                if (copy.barEdge === undefined)
+                    copy.barEdge = copy.barPosition;
+                delete copy.barPosition;
+                monitors[name] = copy;
+                changed = true;
+            }
+        }
+        if (changed)
+            adapter.monitors = monitors;
+        return changed;
+    }
+
     function setMonitor(name, key, value) {
         const all = Object.assign({}, adapter.monitors);
         all[name] = Object.assign({}, all[name] ?? {}, { [key]: value });
@@ -64,8 +120,16 @@ Singleton {
         atomicWrites: true
         printErrors: false          // load failures are handled below
         onFileChanged: reload()
-        onLoaded: root._ready = true
-        onAdapterUpdated: writeAdapter()
+        onLoaded: {
+            // One write for the whole migration: a write in between reloads the file under it.
+            root._migrating = true;
+            const changed = root._migrate(file.text());
+            root._migrating = false;
+            if (changed)
+                writeAdapter();
+            root._ready = true;
+        }
+        onAdapterUpdated: if (!root._migrating) writeAdapter()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 writeAdapter();
@@ -141,10 +205,33 @@ Singleton {
 
             // Settings → Bar & Island
             property JsonObject bar: JsonObject {
-                property bool showSpotlight: true
-                // Cay order: before "|" from the start of the bar, after it from the far end.
-                property list<string> cays: ["dock", "navigator", "workspaces", "spotlight", "|", "status"]
-                property bool workspacesCay: false       // workspace numbers in their own cay, always shown
+                // M11 (SURFACES.md → Bar): a style, a behavior and three zones of cays. The edge is
+                // per monitor (monitors.<output>.barEdge), and so are overrides of the style and
+                // behavior (barStyle, barBehavior). BarLayout resolves all of it.
+                property string style: "cays"            // cays | atoll | sandbar | harbor | shoreline | jetty | strait | buoys
+                property string behavior: "always"       // always | dodge | autohide
+                property bool handle: true               // the hidden bar's handle (dodge, autohide)
+                // { start: [ids], center: [ids], end: [ids] }; used once layoutEdited, else the
+                // style's own default layout (BarStyles). "spacer" may repeat.
+                property var zones: ({})
+                property bool layoutEdited: false
+                property JsonObject strait: JsonObject {
+                    property string controlsEdge: "top"  // top | bottom | left | right; the Dock goes on the opposite edge
+                    property string dockBehavior: "always"
+                }
+                property bool clockDate: false           // the Clock cay shows the date too
+                property JsonObject flotsam: JsonObject {
+                    property int visible: 3              // background apps shown before the +N chip
+                }
+                property JsonObject helm: JsonObject {
+                    property bool secondary: true        // the focused window's secondary text beside its title
+                }
+                property JsonObject sonar: JsonObject {
+                    property list<string> metrics: ["cpu", "memory", "gpu"]
+                }
+                property JsonObject lagoon: JsonObject {
+                    property list<string> tiles: ["wifi", "bluetooth", "dnd", "darkMode", "micMute"]
+                }
                 property bool specialWorkspaces: true    // a special workspace shown: the numbers blur behind a list of them
                 // What the Spotlight cay shows: the first of these that's live, else `fallback`.
                 property JsonObject spotlight: JsonObject {
@@ -161,9 +248,6 @@ Singleton {
                 property bool statusBluetooth: true      // a Bluetooth item in the Status cay (with an adapter)
                 property bool statusMenusOnHover: true   // rest on a Status item to open its menu; off = click it
                 property bool panelsPushBar: true        // Tide panels move the cays aside instead of covering them
-                // One backdrop along the screen edge behind the cays, hugging the screen with
-                // concave fillets where it meets the desktop (the cays stay separate on it).
-                property bool unified: false
                 property bool statusKeyboard: true       // the keyboard layout in the Status cay (with more than one)
             }
 
@@ -374,7 +458,7 @@ Singleton {
                 property bool enabled: true
             }
 
-            // Settings → Displays: { "<output>": { showBar, showIsland, showCorners, barPosition } }
+            // Settings → Displays: { "<output>": { showBar, showIsland, showCorners, barEdge, barStyle, barBehavior } }
             property var monitors: ({})
 
             // Settings → Coral

@@ -27,9 +27,11 @@ Cay {
     readonly property bool superHeld: PanelState.superHeld && PanelState.superScreen === screenName
     readonly property bool power: PanelState.panel === "power" && PanelState.screenName === screenName
     // With the separate Workspaces cay the Navigator stays in its home form.
-    readonly property bool ownCay: Config.options.bar.workspacesCay
+    readonly property bool ownCay: BarLayout.has(screenName, "workspaces")
     // On the left search floats at the bottom center instead (Bar.qml) and the cay stays.
-    readonly property string form: power ? "power" : searching && !vertical ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
+    // Search grows out of this cay (else the bar opens it as the bottom panel).
+    property bool searchHere: !vertical
+    readonly property string form: power ? "power" : searching && searchHere ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
     property string shownForm: form
 
     leftPadding: form === "search" ? Tokens.space2 : form === "power" ? Tokens.cayPaddingTight : Tokens.space1
@@ -264,8 +266,8 @@ Cay {
                 Rectangle {
                     visible: powerButton.danger
                     readonly property real clearance: (Tokens.powerCayHeight - Tokens.powerButton) / 2 + Tokens.space2
-                    x: root.vertical ? parent.width + clearance : (parent.width - width) / 2
-                    y: root.vertical ? (parent.height - height) / 2 : -clearance - height
+                    x: root.edge === "left" ? parent.width + clearance : root.edge === "right" ? -clearance - width : (parent.width - width) / 2
+                    y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? parent.height + clearance : -clearance - height
                     width: tip.implicitWidth + Tokens.cayPadding * 2
                     height: Tokens.chipHeight
                     radius: height / 2
@@ -293,8 +295,10 @@ Cay {
         id: searchView
         x: root.vertical ? Tokens.space2 : 0
         width: Tokens.searchWidth - Tokens.space2 * 2
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.vertical ? 0 : Tokens.space2
+        height: implicitHeight
+        // Grows away from the bar's edge: the field stays by the edge, where the cay was.
+        fieldOnTop: root.edge === "top"
+        y: root.edge === "top" ? Tokens.space2 : parent.height - height - (root.vertical ? 0 : Tokens.space2)
         opacity: searchOpacity.value
         visible: opacity > 0.01
         enabled: root.searching

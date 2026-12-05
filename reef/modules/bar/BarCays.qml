@@ -3,58 +3,23 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// The order of the bar's cays (Config bar.cays): the ones before "|" pack from the start of
-// the bar, the rest from the far end. Unknown ids are dropped, and any missing cay is put
-// back (Status at the end, the others at the start), so the saved order is always whole.
-// Edit mode and Settings rearrange it.
+// The cay order as one list for CayOrder's chips: the start zone, "|", the end zone (the
+// center zone is kept as it is). BarLayout's zones are the truth; this is a view of them
+// until the zones editor (ZonesEditor) replaces the chips.
 Singleton {
     id: root
 
-    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "status"]
-    readonly property var labels: ({
-            dock: "Dock",
-            navigator: "Navigator",
-            workspaces: "Workspaces",
-            spotlight: "Spotlight",
-            status: "Status",
-            "|": "Gap"
-        })
-    readonly property var icons: ({
-            dock: "apps",
-            navigator: "explore",
-            workspaces: "filter_1",
-            spotlight: "music_note",
-            status: "schedule",
-            "|": "space_bar"
-        })
+    readonly property var all: CayRegistry.ids.filter(id => id !== "spacer")
+    readonly property var labels: Object.assign({ "|": "Gap" }, CayRegistry.labels)
+    readonly property var icons: Object.assign({ "|": "space_bar" }, CayRegistry.icons)
 
-    readonly property var order: {
-        const saved = Array.from(Config.options.bar.cays).filter(id => all.includes(id) || id === "|");
-        let list = saved.filter((id, i) => saved.indexOf(id) === i);
-        if (!list.includes("|"))
-            list.push("|");
-        for (const id of all) {
-            if (list.includes(id))
-                continue;
-            if (id === "status")
-                list.push(id);
-            else
-                list.splice(list.indexOf("|"), 0, id);
-        }
-        return list;
-    }
+    readonly property string screen: Monitors.focused
+    readonly property var zones: BarLayout.zones(screen)
+    readonly property var order: zones.start.concat(["|"], zones.end)
+    readonly property var shown: order
 
-    // The order as shown in edit mode and Settings: without the Workspaces cay when it's off.
-    readonly property var shown: order.filter(id => id !== "workspaces" || Config.options.bar.workspacesCay)
-
-    // Saves a reordered `shown` list, keeping a hidden Workspaces cay where it was.
     function setShown(list) {
-        if (!list.includes("workspaces")) {
-            const i = order.indexOf("workspaces");
-            const before = order.slice(0, i).reverse().find(id => list.includes(id));
-            list = list.slice();
-            list.splice(before === undefined ? 0 : list.indexOf(before) + 1, 0, "workspaces");
-        }
-        Config.options.bar.cays = list;
+        const i = list.indexOf("|");
+        BarLayout.setZones({ start: list.slice(0, i), center: zones.center, end: list.slice(i + 1) });
     }
 }
