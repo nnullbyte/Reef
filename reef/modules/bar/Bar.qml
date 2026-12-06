@@ -89,7 +89,28 @@ PanelWindow {
 
     // ── the backdrop's look ─────────────────────────────────────
     // Sandbar beaches (goes flush) while a window touches it; the flush styles always are.
-    readonly property bool beachedNow: !!sinfo.beaches && !!BarLayout.beached[name]
+    // A window touches the bar when its edge comes within gaps_out (space-4) of the bar's
+    // strip, on the monitor's active workspace (ActiveWindow reads window rects only while a
+    // bar wants them: Sandbar here, Dodge in BarReveal).
+    readonly property rect stripRect: {
+        const t = thickness, sx = modelData?.x ?? 0, sy = modelData?.y ?? 0;
+        switch (edge) {
+        case "top":
+            return Qt.rect(sx, sy, width, t);
+        case "left":
+            return Qt.rect(sx, sy, t, height);
+        case "right":
+            return Qt.rect(sx + width - t, sy, t, height);
+        default:
+            return Qt.rect(sx, sy + height - t, width, t);
+        }
+    }
+    readonly property bool windowTouches: ActiveWindow.overlaps(Workspaces.activeOn(name), stripRect, Tokens.space4)
+    readonly property bool wantsWindows: !!sinfo.beaches || BarLayout.behavior(name) === "dodge" || (strait && BarLayout.dockBehavior(name) === "dodge")
+    onWantsWindowsChanged: ActiveWindow.want("bar:" + name, wantsWindows)
+    Component.onCompleted: ActiveWindow.want("bar:" + name, wantsWindows)
+    Component.onDestruction: ActiveWindow.want("bar:" + name, false)
+    readonly property bool beachedNow: !!sinfo.beaches && windowTouches
     Spring {
         id: beach
         spec: Motion.spatialDefault
@@ -262,8 +283,14 @@ PanelWindow {
     // How far the cays are slid off their edge (BarReveal drives `slideOut`, 0–1).
     property real slideOut: 0
     property real dockSlideOut: 0
+    // Strait: search or the power actions sink the Dock's edge into it.
+    Spring {
+        id: dockSink
+        spec: Motion.spatialDefault
+        target: root.strait && (root.searching || root.power) ? 1 : 0
+    }
     readonly property real hideOffset: editHide.value + slideOut * (thickness + Tokens.space4)
-    readonly property real dockHide: editHide.value + dockSlideOut * (Tokens.cayHeight + Tokens.space2 + Tokens.space4)
+    readonly property real dockHide: editHide.value + Math.max(dockSlideOut, dockSink.value) * (Tokens.cayHeight + Tokens.space2 + Tokens.space4)
 
     // Keyboard access (Super+B): Tab between controls, Enter/Space to activate,
     // Escape, Super+B again or a click elsewhere to leave.
