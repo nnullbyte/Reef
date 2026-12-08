@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+GenericName=Clock
+Comment=Alarms, timers, a stopwatch and world clocks
+Exec=reef clock
+Icon=alarm-clock
+Categories=Utility;Clock;
+Keywords=reef;alarm;timer;stopwatch;world;time;
+StartupNotify=false

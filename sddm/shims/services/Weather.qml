@@ -4,8 +4,9 @@ import Quickshell
 import qs.theme
 import "weather.js" as W
 
-// Weather on the login screen (sddm/): wttr.in as on the desktop (weather.js), fetched with
-// XMLHttpRequest, every weather-refresh while something shows it (hold() / release()).
+// Weather on the login screen (sddm/): Open-Meteo as on the desktop (weather.js), for the
+// home city Reef exported (weather.cities, weather.home), fetched with XMLHttpRequest every
+// weather-refresh while something shows it (hold() / release()).
 Singleton {
     id: root
 
@@ -14,24 +15,28 @@ Singleton {
     function hold() { _users++; }
     function release() { _users = Math.max(0, _users - 1); }
 
-    readonly property string location: Config.options.home.weatherLocation
+    readonly property var options: Config.options.weather ?? ({})
     readonly property bool fahrenheit: Config.options.home.temperatureUnit === "f"
+    readonly property var cities: options.cities ?? []
+    readonly property var homeCity: cities[Math.max(0, Math.min(options.home ?? 0, cities.length - 1))] ?? null
 
-    property bool ready: false
+    property var homeReading: null
     property string error: ""
-    property real tempC: 0
-    property real tempF: 0
-    property int code: 0
-    property string description: ""
-    property string place: ""
-    property bool night: false
-    property real feelsC: 0
-    property real feelsF: 0
-    property real highC: 0
-    property real highF: 0
-    property real lowC: 0
-    property real lowF: 0
-    property var forecast: []
+    readonly property var _summary: homeReading ? W.summary(homeReading, fahrenheit) : null
+    readonly property bool ready: _summary !== null
+    readonly property real tempC: _summary?.tempC ?? 0
+    readonly property real tempF: _summary?.tempF ?? 0
+    readonly property int code: _summary?.code ?? 0
+    readonly property string description: _summary?.description ?? error
+    readonly property string place: homeCity?.name ?? ""
+    readonly property bool night: _summary?.night ?? false
+    readonly property real feelsC: _summary?.feelsC ?? 0
+    readonly property real feelsF: _summary?.feelsF ?? 0
+    readonly property real highC: _summary?.highC ?? 0
+    readonly property real highF: _summary?.highF ?? 0
+    readonly property real lowC: _summary?.lowC ?? 0
+    readonly property real lowF: _summary?.lowF ?? 0
+    readonly property var forecast: _summary?.forecast ?? []
     readonly property string feelsLike: Math.round(fahrenheit ? feelsF : feelsC) + "°"
     readonly property string high: Math.round(fahrenheit ? highF : highC) + "°"
     readonly property string low: Math.round(fahrenheit ? lowF : lowC) + "°"
@@ -39,21 +44,20 @@ Singleton {
     readonly property string icon: W.icon(code, night)
 
     function refresh() {
+        if (!homeCity)
+            return;
         const x = new XMLHttpRequest();
         x.onreadystatechange = () => {
             if (x.readyState !== XMLHttpRequest.DONE)
                 return;
             try {
-                const r = W.parse(x.responseText, root.fahrenheit);
-                for (const k of Object.keys(r))
-                    root[k] = r[k];
+                root.homeReading = W.parse(x.responseText)[0];
                 root.error = "";
-                root.ready = true;
             } catch (e) {
                 root.error = "Weather unavailable";
             }
         };
-        x.open("GET", W.url(location));
+        x.open("GET", W.url([homeCity]));
         x.send();
     }
 

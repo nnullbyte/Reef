@@ -17,7 +17,7 @@ Column {
 
     spacing: Tokens.spaceHalf
 
-    DiveButton {
+    ToneButton {
         id: button
         width: parent.width
         height: Tokens.chipHeight + Tokens.space1
@@ -53,7 +53,7 @@ Column {
 
     Repeater {
         model: root.expanded ? root.devices : []
-        DiveButton {
+        ToneButton {
             required property var modelData
             width: root.width
             height: Tokens.chipHeight

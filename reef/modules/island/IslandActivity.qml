@@ -51,12 +51,34 @@ Item {
         }
     }
 
+    // The other timers' count ("+1"), before the readout.
+    Rectangle {
+        id: badge
+        readonly property bool shown: root.hasActivity && !root.compact && (root.activity.badge ?? "") !== "" && root.activity.trailing === "text"
+        visible: shown
+        anchors.right: readout.left
+        anchors.rightMargin: Tokens.space1
+        anchors.verticalCenter: parent.verticalCenter
+        width: shown ? badgeText.implicitWidth + Tokens.space2 * 2 : 0
+        height: badgeText.implicitHeight + Tokens.spaceHalf * 2
+        radius: height / 2
+        color: Colors.islandContainerHigh
+        StyledText {
+            id: badgeText
+            anchors.centerIn: parent
+            style: "labelSm"
+            text: root.activity?.badge ?? ""
+            color: Colors.on.island
+        }
+    }
+
     StyledText {
+        id: readout
         anchors.right: parent.right
         anchors.rightMargin: root.endPadding
         anchors.verticalCenter: parent.verticalCenter
-        // Leave room for the glyph on the left.
-        width: Math.min(implicitWidth, root.width - root.startPadding - lead.width - Tokens.space3 - root.endPadding)
+        // Leave room for the glyph on the left (and the badge).
+        width: Math.min(implicitWidth, root.width - root.startPadding - lead.width - Tokens.space3 - root.endPadding - (badge.shown ? badge.width + Tokens.space1 : 0))
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         visible: root.hasActivity && !root.compact && root.activity.trailing === "text"

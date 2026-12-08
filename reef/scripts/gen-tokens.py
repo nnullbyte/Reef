@@ -175,6 +175,15 @@ def main():
     # Terminal colors (services/AppTheme): hues, tones and contrast for the ANSI palette.
     term = {k: v for k, v in t["color"].get("terminal", {}).items() if k != "note"}
     w(f"    readonly property var terminal: ({js(term)})")
+    # The Weather app's living sky (fixed colors; SURFACES.md → Weather): keys camelCased,
+    # the conditions keyed by name, the on-weather inks as QML colors.
+    wx = t.get("weather")
+    if wx:
+        sky = {camel(k): (qcolor(v) if k.startswith("on-") else v) for k, v in wx.items() if k not in ("note", "conditions")}
+        sky["conditions"] = {c["name"]: {camel(k): v for k, v in c.items() if k != "name"} for c in wx["conditions"]}
+        w("    // Weather: { onWeather, onWeatherVariant, gray, cloud, rain, snow, fog, flash, bolt, sun, moon,")
+        w("    //           sky: [{ name, elevation, colors: [top, middle, horizon], shade }], conditions: { name: {…} } }")
+        w(f"    readonly property var weather: ({js(sky)})")
     w("")
 
     # shadows

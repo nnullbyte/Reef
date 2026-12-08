@@ -24,6 +24,9 @@ PAIRS = [(f"on-{r}", r, TEXT) for r in ["primary", "primary-container", "seconda
                                          "tertiary", "tertiary-container", "error", "error-container"]]
 PAIRS += [(t, s, TEXT) for t in ["on-surface", "on-surface-variant"] for s in SURFACES]
 PAIRS += [("inverse-on-surface", "inverse-surface", TEXT)]
+# Accent text on cards (Clock's fastest and slowest laps; Notes' links, list marks and matches).
+PAIRS += [(t, "surface-container-high", TEXT) for t in ["primary", "error"]]
+PAIRS += [("primary", "surface-container", TEXT)]
 PAIRS += [(t, s, TEXT) for t in ["on-island", "on-island-variant"] for s in ISLAND]
 PAIRS += [("on-island-accent", "island-accent", TEXT), ("island-accent", "island", TEXT)]
 
@@ -80,6 +83,32 @@ def main():
         r = ratio(mixed, bg)
         if r < TEXT:
             failures.append(f"{theme}: dim lyric {mixed} on surface-container-high {bg} = {r:.2f} (needs {TEXT})")
+    # Weather: text on cards over the sky (SURFACES.md → Weather). A card is its scene's shade
+    # at weather-card opacity over the brightest of the sky's three stops (grayed by the
+    # condition, a quarter as much at night, as the Sky does); on-weather and
+    # on-weather-variant (white at an alpha) must keep 4.5:1 on it, for every keyframe and
+    # condition.
+    wx = t.get("weather")
+    if wx:
+        op = next(o["value"] for o in t["opacity"]["tokens"] if o["name"] == "weather-card")
+        variant = float(wx["on-weather-variant"].split(",")[-1].rstrip(")"))
+        rgb = lambda h: [int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+        hexc = lambda c: "#" + "".join(f"{round(v):02x}" for v in c)
+        over = lambda a, b, t: hexc([x * t + y * (1 - t) for x, y in zip(rgb(a), rgb(b))])
+        night = lambda el: 1 - max(0.0, min(1.0, (el + 12) / 14))
+        for key in wx["sky"]:
+            for cond in wx["conditions"]:
+                g = cond["gray"] * (1 - 0.75 * night(key["elevation"]))
+                sky = [over(wx["gray"], c, g) for c in key["colors"]]
+                brightest = max(sky, key=lum)
+                card = over(cond.get("shade", key["shade"]), brightest, op)
+                for name, fg in (("on-weather", wx["on-weather"]), ("on-weather-variant", over(wx["on-weather"], card, variant))):
+                    n += 1
+                    r = ratio(fg, card)
+                    if r < worst[0]:
+                        worst = (r, f"weather {key['name']} {cond['name']}: {name}")
+                    if r < TEXT:
+                        failures.append(f"weather {key['name']} {cond['name']}: {name} {fg} on card {card} = {r:.2f} (needs {TEXT})")
     print(f"{n} pairs, lowest {worst[0]:.2f} ({worst[1]})")
     for f in failures:
         print("FAIL", f)

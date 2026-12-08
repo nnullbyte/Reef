@@ -15,18 +15,19 @@ Press `Super + I` or click it to open it. Escape, the same keys or a click elsew
 
 The Island shows the most important thing happening:
 
-1. **Recording**: a red dot and the elapsed time, with Stop.
-2. **Screen sharing**: which app is capturing your screen.
-3. **Microphone or camera in use**: which apps.
-4. **Low battery**, with a button for Power saver.
-5. **Charging**: a short notice with the battery level.
-6. **Bluetooth device connected**: a short notice with its battery.
-7. **Timer**: the time left, with pause, resume and cancel.
-8. **Stopwatch**: elapsed time, with pause, lap and reset.
-9. **Media**: the artwork and a small waveform.
-10. **Keep awake**: the time left while the screen is kept on.
+1. **Alarm or finished timer**: it opens the Island by itself, with Stop and Snooze (or +1 min for a timer). See [Clock](clock.md).
+2. **Recording**: a red dot and the elapsed time, with Stop.
+3. **Screen sharing**: which app is capturing your screen.
+4. **Microphone or camera in use**: which apps.
+5. **Low battery**, with a button for Power saver.
+6. **Charging**: a short notice with the battery level.
+7. **Bluetooth device connected**: a short notice with its battery.
+8. **Timer**: the soonest timer's time left, with pause, resume and cancel; a badge counts the others.
+9. **Stopwatch**: elapsed time, with pause, lap and reset.
+10. **Media**: the artwork and a small waveform.
+11. **Keep awake**: the time left while the screen is kept on.
 
-It also shows progress from notifications (downloads, copies, installs), your next calendar event in the 15 minutes before it, a focus session, and Coral thinking or replying.
+It also shows progress from notifications (downloads, copies, installs), your next calendar event in the 15 minutes before it, a focus session, Coral thinking or replying, and your next alarm in the hour before it.
 
 **A second activity** appears as a small black circle beside the Island. Click it, or press `Super + Shift + I`, to swap it onto the Island. When the Island is open, every other activity sits in its own row below it.
 

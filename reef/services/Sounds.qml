@@ -60,6 +60,20 @@ Singleton {
             Quickshell.execDetached(["paplay", `--volume=${Math.round(v * 65536)}`, file]);
     }
 
+    // Clock's alarm sounds (tide, chime, ripple, or a file's path) at Clock's own volume,
+    // not the UI sounds' toggles: an alarm always rings.
+    readonly property var alarmSounds: [{ value: "tide", label: "Tide" }, { value: "chime", label: "Chime" }, { value: "ripple", label: "Ripple" }]
+    function playAlarm(sound, volume) {
+        if (player === "")
+            return;
+        const file = String(sound).startsWith("/") ? sound : Quickshell.shellPath(`assets/sounds/alarm-${sound || "tide"}.wav`);
+        const v = Math.max(0, Math.min(1, volume));
+        if (player === "pw-play")
+            Quickshell.execDetached(["pw-play", "--media-role", "Notification", "--volume", v.toFixed(2), file]);
+        else
+            Quickshell.execDetached(["paplay", `--volume=${Math.round(v * 65536)}`, file]);
+    }
+
     Process {
         running: true
         command: ["sh", "-c", "command -v pw-play >/dev/null && echo pw-play || { command -v paplay >/dev/null && echo paplay; }"]

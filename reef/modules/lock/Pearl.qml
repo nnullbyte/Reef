@@ -108,6 +108,13 @@ Item {
     ]
 
     onKeyChanged: hop()
+    // Hops on the beat while an alarm or timer rings.
+    Connections {
+        target: Clock
+        function onBeat() {
+            root.hop();
+        }
+    }
     Connections {
         target: Time
         function onTimeChanged() {

@@ -92,13 +92,13 @@ PanelWindow {
     }
 
     // ── what it offers ──────────────────────────────────────────
-    readonly property var actions: widget ? [
+    readonly property var actions: widget ? (widget.kind === "clock" ? [{ icon: "alarm", text: "Open Clock", run: () => Clock.open("") }] : []).concat([
             { icon: "tune", text: "Customize", run: () => {
                     Home.select(root.screenName, root.widget.id);
                     PanelState.open("editMode", root.screenName);
                 } },
             { icon: "delete", text: "Remove", danger: true, run: () => Home.remove(root.screenName, root.widget.id) }
-        ] : [
+        ]) : [
             { icon: "widgets", text: "Edit home", run: () => PanelState.open("editMode", root.screenName) },
             { icon: "wallpaper", text: "Change wallpaper", run: () => PanelState.edit("wallpaper", root.screenName) },
             { icon: "palette", text: "Wallpaper & style", run: () => Actions.openSettings("look") },

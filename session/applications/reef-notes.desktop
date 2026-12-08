@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+GenericName=Notes
+Comment=Markdown notes in a folder of your choice
+Exec=reef notes
+Icon=accessories-text-editor
+Categories=Utility;TextEditor;
+Keywords=reef;notes;markdown;obsidian;journal;
+StartupNotify=false

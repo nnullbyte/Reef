@@ -56,20 +56,20 @@ Row {
         spacing: Tokens.space1
         enabled: Media.active
         opacity: enabled ? 1 : Tokens.disabledOpacity
-        DiveButton {
+        ToneButton {
             icon: "skip_previous"
             label: "Previous"
             filled: true
             onClicked: Media.previous()
         }
-        DiveButton {
+        ToneButton {
             icon: Media.playing ? "pause" : "play_arrow"
             label: Media.playing ? "Pause" : "Play"
             tone: "accent"
             radius: Tokens.radiusTile
             onClicked: Media.togglePlaying()
         }
-        DiveButton {
+        ToneButton {
             icon: "skip_next"
             label: "Next"
             filled: true

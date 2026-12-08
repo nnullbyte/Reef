@@ -46,7 +46,7 @@ Item {
         x: Tokens.space2
         anchors.verticalCenter: parent.verticalCenter
         spacing: Tokens.space2
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "arrow_back"
             label: "Back to the cards"
@@ -96,7 +96,7 @@ Item {
                 }
             }
         }
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "close"
             label: "Close Dive"
@@ -171,7 +171,7 @@ Item {
             height: Tokens.space6
             color: Colors.outlineVariant
         }
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "sports_esports"
             text: GameMode.busy ? "Game mode…" : "Game mode"
@@ -181,14 +181,14 @@ Item {
             Accessible.checked: GameMode.active
             onClicked: GameMode.toggle()
         }
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "apps"
             text: "Library"
             label: "Game library"
             onClicked: Dive.openLibrary()
         }
-        DiveButton {
+        ToneButton {
             id: cards
             anchors.verticalCenter: parent.verticalCenter
             icon: "dashboard_customize"
@@ -197,7 +197,7 @@ Item {
             tone: root.drawerOpen ? "secondary" : "neutral"
             onClicked: root.toggleDrawer()
         }
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "settings"
             label: "Dive settings"
@@ -206,7 +206,7 @@ Item {
                 Actions.openSettings("apps");
             }
         }
-        DiveButton {
+        ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "close"
             label: "Close Dive"

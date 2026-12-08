@@ -1,13 +1,12 @@
 import QtQuick
 import qs.theme
-import qs.components
 
-// A button of Dive's (the bar's Game mode / Library / Cards, the Capture card's tiles, the
-// drawer's chips): a rounded fill with an icon and an optional label, side by side or, with
-// `stacked`, the label under the icon. tone: neutral (surface-container-high), primary,
-// secondary or error (their containers). Icon-only buttons need `label`.
+// A tonal pill button (Dive's bar, cards and drawer; the apps' header tools and actions):
+// a rounded fill with an icon and an optional label, side by side or, with `stacked`, the
+// label under the icon. tone: neutral (surface-container-high), primary, secondary or error
+// (their containers), or accent (filled primary). Icon-only buttons need `label`.
 //
-//   DiveButton { icon: "apps"; text: "Library"; onClicked: … }
+//   ToneButton { icon: "apps"; text: "Library"; onClicked: … }
 Item {
     id: root
 
@@ -24,11 +23,11 @@ Item {
     readonly property bool hovered: mouse.containsMouse
     signal clicked
 
-    readonly property color fill: tone === "primary" ? Colors.primaryContainer
+    property color fill: tone === "primary" ? Colors.primaryContainer
         : tone === "secondary" ? Colors.secondaryContainer
         : tone === "error" ? Colors.errorContainer
         : tone === "accent" ? Colors.primary : neutralColor
-    readonly property color content: tone === "primary" ? Colors.on.primaryContainer
+    property color content: tone === "primary" ? Colors.on.primaryContainer
         : tone === "secondary" ? Colors.on.secondaryContainer
         : tone === "error" ? Colors.on.errorContainer
         : tone === "accent" ? Colors.on.primary : Colors.on.surface

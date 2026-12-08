@@ -23,6 +23,9 @@ Reef is a complete desktop shell for [Hyprland](https://hypr.land), built with [
 | [Home screen](home.md) | Widgets, edit mode and the wallpaper |
 | [Lock and login](lock-and-login.md) | The lock screen, the SDDM login screen, power actions, polkit, idle and sleep |
 | [Coral](coral.md) | The AI assistant: chat, the app, voice mode, the wake word, local and cloud models |
+| [Clock](clock.md) | Alarms, timers, the stopwatch and world clocks |
+| [Weather](weather.md) | Forecasts for your cities under a living sky |
+| [Notes](notes.md) | Markdown notes in a folder you choose (an Obsidian vault works) |
 
 ## Making it yours
 

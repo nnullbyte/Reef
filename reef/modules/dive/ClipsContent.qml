@@ -118,13 +118,13 @@ Column {
     Row {
         visible: !!root.item
         spacing: Tokens.space2
-        DiveButton {
+        ToneButton {
             visible: !root.trimming
             icon: "content_copy"
             text: "Copy"
             onClicked: Clips.copy(root.item)
         }
-        DiveButton {
+        ToneButton {
             visible: !root.trimming && (root.item?.video ?? false)
             icon: "content_cut"
             text: "Trim"
@@ -133,7 +133,7 @@ Column {
                 root.trimming = true;
             }
         }
-        DiveButton {
+        ToneButton {
             visible: root.trimming
             icon: "check"
             text: Clips.trimming ? "Saving…" : "Save a copy"
@@ -144,12 +144,12 @@ Column {
                 root.trimming = false;
             }
         }
-        DiveButton {
+        ToneButton {
             visible: root.trimming
             text: "Cancel"
             onClicked: root.trimming = false
         }
-        DiveButton {
+        ToneButton {
             visible: !root.trimming
             icon: "delete"
             label: "Move " + (root.item?.name ?? "") + " to the trash"

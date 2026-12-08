@@ -42,6 +42,9 @@ FloatingWindow {
     property string actionText: ""
     property string actionIcon: "add"
     property string closeLabel: "Close " + title
+    // The close button's colors (Weather's sits on the sky, in the scene's shade).
+    property color closeColor: Colors.surfaceContainerHigh
+    property color closeContentColor: Colors.on.surfaceVariant
     property alias navItems: navSlot.data
     property alias navFooter: footerSlot.data
     default property alias content: contentArea.data
@@ -309,13 +312,14 @@ FloatingWindow {
             width: Tokens.settingsClose
             height: Tokens.settingsClose
             radius: height / 2
-            color: Colors.surfaceContainerHigh
+            color: root.closeColor
             z: 10
             CayButton {
                 anchors.fill: parent
                 size: Tokens.settingsClose
                 icon: "close"
                 iconSize: Tokens.iconSm
+                contentColor: root.closeContentColor
                 label: root.closeLabel
                 onClicked: root.closeRequested()
             }

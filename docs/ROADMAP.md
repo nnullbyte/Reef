@@ -99,11 +99,15 @@ Built and running; checked on a temporary second shell (the control center and i
 
 ## M14 — Clock (Phase 3)
 
-- [ ] Alarms, timers, stopwatch, world clock; Island activities; state kept across restarts.
+- [ ] Alarms, timers, stopwatch, world clock; Island activities; state kept across restarts. Built: `services/Clock` (alarms, ringing, cities, `clock.json`), `services/Countdown` with several timers, `Stopwatch` saved, `modules/clock` (the app and its four pages), the alarm and alarm-soon Island activities and the timer badge, three alarm sounds, `reef clock`, the Clock desktop entry and search result, Open Clock in the calendar menu and on the clock widget, Settings → Apps → Clock, docs/site/clock.md. Checked on a test shell (each page against the mockup, ringing, snooze, the state file across restarts, missed alarm and ended-timer notifications, the place search); not yet by hand.
 
 ## M15 — Notes (Phase 4)
 
-- [ ] Markdown folder, autosave, outside changes, pins, the home widget's note, Summarize with Coral.
+- [ ] Markdown folder, autosave, outside changes, pins, the home widget's note, Summarize with Coral. Built: `services/Notes` with `scripts/notes.py` (index, search, watch), `components/NoteFile`, `modules/notes` (the app, the Markdown editor, the summary card), the note widget's "A note from Notes" and the migration, `reef notes`, the Notes desktop entry and search results (the app and note titles), Settings → Apps → Notes, docs/site/notes.md. Checked on a test shell (the editor's text round-trips exactly through its styling, outside changes, search, pins per folder, New note and its naming, the widget migration, the summary's error); typing, Keep mine and a real summary not yet by hand. No spell check (no Qt Quick support).
+
+
+## M16 — Weather (Phase 5)
+- [ ] Open-Meteo everywhere (app, widgets, lock screen, login screen via `weather.js`), saved cities with search, `home.weatherLocation` carried over once, the app on AppWindow (hourly with sunrise/sunset and scrub-to-preview, 10 days, nine details), the living sky (`modules/weather/Sky`: sky keyframes by real sun elevation, sun, moon phase, stars, three cloud layers at wind speed, QtQuick.Particles rain/drizzle/snow/sleet/hail with splashes, drips and snow settling on cards, fog, lightning, parallax, crossfades), `reef weather` (and `scene` debug), the desktop entry, search, Settings → Apps → Weather. Particles chosen over shaders (no build step). Checked on a test shell (scenes by screenshot); scrubbing, parallax, drag reordering and the docs pages (SURFACES/ARCHITECTURE/site) not yet.
 
 ## M16 — Weather (Phase 5)
 

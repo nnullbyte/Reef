@@ -50,7 +50,7 @@ Column {
                     style: "bodySm"
                     text: win.modelData.title || win.entry?.name || win.info.class
                 }
-                DiveButton {
+                ToneButton {
                     id: pin
                     anchors.verticalCenter: parent.verticalCenter
                     height: Tokens.chipHeight

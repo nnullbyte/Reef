@@ -34,13 +34,13 @@ Item {
             id: buttons
             anchors.verticalCenter: parent.verticalCenter
             spacing: Tokens.space1
-            DiveButton {
+            ToneButton {
                 icon: Countdown.paused ? "play_arrow" : "pause"
                 label: Countdown.paused ? "Resume the timer" : "Pause the timer"
                 filled: true
                 onClicked: Countdown.toggle()
             }
-            DiveButton {
+            ToneButton {
                 icon: "close"
                 label: "Cancel the timer"
                 onClicked: Countdown.cancel()
@@ -55,7 +55,7 @@ Item {
         spacing: Tokens.space2
         Repeater {
             model: [5, 10, 15, 30]
-            DiveButton {
+            ToneButton {
                 required property int modelData
                 width: (quick.width - quick.spacing * 3) / 4
                 text: modelData + " min"

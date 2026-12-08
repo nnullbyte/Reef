@@ -7,6 +7,9 @@
 #   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
 #                                bluetooth, coral, keyboard, power, accessibility, about
 #   reef coral [ask "…" | app | voice | stop | new]
+#   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
+#   reef clock [alarms | timers | stopwatch | world | close | alarm <HH:MM> [label] | ring | stop | snooze | status]   the Clock app and its alarms
+#   reef weather [<city> | close | refresh | scene <scene> [hh:mm] [wind km/h] | scene off | status]   the Weather app (scene forces a sky, to review it)
 #   reef dive [open | close | card <name> [on|off|pin|unpin] | game-mode | library | pad <button> | replay | status]   the game overlay (Super+G)
 #   reef clipboard | emoji | shelf | tools | color-picker
 #   reef screenshot [region|screen|window]     reef record [screen|sound|region|stop|status]
@@ -284,7 +287,9 @@ install_system() {
     if system_owned; then
         ok "$SYS comes from the reef-git package"
     elif [ "$SRC" = "$SYS" ]; then
-        ok "running from $SYS"
+        # `reef install` on the PATH is the installed copy: it rebuilds from itself, so changes in
+        # a checkout only arrive through that checkout's own bin/reef.
+        warn "running from the installed copy in $SYS: nothing new is copied in (to install a checkout, run its own bin/reef install)"
     else
         info "Reef's files go to $SYS (the login screen and the session are built from them)"
         if [ "$(id -u)" = 0 ]; then copy_tree "$SYS"; else
@@ -798,7 +803,7 @@ cmd_uninstall() {
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
@@ -817,6 +822,9 @@ cmd_prefix() {
     run install -Dm644 "$SRC/session/applications/reef-settings.desktop" "$p/usr/share/applications/reef-settings.desktop"
     run install -Dm644 "$SRC/session/applications/reef-coral.desktop" "$p/usr/share/applications/reef-coral.desktop"
     run install -Dm644 "$SRC/session/applications/reef-dive.desktop" "$p/usr/share/applications/reef-dive.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-clock.desktop" "$p/usr/share/applications/reef-clock.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-weather.desktop" "$p/usr/share/applications/reef-weather.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-notes.desktop" "$p/usr/share/applications/reef-notes.desktop"
     run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
@@ -864,6 +872,30 @@ cmd_shell() {
                 stop) ipc coral stop ;;
                 new|clear) ipc coral clear ;;
                 *) ipc coral ask "$*" ;;
+            esac ;;
+        notes)
+            case "${1:-}" in
+                "") ipc notes toggle ;;
+                new) ipc notes newNote ;;
+                open) [ -n "${2:-}" ] || die "notes open <file>"; f=$2; [ -e "$f" ] && f=$(readlink -f "$f"); ipc notes open "$f" ;;
+                close|status) ipc notes "$1" ;;
+                *) die "notes [new|open <file>|close|status]" ;;
+            esac ;;
+        clock)
+            case "${1:-}" in
+                "") ipc clock toggle ;;
+                alarms|timers|stopwatch|world) ipc clock open "$1" ;;
+                close|ring|stop|snooze|status) ipc clock "$1" ;;
+                alarm) [ -n "${2:-}" ] || die "clock alarm <HH:MM> [label]"; ipc clock alarm "$2" "${*:3}" ;;
+                *) die "clock [alarms|timers|stopwatch|world|close|alarm <HH:MM> [label]|ring|stop|snooze|status]" ;;
+            esac ;;
+        weather)
+            case "${1:-}" in
+                "") ipc weather toggle ;;
+                close|refresh|status) ipc weather "$1" ;;
+                scene) [ -n "${2:-}" ] || die "weather scene <clear|mostly-clear|partly-cloudy|overcast|fog|drizzle|rain|heavy-rain|freezing-rain|snow|heavy-snow|sleet|thunderstorm|thunderstorm-hail|off> [hh:mm] [wind km/h]"
+                    ipc weather scene "$2" "${3:-}" "${4:-}" ;;
+                *) ipc weather open "$*" ;;
             esac ;;
         dive)
             case "${1:-}" in

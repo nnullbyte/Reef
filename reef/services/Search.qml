@@ -8,7 +8,7 @@ import qs.theme
 // and `active`, shows `sections` and calls activate(). Sections, in order: Calculator
 // (math, worked out as you type; "=" sends the rest to qalc), Run (">" runs a command,
 // in the background or a terminal), Apps (with Reef's own Settings and Coral), Commands
-// (the few that match), Settings, Files (from `find` in the home folder), Coral. A query
+// (the few that match), Settings, Notes (titles from the notes folder), Files (from `find` in the home folder), Coral. A query
 // starting with "/" lists every command instead. Commands are a short named list with
 // icons (commandIndex); the rest of Reef's actions are for keys and the `reef` CLI.
 //
@@ -100,6 +100,9 @@ Singleton {
     readonly property var reefApps: [
         { id: "reef-settings", name: "Settings", keys: "preferences options configure control panel reef", icon: "settings", run: () => Actions.openSettings("") },
         { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() },
+        { id: "reef-notes", name: "Notes", keys: "notes markdown write journal obsidian reef", icon: "edit_note", run: () => Notes.open("") },
+        { id: "reef-weather", name: "Weather", keys: "weather forecast temperature rain snow wind sky city cities reef", icon: "partly_cloudy_day", run: () => Weather.open("") },
+        { id: "reef-clock", name: "Clock", keys: "alarm alarms timer timers stopwatch world clock time zone reef", icon: "alarm", run: () => Clock.open("") },
         { id: "reef-dive", name: "Dive", keys: "game overlay gaming capture performance fps reef", icon: "sports_esports", run: () => Dive.show() }
     ]
     function reefAppResult(a) {
@@ -326,7 +329,25 @@ Singleton {
     property var files: []
 
     onQChanged: refreshFiles()
-    onActiveChanged: refreshFiles()
+    onActiveChanged: {
+        refreshFiles();
+        // Note titles: the notes folder's list, read when search opens.
+        if (active && Notes.hasFolder)
+            Notes.refresh();
+    }
+
+    // ── notes ───────────────────────────────────────────────────
+    readonly property var notes: !active || special || q.length < 2 ? [] : Notes.notes
+        .filter(n => n.name.toLowerCase().includes(q))
+        .slice(0, Tokens.searchNotesMax)
+        .map(n => ({
+            kind: "note",
+            title: n.name,
+            subtitle: "Notes" + (n.folder ? " · " + n.folder : ""),
+            icon: "description",
+            iconSource: "",
+            run: (p => () => Notes.open(p))(n.path)
+        }))
 
     function refreshFiles() {
         files = [];
@@ -412,6 +433,7 @@ Singleton {
         { title: "Apps", items: apps },
         { title: "Commands", items: commands },
         { title: "Settings", items: settings },
+        { title: "Notes", items: notes },
         { title: "Files", items: files },
         { title: "Coral", items: coral }
     ].filter(s => s.items.length > 0)

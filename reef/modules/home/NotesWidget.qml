@@ -4,8 +4,11 @@ import qs.services
 import qs.components
 
 // Note home widget: a sticky note on a radius-xl card in the chosen container color. Type
-// straight into it; the text is kept in the widget's options (saved a moment after typing
-// stops, and when it loses the keyboard). It can't be typed in while editing home.
+// straight into it. It keeps its own text in the widget's options, or (source "notes")
+// shows a note from Notes: one of the pinned notes (the first by default), whose file it
+// edits (NoteFile: saved atomically a moment after typing stops; an outside change is
+// loaded when nothing's unsaved, and otherwise the other version goes to the trash). It
+// can't be typed in while editing home.
 Rectangle {
     id: root
 
@@ -17,6 +20,10 @@ Rectangle {
     signal saveOption(string key, var value)
 
     readonly property string tone: options.color ?? "tertiary"
+    // A note from Notes: its path inside the notes folder ("" when there's none to show).
+    readonly property bool fromNotes: (options.source ?? "own") === "notes"
+    readonly property string notePath: !fromNotes || !Notes.hasFolder ? "" : (options.note || Notes.pins[0] || "")
+    readonly property string own: options.text ?? ""
     readonly property color ink: tone === "primary" ? Colors.on.primaryContainer
         : tone === "secondary" ? Colors.on.secondaryContainer : Colors.on.tertiaryContainer
 
@@ -26,13 +33,33 @@ Rectangle {
     color: tone === "primary" ? Colors.primaryContainer : tone === "secondary" ? Colors.secondaryContainer : Colors.tertiaryContainer
 
     // Keeps what's typed when the saved text comes back from Config.
-    onOptionsChanged: if (!edit.activeFocus && edit.text !== (options.text ?? "")) edit.text = options.text ?? ""
-    Component.onCompleted: edit.text = options.text ?? ""
+    onOwnChanged: if (!root.fromNotes && !edit.activeFocus && edit.text !== own) edit.text = own
+    onFromNotesChanged: if (!fromNotes) edit.text = own
+    onNotePathChanged: if (fromNotes && notePath === "") edit.text = ""
+    Component.onCompleted: if (!fromNotes) edit.text = own
+
+    NoteFile {
+        id: file
+        path: root.notePath !== "" ? Notes.abs(root.notePath) : ""
+        onOpened: edit.text = text
+        onOutsideChange: t => {
+            if (edit.text === file.text) {
+                file.text = t;
+                edit.text = t;
+            } else {
+                file.keepMine(edit.text, t);
+            }
+        }
+    }
 
     function save() {
         saveTimer.stop();
-        if (edit.text !== (options.text ?? ""))
+        if (fromNotes) {
+            if (notePath !== "" && file.ready && edit.text !== file.text)
+                file.write(edit.text);
+        } else if (edit.text !== own) {
             saveOption("text", edit.text);
+        }
     }
     Timer {
         id: saveTimer
@@ -49,6 +76,34 @@ Rectangle {
         size: Tokens.iconSm
         color: root.ink
     }
+    // The note's name, and a way into Notes.
+    StyledText {
+        visible: root.fromNotes
+        anchors.left: glyph.right
+        anchors.leftMargin: Tokens.space2
+        anchors.right: openButton.left
+        anchors.verticalCenter: glyph.verticalCenter
+        elide: Text.ElideRight
+        style: "labelLg"
+        color: root.ink
+        text: root.notePath !== "" ? Notes.nameOf(root.notePath) : !Notes.hasFolder ? "Choose a notes folder" : "Pin a note in Notes"
+    }
+    CayButton {
+        id: openButton
+        visible: root.fromNotes && root.interactive
+        anchors.right: parent.right
+        anchors.rightMargin: Tokens.tilePadding - Tokens.space1
+        anchors.verticalCenter: glyph.verticalCenter
+        size: Tokens.iconSm + Tokens.space3
+        iconSize: Tokens.iconSm
+        icon: "open_in_new"
+        label: "Open in Notes"
+        contentColor: root.ink
+        onClicked: {
+            root.save();
+            Notes.open(root.notePath);
+        }
+    }
 
     Flickable {
         id: flick
@@ -64,7 +119,7 @@ Rectangle {
         TextEdit {
             id: edit
             width: flick.width
-            enabled: root.interactive
+            enabled: root.interactive && (!root.fromNotes || (root.notePath !== "" && file.ready))
             wrapMode: TextEdit.Wrap
             font: Type.font("bodyMd")
             color: root.ink
@@ -84,7 +139,7 @@ Rectangle {
             }
         }
         StyledText {
-            visible: edit.text === "" && !edit.activeFocus
+            visible: edit.text === "" && !edit.activeFocus && (!root.fromNotes || root.notePath !== "")
             style: "bodyMd"
             color: root.ink
             opacity: Tokens.widgetSecondaryOpacity

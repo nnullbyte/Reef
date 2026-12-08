@@ -240,7 +240,7 @@ Singleton {
                 // { "<output>": [ { id, kind, x, y, size, options } ] }; missing = default layout.
                 // size: small | medium | large; options: the widget's own settings (Home.optionSpecs).
                 property var layouts: ({})
-                property string weatherLocation: ""      // a city for wttr.in; empty = guessed from the IP address
+                property string weatherLocation: ""      // wttr.in's city before Open-Meteo: looked up once into weather.cities
                 property string temperatureUnit: "c"     // c | f
                 property bool wiggle: true               // widgets wiggle in edit mode (never with Reduce motion)
                 property bool lyricsOnline: true         // look lyrics up on lrclib.net (artist, title, album, length) when there's no .lrc
@@ -274,6 +274,7 @@ Singleton {
                     property bool bluetooth: true        // a device connects
                     property bool timer: true
                     property bool stopwatch: true
+                    property bool alarm: true            // an alarm ringing or a timer done, and an alarm within alarm-soon
                     property bool media: true
                     property bool keepAwake: true
                     property bool progress: true         // notifications reporting progress
@@ -475,6 +476,34 @@ Singleton {
                 property int maxListenMs: 30000          // never listen longer than this
                 property bool followUp: true             // after a spoken reply, listen a little for a follow-up
                 property int followUpMs: 5000            // how long, before folding away
+            }
+
+            // Settings → Apps → Notes (services/Notes; pins and the last note are state, in notes.json)
+            property JsonObject notes: JsonObject {
+                property string folder: ""               // the notes folder; "" until one is chosen
+                property bool firstLine: true            // the list shows each note's first line
+                property string font: "sans"             // the editor's font: sans | mono
+                property string size: "medium"           // the editor's text: small | medium | large
+            }
+
+            // Settings → Apps → Clock (services/Clock; alarms, timers and cities are state, in clock.json)
+            property JsonObject clock: JsonObject {
+                property string sound: "tide"            // tide | chime | ripple, or a file's path
+                property real volume: 0.8                // where alarms end up after alarm-ramp
+                property int snoozeMinutes: 10           // a new alarm's snooze (5, 10 or 15)
+                property int ringMinutes: 10             // alarm-ring-length: how long one rings
+                property bool keepAwake: false           // keep the computer awake while an alarm is on
+            }
+
+            // Settings → Apps → Weather (services/Weather; Open-Meteo). The temperature unit is
+            // home.temperatureUnit, shared with the widgets.
+            property JsonObject weather: JsonObject {
+                property var cities: []                  // [{ name, region, timezone, lat, lon }], in the sidebar's order
+                property int home: 0                     // the city the widgets and the lock screen show (an index)
+                property string wind: "kmh"              // kmh | ms | mph | kn
+                property bool livingSky: true            // the backdrop moves (off: a still gradient)
+                property bool cardEffects: true          // rain splashes and snow settles on the cards
+                property bool migrated: false            // home.weatherLocation (wttr.in's city) was looked up once
             }
 
             // Settings → Apps → Dive (the game overlay; services/Dive)

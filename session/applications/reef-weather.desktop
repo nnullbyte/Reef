@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Weather
+GenericName=Weather
+Comment=Forecasts for your cities under a living sky
+Exec=reef weather
+Icon=weather-few-clouds
+Categories=Utility;
+Keywords=reef;weather;forecast;temperature;rain;snow;wind;sky;
+StartupNotify=false

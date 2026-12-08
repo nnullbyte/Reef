@@ -344,7 +344,7 @@ PanelWindow {
                 x: Tokens.space2
                 y: Tokens.space2
                 spacing: Tokens.space1
-                DiveButton {
+                ToneButton {
                     width: Math.max(implicitWidth, parent.width)
                     icon: "save"
                     text: Dive.profile ? "Save to this game again" : "Save to this game"
@@ -354,7 +354,7 @@ PanelWindow {
                         Dive.profileMenuOpen = false;
                     }
                 }
-                DiveButton {
+                ToneButton {
                     width: Math.max(implicitWidth, parent.width)
                     visible: !!Dive.profile
                     icon: "restart_alt"
@@ -403,7 +403,7 @@ PanelWindow {
                 spacing: Tokens.space1
                 Repeater {
                     model: root.cards
-                    DiveButton {
+                    ToneButton {
                         required property var modelData
                         readonly property bool on: { Dive.cards; return Dive.card(modelData.id).on; }
                         height: Tokens.chipHeight

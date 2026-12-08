@@ -3,6 +3,9 @@ import Quickshell
 import qs.modules
 import qs.modules.lock
 import qs.modules.coral
+import qs.modules.clock
+import qs.modules.notes
+import qs.modules.weather
 import qs.modules.polkit
 import qs.services
 import qs.settings
@@ -47,6 +50,25 @@ ShellRoot {
     LazyLoader {
         active: Coral.appOpen
         CoralApp {}
+    }
+
+    // The Clock app (M14): its own window, built only while open. Clock's service runs from
+    // the start (alarms ring with the app closed).
+    LazyLoader {
+        active: Clock.appOpen
+        ClockApp {}
+    }
+
+    // The Notes app (M15): its own window, built only while open.
+    LazyLoader {
+        active: Notes.appOpen
+        NotesApp {}
+    }
+
+    // The Weather app (M16): its own window, built only while open.
+    LazyLoader {
+        active: Weather.appOpen
+        WeatherApp {}
     }
 
     // The Settings app (M7): its own window, built only while open.

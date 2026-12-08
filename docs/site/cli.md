@@ -66,7 +66,14 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef dark-mode` | Dark theme |
 | `reef keep-awake [30m\|off]` | Keep the screen on, for a while or until turned off |
 | `reef focus [minutes\|stop]` | Start or stop a focus session |
-| `reef timer <5m\|90s\|1h30m\|stop>` | Start or cancel a timer |
+| `reef timer <5m\|90s\|1h30m\|stop>` | Start a timer, or cancel the soonest |
+| `reef notes [new\|open <file>]` | Open Notes (or close it), start a new note, or open a note |
+| `reef weather [city]` | Open Weather (on a saved city), or close it |
+| `reef weather scene <scene> [hh:mm] [wind]` | Force a sky to review it (`clear`, `partly-cloudy`, `rain`, `thunderstorm`, `heavy-snow`…; `off` goes back) |
+| `reef clock [alarms\|timers\|stopwatch\|world]` | Open Clock (on a page), or close it |
+| `reef clock alarm <HH:MM> [label]` | Add an alarm that rings once |
+| `reef clock ring\|stop\|snooze` | Ring a test alarm; stop or snooze what's ringing |
+| `reef clock status` | Alarms, timers, the stopwatch and what's ringing, as JSON |
 | `reef calc <expression>` | Work something out, e.g. `reef calc '2^10'` |
 
 ## Look and home

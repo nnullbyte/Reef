@@ -396,7 +396,7 @@ Column {
         title: "Activities"
         Repeater {
             model: [
-                ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],
+                ["alarm", "Alarms and finished timers"], ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],
                 ["battery", "Low battery and charging"], ["bluetooth", "Bluetooth device connected"], ["timer", "Timer"],
                 ["stopwatch", "Stopwatch"], ["media", "Media"], ["keepAwake", "Keep awake"],
                 ["progress", "Progress from notifications"], ["event", "Upcoming event"], ["focus", "Focus session"],
@@ -436,12 +436,11 @@ Column {
             checked: Config.options.home.wiggle
             onToggled: Config.options.home.wiggle = !checked
         }
-        TextFieldRow {
-            width: parent.width
-            text: "Weather location"
-            placeholder: "Automatic"
-            value: Config.options.home.weatherLocation
-            onCommitted: v => Config.options.home.weatherLocation = v.trim()
+        // The weather's cities live in Settings → Apps → Weather (Open-Meteo has no location guess).
+        ToneButton {
+            icon: "location_on"
+            text: "Weather cities"
+            onClicked: SettingsState.show("apps")
         }
         SegmentedButtons {
             width: parent.width

@@ -98,7 +98,11 @@ Singleton {
                 { key: "percent", label: "Show the percentage", type: "switch", default: true }
             ],
             notes: [
-                { key: "color", label: "Color", type: "choice", default: "tertiary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] }
+                { key: "color", label: "Color", type: "choice", default: "tertiary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] },
+                // Its own text (kept in Config), or a note from Notes: one of the first pinned
+                // ones (the first by default).
+                { key: "source", label: "Shows", type: "choice", default: "own", choices: [{ value: "own", label: "Its own text" }, { value: "notes", label: "A note from Notes" }] },
+                { key: "note", label: "Pinned note", type: "choice", default: "", choices: Notes.pins.slice(0, 4).map(p => ({ value: p, label: Notes.nameOf(p) })) }
             ],
             photo: [
                 { key: "path", label: "Picture", type: "file", default: "" },
@@ -211,7 +215,7 @@ Singleton {
             Actions.run("calendar");
             break;
         case "weather":
-            Qt.openUrlExternally("https://wttr.in/" + encodeURIComponent(Config.options.home.weatherLocation ?? ""));
+            Weather.open("");
             break;
         case "system":
             Quickshell.execDetached(["sh", "-c", 'command -v xdg-terminal-exec >/dev/null && exec xdg-terminal-exec btop; exec "${TERMINAL:-kitty}" btop']);

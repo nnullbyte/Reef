@@ -32,14 +32,17 @@ Item {
         text: GameLibrary.query !== "" ? "No games match" : "No installed games"
     }
 
+    // Each cover sits in the middle of its cell, so the chosen one's lift and ring stay
+    // inside the grid (which clips); the grid sits half a gap out so the covers line up
+    // with the heading.
     GridView {
         id: grid
-        x: Tokens.space12
+        x: Tokens.space12 - Tokens.space5 / 2
         anchors.top: heading.bottom
-        anchors.topMargin: Tokens.space3
+        anchors.topMargin: Tokens.space3 - Tokens.space5 / 2
         anchors.bottom: detail.top
         anchors.bottomMargin: Tokens.space6
-        width: Math.floor((parent.width - Tokens.space12 * 2) / cellWidth) * cellWidth
+        width: Math.floor((parent.width - Tokens.space12 * 2 + Tokens.space5) / cellWidth) * cellWidth
         cellWidth: Tokens.diveCover + Tokens.space5
         cellHeight: Tokens.diveCoverHeight + Tokens.space5
         clip: true
@@ -76,14 +79,26 @@ Item {
                 spec: Motion.spatialFast
                 target: cell.current && grid.activeFocus ? 1.04 : 1
             }
+            // The chosen cover's ring, just outside it, over the art.
+            Rectangle {
+                anchors.fill: cover
+                anchors.margins: -Tokens.diveCoverRing
+                scale: lift.value
+                radius: Tokens.radiusLg + Tokens.diveCoverRing
+                color: "transparent"
+                visible: cell.current
+                border.width: Tokens.diveCoverRing
+                border.color: Colors.primary
+                z: 1
+            }
             ClippingRectangle {
+                id: cover
+                anchors.centerIn: parent
                 width: Tokens.diveCover
                 height: Tokens.diveCoverHeight
                 radius: Tokens.radiusLg
                 scale: lift.value
                 color: Colors.surfaceContainerHigh
-                border.width: cell.current ? 3 : 0
-                border.color: Colors.primary
 
                 Image {
                     id: art
@@ -171,7 +186,7 @@ Item {
                 text: root.game ? root.game.source + " · " + GameLibrary.playedText(root.game) : ""
             }
         }
-        DiveButton {
+        ToneButton {
             id: play
             anchors.right: parent.right
             anchors.rightMargin: Tokens.space4

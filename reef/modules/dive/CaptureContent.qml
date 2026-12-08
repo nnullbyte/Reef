@@ -1,6 +1,7 @@
 import QtQuick
 import qs.theme
 import qs.services
+import qs.components
 
 // Dive's Capture card: Screenshot, Record (its time while recording), Save the last 30 s
 // (only with gpu-screen-recorder; it starts the replay buffer when it's off) and mic mute.
@@ -11,7 +12,7 @@ Grid {
     spacing: Tokens.space2
     readonly property real cell: (width - spacing * (columns - 1)) / columns
 
-    DiveButton {
+    ToneButton {
         width: root.cell
         height: Tokens.tileHeight
         radius: Tokens.radiusTile
@@ -21,7 +22,7 @@ Grid {
         text: "Screenshot"
         onClicked: Dive.screenshot()
     }
-    DiveButton {
+    ToneButton {
         width: root.cell
         height: Tokens.tileHeight
         radius: Tokens.radiusTile
@@ -33,7 +34,7 @@ Grid {
         label: Recording.active ? "Stop recording, " + Recording.text : "Record the screen"
         onClicked: Dive.record()
     }
-    DiveButton {
+    ToneButton {
         visible: Dive.hasReplay
         width: root.cell
         height: Tokens.tileHeight
@@ -45,7 +46,7 @@ Grid {
         label: Dive.replayOn ? "Save the last " + Dive.options.replaySeconds + " seconds" : "Start the replay buffer"
         onClicked: Dive.replayOn ? Dive.saveReplay() : Dive.options.replay = true
     }
-    DiveButton {
+    ToneButton {
         width: root.cell
         height: Tokens.tileHeight
         radius: Tokens.radiusTile

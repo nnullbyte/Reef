@@ -86,6 +86,15 @@ def folder_types(folder):
     return names
 
 
+def folder_types_at(path):
+    """Type names of the .qml files in an absolute folder."""
+    return [f[:-4] for f in os.listdir(path) if f.endswith(".qml") and f[0].isupper()] if os.path.isdir(path) else []
+
+
+# Types of the real Quickshell modules a shimmed module may lack (the shim has only some).
+IO_TYPES = {"Quickshell.Io": {"Process", "StdioCollector", "SplitParser", "IpcHandler", "Socket", "SocketServer", "FileView", "JsonAdapter"}}
+
+
 def imports(code):
     return re.findall(r"^import\s+(\S+)(?:\s+as\s+\w+)?\s*$", code, re.M)
 
@@ -107,6 +116,13 @@ def closure():
                 scripts.add(os.path.normpath(os.path.join(folder, imp.strip('"'))))
             elif imp.startswith("Quickshell") and imp not in QS_MODULES:
                 sys.exit(f"build-sddm: {rel} imports {imp}, which has no shim in sddm/shims")
+            elif imp in QS_MODULES and imp != "Quickshell":
+                # The shim stands in for only some of the module's types (Quickshell.Io: FileView).
+                have = set(folder_types_at(os.path.join(SHIMS, QS_MODULES[imp])))
+                for t in set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\s*\{", strip(code))):
+                    if t in IO_TYPES.get(imp, ()) and t not in have:
+                        sys.exit(f"build-sddm: {rel} uses {t} from {imp}, which the login screen can't run "
+                                 f"(give it a shim in sddm/shims/{rel})")
         for word in set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\b", strip(code))):
             if word in visible and visible[word] != rel:
                 todo.append(visible[word])

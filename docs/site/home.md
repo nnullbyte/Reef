@@ -9,14 +9,14 @@ The home screen is your wallpaper with widgets on it, under your windows. The Na
 | Widget | What it shows | Click |
 | --- | --- | --- |
 | **Clock** | An analog clock in an M3 shape, or a digital face with the weather and date | The calendar |
-| **Weather** | The condition, the temperature and a description (from wttr.in) | The forecast |
+| **Weather** | The condition, the temperature and a description for your first city (from Open-Meteo) | The [Weather](weather.md) app |
 | **Music** | The artwork, title, artist, a wavy seek bar and controls; Large adds lyrics. Tinted from the album art by default | Its own controls |
 | **Lyrics** | The current song's lyrics, synced when available | |
 | **System** | CPU, memory and GPU temperature | A system monitor (btop) |
 | **Calendar** | The month and your next event | The calendar |
 | **Date** | The weekday, the day and the month | The calendar |
 | **Battery** | A ring that fills with the charge | Power settings |
-| **Note** | A sticky note you type straight into; it saves itself | |
+| **Note** | A sticky note you type straight into; it saves itself. It can show a pinned note from [Notes](notes.md) instead, and typing edits that file | |
 | **Photo** | A picture in a square, cookie or circle | The picture |
 | **Apps** | Up to eight app icons, from your Dock or recent apps | Opens the app |
 

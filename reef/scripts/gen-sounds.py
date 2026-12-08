@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Synthesize Reef's UI sounds from design/tokens.json → reef/assets/sounds/<name>.wav.
 
-DESIGN.md § 8: very subtle, short (under 150 ms), soft. Each note is a sine with a few
+DESIGN.md § 8: very subtle, short (under 150 ms), soft. Alarm sounds (Clock) are the
+exception: up to 1.6 s, played once per alarm-beat while one rings. Each note is a sine with a few
 soft overtones, a short linear attack and an exponential decay that reaches silence at
 the note's end; `to` glides the pitch. Standard library only.
 
@@ -23,8 +24,10 @@ def render(sound: dict, cfg: dict) -> list[float]:
     attack = cfg["attack"] / 1000
     overtones = cfg["overtones"]
     end = max(n["at"] + n["dur"] for n in sound["notes"]) / 1000
-    if end > 0.15:
-        raise SystemExit(f"{sound['name']}: {end * 1000:.0f} ms is longer than 150 ms")
+    # Alarm sounds (category "alarm") ring in a loop and may be longer.
+    limit = 1.6 if sound.get("category") == "alarm" else 0.15
+    if end > limit:
+        raise SystemExit(f"{sound['name']}: {end * 1000:.0f} ms is longer than {limit * 1000:.0f} ms")
     out = [0.0] * (int(end * rate) + 1)
     for n in sound["notes"]:
         start, dur = n["at"] / 1000, n["dur"] / 1000

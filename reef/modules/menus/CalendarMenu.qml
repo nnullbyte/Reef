@@ -33,9 +33,16 @@ Column {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - prev.width - next.width - parent.spacing * 2
+            width: parent.width - prev.width - next.width - clockButton.width - parent.spacing * 3
             style: "cardTitle"
             text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
+        }
+        // The bar's clock opens this menu: the Clock app is a click away.
+        CayButton {
+            id: clockButton
+            icon: "alarm"
+            label: "Open Clock"
+            onClicked: Clock.open("")
         }
         CayButton {
             id: prev

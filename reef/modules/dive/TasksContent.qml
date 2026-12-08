@@ -45,12 +45,12 @@ Column {
             }
             Row {
                 spacing: Tokens.space2
-                DiveButton {
+                ToneButton {
                     text: "Cancel"
                     neutralColor: Colors.surfaceContainerLow
                     onClicked: root.confirm = null
                 }
-                DiveButton {
+                ToneButton {
                     text: "Force quit"
                     tone: "accent"
                     onClicked: {

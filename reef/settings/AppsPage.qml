@@ -249,6 +249,259 @@ Column {
     // ── Dive, the game overlay (services/Dive) ──
     SettingsSection {
         width: parent.width
+        title: "Notes"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "Notes are plain Markdown files in this folder. It can be an Obsidian vault: Reef adds nothing to it."
+        }
+        Row {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - chooseNotes.width - openNotes.width - parent.spacing * 2
+                elide: Text.ElideMiddle
+                style: "bodyLg"
+                text: Notes.hasFolder ? Notes.folder.replace(Notes.home, "~") : "No folder chosen"
+            }
+            ToneButton {
+                id: chooseNotes
+                icon: "folder_open"
+                text: Notes.hasFolder ? "Change" : "Choose a folder"
+                onClicked: FilePicker.open({ title: "Choose a folder for your notes", directory: true, folder: Notes.home + "/Documents" }, paths => {
+                    if (paths.length > 0)
+                        Config.options.notes.folder = paths[0];
+                })
+            }
+            ToneButton {
+                id: openNotes
+                icon: "edit_note"
+                text: "Open Notes"
+                onClicked: Notes.open("")
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Show the note's first line in the list"
+            checked: Config.options.notes.firstLine
+            onToggled: Config.options.notes.firstLine = !Config.options.notes.firstLine
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Editor font"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Editor font"
+            options: [{ value: "sans", label: "Sans" }, { value: "mono", label: "Mono" }]
+            current: Config.options.notes.font
+            onSelected: v => Config.options.notes.font = v
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Editor text size"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Editor text size"
+            options: [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]
+            current: Config.options.notes.size
+            onSelected: v => Config.options.notes.size = v
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: "Weather"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            linkColor: Colors.primary
+            textFormat: Text.StyledText
+            text: 'Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>'
+            onLinkActivated: link => Qt.openUrlExternally(link)
+            HoverHandler {
+                cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+            }
+        }
+        Row {
+            spacing: Tokens.space2
+            ToneButton {
+                icon: "partly_cloudy_day"
+                text: "Open Weather"
+                onClicked: Weather.open("")
+            }
+            ToneButton {
+                icon: "add"
+                text: "Add a city"
+                onClicked: Weather.openSearch()
+            }
+        }
+        StyledText {
+            visible: Weather.cities.length > 0
+            width: parent.width
+            style: "labelLg"
+            text: "Saved cities"
+        }
+        Flow {
+            visible: Weather.cities.length > 0
+            width: parent.width
+            spacing: Tokens.space2
+            Repeater {
+                model: Weather.cities
+                Chip {
+                    required property var modelData
+                    required property int index
+                    text: modelData.name + "  ✕"
+                    Accessible.name: "Remove " + modelData.name
+                    onClicked: Weather.removeCity(index)
+                }
+            }
+        }
+        StyledText {
+            visible: Weather.cities.length > 1
+            width: parent.width
+            style: "labelLg"
+            text: "Shown by the widgets and the lock screen"
+        }
+        SegmentedButtons {
+            visible: Weather.cities.length > 1
+            width: parent.width
+            label: "Shown by the widgets and the lock screen"
+            options: Weather.cities.map((c, i) => ({ value: String(i), label: c.name }))
+            current: String(Weather.homeIndex)
+            onSelected: v => Weather.setHome(Number(v))
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Temperature"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Temperature"
+            options: [{ value: "c", label: "°C" }, { value: "f", label: "°F" }]
+            current: Config.options.home.temperatureUnit
+            onSelected: v => Config.options.home.temperatureUnit = v
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Wind"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Wind"
+            options: [{ value: "kmh", label: "km/h" }, { value: "ms", label: "m/s" }, { value: "mph", label: "mph" }, { value: "kn", label: "knots" }]
+            current: Config.options.weather.wind
+            onSelected: v => Config.options.weather.wind = v
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Living sky"
+            description: "Clouds, rain and snow move with the weather"
+            checked: Config.options.weather.livingSky
+            onToggled: Config.options.weather.livingSky = !Config.options.weather.livingSky
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Rain and snow on cards"
+            checked: Config.options.weather.cardEffects
+            onToggled: Config.options.weather.cardEffects = !Config.options.weather.cardEffects
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: "Clock"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "Alarms ring only while the computer is on: they don't wake it from sleep."
+        }
+        ToneButton {
+            icon: "alarm"
+            text: "Open Clock"
+            onClicked: Clock.open("")
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Alarm sound"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Alarm sound"
+            options: Sounds.alarmSounds
+            current: Config.options.clock.sound
+            onSelected: v => {
+                Config.options.clock.sound = v;
+                Sounds.playAlarm(v, Config.options.clock.volume);
+            }
+        }
+        SliderRow {
+            width: parent.width
+            text: "Alarm volume"
+            icon: "volume_up"
+            from: 0.1
+            to: 1
+            stepSize: 0.05
+            value: Config.options.clock.volume
+            format: v => Math.round(v * 100) + "%"
+            onMoved: v => Config.options.clock.volume = v
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Snooze for"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Snooze for"
+            options: [{ value: "5", label: "5 min" }, { value: "10", label: "10 min" }, { value: "15", label: "15 min" }]
+            current: String(Config.options.clock.snoozeMinutes)
+            onSelected: v => Config.options.clock.snoozeMinutes = Number(v)
+        }
+        SliderRow {
+            width: parent.width
+            text: "Ring for"
+            icon: "notifications_active"
+            from: 1
+            to: 30
+            stepSize: 1
+            value: Config.options.clock.ringMinutes
+            format: v => Math.round(v) + " min"
+            onMoved: v => Config.options.clock.ringMinutes = Math.round(v)
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Show timers in the Island"
+            checked: Config.options.island.activities.timer
+            onToggled: Config.options.island.activities.timer = !Config.options.island.activities.timer
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Keep the computer awake while an alarm is on"
+            description: "So it doesn't go to sleep before an alarm rings"
+            checked: Config.options.clock.keepAwake
+            onToggled: Config.options.clock.keepAwake = !Config.options.clock.keepAwake
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
         title: "Dive"
 
         StyledText {

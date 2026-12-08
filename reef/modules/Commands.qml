@@ -213,6 +213,73 @@ Scope {
         function clear(): void { Coral.clear(); }
     }
 
+    // Notes: reef notes [new|open <file>|close|status]
+    IpcHandler {
+        target: "notes"
+
+        function open(file: string): void { Notes.open(file); }
+        function newNote(): void { Notes.open("new"); }
+        function close(): void { Notes.close(); }
+        function toggle(): void { Notes.appOpen ? Notes.close() : Notes.open(""); }
+        function status(): string {
+            return JSON.stringify({ open: Notes.appOpen, folder: Notes.folder, notes: Notes.notes.length, view: Notes.view, current: Notes.current, pins: Notes.pins });
+        }
+    }
+
+    // Clock: reef clock [alarms|timers|stopwatch|world|close|alarm <HH:MM> [label]|ring|stop|snooze|status]
+    IpcHandler {
+        target: "clock"
+
+        function open(page: string): void { Clock.open(page); }
+        function close(): void { Clock.close(); }
+        function toggle(): void { Clock.appOpen ? Clock.close() : Clock.open(""); }
+        // A new alarm at HH:MM (24 h), on, ringing once.
+        function alarm(time: string, label: string): string {
+            const m = String(time).trim().match(/^(\d{1,2}):(\d{2})$/);
+            if (!m || Number(m[1]) > 23 || Number(m[2]) > 59)
+                return "Use HH:MM, like 07:30";
+            Clock.addAlarm({ hour: Number(m[1]), minute: Number(m[2]), label: label ?? "" });
+            return "ok";
+        }
+        // Rings now, to hear and see it (a test alarm).
+        function ring(): void { Clock.ring("alarm", "", "Test alarm", Clock.timeText(new Date().getHours(), new Date().getMinutes())); }
+        function stop(): void { Clock.stop(); }
+        function snooze(): void { Clock.snooze(); }
+        function status(): string {
+            return JSON.stringify({
+                open: Clock.appOpen, page: Clock.page,
+                alarms: Clock.alarms.map(a => ({ time: Clock.timeText(a.hour, a.minute), label: a.label, days: Clock.daysText(a.days), on: a.on, next: a.next ? new Date(a.next).toISOString() : null })),
+                next: Clock.nextText,
+                timers: Countdown.timers.map(t => ({ name: t.name, state: t.state, left: Countdown.format(Countdown.remainingOf(t)) })),
+                stopwatch: { running: Stopwatch.running, elapsed: Stopwatch.formatPrecise(Stopwatch.elapsedNow()), laps: Stopwatch.laps.length },
+                ringing: Clock.ringing, cities: Clock.cities.map(c => c.name)
+            });
+        }
+    }
+
+    // Weather: reef weather [city|close|refresh|scene <scene> [hh:mm] [wind]|scene off|status]
+    IpcHandler {
+        target: "weather"
+
+        function open(city: string): void { Weather.open(city); }
+        function close(): void { Weather.close(); }
+        function toggle(): void { Weather.appOpen ? Weather.close() : Weather.open(""); }
+        function refresh(): void { Weather.refresh(); }
+        // Debug: force a scene (and the time of day, and the wind in km/h) until "off", so
+        // every scene can be reviewed: scene rain 17:30 40.
+        function scene(scene: string, time: string, wind: string): string {
+            return Weather.force(scene, time, wind);
+        }
+        function status(): string {
+            const c = Weather.currentCity, r = Weather.readingOf(c);
+            return JSON.stringify({
+                open: Weather.appOpen, cities: Weather.cities.map(x => x.name), home: Weather.homeCity?.name ?? null,
+                current: c?.name ?? null, temperature: r ? Weather.temp(r.current.tempC) : null,
+                scene: c ? Weather.sceneOf(c, r, Date.now()).scene : null, forced: Weather.forced, error: Weather.error
+            });
+        }
+    }
+
     // Dive, the game overlay: reef dive [open|close|card <id> on|off|toggle|pin|unpin|game-mode|library|pad <button>|replay|status]
     IpcHandler {
         target: "dive"
@@ -496,14 +563,7 @@ Scope {
         }
     }
 
-    // A finished timer says so.
-    Connections {
-        target: Countdown
-        function onFinished() {
-            const total = Countdown.total;
-            Toasts.show({ text: `${Countdown.label} done`, icon: "timer", action: "Restart", onAction: () => Countdown.start(total, Countdown.label) });
-        }
-    }
+    // A finished timer rings (services/Clock).
 
     Variants {
         model: Actions.shortcuts

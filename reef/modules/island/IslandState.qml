@@ -23,6 +23,24 @@ Singleton {
     // Privacy and safety first, then short notices so they're seen, then what you
     // started yourself, then background states.
     readonly property list<Activity> all: [
+        // An alarm ringing or a timer done (services/Clock): opens the Island by itself.
+        Activity {
+            key: "alarm"
+            enabled: root.settings.alarm
+            live: Clock.ringing !== null
+            readonly property bool isTimer: Clock.ringing?.kind === "timer"
+            icon: isTimer ? "hourglass_bottom" : "alarm"
+            text: isTimer ? "Done" : (Clock.ringing?.time ?? "")
+            textMono: !isTimer
+            title: isTimer ? (Clock.ringing?.label ?? "Timer") + " · done" : (Clock.ringing?.label ?? "Alarm")
+            subtitle: isTimer ? "Timer" : "Alarm · " + (Clock.ringing?.time ?? "")
+            value: isTimer ? "" : (Clock.ringing?.time ?? "")
+            actions: [
+                { icon: "stop", label: isTimer ? "Stop the timer" : "Stop the alarm", tone: "accent", run: () => Clock.stop() },
+                isTimer ? { icon: "more_time", label: "Add a minute", tone: "neutral", run: () => Clock.snooze() }
+                    : { icon: "snooze", label: "Snooze", tone: "neutral", run: () => Clock.snooze() }
+            ]
+        },
         Activity {
             key: "recording"
             enabled: root.settings.recording
@@ -157,9 +175,11 @@ Singleton {
             live: Countdown.active
             width: Tokens.islandActivityTimerWidth
             icon: "timer"
+            // The soonest shows; the others count in a badge.
+            badge: Countdown.count > 1 ? "+" + (Countdown.count - 1) : ""
             text: Countdown.text
             textColor: Countdown.paused ? Colors.on.islandVariant : Colors.islandAccent
-            title: Countdown.label
+            title: Countdown.label + (Countdown.count > 1 ? ` · ${Countdown.count - 1} more` : "")
             subtitle: Countdown.text + (Countdown.paused ? " · Paused" : "")
             subtitleMono: true
             value: Countdown.text
@@ -194,6 +214,17 @@ Singleton {
             title: Media.title
             subtitle: Media.artist
             actions: [{ icon: Media.playing ? "pause" : "play_arrow", label: Media.playing ? "Pause" : "Play", tone: "accent", run: () => Media.togglePlaying() }]
+        },
+        // The next alarm, within alarm-soon.
+        Activity {
+            key: "alarmSoon"
+            enabled: root.settings.alarm
+            live: Clock.nextAlarm !== null && Clock.nextAlarm.next - Clock.now <= Tokens.alarmSoon && Clock.ringing === null
+            icon: "alarm"
+            text: Clock.nextAlarm ? Clock.timeText(Clock.nextAlarm.hour, Clock.nextAlarm.minute) : ""
+            title: Clock.nextAlarm?.label || "Alarm"
+            subtitle: Clock.nextAlarm ? "In " + Clock.until(Clock.nextAlarm.next) : ""
+            actions: [{ icon: "alarm_off", label: "Turn this alarm off", tone: "neutral", run: () => Clock.setAlarm(Clock.nextAlarm.id, { on: false }) }]
         },
         Activity {
             key: "keepAwake"
@@ -336,6 +367,24 @@ Singleton {
         }
         function onIslandSwapRequested() {
             root.swap();
+        }
+    }
+    // A ringing alarm or timer opens the Island on the focused monitor, and closes it again
+    // when it stops (if the Island was opened for it).
+    property bool _openedForRing: false
+    Connections {
+        target: Clock
+        function onRingOpened() {
+            if (!root.expanded) {
+                root.open("now", Monitors.focused);
+                root._openedForRing = true;
+            }
+        }
+        function onRingingChanged() {
+            if (Clock.ringing === null && root._openedForRing && root.expanded)
+                root.close();
+            if (Clock.ringing === null)
+                root._openedForRing = false;
         }
     }
 

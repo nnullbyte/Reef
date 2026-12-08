@@ -400,6 +400,15 @@ Singleton {
     readonly property real appDayChip: 36 * zoom
     readonly property real appTimerCard: 260 * zoom
     readonly property real clockRing: 8 * zoom
+    readonly property real clockTimerRing: 196 * zoom
+    readonly property real clockSpinWidth: 92 * zoom
+    readonly property real clockSpinHeight: 80 * zoom
+    readonly property real clockStopwatchFace: 380 * zoom
+    readonly property real clockStopwatchDot: 18 * zoom
+    readonly property real clockDayBar: 10 * zoom
+    readonly property real clockCitySearch: 360 * zoom
+    readonly property real clockLapNumber: 70 * zoom
+    readonly property real clockLabelWidth: 420 * zoom
     readonly property real weatherAppWidth: 1240 * zoom
     readonly property real weatherCityRow: 88 * zoom
     readonly property real weatherDetail: 176 * zoom
@@ -407,11 +416,23 @@ Singleton {
     readonly property real weatherSnowDepth: 6 * zoom
     readonly property real weatherStarCount: 160
     readonly property real weatherWindScale: 0.6
+    readonly property real weatherHour: 64 * zoom
+    readonly property real weatherBar: 6 * zoom
+    readonly property real weatherDot: 12 * zoom
+    readonly property real weatherCompass: 72 * zoom
+    readonly property real weatherMoon: 56 * zoom
+    readonly property real weatherRainLength: 28 * zoom
+    readonly property real weatherFlake: 7 * zoom
+    readonly property real weatherSplash: 4 * zoom
+    readonly property real weatherRainSpeed: 900
+    readonly property real weatherSnowSpeed: 70
+    readonly property real weatherDripSpeed: 36
     readonly property real calendarHueStep: 60
     readonly property real calendarHour: 56 * zoom
     readonly property real calendarEvent: 24 * zoom
     readonly property real notesListWidth: 300 * zoom
     readonly property real notesColumn: 720 * zoom
+    readonly property real notesLargeScale: 1.2
     readonly property real photosAppWidth: 1240 * zoom
     readonly property real photosRow: 160 * zoom
     readonly property real diveBarHeight: 56 * zoom
@@ -420,6 +441,7 @@ Singleton {
     readonly property real diveCardWide: 400 * zoom
     readonly property real diveCover: 180 * zoom
     readonly property real diveCoverHeight: 270 * zoom
+    readonly property real diveCoverRing: 3 * zoom
     readonly property real diveSparkHeight: 24 * zoom
     readonly property real diveStatLabel: 56 * zoom
     readonly property real diveStatValue: 80 * zoom
@@ -732,6 +754,9 @@ Singleton {
     })
     readonly property var islandToneIds: ["black", "graphite", "tinted", "light"]
     readonly property var terminal: ({"hues": {"red": 30, "green": 140, "yellow": 85, "blue": 265, "magenta": 330, "cyan": 200}, "harmonize": 0.35, "maxShift": 15, "minContrast": 4.5, "dimContrast": 3, "dark": {"tone": 72, "brightTone": 82, "chroma": 44}, "light": {"tone": 42, "brightTone": 34, "chroma": 52}, "opacity": 0.86})
+    // Weather: { onWeather, onWeatherVariant, gray, cloud, rain, snow, fog, flash, bolt, sun, moon,
+    //           sky: [{ name, elevation, colors: [top, middle, horizon], shade }], conditions: { name: {…} } }
+    readonly property var weather: ({"onWeather": "#ffffff", "onWeatherVariant": "#d9ffffff", "gray": "#7c8590", "cloud": {"day": "#ffffff", "golden": "#ffd9c0", "night": "#2a3350", "light": "#c3c9d2", "dark": "#4a5260"}, "rain": "#dbe6f5", "snow": "#ffffff", "fog": "#dfe3e8", "flash": "#c9d4ff", "bolt": "#f4f6ff", "sun": {"disc": "#fff6dc", "glow": "#ffe2a0", "low": "#ffb46a"}, "moon": {"disc": "#e9ecf5", "glow": "#c9d6ff"}, "range": ["#8fd0e8", "#f9e08a", "#f9a86a"], "uv": ["#7fd38a", "#f6e36a", "#f6a35a", "#ef6a6a", "#b07ae8"], "sky": [{"name": "night", "elevation": -18, "colors": ["#05070f", "#0b1226", "#182340"], "shade": "#04060c"}, {"name": "astronomical", "elevation": -12, "colors": ["#0a1028", "#18214a", "#2e2f5e"], "shade": "#070a1a"}, {"name": "nautical", "elevation": -6, "colors": ["#18204a", "#3b3b72", "#8a5a7a"], "shade": "#0e1230"}, {"name": "civil", "elevation": -2, "colors": ["#2b3a78", "#8a6a9a", "#f19a73"], "shade": "#1a1f45"}, {"name": "golden", "elevation": 4, "colors": ["#3f6bb0", "#c99a8f", "#ffc27a"], "shade": "#22325c"}, {"name": "day", "elevation": 20, "colors": ["#2f73c9", "#5d9be0", "#a9cff2"], "shade": "#143460"}], "conditions": {"clear": {"gray": 0, "clouds": 0, "precip": "none"}, "mostly-clear": {"gray": 0, "clouds": 0.15, "precip": "none"}, "partly-cloudy": {"gray": 0.1, "clouds": 0.45, "precip": "none"}, "overcast": {"gray": 0.55, "clouds": 1, "precip": "none", "shade": "#2c3440"}, "fog": {"gray": 0.7, "clouds": 0.6, "precip": "none", "fog": 1, "shade": "#30363e"}, "drizzle": {"gray": 0.5, "clouds": 0.9, "precip": "drizzle", "rate": 0.3, "shade": "#29313d"}, "rain": {"gray": 0.6, "clouds": 1, "precip": "rain", "rate": 0.6, "shade": "#232b36"}, "heavy-rain": {"gray": 0.7, "clouds": 1, "precip": "rain", "rate": 1, "shade": "#1c232d"}, "freezing-rain": {"gray": 0.6, "clouds": 1, "precip": "rain", "rate": 0.6, "settles": true, "shade": "#232b36"}, "snow": {"gray": 0.45, "clouds": 1, "precip": "snow", "rate": 0.5, "settles": true, "shade": "#2f3642"}, "heavy-snow": {"gray": 0.55, "clouds": 1, "precip": "snow", "rate": 1, "settles": true, "shade": "#343b47"}, "sleet": {"gray": 0.55, "clouds": 1, "precip": "sleet", "rate": 0.6, "shade": "#2a313c"}, "thunderstorm": {"gray": 0.8, "clouds": 1, "precip": "rain", "rate": 0.9, "lightning": true, "shade": "#151a22"}, "thunderstorm-hail": {"gray": 0.8, "clouds": 1, "precip": "hail", "rate": 0.9, "lightning": true, "shade": "#151a22"}}})
 
     // Shadows per theme: {x, y, blur, color}
     readonly property var shadows: ({"shadowIsland": {"dark": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}, "dark-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}}, "shadowFloat": {"dark": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}, "dark-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}}, "shadowToast": {"dark": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}, "dark-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}}, "shadowMenu": {"dark": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}, "dark-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}}, "shadowDialog": {"dark": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}, "dark-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}}, "weatherText": {"dark": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "light": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "dark-neutral": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}}})
@@ -756,7 +781,9 @@ Singleton {
     readonly property real frostedOpacity: 0.78
     readonly property real frostedBackdropOpacity: 0.8
     readonly property real frostedEdgeOpacity: 0.12
-    readonly property real weatherCardOpacity: 0.6
+    readonly property real weatherCardOpacity: 0.65
+    readonly property real weatherTrackOpacity: 0.18
+    readonly property real weatherScrubOpacity: 0.16
     readonly property real diveLibraryScrimOpacity: 0.72
     readonly property real diveScrimOpacity: 0.55
     readonly property real divePinnedOpacity: 0.85
@@ -802,14 +829,20 @@ Singleton {
     readonly property real coralPulse: 0.32
     readonly property real lockCaptureWait: 800
     readonly property real notesSaveDelay: 600
+    readonly property real searchNotesMax: 5
+    readonly property real notesUndoPause: 800
     readonly property real lockCaptureSettle: 60
     readonly property real lockSecureWait: 3000
     readonly property real lockIdleReturn: 15000
     readonly property real lockWindowStagger: 70
     readonly property real alarmRingLength: 600000
     readonly property real alarmRamp: 30000
+    readonly property real alarmBeat: 2000
+    readonly property real clockFlash: 240
     readonly property real alarmSoon: 3600000
     readonly property real weatherLightningInterval: 9000
+    readonly property real weatherLightningPeak: 90
+    readonly property real weatherSplashLife: 280
     readonly property real photosChromeHide: 2500
     readonly property real photosSlide: 5000
     readonly property real diveBreakInterval: 7200000

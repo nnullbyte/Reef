@@ -23,6 +23,8 @@ QtObject {
     property string trailing: "text"       // "text" | "waveform"
     property string text: ""
     property bool textMono: true
+    // A small count beside the readout ("+1": the other timers).
+    property string badge: ""
     property color textColor: Colors.islandAccent
 
     // ── peek and Now row ──
