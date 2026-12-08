@@ -160,6 +160,11 @@ Singleton {
                 property bool liveThumbnails: true       // overview/switcher windows update live; off = one still frame
             }
 
+            // Settings → Sound
+            property JsonObject audio: JsonObject {
+                property bool headsetSwitch: true        // choosing a Bluetooth headset's mic switches it to headset mode (and back)
+            }
+
             // Settings → Sound → Sounds (DESIGN.md § 8): short, soft UI sounds. Never on hover.
             property JsonObject sounds: JsonObject {
                 property bool enabled: true              // the master toggle
@@ -470,6 +475,32 @@ Singleton {
                 property int maxListenMs: 30000          // never listen longer than this
                 property bool followUp: true             // after a spoken reply, listen a little for a follow-up
                 property int followUpMs: 5000            // how long, before folding away
+            }
+
+            // Settings → Apps → Dive (the game overlay; services/Dive)
+            property JsonObject dive: JsonObject {
+                property var cards: ({})                 // { "<card>": { on, pinned, x, y } }, x and y fractions of the screen
+                property bool replay: false              // keep gpu-screen-recorder's replay buffer running
+                property int replaySeconds: 30           // how much "Save the last" keeps
+                property bool recordSound: true          // Record includes the speakers' audio
+                property bool breakReminder: false       // "Played 2 h" every breakMinutes of one game
+                property int breakMinutes: 120           // dive-break-interval
+                property string note: ""                 // the Quick note card's text
+                // Game mode's parts (services/GameMode)
+                property bool gameModeDnd: true
+                property bool gameModeKeepAwake: true
+                property bool gameModePerformance: true  // the performance power profile, when there is one
+                property bool gameModeEffects: true      // Hyprland's animations, blur and shadows off
+                // The crosshair: shape dot | cross | circle | t, color primary | white | green | red, scale × dive-crosshair
+                property var crosshair: ({ shape: "cross", color: "primary", scale: 1 })
+                // Per game (the window's class): { "<class>": { name, cards, crosshair, gameMode, volumes: { "<app>": 0..1 } } }
+                property var profiles: ({})
+                property var played: ({})                // { "<library id>": ms }, when Play last started it
+                // The controller (services/Gamepad): Dive follows the gamepads; padOpen is
+                // select+start | guide | select | start; padGrab keeps the game from the presses while Dive is open.
+                property bool controller: true
+                property string padOpen: "select+start"
+                property bool padGrab: true
             }
 
             property JsonObject debug: JsonObject {

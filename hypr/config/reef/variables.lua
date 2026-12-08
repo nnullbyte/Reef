@@ -57,7 +57,7 @@ return {
         shorter        = { "SUPER + SHIFT + minus", "SUPER + ALT + up" },
         taller         = { "SUPER + SHIFT + equal", "SUPER + ALT + down" },
 
-        groupToggle    = "SUPER + G",
+        groupToggle    = "SUPER + ALT + G",   -- Super+G is Dive (the game overlay)
         groupLock      = "SUPER + SHIFT + comma",
         ungroup        = "SUPER + U",
         groupNext      = { "CTRL + ALT + Tab", "SUPER + bracketright" },

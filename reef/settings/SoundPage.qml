@@ -4,7 +4,8 @@ import qs.services
 import qs.components
 import qs.modules.menus
 
-// Settings → Sound: volume and outputs (the audio quick menu), the microphone, and Reef's
+// Settings → Sound: volume, outputs and inputs (the audio quick menu), the microphone (mute,
+// each Bluetooth headset's headset mode, switching headsets for their mic), and Reef's
 // own sounds (a master toggle, their volume, one switch per category; turning one on
 // plays it once).
 Column {
@@ -27,6 +28,30 @@ Column {
             text: "Mute microphone"
             checked: Audio.micMuted
             onToggled: Audio.toggleMicMute()
+        }
+        // One per Bluetooth headset connected: music mode or headset mode (its mic on).
+        Repeater {
+            model: Audio.headsets
+            SwitchRow {
+                required property var modelData
+                width: parent.width
+                text: `Headset mode: ${Audio.outputName(modelData.node)}`
+                description: "Turns the headset's microphone on; sound drops to call quality"
+                checked: modelData.headset
+                onToggled: {
+                    if (checked)
+                        Audio.restoreHeadset(modelData.device);
+                    else
+                        Audio.setHeadsetMode(modelData.device, true);
+                }
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Switch headsets for their microphone"
+            description: "Choosing a Bluetooth headset as the input turns on headset mode, and choosing another input turns it off"
+            checked: Config.options.audio.headsetSwitch
+            onToggled: Config.options.audio.headsetSwitch = !checked
         }
     }
     SettingsSection {

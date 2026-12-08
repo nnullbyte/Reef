@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Weather · scenes</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(4,300px);gap:20px;width:1280px;padding:20px;background:#0b0807}
+.tile{display:flex;flex-direction:column;gap:8px}
+.scene{width:300px;height:220px;border-radius:24px;position:relative;overflow:hidden;color:#fff}
+.sky{position:absolute;inset:0}
+.g{position:absolute;left:16px;right:16px;bottom:16px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--shade) 60%,transparent);display:flex;align-items:center;gap:10px;padding:0 16px}
+.g b{font-size:30px;font-weight:300;font-variation-settings:'ROND' 100}
+.g span{font-size:14px;line-height:18px}
+.name{font:600 14px/20px 'Google Sans Flex';color:var(--on-surface)}
+.name i{font-style:normal;font-weight:400;color:#8f7f7b}
+.splash{position:absolute;width:3px;height:3px;border-radius:50%;background:#e6f0ff;opacity:.85}
+.drip{position:absolute;width:2px;border-radius:2px;background:linear-gradient(#e6f0ff00,#e6f0ffaa)}
+.snowcap{position:absolute;left:18px;right:18px;height:10px;bottom:76px;border-radius:9999px 9999px 4px 4px;background:#f4f7fb;clip-path:polygon(0 70%,8% 30%,20% 45%,34% 15%,50% 40%,63% 20%,78% 45%,90% 25%,100% 60%,100% 100%,0 100%)}
+</style></head><body>
+<p class="caption">The living sky · scenes (still frames; each animates as SURFACES.md → Weather describes) · forced with <span class="mono">reef weather scene &lt;scene&gt; [hh:mm] [wind]</span></p>
+<div class="grid">
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","seed":2}'></div><div class="g"><b>26°</b><span>Clear<br>H 28° L 17°</span></div></div><div class="name">Clear · day <i>sun high, soft glow</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"golden","clouds":0.2,"sunX":90,"sunY":170,"seed":4}'></div><div class="g"><b>19°</b><span>Mostly clear<br>Sunset 19:52</span></div></div><div class="name">Golden hour <i>sun low and warm</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"civil","clouds":0.25,"sunX":240,"sunY":215,"seed":6}'></div><div class="g"><b>14°</b><span>Dawn<br>Sunrise 05:48</span></div></div><div class="name">Twilight <i>between keyframes</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"night","sun":false,"moon":true,"stars":true,"seed":8}'></div><div class="g"><b>12°</b><span>Clear<br>Waxing crescent</span></div></div><div class="name">Clear · night <i>moon phase, twinkling stars</i></div></div>
+
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","clouds":0.5,"wind":30,"seed":10}'></div><div class="g"><b>22°</b><span>Partly cloudy<br>Wind 30 km/h</span></div></div><div class="name">Partly cloudy <i>clouds drift with the wind</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","gray":0.55,"clouds":1,"sun":false,"shade":"overcast","seed":12}'></div><div class="g"><b>16°</b><span>Overcast<br>H 17° L 12°</span></div></div><div class="name">Overcast <i>sky desaturated</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","gray":0.7,"clouds":0.6,"sun":false,"fog":1,"shade":"fog","seed":14}'></div><div class="g"><b>11°</b><span>Fog<br>Visibility 300 m</span></div></div><div class="name">Fog <i>bands sliding at different speeds</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","gray":0.5,"clouds":0.9,"sun":false,"precip":"rain","rate":0.3,"wind":4,"shade":"rain","seed":16}'></div><div class="g"><b>13°</b><span>Drizzle<br>0.4 mm</span></div></div><div class="name">Drizzle <i>fine, slow, nearly straight</i></div></div>
+
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","gray":0.65,"clouds":1,"sun":false,"precip":"rain","rate":0.9,"wind":34,"shade":"rain","seed":18}'></div>
+  <i class="splash" style="left:40px;top:138px"></i><i class="splash" style="left:46px;top:134px"></i><i class="splash" style="left:120px;top:137px"></i><i class="splash" style="left:208px;top:135px"></i><i class="splash" style="left:214px;top:139px"></i><i class="splash" style="left:262px;top:136px"></i>
+  <i class="drip" style="left:90px;top:146px;height:22px"></i><i class="drip" style="left:180px;top:146px;height:34px"></i><i class="drip" style="left:240px;top:146px;height:14px"></i>
+  <div class="g"><b>12°</b><span>Rain<br>Wind 34 km/h W</span></div></div><div class="name">Rain <i>slanted by the wind, splashing on cards</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"night","gray":0.8,"clouds":1,"sun":false,"precip":"rain","rate":0.8,"wind":20,"lightning":true,"shade":"storm","seed":20}'></div><div class="g"><b>18°</b><span>Thunderstorm<br>Rain 12 mm</span></div></div><div class="name">Thunderstorm <i>bolt and sky flash</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"day","gray":0.45,"clouds":1,"sun":false,"precip":"snow","rate":0.8,"wind":8,"shade":"snow","seed":22}'></div><span class="snowcap"></span><div class="g"><b>-1°</b><span>Snow<br>4 cm</span></div></div><div class="name">Snow <i>three flake sizes, settling on cards</i></div></div>
+ <div class="tile"><div class="scene"><div class="sky" data-scene='{"time":"night","gray":0.55,"clouds":1,"sun":false,"precip":"snow","rate":1,"wind":22,"shade":"snow","seed":24}'></div><span class="snowcap" style="height:14px;bottom:76px"></span><div class="g"><b>-6°</b><span>Heavy snow<br>Wind 22 km/h</span></div></div><div class="name">Heavy snow · night <i>deeper drift on the card</i></div></div>
+</div>
+<script src="weather.js"></script>
+</body></html>

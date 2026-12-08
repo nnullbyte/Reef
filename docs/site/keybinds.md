@@ -39,6 +39,7 @@ You can see this list at any time with `Super + /` (Settings → Keyboard & shor
 | `Super + Shift + P` | Pick a color from the screen |
 | `Super + C` | Coral voice mode (the Island chat until voice is set up) |
 | `Super + Shift + C` | The Coral app |
+| `Super + G` | Dive, the game overlay |
 
 ## Screenshots and recording
 
@@ -77,7 +78,7 @@ Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
 | `Super + Alt + Space` | Float or tile |
 | `Super + P` | Pin a floating window to every workspace |
 | `Super + J` | Toggle the split direction |
-| `Super + G` | Group or ungroup windows; `Super + [` / `]` move between them |
+| `Super + Alt + G` | Group or ungroup windows; `Super + [` / `]` move between them |
 | `Super + Shift + R` | Resize mode (arrow keys, then Escape or Return) |
 | `Super + ←↑→↓` | Focus a window in that direction |
 | `Super + Shift + ←↑→↓` | Move the window in that direction |

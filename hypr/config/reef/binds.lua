@@ -15,7 +15,7 @@
 --   SUPER + F / ALT + F     fullscreen / maximize SUPER + S               scratchpad
 --   SUPER + ALT + Space     float (SUPER+SHIFT+F) SUPER + ALT + S         window to the scratchpad
 --   SUPER + P               pin                   SUPER + ALT + O / SHIFT + O  other monitor / move there
---   SUPER + ALT + \         picture in picture    SUPER + G               group (SUPER + U ungroups)
+--   SUPER + ALT + \         picture in picture    SUPER + ALT + G         group (SUPER + U ungroups)
 --   CTRL + SUPER + \        center                CTRL + ALT + Tab        next window in the group
 --   SUPER + arrows          focus                 SUPER + Z / X (+ mouse) move / resize
 --   SUPER + SHIFT + arrows  move window           SUPER + -/= (+ SHIFT)   narrower, wider (shorter, taller)

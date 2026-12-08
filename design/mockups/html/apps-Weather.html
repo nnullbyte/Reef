@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Weather</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.frame{width:1360px}
+.win{width:1240px}
+.sky{position:absolute;inset:0;overflow:hidden}
+.wmain{flex:1;position:relative;overflow:hidden;color:#fff}
+.wcontent{position:absolute;inset:0;padding:28px 32px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.hero{text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.35);margin-bottom:6px}
+.hero .city{font-size:29px;line-height:38px;font-weight:500}
+.hero .temp{font-size:106px;line-height:110px;font-weight:300;letter-spacing:-3px;font-variation-settings:'ROND' 100;margin-left:24px}
+.hero .cond{font-size:19px;line-height:28px}
+.glass{background:color-mix(in srgb,var(--shade) 60%,transparent);border-radius:28px;padding:16px 20px;position:relative}
+.glabel{font:600 14px/20px 'Google Sans Flex';color:rgba(255,255,255,.78);display:flex;align-items:center;gap:6px;margin-bottom:10px;text-transform:none}
+.glabel .ms{font-size:18px}
+.hours{display:flex;justify-content:space-between}
+.hour{display:flex;flex-direction:column;align-items:center;gap:8px;width:58px;font-size:16px;padding:8px 0;border-radius:9999px}
+.hour .ms{font-size:28px}
+.hour.scrub{background:rgba(255,255,255,.16);box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.rain{font-size:13px;color:#d3e8ff;font-weight:600;height:16px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;min-height:0}
+.days{display:flex;flex-direction:column}
+.dayrow{display:grid;grid-template-columns:80px 34px 44px 44px 1fr 44px;align-items:center;gap:10px;height:44px;font-size:17px}
+.bar{height:6px;border-radius:9999px;background:rgba(255,255,255,.18);position:relative}
+.bar i{position:absolute;top:0;bottom:0;border-radius:9999px;background:linear-gradient(90deg,#8fd0e8,#f9e08a,#f9a86a)}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.det .glass{height:150px;display:flex;flex-direction:column}
+.big{font-size:34px;line-height:40px;font-variation-settings:'ROND' 100}
+.cityrow{height:88px;border-radius:16px;position:relative;overflow:hidden;color:#fff;flex:none}
+.cityrow .sky{border-radius:16px}
+.cityrow .in{position:absolute;inset:0;background:color-mix(in srgb,var(--shade) 45%,transparent);padding:10px 14px;display:grid;grid-template-columns:1fr auto;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.foot{margin-top:auto;font-size:13px;color:var(--on-surface-variant);padding:8px 6px 0}
+.foot a{color:var(--primary)}
+</style></head><body>
+<p class="caption">Weather · partly cloudy afternoon, wind 18 km/h from the west · the hourly strip being dragged previews 17:00 · 1240 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Weather">
+  <nav class="nav" aria-label="Cities" style="gap:8px">
+   <label class="search"><span class="ms">search</span>Search for a city</label>
+   <div class="nav-label" style="padding-top:6px">Saved cities</div>
+   <div class="cityrow focus" style="box-shadow:0 0 0 3px var(--primary)"><div class="sky" data-scene='{"time":"day","clouds":0.45,"seed":3}'></div><div class="in"><div><div style="font-weight:700;font-size:17px">Montevideo</div><div style="font-size:13px">15:20 · Partly cloudy</div></div><div style="text-align:right"><div style="font-size:28px;font-variation-settings:'ROND' 100">21°</div><div style="font-size:13px">H 24° L 15°</div></div></div></div>
+   <div class="cityrow"><div class="sky" data-scene='{"time":"night","stars":true,"moon":true,"sun":false,"seed":5}'></div><div class="in"><div><div style="font-weight:700;font-size:17px">Madrid</div><div style="font-size:13px">19:20 · Clear</div></div><div style="text-align:right"><div style="font-size:28px;font-variation-settings:'ROND' 100">9°</div><div style="font-size:13px">H 14° L 4°</div></div></div></div>
+   <div class="cityrow"><div class="sky" data-scene='{"time":"day","gray":0.6,"clouds":1,"precip":"rain","rate":0.6,"sun":false,"shade":"rain","seed":9}'></div><div class="in"><div><div style="font-weight:700;font-size:17px">London</div><div style="font-size:13px">18:20 · Rain</div></div><div style="text-align:right"><div style="font-size:28px;font-variation-settings:'ROND' 100">7°</div><div style="font-size:13px">H 9° L 5°</div></div></div></div>
+   <div class="cityrow"><div class="sky" data-scene='{"time":"night","gray":0.5,"clouds":1,"precip":"snow","rate":0.7,"sun":false,"shade":"snow","seed":11}'></div><div class="in"><div><div style="font-weight:700;font-size:17px">Sapporo</div><div style="font-size:13px">03:20 · Snow</div></div><div style="text-align:right"><div style="font-size:28px;font-variation-settings:'ROND' 100">-2°</div><div style="font-size:13px">H 1° L -5°</div></div></div></div>
+   <p class="foot">Weather data by <a href="https://open-meteo.com">Open-Meteo.com</a></p>
+  </nav>
+  <div class="wmain">
+   <div class="sky" data-scene='{"time":"golden","clouds":0.45,"wind":18,"sunX":760,"sunY":260,"seed":21}'></div>
+   <button class="close" aria-label="Close" style="background:color-mix(in srgb,var(--shade) 60%,transparent);color:#fff"><span class="ms">close</span></button>
+   <div class="wcontent">
+    <div class="hero"><div class="city">Montevideo</div><div class="temp">19°</div><div class="cond">17:00 · Partly cloudy · H 24° L 15°</div></div>
+    <div class="glass" aria-label="Next 24 hours">
+     <div class="glabel"><span class="ms">schedule</span>Clouds clearing by 20:00, wind easing after sunset.</div>
+     <div class="hours">
+      <div class="hour"><span>Now</span><span class="ms f">partly_cloudy_day</span><span class="rain"></span><span>21°</span></div>
+      <div class="hour"><span>16</span><span class="ms f">partly_cloudy_day</span><span class="rain"></span><span>21°</span></div>
+      <div class="hour scrub"><span>17</span><span class="ms f">partly_cloudy_day</span><span class="rain"></span><span>19°</span></div>
+      <div class="hour"><span>18</span><span class="ms f">wb_twilight</span><span class="rain"></span><span>18°</span></div>
+      <div class="hour"><span>19:52</span><span class="ms f">wb_twilight</span><span class="rain" style="color:#fff">Sunset</span><span>17°</span></div>
+      <div class="hour"><span>20</span><span class="ms f">nights_stay</span><span class="rain"></span><span>17°</span></div>
+      <div class="hour"><span>21</span><span class="ms f">bedtime</span><span class="rain"></span><span>16°</span></div>
+      <div class="hour"><span>22</span><span class="ms f">bedtime</span><span class="rain"></span><span>16°</span></div>
+      <div class="hour"><span>23</span><span class="ms f">cloud</span><span class="rain">30%</span><span>15°</span></div>
+      <div class="hour"><span>00</span><span class="ms f">rainy</span><span class="rain">60%</span><span>15°</span></div>
+     </div>
+    </div>
+    <div class="cols">
+     <div class="glass days" aria-label="10 days">
+      <div class="glabel"><span class="ms">calendar_month</span>10 days</div>
+      <div class="dayrow"><span>Today</span><span class="ms f">partly_cloudy_day</span><span class="rain"></span><span style="opacity:.78">15°</span><span class="bar"><i style="left:20%;right:30%"></i><b style="position:absolute;left:58%;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--shade)"></b></span><span>24°</span></div>
+      <div class="dayrow"><span>Tue</span><span class="ms f">rainy</span><span class="rain">70%</span><span style="opacity:.78">14°</span><span class="bar"><i style="left:15%;right:45%"></i></span><span>19°</span></div>
+      <div class="dayrow"><span>Wed</span><span class="ms f">cloud</span><span class="rain"></span><span style="opacity:.78">13°</span><span class="bar"><i style="left:10%;right:38%"></i></span><span>20°</span></div>
+      <div class="dayrow"><span>Thu</span><span class="ms f">sunny</span><span class="rain"></span><span style="opacity:.78">16°</span><span class="bar"><i style="left:28%;right:12%"></i></span><span>26°</span></div>
+      <div class="dayrow"><span>Fri</span><span class="ms f">sunny</span><span class="rain"></span><span style="opacity:.78">18°</span><span class="bar"><i style="left:38%;right:0%"></i></span><span>28°</span></div>
+     </div>
+     <div class="det">
+      <div class="glass"><div class="glabel"><span class="ms">thermostat</span>Feels like</div><div class="big">18°</div><div style="font-size:15px;margin-top:auto">Wind makes it feel colder.</div></div>
+      <div class="glass"><div class="glabel"><span class="ms">air</span>Wind</div><div style="display:flex;align-items:center;gap:14px"><div><div class="big">18</div><div style="font-size:15px">km/h · gusts 31</div></div><svg width="72" height="72" viewBox="0 0 72 72" aria-label="From the west"><circle cx="36" cy="36" r="32" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="2 5"/><text x="36" y="14" fill="#fff" font-size="10" text-anchor="middle" font-family="Google Sans Flex">N</text><path d="M14 36 L58 36 M58 36 L50 30 M58 36 L50 42" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div></div>
+      <div class="glass"><div class="glabel"><span class="ms">light_mode</span>UV index</div><div class="big">5</div><div style="font-size:15px">Moderate</div><div class="bar" style="margin-top:auto;background:linear-gradient(90deg,#7fd38a,#f6e36a,#f6a35a,#ef6a6a,#b07ae8)"><b style="position:absolute;left:45%;top:-3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--shade)"></b></div></div>
+      <div class="glass"><div class="glabel"><span class="ms">wb_twilight</span>Sunset</div><div class="big">19:52</div><svg width="100%" height="40" viewBox="0 0 200 40" preserveAspectRatio="none" style="margin-top:auto"><path d="M0 38 Q100 -18 200 38" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none"/><circle cx="152" cy="14" r="6" fill="#ffe7a8"/></svg></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+<script src="weather.js"></script>
+</body></html>

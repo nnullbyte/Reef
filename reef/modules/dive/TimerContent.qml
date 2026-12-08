@@ -1,0 +1,67 @@
+import QtQuick
+import qs.theme
+import qs.services
+import qs.components
+
+// Dive's Timer card: the running timer (its name, time left, pause and cancel), or quick
+// timers to start one.
+Item {
+    id: root
+    width: parent?.width ?? 0
+    height: Countdown.active ? running.implicitHeight : quick.implicitHeight
+
+    Row {
+        id: running
+        visible: Countdown.active
+        width: parent.width
+        spacing: Tokens.space3
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - buttons.width - parent.spacing
+            StyledText {
+                style: "labelMd"
+                color: Colors.on.surfaceVariant
+                text: Countdown.label
+            }
+            StyledText {
+                style: "headlineSm"
+                text: Countdown.text
+                Accessible.role: Accessible.StaticText
+                Accessible.name: Countdown.label + ", " + Countdown.text + " left"
+            }
+        }
+        Row {
+            id: buttons
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.space1
+            DiveButton {
+                icon: Countdown.paused ? "play_arrow" : "pause"
+                label: Countdown.paused ? "Resume the timer" : "Pause the timer"
+                filled: true
+                onClicked: Countdown.toggle()
+            }
+            DiveButton {
+                icon: "close"
+                label: "Cancel the timer"
+                onClicked: Countdown.cancel()
+            }
+        }
+    }
+
+    Row {
+        id: quick
+        visible: !Countdown.active
+        width: parent.width
+        spacing: Tokens.space2
+        Repeater {
+            model: [5, 10, 15, 30]
+            DiveButton {
+                required property int modelData
+                width: (quick.width - quick.spacing * 3) / 4
+                text: modelData + " min"
+                label: "Start a " + modelData + " minute timer"
+                onClicked: Countdown.start(modelData * 60, "Timer")
+            }
+        }
+    }
+}

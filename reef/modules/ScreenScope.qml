@@ -13,6 +13,7 @@ import qs.modules.switcher
 import qs.modules.home
 import qs.modules.editmode
 import qs.modules.coral
+import qs.modules.dive
 
 // One per monitor. Each surface can be turned off per monitor (Settings → Displays).
 Scope {
@@ -64,6 +65,14 @@ Scope {
         barWindow: bar.item
     }
     Switcher { modelData: root.modelData }
+
+    // Dive, the game overlay: on its monitor while it's open or closing, or has pinned cards.
+    LazyLoader {
+        id: dive
+        readonly property bool here: Dive.pinScreen === (root.modelData?.name ?? "")
+        active: here && (Dive.open || Dive.pinnedCards.length > 0 || Dive.drawing)
+        DiveOverlay { modelData: root.modelData }
+    }
 
     // OSD and toasts appear on whichever monitor has focus.
     Osd { modelData: root.modelData }

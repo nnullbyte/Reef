@@ -246,6 +246,191 @@ Column {
         }
     }
 
+    // ── Dive, the game overlay (services/Dive) ──
+    SettingsSection {
+        width: parent.width
+        title: "Dive"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "The game overlay, on Super+G."
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Cards"
+        }
+        Flow {
+            width: parent.width
+            spacing: Tokens.space2
+            Repeater {
+                model: [["capture", "Capture"], ["audio", "Audio"], ["performance", "Performance"], ["music", "Music"],
+                    ["note", "Note"], ["timer", "Timer"], ["coral", "Coral"], ["status", "Status"],
+                    ["clips", "Clips"], ["crosshair", "Crosshair"], ["window", "Pin a window"], ["tasks", "Tasks"]]
+                Chip {
+                    required property var modelData
+                    readonly property bool on: { Dive.cards; return Dive.card(modelData[0]).on; }
+                    text: modelData[1]
+                    tone: on ? "accent" : "neutral"
+                    neutralColor: Colors.surfaceContainerHighest
+                    Accessible.checkable: true
+                    Accessible.checked: on
+                    onClicked: Dive.toggleCard(modelData[0])
+                }
+            }
+        }
+        PillButton {
+            width: parent.width
+            height: Tokens.settingsButtonHeight
+            neutralColor: Colors.surfaceContainerHighest
+            text: "Put the cards back in their places"
+            onClicked: Dive.resetPlaces()
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Game mode"
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Do not disturb"
+            checked: Config.options.dive.gameModeDnd
+            onToggled: Config.options.dive.gameModeDnd = !Config.options.dive.gameModeDnd
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Keep awake"
+            checked: Config.options.dive.gameModeKeepAwake
+            onToggled: Config.options.dive.gameModeKeepAwake = !Config.options.dive.gameModeKeepAwake
+        }
+        SwitchRow {
+            width: parent.width
+            visible: GameMode.hasPerformanceProfile
+            text: "Performance power profile"
+            checked: Config.options.dive.gameModePerformance
+            onToggled: Config.options.dive.gameModePerformance = !Config.options.dive.gameModePerformance
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Turn off animations, blur and shadows"
+            checked: Config.options.dive.gameModeEffects
+            onToggled: Config.options.dive.gameModeEffects = !Config.options.dive.gameModeEffects
+        }
+        StyledText {
+            width: parent.width
+            visible: Object.keys(Config.options.dive.profiles ?? {}).length > 0
+            style: "labelLg"
+            text: "Game profiles"
+        }
+        Repeater {
+            model: Object.keys(Config.options.dive.profiles ?? {}).sort()
+            Item {
+                id: profileRow
+                required property string modelData
+                readonly property var profile: Config.options.dive.profiles[modelData] ?? ({})
+                width: parent.width
+                height: Tokens.settingsRowHeight
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - forget.width - Tokens.space3
+                    elide: Text.ElideRight
+                    style: "rowLabel"
+                    text: (profileRow.profile.name || profileRow.modelData) + (profileRow.profile.gameMode ? " · Game mode" : "")
+                }
+                PillButton {
+                    id: forget
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    neutralColor: Colors.surfaceContainerHighest
+                    text: "Forget"
+                    onClicked: {
+                        const all = Object.assign({}, Config.options.dive.profiles);
+                        delete all[profileRow.modelData];
+                        Config.options.dive.profiles = all;
+                    }
+                }
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            visible: Dive.hasReplay
+            text: "Replay buffer"
+            description: "Keeps the last moments of the screen in memory so Save the last can keep them"
+            checked: Config.options.dive.replay
+            onToggled: Config.options.dive.replay = !Config.options.dive.replay
+        }
+        SliderRow {
+            width: parent.width
+            visible: Dive.hasReplay && Config.options.dive.replay
+            text: "Replay length"
+            icon: "history"
+            from: 10
+            to: 120
+            stepSize: 5
+            value: Config.options.dive.replaySeconds
+            format: v => Math.round(v) + " s"
+            onMoved: v => Config.options.dive.replaySeconds = Math.round(v)
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Record with sound"
+            description: "Record in Dive includes what the speakers play"
+            checked: Config.options.dive.recordSound
+            onToggled: Config.options.dive.recordSound = !Config.options.dive.recordSound
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Break reminder"
+            description: "A reminder after a long stretch of one game"
+            checked: Config.options.dive.breakReminder
+            onToggled: Config.options.dive.breakReminder = !Config.options.dive.breakReminder
+        }
+        SliderRow {
+            width: parent.width
+            visible: Config.options.dive.breakReminder
+            text: "Remind me every"
+            icon: "self_improvement"
+            from: 30
+            to: 240
+            stepSize: 15
+            value: Config.options.dive.breakMinutes
+            format: v => Dive.formatPlayed(Math.round(v) * 60000)
+            onMoved: v => Config.options.dive.breakMinutes = Math.round(v)
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Controller"
+            description: Dive.pads === 1 ? "1 controller connected" : Dive.pads + " controllers connected"
+            checked: Config.options.dive.controller
+            onToggled: Config.options.dive.controller = !Config.options.dive.controller
+        }
+        StyledText {
+            width: parent.width
+            visible: Config.options.dive.controller
+            style: "rowLabel"
+            text: "Open Dive with"
+        }
+        SegmentedButtons {
+            width: parent.width
+            visible: Config.options.dive.controller
+            label: "Open Dive with"
+            options: [{ value: "select+start", label: "Select + Start" }, { value: "guide", label: "Guide" }, { value: "select", label: "Select" }, { value: "start", label: "Start" }]
+            current: Config.options.dive.padOpen
+            onSelected: v => Config.options.dive.padOpen = v
+        }
+        SwitchRow {
+            width: parent.width
+            visible: Config.options.dive.controller
+            text: "Keep the controller from the game"
+            description: "While Dive is open, the game doesn't see the presses"
+            checked: Config.options.dive.padGrab
+            onToggled: Config.options.dive.padGrab = !Config.options.dive.padGrab
+        }
+    }
+
     // ── every app ──
     SettingsSection {
         width: parent.width

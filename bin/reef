@@ -7,6 +7,7 @@
 #   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
 #                                bluetooth, coral, keyboard, power, accessibility, about
 #   reef coral [ask "…" | app | voice | stop | new]
+#   reef dive [open | close | card <name> [on|off|pin|unpin] | game-mode | library | pad <button> | replay | status]   the game overlay (Super+G)
 #   reef clipboard | emoji | shelf | tools | color-picker
 #   reef screenshot [region|screen|window]     reef record [screen|sound|region|stop|status]
 #   reef volume [N|+N|-N|mute]   reef mic-mute   reef brightness [N|+N|-N]
@@ -301,13 +302,13 @@ install_system() {
     root install -Dm755 "$SYS/session/reef-session" "$ROOTDIR/usr/local/bin/reef-session"
     root install -Dm644 "$SYS/session/reef.desktop" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop"
     root ln -sfn "$SYS/bin/reef" "$ROOTDIR/usr/local/bin/reef"
-    # Settings and Coral as apps (search, the Dock and other launchers find them).
+    # Settings, Coral and Dive as apps (search, the Dock and other launchers find them).
     local app
     for app in "$SYS"/session/applications/*.desktop; do
         [ -e "$app" ] && root install -Dm644 "$app" "$ROOTDIR/usr/local/share/applications/$(basename "$app")"
     done
     [ -e "$SYS/reef/assets/icons/reef-coral.svg" ] && root install -Dm644 "$SYS/reef/assets/icons/reef-coral.svg" "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
-    ok "reef-session and the Reef session entry; the reef command in /usr/local/bin; Settings and Coral as apps"
+    ok "reef-session and the Reef session entry; the reef command in /usr/local/bin; Settings, Coral and Dive as apps"
 }
 
 # ── the shell ───────────────────────────────────────────────────
@@ -797,7 +798,7 @@ cmd_uninstall() {
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
@@ -815,6 +816,7 @@ cmd_prefix() {
     run install -Dm644 "$SRC/session/reef.desktop" "$p/usr/share/wayland-sessions/reef.desktop"
     run install -Dm644 "$SRC/session/applications/reef-settings.desktop" "$p/usr/share/applications/reef-settings.desktop"
     run install -Dm644 "$SRC/session/applications/reef-coral.desktop" "$p/usr/share/applications/reef-coral.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-dive.desktop" "$p/usr/share/applications/reef-dive.desktop"
     run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
@@ -838,7 +840,7 @@ need_shell() {
 # Print a reply unless it's a plain "ok".
 say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
 
-SHELL_CMDS=" search overview home island edit edit-mode power lock control-center cc settings coral clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+SHELL_CMDS=" search overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
 
 cmd_shell() {
     local cmd="$1"; shift
@@ -862,6 +864,16 @@ cmd_shell() {
                 stop) ipc coral stop ;;
                 new|clear) ipc coral clear ;;
                 *) ipc coral ask "$*" ;;
+            esac ;;
+        dive)
+            case "${1:-}" in
+                "") ipc dive toggle ;;
+                open|close|replay|status) ipc dive "$1" ;;
+                game-mode|gamemode) ipc dive gameMode ;;
+                library) ipc dive library ;;
+                pad) [ -n "${2:-}" ] || die "dive pad <up|down|left|right|a|b|y|lb|rb|open>"; ipc dive pad "$2" ;;
+                card) [ -n "${2:-}" ] || die "dive card <name> [on|off|pin|unpin]"; ipc dive card "$2" "${3:-toggle}" ;;
+                *) die "dive [open|close|card <name> [on|off|pin|unpin]|game-mode|library|pad <button>|replay|status]" ;;
             esac ;;
         clipboard|emoji|shelf|tools) say ipc reef run "$cmd" ;;
         color-picker) say ipc reef run colorPicker ;;

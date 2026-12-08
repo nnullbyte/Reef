@@ -88,6 +88,7 @@ Singleton {
         ["apps", "Default apps", "browser terminal files editor mail images video music pdf open with"],
         ["apps", "Dock", "pinned apps pin unpin order"],
         ["apps", "Apps in search", "hide show hidden launcher"],
+        ["apps", "Dive", "game overlay gaming cards capture replay record break reminder pinned game mode profiles crosshair clips tasks controller gamepad"],
         ["widgets", "Find lyrics online", "music song lrclib synced karaoke"],
         ["widgets", "Clock", "analog face"],
         ["widgets", "Clock shape", "circle squircle cookie sunny flower clover"],

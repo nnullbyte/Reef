@@ -115,11 +115,15 @@ Singleton {
         request = null;
     }
 
+    readonly property string a2dpSink: "0000110b-0000-1000-8000-00805f9b34fb"
+
     // Paired devices are trusted, so they connect again by themselves.
-    // Headphones sometimes refuse their audio link as they connect (AirPods often do, just
-    // after leaving a phone or the case): the device shows as connected but never becomes a
-    // sound output. A few seconds after an audio device connects with no PipeWire output or
-    // input of its own, it's asked to connect again (twice at most), which brings the link up.
+    // Headphones sometimes refuse their audio link as they connect (AirPods do: BlueZ asks for
+    // hands-free first, they refuse it, and the music link then collides with the attempt
+    // still in progress), so the device shows as connected but never becomes a sound output.
+    // Six seconds after an audio device connects (BlueZ's own tries are over by then) with no
+    // PipeWire node of its own, only its music profile (A2DP sink) is connected, through
+    // bluetoothctl; again every five seconds, three times at most.
     Instantiator {
         model: root.devices
         delegate: QtObject {
@@ -145,13 +149,13 @@ Singleton {
             }
             property Timer check: Timer {
                 id: check
-                interval: 4000
+                interval: watch.retries === 0 ? 6000 : 5000
                 onTriggered: {
                     const d = watch.modelData;
-                    if (!d.connected || watch.hasNode() || watch.retries >= 2)
+                    if (!d.connected || watch.hasNode() || watch.retries >= 3)
                         return;
                     watch.retries++;
-                    d.connect();
+                    Quickshell.execDetached(["bluetoothctl", "connect", d.address, root.a2dpSink]);
                     check.restart();
                 }
             }

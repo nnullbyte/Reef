@@ -79,6 +79,8 @@ local keys = {
     controlCenter = { { "SUPER + N", "SUPER + A" } },
     controlCenterEdit = { "CTRL + SUPER + N" },
     dnd           = { "SUPER + SHIFT + N" },
+    -- Dive, the game overlay (window grouping is on Super+Alt+G).
+    dive          = { "SUPER + G" },
     -- Settings, and its Keyboard & shortcuts page.
     settings      = { "SUPER + comma" },
     shortcuts     = { "SUPER + slash" },

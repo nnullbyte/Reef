@@ -5,8 +5,9 @@ import qs.services
 import qs.components
 import qs.modules
 
-// Audio output quick menu: volume, outputs (the current one on primary-container),
-// Sound settings.
+// Audio quick menu: volume, outputs and microphones (the current ones on
+// primary-container), Sound settings. A Bluetooth headset's microphone reads "Headset mode"
+// while choosing it would switch the headset over (Audio.setInput).
 Column {
     id: root
 
@@ -40,6 +41,12 @@ Column {
         onMoved: v => Audio.setVolume(v)
     }
 
+    StyledText {
+        style: "labelMd"
+        color: Colors.on.surfaceVariant
+        text: "Output"
+    }
+
     Column {
         width: parent.width
         spacing: Tokens.spaceHalf
@@ -55,6 +62,45 @@ Column {
                 selected: Audio.sink === modelData
                 trailingIcon: selected ? "check" : ""
                 onClicked: Audio.setOutput(modelData)
+            }
+        }
+    }
+
+    StyledText {
+        visible: Audio.inputs.length + Audio.silentHeadsets.length > 0
+        style: "labelMd"
+        color: Colors.on.surfaceVariant
+        text: "Input"
+    }
+
+    Column {
+        width: parent.width
+        spacing: Tokens.spaceHalf
+
+        Repeater {
+            model: Audio.inputs
+            ListRow {
+                required property var modelData
+                readonly property bool bt: Audio.isBluetooth(modelData)
+                width: root.width
+                icon: bt ? "headset_mic" : "mic"
+                title: Audio.outputName(modelData)
+                subtitle: bt ? (Audio.inHeadsetMode(Audio.deviceOf(modelData)) ? "Headset mode" : "Switches to headset mode") : ""
+                selected: Audio.source === modelData
+                trailingIcon: selected ? "check" : ""
+                onClicked: Audio.setInput(modelData)
+            }
+        }
+        // Headsets whose mic isn't listed while they play music.
+        Repeater {
+            model: Audio.silentHeadsets
+            ListRow {
+                required property var modelData
+                width: root.width
+                icon: "headset_mic"
+                title: Audio.outputName(modelData.node)
+                subtitle: "Switches to headset mode"
+                onClicked: Audio.useHeadsetMic(modelData.device)
             }
         }
     }

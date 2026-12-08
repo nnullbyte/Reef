@@ -99,7 +99,8 @@ Singleton {
     // installer adds, so they can also be pinned and found by other launchers).
     readonly property var reefApps: [
         { id: "reef-settings", name: "Settings", keys: "preferences options configure control panel reef", icon: "settings", run: () => Actions.openSettings("") },
-        { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() }
+        { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() },
+        { id: "reef-dive", name: "Dive", keys: "game overlay gaming capture performance fps reef", icon: "sports_esports", run: () => Dive.show() }
     ]
     function reefAppResult(a) {
         const entry = DesktopEntries.byId(a.id);

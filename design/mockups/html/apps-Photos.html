@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Photos</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.frame{width:1360px} .win{width:1240px}
+.jrow{display:flex;gap:4px;height:160px}
+.th{border-radius:12px;position:relative;overflow:hidden;min-width:0}
+.th.picked{box-shadow:inset 0 0 0 3px var(--primary);transform:scale(.94)}
+.pick{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff;background:rgba(0,0,0,.25)}
+.pick.on{background:var(--primary);color:var(--on-primary);box-shadow:none;display:flex;align-items:center;justify-content:center}
+.len{position:absolute;right:8px;bottom:8px;height:24px;border-radius:9999px;background:rgba(0,0,0,.6);color:#fff;font:600 13px/24px 'Google Sans Flex';padding:0 8px 0 4px;display:flex;align-items:center;gap:2px}
+.dh{font:600 17px/24px 'Google Sans Flex';margin:10px 0 8px;display:flex;align-items:baseline;gap:8px}
+.dh span{font-weight:400;font-size:15px;color:var(--on-surface-variant)}
+.cover{width:36px;height:36px;border-radius:8px;flex:none}
+.actionbar{display:flex;align-items:center;gap:8px;background:var(--secondary-container);color:var(--on-secondary-container);border-radius:9999px;padding:6px 6px 6px 20px;height:56px}
+.actionbar .btn{background:var(--scl);color:var(--on-surface);height:44px}
+.actionbar .btn.err{background:var(--error-container);color:var(--on-error-container)}
+.viewer{position:absolute;inset:0;background:#000;border-radius:16px;overflow:hidden}
+.vt{position:absolute;left:16px;right:16px;top:16px;display:flex;gap:8px;align-items:center}
+.vb{width:48px;height:48px;border-radius:50%;background:var(--island-container);color:#fff;display:flex;align-items:center;justify-content:center}
+.vpill{height:48px;border-radius:9999px;background:var(--island-container);color:#fff;display:flex;align-items:center;padding:0 20px;gap:10px;font-size:16px}
+.film{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:6px;border-radius:16px;background:var(--island-container)}
+.film i{width:56px;height:56px;border-radius:10px;display:block}
+</style></head><body>
+<p class="caption">Photos · an album (a real folder), three pictures selected · 1240 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Photos">
+  <nav class="nav" aria-label="Photos">
+   <label class="search"><span class="ms">search</span>Search photos</label>
+   <button class="action"><span class="ms">create_new_folder</span>New album</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">photo_library</span></span>All photos<span class="trail">2,481</span></a>
+    <a class="row"><span class="ic t-p"><span class="ms">screenshot_monitor</span></span>Screenshots<span class="trail">312</span></a>
+    <a class="row"><span class="ic t-p"><span class="ms">videocam</span></span>Recordings<span class="trail">27</span></a>
+   </div>
+   <div class="nav-label">Albums</div>
+   <div class="group" style="margin-top:0">
+    <a class="row cur"><span class="cover" style="background:linear-gradient(160deg,#8fc1e3,#2c4a6e)"></span>[Trip to the coast]<span class="trail">86</span></a>
+    <a class="row"><span class="cover" style="background:linear-gradient(160deg,#9cc59a,#2e4d36)"></span>Garden<span class="trail">41</span></a>
+    <a class="row"><span class="cover" style="background:linear-gradient(160deg,#e8a27a,#5b3a6b)"></span>Wallpapers<span class="trail">58</span></a>
+    <a class="row"><span class="cover" style="background:linear-gradient(160deg,#d9a7c7,#4a3456)"></span>Family<span class="ms muted" style="margin-left:auto;font-size:20px">chevron_right</span></a>
+   </div>
+  </nav>
+  <div class="main" style="gap:8px">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="actionbar" style="margin-right:44px" role="toolbar" aria-label="3 selected">
+    <span style="font-size:18px;font-weight:600;flex:1">3 selected</span>
+    <button class="btn"><span class="ms">content_copy</span>Copy</button>
+    <button class="btn"><span class="ms">shelves</span>Add to Shelf</button>
+    <button class="btn"><span class="ms">drive_file_move</span>Move to album…</button>
+    <button class="btn err"><span class="ms">delete</span>Trash</button>
+    <button class="tool" aria-label="Cancel selection" style="background:var(--scl)"><span class="ms">close</span></button>
+   </div>
+   <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><h1 class="title">[Trip to the coast]</h1><span class="muted" style="font-size:16px">86 pictures · ~/Pictures/[Trip to the coast]</span></div>
+   <div class="dh">Today <span>Mon 7 Dec</span></div>
+   <div class="jrow"><div class="th" style="flex:1.5;background:linear-gradient(160deg,#9cc59a,#2e4d36)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 41 Q30 18 55 43 T100 39 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="76" cy="10" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div><div class="th" style="flex:1;background:linear-gradient(160deg,#8fc1e3,#2c4a6e)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 34 Q30 15 55 38 T100 36 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="22" cy="11" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div><div class="th" style="flex:1.33;background:linear-gradient(160deg,#a6d1ef,#e9d6a8)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 43 Q30 23 55 44 T100 32 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="28" cy="12" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div><div class="th" style="flex:0.75;background:linear-gradient(160deg,#9cc59a,#2e4d36)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 32 Q30 35 55 44 T100 35 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="49" cy="11" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div><div class="th" style="flex:1.5;background:linear-gradient(160deg,#f3d28a,#b4643c)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 41 Q30 24 55 42 T100 38 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="26" cy="21" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div></div>
+   <div class="dh">Yesterday <span>Sun 6 Dec</span></div>
+   <div class="jrow"><div class="th picked" style="flex:1.33;background:linear-gradient(160deg,#7fb3b0,#1f3d44)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 44 Q30 31 55 35 T100 32 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="46" cy="15" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick on"><span class="ms" style="font-size:18px">check</span></span></div><div class="th" style="flex:1.78;background:linear-gradient(160deg,#d9a7c7,#4a3456)"><i style="position:absolute;left:10%;top:12%;right:10%;height:10%;border-radius:4px;background:rgba(255,255,255,.25)"></i><i style="position:absolute;left:10%;top:30%;width:45%;bottom:14%;border-radius:4px;background:rgba(255,255,255,.18)"></i><span class="len"><span class="ms f" style="font-size:14px">play_arrow</span>0:42</span><span class="pick"></span></div><div class="th picked" style="flex:1;background:linear-gradient(160deg,#8fc1e3,#2c4a6e)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 41 Q30 15 55 36 T100 36 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="80" cy="11" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick on"><span class="ms" style="font-size:18px">check</span></span></div><div class="th" style="flex:1.5;background:linear-gradient(160deg,#f0b48c,#6b2f2f)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 45 Q30 34 55 36 T100 40 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="72" cy="10" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div></div>
+   <div style="height:4px"></div>
+   <div class="jrow"><div class="th" style="flex:1.78;background:linear-gradient(160deg,#9cc59a,#2e4d36)"><i style="position:absolute;left:10%;top:12%;right:10%;height:10%;border-radius:4px;background:rgba(255,255,255,.25)"></i><i style="position:absolute;left:10%;top:30%;width:45%;bottom:14%;border-radius:4px;background:rgba(255,255,255,.18)"></i><span class="pick"></span></div><div class="th" style="flex:1.78;background:linear-gradient(160deg,#d9a7c7,#4a3456)"><i style="position:absolute;left:10%;top:12%;right:10%;height:10%;border-radius:4px;background:rgba(255,255,255,.25)"></i><i style="position:absolute;left:10%;top:30%;width:45%;bottom:14%;border-radius:4px;background:rgba(255,255,255,.18)"></i><span class="pick"></span></div><div class="th picked" style="flex:0.75;background:linear-gradient(160deg,#d9a7c7,#4a3456)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 33 Q30 17 55 32 T100 41 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="50" cy="16" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick on"><span class="ms" style="font-size:18px">check</span></span></div><div class="th" style="flex:1.33;background:linear-gradient(160deg,#a6d1ef,#e9d6a8)"><svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 47 Q30 25 55 34 T100 33 V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="23" cy="14" r="5" fill="rgba(255,255,255,.55)"/></svg><span class="pick"></span></div></div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Photos · the viewer (grown from its thumbnail) · toolbar on island-container so it reads over any picture</p>
+<div class="frame">
+ <section class="win" aria-label="Photo viewer" style="background:#000">
+  <div class="viewer">
+   <div style="position:absolute;left:150px;right:150px;top:70px;bottom:100px;border-radius:4px;background:linear-gradient(170deg,#8fc1e3 0%,#d8c7a8 52%,#2c4a6e 53%,#1f3d44 100%)">
+    <svg viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M0 34 Q20 22 40 30 T75 26 T100 32 V36 H0Z" fill="#4d6a5a" opacity=".8"/><circle cx="72" cy="14" r="4" fill="#fff6dc" opacity=".9"/></svg></div>
+   <div class="vt">
+    <button class="vb" aria-label="Back"><span class="ms">arrow_back</span></button>
+    <span class="vpill"><b style="font-weight:600">IMG_2041.jpg</b><span style="color:var(--on-island-variant)">Sun 6 Dec · 18:42</span></span>
+    <span style="flex:1"></span>
+    <button class="vb" aria-label="Zoom out"><span class="ms">zoom_out</span></button>
+    <span class="vpill" style="padding:0 14px;font-family:'Google Sans Code';font-size:14px">100%</span>
+    <button class="vb" aria-label="Zoom in"><span class="ms">zoom_in</span></button>
+    <span style="width:12px"></span>
+    <button class="vb" aria-label="Edit"><span class="ms">crop_rotate</span></button>
+    <button class="vb" aria-label="Set as wallpaper"><span class="ms">wallpaper</span></button>
+    <button class="vb" aria-label="Add to Shelf"><span class="ms">shelves</span></button>
+    <button class="vb" aria-label="Copy"><span class="ms">content_copy</span></button>
+    <button class="vb" aria-label="Info"><span class="ms">info</span></button>
+    <button class="vb" aria-label="Slideshow"><span class="ms">slideshow</span></button>
+    <button class="vb" aria-label="Move to trash" style="color:#ff97a3"><span class="ms">delete</span></button>
+   </div>
+   <button class="vb" aria-label="Previous" style="position:absolute;left:24px;top:50%;margin-top:-24px"><span class="ms">chevron_left</span></button>
+   <button class="vb" aria-label="Next" style="position:absolute;right:24px;top:50%;margin-top:-24px"><span class="ms">chevron_right</span></button>
+   <div class="film" aria-label="Filmstrip">
+    <i style="background:linear-gradient(160deg,#e8a27a,#5b3a6b)"></i><i style="background:linear-gradient(160deg,#9cc59a,#2e4d36)"></i><i style="background:linear-gradient(170deg,#8fc1e3,#1f3d44);box-shadow:0 0 0 3px var(--primary)"></i><i style="background:linear-gradient(160deg,#f3d28a,#b4643c)"></i><i style="background:linear-gradient(160deg,#c4c9d4,#3b4250)"></i><i style="background:linear-gradient(160deg,#7fb3b0,#1f3d44)"></i>
+   </div>
+  </div>
+ </section>
+</div>
+</body></html>

@@ -21,6 +21,7 @@ Singleton {
             emoji: ["Island → Tools (emoji)", "M6"],
             coral: ["Coral", "M8"],
             coralApp: ["The Coral app", "M8"],
+            dive: ["Dive, the game overlay", "M13"],
             controlCenter: ["Control and notification center", "M3"],
             calendar: ["Calendar", "M3"],
             wifiMenu: ["Wi-Fi menu", "M3"],
@@ -66,7 +67,7 @@ Singleton {
         })
 
     // Actions with a global shortcut (bound in hypr/reef.lua).
-    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "shelf", "tools", "emoji", "coral", "coralApp", "controlCenter", "controlCenterEdit", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "shortcuts", "home", "dnd", "keyboardNext", "colorPicker", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
+    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "shelf", "tools", "emoji", "coral", "coralApp", "dive", "controlCenter", "controlCenterEdit", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "shortcuts", "home", "dnd", "keyboardNext", "colorPicker", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
 
     // Surfaces listen to these.
     signal focusBarRequested
@@ -98,6 +99,7 @@ Singleton {
             // Voice when it's set up, else the chat.
             coral: () => CoralVoice.available ? CoralVoice.start() : root.islandRequested("coral"),
             coralApp: () => Coral.openApp(),
+            dive: () => Dive.toggle(),
             islandSwap: () => root.islandSwapRequested(),
             controlCenter: () => root.panelRequested("controlCenter"),
             editMode: () => root.panelRequested("editMode"),

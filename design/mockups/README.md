@@ -4,6 +4,7 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 
 - `screens/`: full 1280×800 desktop screens, as PNG.
 - `parts/`: close-ups of the Island tabs and Pearl states, as PNG.
+- `apps/`: Reef's apps and Dive (proposed, awaiting approval), as PNG rendered from `html/apps-*.html` and `html/dive-Overlay.html`, which share `apps.css`, `apps.js` (M3E cookie shapes) and `weather.js` (the sky's still frames).
 - `html/`: the same mockups as static HTML. Open one in a browser to inspect exact sizes, colors and layout in the CSS. They use the fonts in `../fonts` and the logo in `../logo`.
 - The original hand-drawn flow is in `../../mockup/` (Excalidraw file and images).
 
@@ -29,3 +30,11 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Island at rest & live activities | parts/Island-Rest.png | Island |
 | Island tabs | parts/Island-Now/Shelf/Clipboard/Tools/Coral.png | Island |
 | Pearl states | parts/Pearl-States.png | Pearl |
+| Shared app window (Coral on it; narrow rail) | apps/Window.png | Apps (shared window) |
+| Clock: alarms, timers, stopwatch, world clock, Island | apps/Clock.png | Clock |
+| Weather | apps/Weather.png | Weather |
+| Weather scenes | apps/WeatherScenes.png | Weather → Living backdrop |
+| Calendar: month, week and event dialog | apps/Calendar.png | Calendar |
+| Notes | apps/Notes.png | Notes |
+| Photos: album with selection, viewer | apps/Photos.png | Photos |
+| Dive: overlay, pinned cards, library | apps/Dive.png | Dive (game overlay) |

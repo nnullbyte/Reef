@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Clock</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.num{font-size:48px;line-height:56px;font-weight:400;font-variation-settings:'ROND' 100;letter-spacing:-1px}
+.num small{font-size:22px;letter-spacing:0;margin-left:4px;color:var(--on-surface-variant)}
+.alarm{display:flex;align-items:center;gap:24px;padding:18px 24px}
+.days{display:flex;gap:6px}
+.day{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;background:var(--schh);color:var(--on-surface-variant)}
+.day.on{background:var(--primary-container);color:var(--on-primary-container)}
+.off .num{color:var(--on-surface-variant)}
+.list{display:flex;flex-direction:column;gap:10px}
+.edit{display:grid;grid-template-columns:auto 1fr;gap:16px 24px;align-items:center;padding-top:16px;margin-top:4px;border-top:0}
+.spin{display:flex;align-items:center;gap:8px}
+.spin .f{width:92px;height:80px;border-radius:16px;background:var(--schh);display:flex;align-items:center;justify-content:center;font-size:48px;font-variation-settings:'ROND' 100}
+.spin .f.focus{background:var(--primary-container);color:var(--on-primary-container)}
+.lbl{font-size:15px;color:var(--on-surface-variant);font-weight:600}
+.timers{display:grid;grid-template-columns:repeat(3,260px);gap:16px}
+.timer{width:260px;padding:20px;border-radius:28px;background:var(--sch);display:flex;flex-direction:column;align-items:center;gap:14px}
+.timer.run{border-radius:28px}
+.ring{position:relative;width:196px;height:196px}
+.ring svg{position:absolute;inset:0}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t{font-size:46px;line-height:52px;font-variation-settings:'ROND' 100}
+.tbtns{display:flex;gap:8px}
+.tbtns .tool{background:var(--schh)}
+.done{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.done .tool{background:rgba(100,72,21,.16);color:var(--on-tertiary-container)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips .chip{height:40px;font-size:15px}
+.sw{display:flex;gap:28px;flex:1;min-height:0}
+.laps{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.lap{display:grid;grid-template-columns:70px 1fr 1fr;padding:14px 20px;background:var(--sch);border-radius:4px;font-size:17px}
+.lap:first-child{border-radius:28px 28px 4px 4px}
+.lap:last-child{border-radius:4px 4px 28px 28px}
+.lap .mono{font-size:16px}
+.parts{display:flex;gap:40px;align-items:flex-start;padding:40px;background:radial-gradient(circle at 80% 0,#3c2520 0 220px,transparent 221px),#130d0b;border-radius:28px;width:1280px}
+</style></head><body>
+
+<p class="caption">Clock · Alarms, with one alarm open in its editor</p>
+<div class="frame">
+ <section class="win" aria-label="Clock">
+  <nav class="nav" aria-label="Clock pages">
+   <div class="group" style="margin-top:0">
+    <a class="row cur"><span class="ic t-t"><span class="ms f">alarm</span></span>Alarms<span class="trail">2 on</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">hourglass_top</span></span>Timers<span class="trail">1 running</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">timer</span></span>Stopwatch</a>
+    <a class="row"><span class="ic t-t"><span class="ms">public</span></span>World clock</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><div><h1 class="title">Alarms</h1><p class="sub">Next alarm in 7 h 19 min</p></div>
+    <div class="tools"><button class="btn p"><span class="ms">add</span>Add alarm</button></div></div>
+   <div class="list">
+    <div class="card" style="padding:18px 24px">
+     <div style="display:flex;align-items:center;gap:24px">
+      <div><div class="num">07:00</div><div class="muted" style="font-size:16px">Wake up</div></div>
+      <div class="days" style="margin-left:auto"><span class="day on">M</span><span class="day on">T</span><span class="day on">W</span><span class="day on">T</span><span class="day on">F</span><span class="day">S</span><span class="day">S</span></div>
+      <span class="switch on" role="switch" aria-checked="true" aria-label="Wake up alarm"></span>
+     </div>
+     <div class="edit">
+      <span class="lbl">Time</span>
+      <div class="spin"><span class="f focus">07</span><span style="font-size:40px">:</span><span class="f">00</span></div>
+      <span class="lbl">Label</span>
+      <div style="height:48px;border-radius:12px;background:var(--schh);display:flex;align-items:center;padding:0 16px;font-size:17px;max-width:420px">Wake up</div>
+      <span class="lbl">Sound</span>
+      <div style="display:flex;gap:8px;align-items:center"><span class="btn" style="height:40px"><span class="ms">music_note</span>Tide<span class="ms">expand_more</span></span><span class="lbl" style="margin-left:16px">Snooze</span><div class="seg"><span class="on">5 min</span><span>10 min</span><span>15 min</span></div></div>
+      <span></span>
+      <div style="display:flex;justify-content:space-between"><button class="btn err"><span class="ms">delete</span>Delete</button><button class="btn pc">Done</button></div>
+     </div>
+    </div>
+    <div class="card alarm"><div><div class="num">09:30</div><div class="muted" style="font-size:16px">Gym</div></div><div class="days" style="margin-left:auto"><span class="day">M</span><span class="day">T</span><span class="day">W</span><span class="day">T</span><span class="day">F</span><span class="day on">S</span><span class="day on">S</span></div><span class="switch on" role="switch" aria-checked="true" aria-label="Gym alarm"></span></div>
+    <div class="card alarm off"><div><div class="num">06:15</div><div class="muted" style="font-size:16px">Once</div></div><span style="margin-left:auto"></span><span class="switch" role="switch" aria-checked="false" aria-label="Alarm at 06:15"></span></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Clock · Timers (one running, one paused, one done)</p>
+<div class="frame">
+ <section class="win" aria-label="Clock">
+  <nav class="nav" aria-label="Clock pages">
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-t"><span class="ms">alarm</span></span>Alarms<span class="trail">2 on</span></a>
+    <a class="row cur"><span class="ic t-t"><span class="ms f">hourglass_top</span></span>Timers<span class="trail">1 running</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">timer</span></span>Stopwatch</a>
+    <a class="row"><span class="ic t-t"><span class="ms">public</span></span>World clock</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">Timers</h1></div>
+   <div class="chips"><span class="chip">1 min</span><span class="chip">3 min</span><span class="chip">5 min</span><span class="chip">10 min</span><span class="chip">15 min</span><span class="chip">25 min</span><span class="chip" style="background:var(--primary-container);color:var(--on-primary-container)"><span class="ms" style="font-size:18px">add</span>Custom</span></div>
+   <div class="timers">
+    <div class="timer run">
+     <span style="font-size:17px;font-weight:600">Pasta</span>
+     <div class="ring"><svg width="196" height="196"><circle cx="98" cy="98" r="90" fill="none" stroke="var(--schh)" stroke-width="8"/><circle cx="98" cy="98" r="90" fill="none" stroke="var(--tertiary)" stroke-width="8" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="190" transform="rotate(-90 98 98)"/></svg><div class="in"><span class="t">06:12</span><span class="muted" style="font-size:15px">of 9 min</span></div></div>
+     <div class="tbtns"><button class="tool" aria-label="Pause"><span class="ms f">pause</span></button><button class="tool" aria-label="Add a minute" style="width:auto;padding:0 14px;border-radius:9999px;font-weight:600;font-size:15px">+1 min</button><button class="tool" aria-label="Reset"><span class="ms">replay</span></button></div>
+    </div>
+    <div class="timer">
+     <span style="font-size:17px;font-weight:600">Tea</span>
+     <div class="ring"><svg width="196" height="196"><circle cx="98" cy="98" r="90" fill="none" stroke="var(--schh)" stroke-width="8"/><circle cx="98" cy="98" r="90" fill="none" stroke="var(--on-surface-variant)" stroke-width="8" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="380" transform="rotate(-90 98 98)"/></svg><div class="in"><span class="t muted">01:48</span><span class="muted" style="font-size:15px">Paused</span></div></div>
+     <div class="tbtns"><button class="tool" aria-label="Resume" style="background:var(--primary);color:var(--on-primary)"><span class="ms f">play_arrow</span></button><button class="tool" aria-label="Add a minute" style="width:auto;padding:0 14px;border-radius:9999px;font-weight:600;font-size:15px">+1 min</button><button class="tool" aria-label="Reset"><span class="ms">replay</span></button></div>
+    </div>
+    <div class="timer done">
+     <span style="font-size:17px;font-weight:600">Laundry</span>
+     <div class="ring"><svg width="196" height="196"><circle cx="98" cy="98" r="90" fill="none" stroke="rgba(100,72,21,.22)" stroke-width="8"/></svg><div class="in"><span class="t">00:00</span><span style="font-size:15px;font-weight:600">Done</span></div></div>
+     <div class="tbtns"><button class="tool" aria-label="Stop" style="background:var(--on-tertiary-container);color:var(--tertiary-container)"><span class="ms f">stop</span></button><button class="tool" aria-label="Add a minute" style="width:auto;padding:0 14px;border-radius:9999px;font-weight:600;font-size:15px">+1 min</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Clock · Stopwatch, and World clock (right)</p>
+<div class="frame">
+ <section class="win" aria-label="Clock">
+  <nav class="nav" aria-label="Clock pages">
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-t"><span class="ms">alarm</span></span>Alarms<span class="trail">2 on</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">hourglass_top</span></span>Timers<span class="trail">1 running</span></a>
+    <a class="row cur"><span class="ic t-t"><span class="ms f">timer</span></span>Stopwatch</a>
+    <a class="row"><span class="ic t-t"><span class="ms">public</span></span>World clock</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">Stopwatch</h1></div>
+   <div class="sw">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:24px;width:400px;flex:none">
+     <div style="position:relative;width:380px;height:380px">
+      <svg width="380" height="380" data-cookie="12" data-amp="0.045" data-fill="var(--sch)"><circle cx="190" cy="26" r="9" fill="var(--primary)" transform="rotate(118 190 190)"/></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+       <span class="mono" style="font-size:67px;line-height:76px;font-variant-numeric:tabular-nums;letter-spacing:-2px">02:14<span style="color:var(--on-surface-variant)">.37</span></span>
+       <span class="muted mono" style="font-size:18px">Lap 4 · 00:31.80</span>
+      </div>
+     </div>
+     <div style="display:flex;gap:12px"><button class="btn" style="height:56px;padding:0 28px"><span class="ms">flag</span>Lap</button><button class="btn p" style="height:56px;padding:0 28px"><span class="ms f">pause</span>Pause</button><button class="btn" style="height:56px;padding:0 28px">Reset</button></div>
+    </div>
+    <div class="laps" aria-label="Laps">
+     <div class="lap muted" style="background:none;font-size:15px;padding:0 20px 6px"><span>Lap</span><span>Lap time</span><span>Total</span></div>
+     <div class="lap"><span>3</span><span class="mono" style="color:var(--error)">00:36.12 <span style="font:600 13px 'Google Sans Flex'">Slowest</span></span><span class="mono">01:42.57</span></div>
+     <div class="lap" style="border-radius:4px"><span>2</span><span class="mono" style="color:var(--primary)">00:32.04 <span style="font:600 13px 'Google Sans Flex'">Fastest</span></span><span class="mono">01:06.45</span></div>
+     <div class="lap"><span>1</span><span class="mono">00:34.41</span><span class="mono">00:34.41</span></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">World clock (content only) · the first card is this computer's</p>
+<div class="frame" style="height:440px">
+ <div style="position:absolute;inset:40px 60px;background:var(--scl);border-radius:16px;padding:24px 32px;display:flex;flex-direction:column;gap:20px">
+  <div class="head" style="padding:0"><h1 class="title">World clock</h1><div class="tools"><button class="btn p"><span class="ms">add</span>Add city</button></div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="card-title">Montevideo</span><span class="muted" style="font-size:15px">This computer</span></div><div class="num" style="margin:8px 0 14px">21:41</div>
+    <div style="height:10px;border-radius:9999px;background:linear-gradient(90deg,var(--schh) 0 24%,var(--secondary-container) 24% 82%,var(--schh) 82%);position:relative"><span style="position:absolute;left:90%;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--sch)"></span></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="card-title">Madrid</span><span class="muted" style="font-size:15px">Tomorrow · +4 h</span></div><div class="num" style="margin:8px 0 14px">01:41</div>
+    <div style="height:10px;border-radius:9999px;background:linear-gradient(90deg,var(--schh) 0 34%,var(--secondary-container) 34% 74%,var(--schh) 74%);position:relative"><span style="position:absolute;left:7%;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--sch)"></span></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="card-title">Tokyo</span><span class="muted" style="font-size:15px">Tomorrow · +12 h</span></div><div class="num" style="margin:8px 0 14px">09:41</div>
+    <div style="height:10px;border-radius:9999px;background:linear-gradient(90deg,var(--schh) 0 27%,var(--secondary-container) 27% 70%,var(--schh) 70%);position:relative"><span style="position:absolute;left:40%;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px var(--sch)"></span></div></div>
+  </div>
+ </div>
+</div>
+
+<p class="caption">The Island · an alarm ringing (opens by itself) · a timer done · timers running (peek, with a count)</p>
+<div class="parts">
+ <div class="island" style="width:420px;padding:16px 16px 16px 22px;border-radius:36px;flex-direction:column;align-items:stretch;gap:14px">
+  <div style="display:flex;align-items:center;gap:12px"><span class="ms f" style="color:var(--island-accent);font-size:28px">alarm</span><div style="flex:1"><div style="font:700 14px/20px 'Google Sans Flex'">Wake up</div><div style="color:var(--on-island-variant);font-size:13px">Alarm</div></div><span style="font-size:34px;font-variation-settings:'ROND' 100">07:00</span></div>
+  <div style="display:flex;gap:8px"><button style="flex:1;height:44px;border-radius:9999px;background:var(--island-container-high);font-weight:600;font-size:14px">Snooze</button><button style="flex:1;height:44px;border-radius:9999px;background:var(--island-accent);color:#61342a;font-weight:700;font-size:14px">Stop</button></div>
+ </div>
+ <div class="island" style="height:56px;padding:0 8px 0 18px;gap:12px"><span class="ms f" style="color:var(--tertiary);font-size:22px">hourglass_bottom</span><span style="font:700 14px 'Google Sans Flex'">Laundry · done</span><button style="height:40px;border-radius:9999px;background:var(--island-container-high);padding:0 14px;font-weight:600;font-size:13px">+1 min</button><button aria-label="Stop" style="width:40px;height:40px;border-radius:50%;background:var(--island-accent);color:#61342a;display:flex;align-items:center;justify-content:center"><span class="ms f" style="font-size:20px">stop</span></button></div>
+ <div class="island" style="height:40px;padding:0 14px 0 12px;gap:8px"><span class="ms f" style="color:var(--tertiary);font-size:18px">hourglass_top</span><span style="font:600 13px 'Google Sans Code'">06:12</span><span style="font:700 11px 'Google Sans Flex';background:var(--island-container-high);border-radius:9999px;padding:2px 7px">+1</span></div>
+</div>
+<script src="apps.js"></script>
+</body></html>

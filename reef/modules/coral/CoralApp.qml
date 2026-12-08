@@ -4,27 +4,42 @@ import qs.theme
 import qs.services
 import qs.components
 
-// The Coral app (SURFACES.md → Coral → App): every conversation, with the model, files and
-// tools a chat needs. A normal window like Settings: a sidebar on surface-container (New
-// conversation, search, the conversations by Today / Yesterday / Previous 7 days / Older,
-// the current one on secondary-container; double-click renames, the bin asks once more),
-// and the conversation on surface-container-low, its column at most coral-app-column wide:
-// a header (title, the model menu, where it runs), the messages (CoralMessage) or, empty,
-// Coral's mark and a few starting points, and the composer (CoralComposer).
-// Files can be dropped anywhere on the window. Ctrl+N starts a new conversation; Escape
-// stops a reply. It shares its conversations with the Island's Coral tab and voice mode.
-FloatingWindow {
+// The Coral app (SURFACES.md → Coral → App; apps/Window): every conversation, with the
+// model, files and tools a chat needs, on the window Reef's apps share (AppWindow). The
+// sidebar: Search conversations (titles and messages), New conversation, then the
+// conversations as AppNavRow groups under Today / Yesterday / Previous 7 days / Older
+// (chat_bubble icons, primary for today and secondary before), the current one a
+// secondary-container pill; double-click (or F2) renames, the bin asks once more. The
+// conversation on surface-container-low, its column at most coral-app-column wide: a
+// header (the title in settings-title, the model menu and where it runs), the messages
+// (CoralMessage) or, empty, Coral's mark and a few starting points, and the composer
+// (CoralComposer). Files can be dropped anywhere on the window. Ctrl+N starts a new
+// conversation, Ctrl+1…9 open the first nine; Escape closes the model menu, clears the
+// search or stops a reply. It shares its conversations with the Island's Coral tab and
+// voice mode.
+AppWindow {
     id: root
 
     title: "Coral"
-    readonly property real screenWidth: screen?.width ?? Quickshell.screens[0]?.width ?? Tokens.coralAppWidth
-    readonly property real screenHeight: screen?.height ?? Quickshell.screens[0]?.height ?? Tokens.coralAppHeight
-    implicitWidth: Math.round(Math.min(Tokens.coralAppWidth, screenWidth - Tokens.space6 * 2))
-    implicitHeight: Math.round(Math.min(Tokens.coralAppHeight, screenHeight - Tokens.cayHeight - Tokens.space6 * 2))
-    minimumSize: Qt.size(Math.min(implicitWidth, Tokens.settingsNavWidth + Tokens.coralAppColumn / 2), Math.min(implicitHeight, Tokens.coralAppHeight / 2))
-    color: Colors.surfaceContainerLow
+    designWidth: Tokens.coralAppWidth
+    designHeight: Tokens.coralAppHeight
+    minimumContentWidth: Tokens.coralAppColumn / 2
+    searchPlaceholder: "Search conversations"
+    actionText: "New conversation"
+    actionIcon: "edit_square"
+    closeLabel: "Close Coral"
 
     onClosed: Coral.appOpen = false
+    onCloseRequested: Coral.appOpen = false
+    onActionTriggered: {
+        Coral.newChat();
+        composer.focusField();
+    }
+    onPageRequested: index => {
+        const chats = groups.flatMap(g => g.chats);
+        if (index < chats.length)
+            Coral.openChat(chats[index].id);
+    }
     Component.onCompleted: {
         Coral.watching(true);
         if (Coral.models.length === 0)
@@ -33,26 +48,22 @@ FloatingWindow {
     }
     Component.onDestruction: Coral.watching(false)
 
-    property string query: ""
     property bool menuOpen: false
 
     // Conversations by when they were last used, filtered by the search.
-    readonly property var rows: {
-        const q = query.trim().toLowerCase();
+    readonly property var groups: {
+        const q = searchText.trim().toLowerCase();
         const day = 86400000;
         const today = new Date(Time.now.getFullYear(), Time.now.getMonth(), Time.now.getDate()).getTime();
-        const groups = [["Today", today], ["Yesterday", today - day], ["Previous 7 days", today - 7 * day], ["Older", -Infinity]];
+        const spans = [["Today", today], ["Yesterday", today - day], ["Previous 7 days", today - 7 * day], ["Older", -Infinity]];
         const out = [];
-        let group = "";
         for (const c of Coral.chats) {
             if (q !== "" && !c.title.toLowerCase().includes(q) && !(c.messages ?? []).some(m => (m.text ?? "").toLowerCase().includes(q)))
                 continue;
-            const g = groups.find(g => (c.updated ?? 0) >= g[1])[0];
-            if (g !== group) {
-                out.push({ header: g });
-                group = g;
-            }
-            out.push({ chat: c });
+            const g = spans.find(s => (c.updated ?? 0) >= s[1])[0];
+            if (out.length === 0 || out[out.length - 1].header !== g)
+                out.push({ header: g, chats: [] });
+            out[out.length - 1].chats.push(c);
         }
         return out;
     }
@@ -64,23 +75,24 @@ FloatingWindow {
 
     Shortcut {
         sequence: "Ctrl+N"
-        onActivated: {
-            Coral.newChat();
-            composer.focusField();
-        }
+        onActivated: root.actionTriggered()
     }
     Shortcut {
         sequence: "Escape"
         onActivated: {
             if (root.menuOpen)
                 root.menuOpen = false;
+            else if (root.searchText !== "")
+                root.searchText = "";
             else if (Coral.busy)
                 Coral.stop();
         }
     }
 
+    // Anywhere on the window, sidebar included.
     DropArea {
         id: drop
+        parent: root.contentItem.parent
         anchors.fill: parent
         keys: ["text/uri-list"]
         onDropped: event => {
@@ -90,270 +102,122 @@ FloatingWindow {
     }
 
     // ── sidebar ─────────────────────────────────────────────────
-    Rectangle {
-        id: nav
-        width: Tokens.settingsNavWidth
-        height: parent.height
-        color: Colors.surfaceContainer
-        Accessible.role: Accessible.List
-        Accessible.name: "Conversations"
-
-        Column {
-            id: navTop
-            x: Tokens.space3
-            y: Tokens.space4
-            width: nav.width - Tokens.space3 * 2
-            spacing: Tokens.space2
-
-            // New conversation
-            Item {
-                id: newRow
-                width: parent.width
-                height: Tokens.settingsNavRow
-                activeFocusOnTab: true
-                Accessible.role: Accessible.Button
-                Accessible.name: "New conversation"
-                Keys.onReturnPressed: newMouse.clicked(null)
-                Keys.onSpacePressed: newMouse.clicked(null)
-                Rectangle {
-                    anchors.fill: parent
-                    radius: height / 2
-                    color: Colors.primaryContainer
-                    border.width: newRow.activeFocus ? 2 : 0
-                    border.color: Colors.primary
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: parent.radius
-                        color: Colors.on.primaryContainer
-                        opacity: newMouse.pressed ? Tokens.statePressedOpacity : newMouse.containsMouse ? Tokens.stateHoverOpacity : 0
-                    }
-                }
-                Row {
-                    x: Tokens.space3_5
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Tokens.space3
-                    Icon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "edit_square"
-                        size: Tokens.iconMd
-                        color: Colors.on.primaryContainer
-                    }
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        style: "tileLabel"
-                        color: Colors.on.primaryContainer
-                        text: "New conversation"
-                    }
-                }
-                MouseArea {
-                    id: newMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        Coral.newChat();
-                        composer.focusField();
-                    }
-                }
-            }
-
-            // Search conversations
-            Rectangle {
-                width: parent.width
-                height: Tokens.settingsNavRow
-                radius: height / 2
-                color: Colors.surfaceContainerLow
-                border.width: search.activeFocus ? 2 : 0
-                border.color: Colors.primary
-                Icon {
-                    id: searchIcon
-                    x: Tokens.space3_5
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "search"
-                    size: Tokens.iconSm
-                }
-                TextInput {
-                    id: search
-                    anchors.left: searchIcon.right
-                    anchors.leftMargin: Tokens.space2
-                    anchors.right: parent.right
-                    anchors.rightMargin: Tokens.space3_5
-                    anchors.verticalCenter: parent.verticalCenter
-                    clip: true
-                    color: Colors.on.surface
-                    selectionColor: Colors.primaryContainer
-                    selectedTextColor: Colors.on.primaryContainer
-                    font: Type.font("segmentLabel")
-                    activeFocusOnTab: true
-                    Accessible.role: Accessible.EditableText
-                    Accessible.name: "Search conversations"
-                    onTextChanged: root.query = text
-                    StyledText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: search.text === ""
-                        style: "segmentLabel"
-                        color: Colors.on.surfaceVariant
-                        text: "Search conversations"
-                    }
-                }
-            }
-        }
-
-        Flickable {
-            anchors.top: navTop.bottom
-            anchors.topMargin: Tokens.space3
-            anchors.bottom: parent.bottom
-            width: parent.width
-            contentHeight: list.implicitHeight + Tokens.space4
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
+    navItems: [
+        StyledText {
+            visible: root.groups.length === 0
+            leftPadding: Tokens.space3_5
+            topPadding: Tokens.space2
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: root.searchText !== "" ? "No conversations match" : "No conversations yet"
+        },
+        Repeater {
+            model: root.groups
 
             Column {
-                id: list
-                x: Tokens.space3
-                width: nav.width - Tokens.space3 * 2
+                id: group
+                required property var modelData
+                required property int index
+                width: parent.width
                 spacing: Tokens.spaceHalf
+                Accessible.role: Accessible.Grouping
+                Accessible.name: modelData.header
 
                 StyledText {
-                    visible: root.rows.length === 0
-                    x: Tokens.space3_5
-                    style: "bodyMd"
+                    visible: !root.folded
+                    topPadding: group.index > 0 ? Tokens.space3 : Tokens.space1
+                    bottomPadding: Tokens.space1
+                    leftPadding: Tokens.space3
+                    style: "settingsSection"
                     color: Colors.on.surfaceVariant
-                    text: root.query !== "" ? "No conversations match" : "No conversations yet"
+                    text: group.modelData.header
+                    Accessible.role: Accessible.Heading
                 }
 
                 Repeater {
-                    model: root.rows
-                    Loader {
+                    model: group.modelData.chats
+
+                    AppNavRow {
+                        id: rowItem
                         required property var modelData
-                        width: list.width
-                        sourceComponent: modelData.header ? headerRow : chatRow
-                        property var row: modelData
+                        required property int index
+                        readonly property var chat: modelData
+                        property bool renaming: false
+                        property bool confirming: false
+
+                        icon: "chat_bubble"
+                        tint: group.modelData.header === "Today" ? "primary" : "secondary"
+                        text: chat.title
+                        first: index === 0
+                        last: index === group.modelData.chats.length - 1
+                        current: chat.id === Coral.chatId
+                        showLabel: !root.folded && !renaming
+                        onClicked: Coral.openChat(chat.id)
+                        onDoubleClicked: startRename()
+                        Accessible.role: Accessible.ListItem
+                        Keys.onDeletePressed: confirming ? Coral.deleteChat(chat.id) : (confirming = true)
+                        Keys.onPressed: event => {
+                            if (event.key === Qt.Key_F2) {
+                                rowItem.startRename();
+                                event.accepted = true;
+                            }
+                        }
+
+                        function startRename() {
+                            nameField.text = chat.title;
+                            renaming = true;
+                            nameField.forceActiveFocus();
+                            nameField.selectAll();
+                        }
+
+                        Timer {
+                            running: rowItem.confirming
+                            interval: 3000
+                            onTriggered: rowItem.confirming = false
+                        }
+
+                        // At the row's end, on hover: the bin, then "Delete for good".
+                        CoralToolButton {
+                            anchors.verticalCenter: parent?.verticalCenter
+                            visible: (rowItem.hovered || rowItem.confirming) && !rowItem.renaming
+                            icon: rowItem.confirming ? "delete_forever" : "delete"
+                            label: rowItem.confirming ? "Delete for good" : "Delete the conversation"
+                            color: rowItem.confirming ? Colors.error : Colors.on.surfaceVariant
+                            onClicked: rowItem.confirming ? Coral.deleteChat(rowItem.chat.id) : (rowItem.confirming = true)
+                        }
+
+                        // Renaming: a field where the title was.
+                        TextInput {
+                            id: nameField
+                            parent: rowItem
+                            visible: rowItem.renaming
+                            x: (rowItem.height - Tokens.settingsNavIcon) / 2 + Tokens.settingsNavIcon + Tokens.space3
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: rowItem.width - x - Tokens.space3_5
+                            clip: true
+                            font: Type.font("segmentLabel", undefined, root.textScale)
+                            color: Colors.on.surface
+                            selectionColor: Colors.primaryContainer
+                            selectedTextColor: Colors.on.primaryContainer
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: "Rename the conversation"
+                            onAccepted: {
+                                Coral.renameChat(rowItem.chat.id, text);
+                                rowItem.renaming = false;
+                            }
+                            onActiveFocusChanged: if (!activeFocus) rowItem.renaming = false
+                            Keys.onEscapePressed: rowItem.renaming = false
+                        }
                     }
                 }
             }
         }
-    }
-
-    Component {
-        id: headerRow
-        StyledText {
-            topPadding: Tokens.space3
-            bottomPadding: Tokens.space1
-            leftPadding: Tokens.space3_5
-            style: "searchSection"
-            color: Colors.on.surfaceVariant
-            text: parent.row.header
-            Accessible.role: Accessible.Heading
-        }
-    }
-
-    Component {
-        id: chatRow
-        Item {
-            id: rowItem
-            readonly property var chat: parent.row.chat
-            readonly property bool current: chat.id === Coral.chatId
-            property bool renaming: false
-            property bool confirming: false
-            height: Tokens.settingsNavRow
-            activeFocusOnTab: true
-            Accessible.role: Accessible.ListItem
-            Accessible.name: chat.title
-            Accessible.selected: current
-            Keys.onReturnPressed: Coral.openChat(chat.id)
-            Keys.onSpacePressed: Coral.openChat(chat.id)
-            Keys.onDeletePressed: confirming ? Coral.deleteChat(chat.id) : (confirming = true)
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_F2) {
-                    rowItem.startRename();
-                    event.accepted = true;
-                }
-            }
-
-            function startRename() {
-                nameField.text = chat.title;
-                renaming = true;
-                nameField.forceActiveFocus();
-                nameField.selectAll();
-            }
-
-            Timer {
-                running: rowItem.confirming
-                interval: 3000
-                onTriggered: rowItem.confirming = false
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: rowItem.current ? Colors.secondaryContainer : Qt.alpha(Colors.secondaryContainer, 0)
-                border.width: rowItem.activeFocus ? 2 : 0
-                border.color: Colors.primary
-                Rectangle {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    color: Colors.on.surface
-                    opacity: rowMouse.pressed ? Tokens.statePressedOpacity : rowMouse.containsMouse && !rowItem.current ? Tokens.stateHoverOpacity : 0
-                }
-            }
-            MouseArea {
-                id: rowMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Coral.openChat(rowItem.chat.id)
-                onDoubleClicked: rowItem.startRename()
-            }
-            StyledText {
-                visible: !rowItem.renaming
-                x: Tokens.space3_5
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Tokens.space3_5 - (rowMouse.containsMouse || rowItem.confirming ? Tokens.coralAppTool + Tokens.space2 : Tokens.space3_5)
-                elide: Text.ElideRight
-                style: rowItem.current ? "tileLabel" : "segmentLabel"
-                color: rowItem.current ? Colors.on.secondaryContainer : Colors.on.surface
-                text: rowItem.chat.title
-            }
-            TextInput {
-                id: nameField
-                visible: rowItem.renaming
-                x: Tokens.space3_5
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Tokens.space3_5 * 2
-                clip: true
-                font: Type.font("segmentLabel")
-                color: Colors.on.surface
-                selectionColor: Colors.primaryContainer
-                selectedTextColor: Colors.on.primaryContainer
-                Accessible.role: Accessible.EditableText
-                Accessible.name: "Rename the conversation"
-                onAccepted: {
-                    Coral.renameChat(rowItem.chat.id, text);
-                    rowItem.renaming = false;
-                }
-                onActiveFocusChanged: if (!activeFocus) rowItem.renaming = false
-                Keys.onEscapePressed: rowItem.renaming = false
-            }
-            CoralToolButton {
-                anchors.right: parent.right
-                anchors.rightMargin: Tokens.space1
-                anchors.verticalCenter: parent.verticalCenter
-                visible: (rowMouse.containsMouse || rowItem.confirming) && !rowItem.renaming
-                icon: rowItem.confirming ? "delete_forever" : "delete"
-                label: rowItem.confirming ? "Delete for good" : "Delete the conversation"
-                color: rowItem.confirming ? Colors.error : Colors.on.surfaceVariant
-                onClicked: rowItem.confirming ? Coral.deleteChat(rowItem.chat.id) : (rowItem.confirming = true)
-            }
-        }
-    }
+    ]
 
     // ── the conversation ────────────────────────────────────────
     Item {
         id: main
-        anchors.left: nav.right
-        anchors.right: parent.right
-        height: parent.height
+        anchors.fill: parent
 
         // Header: title, model, where it runs.
         Item {
@@ -362,11 +226,11 @@ FloatingWindow {
             height: Tokens.settingsNavRow + Tokens.space4 * 2
 
             StyledText {
-                x: Tokens.space6
+                x: Tokens.appPagePadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Tokens.space6 * 2 - modelButton.width - Tokens.space3
+                width: modelButton.x - x - Tokens.space3
                 elide: Text.ElideRight
-                style: "cardTitle"
+                style: "settingsTitle"
                 color: Colors.on.surface
                 text: Coral.chat?.title ?? "New conversation"
                 Accessible.role: Accessible.Heading
@@ -374,11 +238,12 @@ FloatingWindow {
 
             Item {
                 id: modelButton
+                // Clear of the window's close button.
                 anchors.right: parent.right
-                anchors.rightMargin: Tokens.space6
+                anchors.rightMargin: Tokens.settingsClose + Tokens.space3 * 2
                 anchors.verticalCenter: parent.verticalCenter
                 width: modelRow.implicitWidth + Tokens.space4 * 2
-                height: Tokens.settingsNavRow
+                height: Tokens.appTool
                 activeFocusOnTab: true
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "Model: " + (Coral.model || "default")
@@ -570,7 +435,7 @@ FloatingWindow {
             id: menu
             visible: root.menuOpen
             anchors.right: parent.right
-            anchors.rightMargin: Tokens.space6
+            anchors.rightMargin: Tokens.settingsClose + Tokens.space3 * 2
             y: header.height - Tokens.space2
             width: Tokens.coralMenuWidth
             height: Math.min(menuColumn.implicitHeight + Tokens.space2 * 2, main.height - y - Tokens.space6)

@@ -83,6 +83,40 @@ Built and running; checked on a temporary second shell (the control center and i
 - [ ] Cays in three zones (start, center, end) that can be added, removed and reordered in edit mode's Bar section and Settings → Bar & Island, and seven new cays: Clock, Helm, Flotsam, Sonar, Lagoon, Shanty and Spacer, each with its settings; cays fold away rather than overlap, and the editor names each one plainly and refuses ones with no room. Checked on a temporary second shell (each edge, the new cays, the editor in Settings); not yet by hand.
 - [ ] Island style → Notch: the Island hanging from the top edge with fillets, in a top bar's line (the center cays split around it), the second activity merged into it, tab pills and a gear when open, and a wide Now row (artwork with the player's badge, controls, two shortcuts, a Coral button). Checked on a temporary second shell; not yet by hand.
 
+## M11 — Apps: design (Phase 0)
+
+- [ ] Specs in SURFACES.md (Apps, Clock, Weather, Calendar, Notes, Photos, Dive), MOTION.md and tokens.json; mockups in `design/mockups/apps/`. Waiting on approval.
+
+## M12 — The shared app window (Phase 1)
+
+- [ ] `components/AppWindow` extracted from Settings with no visible change; the Coral app restyled on it with every feature kept. Checked on a temporary shell (screenshots over IPC: Settings' pages, search and narrow rail; Coral's grouped conversations and a chat); not yet by hand.
+
+## M13 — Dive (Phase 2)
+
+- [ ] 2a: the overlay and its cards (Super+G; window grouping moved). Built: `services/Dive`, `modules/dive`, `reef dive`, the Dive desktop entry and search result, Settings → Apps → Dive; checked on a test shell, not yet by hand or over a fullscreen game. The Dive bar's Library comes with 2c.
+- [ ] 2b: game mode, profiles, clips, crosshair, pinned window, tasks. Built: `services/GameMode`, `services/Clips`, `services/Tasks`, the Clips, Crosshair, Pin a window and Tasks cards, the bar's Game mode and profile menu, Settings → Apps → Dive (game mode parts, profiles); game mode's restore after a restart and the profiles checked on a test shell, not yet by hand.
+- [ ] 2c: the library and the controller. Built: `services/GameLibrary` with `scripts/game-library.py` (Steam and Heroic, native and Flatpak, from local files; Game desktop entries), the Library view (Dive bar → Library, Y, `reef dive library`), the controller's navigation as `reef dive pad <button>`, and the gamepad helper (`services/Gamepad`, `scripts/gamepad.py`: udev joysticks, hot-plug, grab while open, the open chord, Settings rows); checked on a test shell with a fake Steam and Heroic install and recorded pad events through a FIFO. Not checked with a real pad yet. Not done: FPS from MangoHud (only if wanted).
+
+## M14 — Clock (Phase 3)
+
+- [ ] Alarms, timers, stopwatch, world clock; Island activities; state kept across restarts.
+
+## M15 — Notes (Phase 4)
+
+- [ ] Markdown folder, autosave, outside changes, pins, the home widget's note, Summarize with Coral.
+
+## M16 — Weather (Phase 5)
+
+- [ ] Open-Meteo everywhere, saved cities, the living sky and its debug IPC.
+
+## M17 — Calendar (Phase 6)
+
+- [ ] Month, week and agenda; local `.ics` events with repeats and reminders; linked read-only calendars.
+
+## M18 — Photos (Phase 7)
+
+- [ ] Library by date, albums as folders with undo, viewer, crop and rotate, wallpaper, Shelf, trash.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

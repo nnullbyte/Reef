@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Calendar</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Calendar colors: six hues round the seed's (calendar-hue-step 60) at primary-container's tone and chroma */
+.c-c{background:#76453b;color:#ffdbd4}.c-a{background:#5e4a1a;color:#ffe3b0}.c-m{background:#3f5228;color:#d6efbe}
+.c-s{background:#1f4f56;color:#c4ecf2}.c-i{background:#3f4577;color:#dde0ff}.c-r{background:#6b3a5c;color:#ffd7ef}
+.month{flex:1;display:flex;flex-direction:column;padding:12px;margin-bottom:20px;min-height:0;overflow:hidden}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);font:600 13px/20px 'Google Sans Flex';color:var(--on-surface-variant);padding:0 8px 8px}
+.cells{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:4px;min-height:0}
+.cell{background:var(--sc);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:3px;overflow:hidden;min-height:0}
+.cell .dn{font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}
+.cell.other{background:transparent}.cell.other .dn{color:var(--on-surface-variant)}
+.cell.today .dn{background:var(--primary);color:var(--on-primary);font-weight:700}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--primary)}
+.ev{height:22px;text-overflow:ellipsis;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:5px;padding:0 6px;white-space:nowrap;overflow:hidden;flex:none}
+.ev b{font-weight:600;color:var(--on-surface-variant)}
+.ev.all{font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;font-style:normal}
+.more{font-size:12px;color:var(--on-surface-variant);padding-left:6px}
+.week{flex:1;display:grid;grid-template-columns:56px repeat(7,1fr);margin-bottom:20px;position:relative;overflow:hidden;padding:12px 12px 0}
+.week .h{font:400 13px 'Google Sans Flex';color:var(--on-surface-variant);height:56px;text-align:right;padding-right:8px;transform:translateY(-8px)}
+.col{position:relative;border-left:1px solid var(--outline-variant)}
+.blk{position:absolute;left:3px;right:3px;border-radius:12px;padding:6px 8px;font-size:13px;line-height:17px;overflow:hidden}
+.blk b{display:block;font-size:14px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.dialog{position:absolute;left:32px;top:84px;width:480px;background:var(--sch);border-radius:28px;box-shadow:var(--shadow-dialog);padding:24px;display:flex;flex-direction:column;gap:14px}
+.field{height:48px;border-radius:12px;background:var(--schh);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:16px}
+.frow{display:flex;gap:10px;align-items:center}
+.frow .lbl{width:96px;font-size:15px;color:var(--on-surface-variant);font-weight:600}
+</style></head><body>
+<p class="caption">Calendar · Month (today the 7th, the 10th selected)</p>
+<div class="frame">
+ <section class="win" aria-label="Calendar">
+  <nav class="nav" aria-label="Calendar">
+   <label class="search"><span class="ms">search</span>Search events</label>
+   <button class="action"><span class="ms">add</span>New event</button>
+   <div class="group">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">calendar_month</span></span>Month</a>
+    <a class="row"><span class="ic t-p"><span class="ms">view_week</span></span>Week</a>
+    <a class="row"><span class="ic t-p"><span class="ms">view_agenda</span></span>Agenda</a>
+   </div>
+   <div class="nav-label">Calendars</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic c-c"><span class="ms f">person</span></span>Personal<span class="switch on" style="margin-left:auto;transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-m"><span class="ms f">fitness_center</span></span>Training<span class="switch on" style="margin-left:auto;transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-s"><span class="ms f">work</span></span>Work<span class="ms muted" style="margin-left:auto;font-size:18px" aria-label="Read-only">lock</span><span class="switch on" style="transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-r"><span class="ms f">celebration</span></span>Holidays<span class="ms muted" style="margin-left:auto;font-size:18px" aria-label="Read-only">lock</span><span class="switch on" style="transform:scale(.85)"></span></a>
+    <a class="row" style="color:var(--on-surface-variant)"><span class="ic" style="background:var(--schh)"><span class="ms">add</span></span>Add a calendar file</a>
+   </div>
+  </nav>
+  <div class="main" style="gap:16px">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">December 2026</h1>
+    <div class="tools"><button class="tool" aria-label="Previous month"><span class="ms">chevron_left</span></button><button class="btn" style="height:40px">Today</button><button class="tool" aria-label="Next month"><span class="ms">chevron_right</span></button></div></div>
+   <div class="card month">
+    <div class="wd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="cells"><div class="cell other"><span class="dn">30</span></div><div class="cell"><span class="dn">1</span><span class="ev"><i class="dot c-c"></i>Planning</span></div><div class="cell"><span class="dn">2</span></div><div class="cell"><span class="dn">3</span><span class="ev"><i class="dot c-m"></i>Gym</span></div><div class="cell"><span class="dn">4</span></div><div class="cell"><span class="dn">5</span></div><div class="cell"><span class="dn">6</span></div><div class="cell today"><span class="dn">7</span><span class="ev"><i class="dot c-c"></i>Standup</span><span class="ev"><i class="dot c-m"></i>Gym</span></div><div class="cell"><span class="dn">8</span><span class="ev all c-a">[Trip]</span></div><div class="cell"><span class="dn">9</span><span class="ev all c-a">[Trip]</span></div><div class="cell sel"><span class="dn">10</span><span class="ev all c-a">[Trip]</span><span class="ev"><i class="dot c-s"></i>Dentist</span></div><div class="cell"><span class="dn">11</span></div><div class="cell"><span class="dn">12</span></div><div class="cell"><span class="dn">13</span></div><div class="cell"><span class="dn">14</span><span class="ev"><i class="dot c-c"></i>Standup</span></div><div class="cell"><span class="dn">15</span><span class="ev"><i class="dot c-i"></i>[Concert]</span></div><div class="cell"><span class="dn">16</span></div><div class="cell"><span class="dn">17</span></div><div class="cell"><span class="dn">18</span><span class="ev all c-r">Holiday</span></div><div class="cell"><span class="dn">19</span></div><div class="cell"><span class="dn">20</span></div><div class="cell"><span class="dn">21</span><span class="ev"><i class="dot c-c"></i>Standup</span><span class="ev"><i class="dot c-m"></i>Gym</span><span class="more">+2 more</span></div><div class="cell"><span class="dn">22</span></div><div class="cell"><span class="dn">23</span></div><div class="cell"><span class="dn">24</span><span class="ev all c-r">Christmas Eve</span></div><div class="cell"><span class="dn">25</span><span class="ev all c-r">Christmas Day</span></div><div class="cell"><span class="dn">26</span></div><div class="cell"><span class="dn">27</span></div><div class="cell"><span class="dn">28</span></div><div class="cell"><span class="dn">29</span></div><div class="cell"><span class="dn">30</span></div><div class="cell"><span class="dn">31</span><span class="ev all c-r">New Year's Eve</span><span class="ev"><i class="dot c-i"></i>[Party]</span></div><div class="cell other"><span class="dn">1</span></div><div class="cell other"><span class="dn">2</span></div><div class="cell other"><span class="dn">3</span></div><div class="cell other"><span class="dn">4</span></div><div class="cell other"><span class="dn">5</span></div><div class="cell other"><span class="dn">6</span></div><div class="cell other"><span class="dn">7</span></div><div class="cell other"><span class="dn">8</span></div><div class="cell other"><span class="dn">9</span></div><div class="cell other"><span class="dn">10</span></div></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Calendar · Week, with a new event's dialog (grown from the sketched block)</p>
+<div class="frame">
+ <section class="win" aria-label="Calendar">
+  <nav class="nav" aria-label="Calendar">
+   <label class="search"><span class="ms">search</span>Search events</label>
+   <button class="action"><span class="ms">add</span>New event</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">calendar_month</span></span>Month</a>
+    <a class="row cur"><span class="ic t-p"><span class="ms f">view_week</span></span>Week</a>
+    <a class="row"><span class="ic t-p"><span class="ms">view_agenda</span></span>Agenda</a>
+   </div>
+   <div class="nav-label">Calendars</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic c-c"><span class="ms f">person</span></span>Personal<span class="switch on" style="margin-left:auto;transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-m"><span class="ms f">fitness_center</span></span>Training<span class="switch on" style="margin-left:auto;transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-s"><span class="ms f">work</span></span>Work<span class="ms muted" style="margin-left:auto;font-size:18px">lock</span><span class="switch on" style="transform:scale(.85)"></span></a>
+    <a class="row"><span class="ic c-r"><span class="ms f">celebration</span></span>Holidays<span class="ms muted" style="margin-left:auto;font-size:18px">lock</span><span class="switch on" style="transform:scale(.85)"></span></a>
+   </div>
+  </nav>
+  <div class="main" style="gap:16px">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">7 – 13 Dec</h1>
+    <div class="tools"><button class="tool" aria-label="Previous week"><span class="ms">chevron_left</span></button><button class="btn" style="height:40px">Today</button><button class="tool" aria-label="Next week"><span class="ms">chevron_right</span></button></div></div>
+   <div class="card week" style="padding-top:0">
+    <span></span>
+    <div style="grid-column:2/9;display:grid;grid-template-columns:repeat(7,1fr);font:600 14px/20px 'Google Sans Flex';color:var(--on-surface-variant);padding:12px 0 8px">
+     <span style="padding-left:8px"><span style="background:var(--primary);color:var(--on-primary);border-radius:9999px;padding:2px 8px">Mon 7</span></span><span style="padding-left:8px">Tue 8</span><span style="padding-left:8px">Wed 9</span><span style="padding-left:8px">Thu 10</span><span style="padding-left:8px">Fri 11</span><span style="padding-left:8px">Sat 12</span><span style="padding-left:8px">Sun 13</span></div>
+    <span></span><div style="grid-column:3/6;height:28px;margin:0 3px 8px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;padding:0 8px" class="c-a">[Trip]</div><span style="grid-column:6/9"></span>
+    <div><div class="h">08</div><div class="h">09</div><div class="h">10</div><div class="h">11</div><div class="h">12</div><div class="h">13</div><div class="h">14</div></div>
+    <div class="col"><div class="blk c-s" style="top:84px;height:40px"><b>Standup</b>09:30</div><div class="blk" style="top:4px;height:2px;padding:0;background:var(--primary);left:-4px;right:0;top:250px"></div></div>
+    <div class="col"></div><div class="col"></div>
+    <div class="col"><div class="blk c-a" style="top:280px;height:56px"><b>Dentist</b>13:00</div></div>
+    <div class="col"><div class="blk c-s" style="top:84px;height:40px"><b>Standup</b>09:30</div><div class="blk c-c" style="top:224px;height:84px;box-shadow:0 0 0 2px var(--primary)"><b>Lunch with [Ana]</b>12:00 – 13:30</div></div>
+    <div class="col"></div><div class="col"></div>
+   </div>
+   <div class="scrim" style="background:rgba(0,0,0,.32)"></div>
+   <div class="dialog" role="dialog" aria-label="New event">
+    <div class="field" style="font-size:20px;height:56px;background:var(--schh)">Lunch with [Ana]</div>
+    <div class="frow"><span class="lbl">All day</span><span class="switch"></span></div>
+    <div class="frow"><span class="lbl">Starts</span><span class="field">Fri 11 Dec</span><span class="field">12:00</span></div>
+    <div class="frow"><span class="lbl">Ends</span><span class="field">Fri 11 Dec</span><span class="field">13:30</span></div>
+    <div class="frow"><span class="lbl">Repeat</span><span class="btn" style="height:44px">Never<span class="ms">expand_more</span></span></div>
+    <div class="frow"><span class="lbl">Reminder</span><span class="chip" style="height:40px">15 min before<span class="ms" style="font-size:18px">close</span></span><span class="chip" style="height:40px;background:none;box-shadow:inset 0 0 0 1px var(--outline)"><span class="ms" style="font-size:18px">add</span>Add</span></div>
+    <div class="frow"><span class="lbl">Calendar</span><span class="btn" style="height:44px"><i class="dot c-c"></i>Personal<span class="ms">expand_more</span></span></div>
+    <div class="field" style="color:var(--on-surface-variant)"><span class="ms">location_on</span>Place</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn">Cancel</button><button class="btn p">Save</button></div>
+   </div>
+  </div>
+ </section>
+</div>
+</body></html>

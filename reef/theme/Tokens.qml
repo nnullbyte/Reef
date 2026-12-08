@@ -70,6 +70,12 @@ Singleton {
     readonly property real settingsCardGap: 20 * spacingScale
     readonly property real rawBarUnifiedPadding: 4
     readonly property real barUnifiedPadding: 4 * spacingScale
+    readonly property real rawAppPagePadding: 32
+    readonly property real appPagePadding: 32 * spacingScale
+    readonly property real rawAppGap: 24
+    readonly property real appGap: 24 * spacingScale
+    readonly property real rawAppCardPadding: 20
+    readonly property real appCardPadding: 20 * spacingScale
 
     // Corner radius (M3 scale; concentric rule: inner = outer - padding)
     readonly property real rawRadiusFillCap: 6
@@ -383,6 +389,50 @@ Singleton {
     readonly property real lockClockDrop: 0.6
     readonly property real lockSideDepth: 0.96
     readonly property real lockClockGrab: 0.04
+    readonly property real appWidth: 1160 * zoom
+    readonly property real appHeight: 760 * zoom
+    readonly property real appNavWidth: 300 * zoom
+    readonly property real appNavRow: 56 * zoom
+    readonly property real appTool: 40 * zoom
+    readonly property real appCompactWidth: 760 * zoom
+    readonly property real appRailWidth: 88 * zoom
+    readonly property real appTextScale: 1.2
+    readonly property real appDayChip: 36 * zoom
+    readonly property real appTimerCard: 260 * zoom
+    readonly property real clockRing: 8 * zoom
+    readonly property real weatherAppWidth: 1240 * zoom
+    readonly property real weatherCityRow: 88 * zoom
+    readonly property real weatherDetail: 176 * zoom
+    readonly property real weatherParallax: 16 * zoom
+    readonly property real weatherSnowDepth: 6 * zoom
+    readonly property real weatherStarCount: 160
+    readonly property real weatherWindScale: 0.6
+    readonly property real calendarHueStep: 60
+    readonly property real calendarHour: 56 * zoom
+    readonly property real calendarEvent: 24 * zoom
+    readonly property real notesListWidth: 300 * zoom
+    readonly property real notesColumn: 720 * zoom
+    readonly property real photosAppWidth: 1240 * zoom
+    readonly property real photosRow: 160 * zoom
+    readonly property real diveBarHeight: 56 * zoom
+    readonly property real diveGrid: 8 * zoom
+    readonly property real diveCardWidth: 320 * zoom
+    readonly property real diveCardWide: 400 * zoom
+    readonly property real diveCover: 180 * zoom
+    readonly property real diveCoverHeight: 270 * zoom
+    readonly property real diveSparkHeight: 24 * zoom
+    readonly property real diveStatLabel: 56 * zoom
+    readonly property real diveStatValue: 80 * zoom
+    readonly property real diveArt: 56 * zoom
+    readonly property real diveAppIcon: 28 * zoom
+    readonly property real diveNoteHeight: 120 * zoom
+    readonly property real diveClips: 8
+    readonly property real diveClipWidth: 128 * zoom
+    readonly property real diveClipHeight: 72 * zoom
+    readonly property real diveTasks: 6
+    readonly property real diveSearchWidth: 360 * zoom
+    readonly property real diveCrosshair: 24 * zoom
+    readonly property real diveCrosshairStroke: 2 * zoom
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
@@ -406,6 +456,8 @@ Singleton {
         "lockCompanion": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Good morning, [Your name]"},
         "lockTileValue": {"family": "sans", "size": 26, "lineHeight": 32, "weight": 650, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
         "lockTileBig": {"family": "sans", "size": 48, "lineHeight": 52, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "65°"},
+        "weatherTemperature": {"family": "sans", "size": 88, "lineHeight": 92, "weight": 300, "letterSpacing": -2, "wdth": 100, "rond": 100, "emphasized": false, "sample": "21°"},
+        "appNumeral": {"family": "sans", "size": 40, "lineHeight": 48, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 100, "emphasized": false, "sample": "07:00"},
         "displaySm": {"family": "sans", "size": 36, "lineHeight": 44, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Good evening, Augusto"},
         "headlineSm": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Control center"},
         "headlineSmEmphasized": {"family": "sans", "size": 24, "lineHeight": 32, "weight": 700, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": true, "sample": "Power off?"},
@@ -436,6 +488,7 @@ Singleton {
         "monoSm": {"family": "mono", "size": 11, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "CPU 12%  RAM 6.1G"},
         "keyboardLayout": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "EN"},
         "widgetStat": {"family": "mono", "size": 12, "lineHeight": 16, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "6.1 / 16G"},
+        "appStopwatch": {"family": "mono", "size": 56, "lineHeight": 64, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "02:14.37"},
         "barTitle": {"family": "sans", "size": 12, "lineHeight": 14, "weight": 600, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "09:41"},
         "barSubtitle": {"family": "sans", "size": 11, "lineHeight": 14, "weight": 400, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "[Song title]"},
         "barNumeral": {"family": "sans", "size": 13, "lineHeight": 16, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "1  2  3  4  5"},
@@ -497,6 +550,10 @@ Singleton {
             "inverseSurface": "#fff8f6",
             "inverseOnSurface": "#5d5350",
             "inversePrimary": "#855247",
+            "crosshairWhite": "#ffffff",
+            "crosshairGreen": "#3ddc84",
+            "crosshairRed": "#ff4d4d",
+            "crosshairOutline": "#000000",
             "island": "#000000",
             "onIsland": "#ffffff",
             "onIslandVariant": "#a8a8ad",
@@ -540,6 +597,10 @@ Singleton {
             "inverseSurface": "#130d0b",
             "inverseOnSurface": "#a79a97",
             "inversePrimary": "#fdad9c",
+            "crosshairWhite": "#ffffff",
+            "crosshairGreen": "#3ddc84",
+            "crosshairRed": "#ff4d4d",
+            "crosshairOutline": "#000000",
             "island": "#000000",
             "onIsland": "#ffffff",
             "onIslandVariant": "#a8a8ad",
@@ -583,6 +644,10 @@ Singleton {
             "inverseSurface": "#fff8f6",
             "inverseOnSurface": "#585453",
             "inversePrimary": "#855247",
+            "crosshairWhite": "#ffffff",
+            "crosshairGreen": "#3ddc84",
+            "crosshairRed": "#ff4d4d",
+            "crosshairOutline": "#000000",
             "island": "#000000",
             "onIsland": "#ffffff",
             "onIslandVariant": "#a8a8ad",
@@ -626,6 +691,10 @@ Singleton {
             "inverseSurface": "#100e0d",
             "inverseOnSurface": "#a19c9b",
             "inversePrimary": "#fdad9c",
+            "crosshairWhite": "#ffffff",
+            "crosshairGreen": "#3ddc84",
+            "crosshairRed": "#ff4d4d",
+            "crosshairOutline": "#000000",
             "island": "#000000",
             "onIsland": "#ffffff",
             "onIslandVariant": "#a8a8ad",
@@ -665,7 +734,7 @@ Singleton {
     readonly property var terminal: ({"hues": {"red": 30, "green": 140, "yellow": 85, "blue": 265, "magenta": 330, "cyan": 200}, "harmonize": 0.35, "maxShift": 15, "minContrast": 4.5, "dimContrast": 3, "dark": {"tone": 72, "brightTone": 82, "chroma": 44}, "light": {"tone": 42, "brightTone": 34, "chroma": 52}, "opacity": 0.86})
 
     // Shadows per theme: {x, y, blur, color}
-    readonly property var shadows: ({"shadowIsland": {"dark": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}, "dark-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}}, "shadowFloat": {"dark": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}, "dark-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}}, "shadowToast": {"dark": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}, "dark-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}}, "shadowMenu": {"dark": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}, "dark-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}}, "shadowDialog": {"dark": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}, "dark-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}}})
+    readonly property var shadows: ({"shadowIsland": {"dark": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}, "dark-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 6, "blur": 20, "color": "#38000000"}}, "shadowFloat": {"dark": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}, "dark-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 2, "blur": 8, "color": "#1f000000"}}, "shadowToast": {"dark": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}, "dark-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 4, "blur": 14, "color": "#2e000000"}}, "shadowMenu": {"dark": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}, "dark-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#73000000"}, "light-neutral": {"x": 0, "y": 8, "blur": 28, "color": "#33000000"}}, "shadowDialog": {"dark": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}, "dark-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#8c000000"}, "light-neutral": {"x": 0, "y": 16, "blur": 48, "color": "#40000000"}}, "weatherText": {"dark": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "light": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "dark-neutral": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}, "light-neutral": {"x": 0, "y": 1, "blur": 3, "color": "#59000000"}}})
 
     // Opacity (state layers, disabled)
     readonly property real stateHoverOpacity: 0.08
@@ -687,6 +756,10 @@ Singleton {
     readonly property real frostedOpacity: 0.78
     readonly property real frostedBackdropOpacity: 0.8
     readonly property real frostedEdgeOpacity: 0.12
+    readonly property real weatherCardOpacity: 0.6
+    readonly property real diveLibraryScrimOpacity: 0.72
+    readonly property real diveScrimOpacity: 0.55
+    readonly property real divePinnedOpacity: 0.85
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
     readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.7, "duration": 350, "bezier": [0.42, 1.45, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.85, "duration": 500, "bezier": [0.38, 1.12, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.85, "duration": 650, "bezier": [0.39, 1.18, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.5, "duration": 700, "bezier": [0.34, 1.65, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
@@ -733,4 +806,11 @@ Singleton {
     readonly property real lockSecureWait: 3000
     readonly property real lockIdleReturn: 15000
     readonly property real lockWindowStagger: 70
+    readonly property real alarmRingLength: 600000
+    readonly property real alarmRamp: 30000
+    readonly property real alarmSoon: 3600000
+    readonly property real weatherLightningInterval: 9000
+    readonly property real photosChromeHide: 2500
+    readonly property real photosSlide: 5000
+    readonly property real diveBreakInterval: 7200000
 }

@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dive</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Dive is shell chrome: no app-text-scale, shell type sizes */
+.screen{width:1280px;height:800px;position:relative;overflow:hidden;border-radius:28px}
+.game{position:absolute;inset:0}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.dbar{position:absolute;left:50%;top:16px;transform:translateX(-50%);height:56px;border-radius:9999px;background:var(--sc);box-shadow:var(--shadow-menu);display:flex;align-items:center;gap:8px;padding:0 8px 0 8px;white-space:nowrap}
+.gicon{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,#6b8fb8,#2c3a5a);flex:none}
+.gname{display:flex;flex-direction:column;line-height:16px;padding:0 6px}
+.gname b{font-size:14px}.gname span{font-size:12px;color:var(--on-surface-variant)}
+.sep{width:1px;height:24px;background:var(--outline-variant);margin:0 4px}
+.dt{height:40px;border-radius:9999px;display:flex;align-items:center;gap:6px;padding:0 14px;font:600 13px 'Google Sans Flex';background:var(--sch)}
+.dt.on{background:var(--primary-container);color:var(--on-primary-container)}
+.dt .ms{font-size:20px}
+.ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sch)}
+.ib .ms{font-size:20px}
+.drawer{position:absolute;left:50%;top:84px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,auto);gap:6px;padding:8px;border-radius:24px;background:var(--sc);box-shadow:var(--shadow-menu)}
+.drawer>span{white-space:nowrap;height:32px;border-radius:9999px;padding:0 12px;display:flex;align-items:center;gap:6px;font:600 12px 'Google Sans Flex';color:var(--on-surface-variant)}
+.drawer>span.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.drawer .ms{font-size:16px}
+.dc{position:absolute;width:320px;background:var(--sc);border-radius:28px;box-shadow:var(--shadow-menu);padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.dch{display:flex;align-items:center;gap:10px;font:600 14px 'Google Sans Flex';cursor:grab}
+.dch .ic{width:32px;height:32px}.dch .ic .ms{font-size:18px}
+.dch .pin,.dch .x{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant)}
+.dch .pin .ms,.dch .x .ms{font-size:18px}
+.dch .pin.on{background:var(--primary);color:var(--on-primary)}
+.cap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cap button{height:64px;border-radius:18px;background:var(--sch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px 'Google Sans Flex'}
+.cap button.rec{background:var(--error-container);color:var(--on-error-container)}
+.cap .ms{font-size:22px}
+.sl{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:10px;font-size:13px}
+.trk{height:24px;border-radius:9999px;background:var(--schh);position:relative;overflow:hidden}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:9999px;background:var(--primary)}
+.appi{width:28px;height:28px;border-radius:8px}
+.stat{display:grid;grid-template-columns:52px 1fr 70px;align-items:center;gap:10px;font:400 12px 'Google Sans Code'}
+.stat b{font:600 12px 'Google Sans Flex';color:var(--on-surface-variant)}
+.menu{height:36px;border-radius:12px;background:var(--sch);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px}
+.menu .ms{font-size:18px}
+.cover{width:180px;height:270px;border-radius:16px;position:relative;overflow:hidden;flex:none}
+.cover b{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;font:700 15px/19px 'Google Sans Flex';text-shadow:0 1px 3px rgba(0,0,0,.5)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="game" viewBox="0 0 1280 800">
+  <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e4a7a"/><stop offset=".55" stop-color="#c98a6a"/><stop offset="1" stop-color="#f2c28a"/></linearGradient></defs>
+  <rect width="1280" height="800" fill="url(#gs)"/>
+  <circle cx="900" cy="380" r="70" fill="#ffe3b0" opacity=".85"/>
+  <path d="M0 470 L160 330 L300 430 L470 280 L640 420 L800 300 L980 450 L1120 340 L1280 430 V800 H0Z" fill="#5a4a6b"/>
+  <path d="M0 560 L220 450 L420 540 L620 430 L860 560 L1060 470 L1280 540 V800 H0Z" fill="#3b3550"/>
+  <path d="M0 800 L0 650 Q300 600 640 640 T1280 620 V800Z" fill="#22233a"/>
+  <path d="M560 800 Q620 690 640 640 Q660 690 720 800Z" fill="#4a4258"/>
+  <g fill="#15162a"><path d="M180 660 l30 -110 l30 110z"/><path d="M1030 650 l26 -96 l26 96z"/><path d="M1090 670 l20 -70 l20 70z"/></g>
+  <rect x="32" y="732" width="240" height="14" rx="7" fill="rgba(0,0,0,.45)"/><rect x="32" y="732" width="170" height="14" rx="7" fill="#e06a5a"/>
+  <rect x="32" y="754" width="240" height="10" rx="5" fill="rgba(0,0,0,.45)"/><rect x="32" y="754" width="110" height="10" rx="5" fill="#6aa8e0"/>
+ </symbol></defs></svg>
+
+<p class="caption">Dive · open over a fullscreen game (Super+G) · the Performance card has the controller's focus · the drawer is open</p>
+<div class="screen">
+ <svg class="game" viewBox="0 0 1280 800"><use href="#game"/></svg>
+ <div class="scrim"></div>
+ <div class="dbar" role="toolbar" aria-label="Dive">
+  <span class="gicon"></span><span class="gname"><b>[Game title]</b><span>Played 1 h 24 min · 21:41</span></span>
+  <span class="sep"></span>
+  <span class="dt on"><span class="ms f">sports_esports</span>Game mode</span>
+  <span class="dt"><span class="ms">apps</span>Library</span>
+  <span class="dt on" style="background:var(--secondary-container);color:var(--on-secondary-container)"><span class="ms">dashboard_customize</span>Cards</span>
+  <span class="ib" aria-label="Dive settings"><span class="ms">settings</span></span>
+  <span class="ib" aria-label="Close Dive"><span class="ms">close</span></span>
+ </div>
+ <div class="drawer" aria-label="Cards">
+  <span class="on"><span class="ms">screenshot_region</span>Capture</span><span class="on"><span class="ms">volume_up</span>Audio</span><span class="on"><span class="ms">speed</span>Performance</span><span class="on"><span class="ms">music_note</span>Music</span><span><span class="ms">sticky_note_2</span>Note</span><span class="on"><span class="ms">hourglass_top</span>Timer</span><span><span class="ms">graphic_eq</span>Coral</span><span class="on"><span class="ms">battery_5_bar</span>Status</span><span><span class="ms">movie</span>Clips</span><span><span class="ms">filter_center_focus</span>Crosshair</span><span><span class="ms">picture_in_picture</span>Pin a window</span><span><span class="ms">memory</span>Tasks</span>
+ </div>
+
+ <div class="dc" style="left:40px;top:200px">
+  <div class="dch"><span class="ic t-p"><span class="ms">screenshot_region</span></span>Capture<span style="flex:1"></span><span class="pin" aria-label="Pin"><span class="ms">push_pin</span></span><span class="x" aria-label="Hide card"><span class="ms">close</span></span></div>
+  <div class="cap"><button><span class="ms">photo_camera</span>Screenshot</button><button class="rec"><span class="ms f">stop_circle</span>04:12</button><button><span class="ms">history</span>Last 30 s</button><button><span class="ms">mic</span>Mic on</button></div>
+ </div>
+
+ <div class="dc" style="left:40px;top:340px;width:400px">
+  <div class="dch"><span class="ic t-s"><span class="ms">volume_up</span></span>Audio<span style="flex:1"></span><span class="pin" aria-label="Pin"><span class="ms">push_pin</span></span><span class="x" aria-label="Hide card"><span class="ms">close</span></span></div>
+  <div style="display:flex;gap:8px"><span class="menu" style="flex:1"><span class="ms">headphones</span>[Headset]<span style="flex:1"></span><span class="ms">expand_more</span></span><span class="menu" style="flex:1"><span class="ms">mic</span>[Headset mic]<span style="flex:1"></span><span class="ms">expand_more</span></span></div>
+  <div class="sl"><span class="appi" style="background:linear-gradient(150deg,#6b8fb8,#2c3a5a)"></span><span class="trk"><i style="width:72%"></i></span><span>72%</span></div>
+  <div class="sl"><span class="appi" style="background:#5865f2"></span><span class="trk"><i style="width:55%"></i></span><span>55%</span></div>
+  <div class="sl"><span class="appi" style="background:#1db954"></span><span class="trk"><i style="width:30%"></i></span><span>30%</span></div>
+ </div>
+
+ <div class="dc focus" style="right:40px;top:200px">
+  <div class="dch"><span class="ic t-t"><span class="ms">speed</span></span>Performance<span style="flex:1"></span><span class="pin on" aria-label="Unpin"><span class="ms f">push_pin</span></span><span class="x" aria-label="Hide card"><span class="ms">close</span></span></div>
+  <div class="stat"><b>CPU</b><svg height="24" width="100%" viewBox="0 0 160 24" preserveAspectRatio="none"><polyline points="0,18 16,14 32,16 48,9 64,12 80,7 96,10 112,6 128,9 144,5 160,8" fill="none" stroke="var(--primary)" stroke-width="2"/></svg><span>48% · 71°</span></div>
+  <div class="stat"><b>GPU</b><svg height="24" width="100%" viewBox="0 0 160 24" preserveAspectRatio="none"><polyline points="0,6 16,5 32,4 48,6 64,3 80,4 96,3 112,5 128,4 144,3 160,4" fill="none" stroke="var(--primary)" stroke-width="2"/></svg><span>94% · 76°</span></div>
+  <div class="stat"><b>Memory</b><svg height="24" width="100%" viewBox="0 0 160 24" preserveAspectRatio="none"><polyline points="0,12 40,12 80,11 120,11 160,10" fill="none" stroke="var(--primary)" stroke-width="2"/></svg><span>11.2 GB</span></div>
+ </div>
+
+ <div class="dc" style="right:40px;top:392px">
+  <div class="dch"><span class="ic t-p"><span class="ms">music_note</span></span>Music<span style="flex:1"></span><span class="pin" aria-label="Pin"><span class="ms">push_pin</span></span><span class="x" aria-label="Hide card"><span class="ms">close</span></span></div>
+  <div style="display:flex;gap:12px;align-items:center"><span style="width:56px;height:56px;border-radius:12px;background:linear-gradient(150deg,#e8a27a,#5b3a6b);flex:none"></span><div style="flex:1;min-width:0"><div style="font:600 14px 'Google Sans Flex';white-space:nowrap">[Song title]</div><div class="muted" style="font-size:12px">[Artist]</div></div>
+   <span class="ib" aria-label="Previous"><span class="ms f">skip_previous</span></span><span class="ib" aria-label="Pause" style="background:var(--primary);color:var(--on-primary);border-radius:18px"><span class="ms f">pause</span></span><span class="ib" aria-label="Next"><span class="ms f">skip_next</span></span></div>
+ </div>
+
+ <div class="dc" style="right:40px;top:540px;flex-direction:row;align-items:center;gap:16px;padding:16px">
+  <span class="ic t-t" style="width:40px;height:40px"><span class="ms f">hourglass_top</span></span>
+  <div style="flex:1"><div class="muted" style="font-size:12px;font-weight:600">Pasta</div><div style="font:500 26px/30px 'Google Sans Flex';font-variation-settings:'ROND' 100">06:12</div></div>
+  <span class="ib" aria-label="Pause timer"><span class="ms f">pause</span></span>
+ </div>
+
+ <div class="dc" style="left:40px;top:588px;width:400px;flex-direction:row;gap:20px;align-items:center;padding:16px 20px">
+  <div><div class="muted" style="font-size:12px;font-weight:600">Play time</div><div style="font:500 22px 'Google Sans Flex'">1 h 24</div></div>
+  <div><div class="muted" style="font-size:12px;font-weight:600">Controller</div><div style="font:500 22px 'Google Sans Flex';display:flex;align-items:center;gap:4px"><span class="ms" style="font-size:20px">stadia_controller</span>62%</div></div>
+  <div><div class="muted" style="font-size:12px;font-weight:600">Headset</div><div style="font:500 22px 'Google Sans Flex';display:flex;align-items:center;gap:4px"><span class="ms" style="font-size:20px">headphones</span>80%</div></div>
+ </div>
+</div>
+
+<p class="caption">After closing: pinned cards stay, without headers, at dive-pinned opacity, click-through · the crosshair is a pinned card too</p>
+<div class="screen">
+ <svg class="game" viewBox="0 0 1280 800"><use href="#game"/></svg>
+ <div class="dc" style="right:24px;top:24px;width:240px;opacity:.85;padding:12px 14px;gap:6px;box-shadow:none">
+  <div class="stat"><b>CPU</b><svg height="18" width="100%" viewBox="0 0 160 24" preserveAspectRatio="none"><polyline points="0,18 16,14 32,16 48,9 64,12 80,7 96,10 112,6 128,9 144,5 160,8" fill="none" stroke="var(--primary)" stroke-width="2"/></svg><span>48% · 71°</span></div>
+  <div class="stat"><b>GPU</b><svg height="18" width="100%" viewBox="0 0 160 24" preserveAspectRatio="none"><polyline points="0,6 16,5 32,4 48,6 64,3 80,4 96,3 112,5 128,4 144,3 160,4" fill="none" stroke="var(--primary)" stroke-width="2"/></svg><span>94% · 76°</span></div>
+ </div>
+ <div class="dc" style="right:24px;top:110px;width:240px;opacity:.85;padding:10px 14px;flex-direction:row;align-items:center;gap:10px;box-shadow:none"><span class="ms f" style="color:var(--tertiary);font-size:20px">hourglass_top</span><span style="font-size:13px;flex:1">Pasta</span><span style="font:500 18px 'Google Sans Code'">06:12</span></div>
+ <svg width="28" height="28" viewBox="0 0 28 28" style="position:absolute;left:626px;top:386px" aria-label="Crosshair"><g stroke="#000" stroke-width="4" stroke-linecap="round" opacity=".6"><path d="M14 2v7M14 19v7M2 14h7M19 14h7"/></g><g stroke="var(--primary)" stroke-width="2" stroke-linecap="round"><path d="M14 2v7M14 19v7M2 14h7M19 14h7"/></g></svg>
+</div>
+
+<p class="caption">Dive · Library: installed Steam and Heroic games and Game desktop entries, recent first, local cover art only</p>
+<div class="screen">
+ <svg class="game" viewBox="0 0 1280 800"><use href="#game"/></svg>
+ <div class="scrim" style="background:rgba(0,0,0,.72)"></div>
+ <div class="dbar" role="toolbar" aria-label="Dive">
+  <span class="ib" aria-label="Back"><span class="ms">arrow_back</span></span>
+  <label class="menu" style="width:360px;height:40px;border-radius:9999px;color:var(--on-surface-variant)"><span class="ms">search</span>Search games</label>
+  <span class="ib" aria-label="Close Dive"><span class="ms">close</span></span>
+ </div>
+ <div style="position:absolute;left:64px;right:64px;top:110px;font:600 14px 'Google Sans Flex';color:var(--on-surface-variant)">Recently played</div>
+ <div style="position:absolute;left:64px;top:140px;display:flex;gap:20px">
+  <div class="cover focus" style="background:linear-gradient(160deg,#6b8fb8,#2c3a5a)"><b>[Game title]</b></div>
+  <div class="cover" style="background:linear-gradient(160deg,#e8a27a,#6b2f2f)"><b>[Racing game]</b></div>
+  <div class="cover" style="background:linear-gradient(160deg,#9cc59a,#2e4d36)"><b>[Farming game]</b></div>
+  <div class="cover" style="background:linear-gradient(160deg,#d9a7c7,#4a3456)"><b>[Puzzle game]</b></div>
+  <div class="cover" style="background:var(--sch);display:flex;align-items:center;justify-content:center"><span style="width:72px;height:72px;border-radius:18px;background:linear-gradient(150deg,#f3d28a,#b4643c)"></span><b style="color:var(--on-surface);text-shadow:none">[Indie game]</b></div>
+  <div class="cover" style="background:linear-gradient(160deg,#7fb3b0,#1f3d44)"><b>[Strategy game]</b></div>
+ </div>
+ <div style="position:absolute;left:64px;top:440px;right:64px;display:flex;align-items:center;gap:16px;background:var(--sc);border-radius:28px;padding:16px 16px 16px 24px;box-shadow:var(--shadow-menu)">
+  <div style="flex:1"><div style="font:600 18px 'Google Sans Flex'">[Game title]</div><div class="muted" style="font-size:13px">Steam · Played 1 h 24 min today · Profile: Game mode, Performance pinned</div></div>
+  <button class="btn p" style="height:48px;padding:0 28px"><span class="ms f">play_arrow</span>Play</button>
+ </div>
+</div>
+</body></html>

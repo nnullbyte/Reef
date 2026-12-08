@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Notes</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.panes{flex:1;display:flex;gap:20px;min-height:0;margin:0 calc(-1 * var(--app-page-padding)) 0 calc(-1 * var(--app-page-padding) + 16px)}
+.list{width:300px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding-top:4px}
+.note{background:var(--sc);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:3px}
+.note.cur{background:var(--secondary-container);color:var(--on-secondary-container)}
+.note b{font-size:17px;font-weight:600}
+.note p{font-size:15px;color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note.cur p{color:var(--on-secondary-container);opacity:.85}
+.note small{font-size:13px;color:var(--on-surface-variant)}
+.editor{flex:1;min-width:0;background:var(--sclowest);background:var(--sc);border-radius:28px 0 0 0;padding:22px 32px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.ehead{display:flex;align-items:center;gap:8px;padding-right:44px}
+.ehead .meta{font-size:15px;color:var(--on-surface-variant);flex:1}
+.text{max-width:720px;font-size:18px;line-height:28px}
+.text h1{font-size:29px;line-height:38px;font-weight:600;margin:0 0 8px}
+.text h2{font-size:20px;line-height:28px;font-weight:700;margin:16px 0 6px}
+.text .md{color:var(--on-surface-variant);opacity:.6}
+.task{display:flex;align-items:center;gap:10px}
+.box{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--outline);flex:none}
+.box.on{background:var(--primary);box-shadow:none;display:flex;align-items:center;justify-content:center;color:var(--on-primary)}
+.done{color:var(--on-surface-variant);text-decoration:line-through}
+.link{color:var(--primary)}
+code{font-family:'Google Sans Code';font-size:16px;background:var(--schh);border-radius:6px;padding:1px 6px}
+.summary{background:var(--tertiary-container);color:var(--on-tertiary-container);border-radius:24px;padding:16px 18px;max-width:720px;display:flex;flex-direction:column;gap:10px}
+.summary .btn{height:36px;font-size:15px;background:rgba(100,72,21,.14);color:var(--on-tertiary-container)}
+.bar{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+</style></head><body>
+<p class="caption">Notes · a folder of Markdown files (may be an Obsidian vault) · a note being summarized by Coral</p>
+<div class="frame">
+ <section class="win" aria-label="Notes">
+  <nav class="nav" aria-label="Notes">
+   <label class="search"><span class="ms">search</span>Search notes</label>
+   <button class="action"><span class="ms">edit_square</span>New note</button>
+   <div class="group">
+    <a class="row cur"><span class="ic t-s"><span class="ms f">notes</span></span>All notes<span class="trail">48</span></a>
+    <a class="row"><span class="ic t-s"><span class="ms">push_pin</span></span>Pinned<span class="trail">3</span></a>
+   </div>
+   <div class="nav-label">Folders</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-p"><span class="ms">folder</span></span>Projects<span class="trail">17</span></a>
+    <a class="row"><span class="ic t-p"><span class="ms">folder</span></span>Reading<span class="trail">12</span></a>
+    <a class="row"><span class="ic t-p"><span class="ms">folder</span></span>Journal<span class="trail">15</span></a>
+    <a class="row"><span class="ic t-p"><span class="ms">folder</span></span>Recipes<span class="trail">4</span></a>
+   </div>
+  </nav>
+  <div class="main" style="gap:16px;padding-bottom:0">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">All notes</h1></div>
+   <div class="panes">
+    <div class="list" aria-label="Notes in All notes">
+     <div class="note cur"><b>Reef apps plan</b><p>Phase 0: design first, then the shared window</p><small>Edited 2 min ago</small></div>
+     <div class="note"><b><span class="ms f" style="font-size:16px;color:var(--primary)">push_pin</span> Groceries</b><p>Oats, lemons, coffee, rice</p><small>Yesterday</small></div>
+     <div class="note"><b>[Book] notes</b><p>Chapter 4 argues that habits…</p><small>Sat</small></div>
+     <div class="note"><b>Weather scenes</b><p>Golden hour needs warmer clouds</p><small>Thu</small></div>
+     <div class="note"><b>Trip packing</b><p>Charger, adapter, rain jacket</p><small>28 Nov</small></div>
+     <div class="note"><b>Lock screen ideas</b><p>A windowed password with widgets…</p><small>21 Nov</small></div>
+    </div>
+    <div class="editor">
+     <div class="ehead"><span class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Projects · Saved</span>
+      <button class="tool" aria-label="Pin"><span class="ms">push_pin</span></button>
+      <button class="btn tc" style="height:40px"><span class="ms f">auto_awesome</span>Summarize with Coral</button>
+      <button class="tool" aria-label="More"><span class="ms">more_vert</span></button></div>
+     <div class="summary" role="region" aria-label="Coral's summary">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px"><span class="ms f" style="font-size:20px">auto_awesome</span>Coral's summary<span style="flex:1"></span><span class="ms" aria-label="Close summary" style="font-size:20px">close</span></div>
+      <div style="font-size:16px;line-height:23px">A phased plan for five apps and a game overlay: design approval first, then a shared window, Dive, and one app per phase. Two of six design tasks are done.</div>
+      <div style="display:flex;gap:8px"><button class="btn">Insert at top</button><button class="btn"><span class="ms">content_copy</span>Copy</button></div>
+     </div>
+     <div class="text">
+      <h1><span class="md"># </span>Reef apps plan</h1>
+      <p>Design first, then one phase at a time. See <span class="link">[[Weather scenes]]</span>.</p>
+      <h2><span class="md">## </span>Phase 0</h2>
+      <div class="task"><span class="box on"><span class="ms" style="font-size:16px">check</span></span><span class="done">Shared window spec</span></div>
+      <div class="task"><span class="box on"><span class="ms" style="font-size:16px">check</span></span><span class="done">Tokens for the apps</span></div>
+      <div class="task"><span class="box"></span><span>Mockups for <b>Clock</b>, <i>Weather</i> and <code>Dive</code></span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Notes · changed outside Reef while you were typing · and the first run, before a folder is chosen</p>
+<div style="display:flex;gap:24px;width:1280px">
+ <div class="frame" style="width:628px;height:300px;padding:28px;background:var(--sc)">
+  <div class="bar"><span class="ms">sync_problem</span><span style="flex:1">Changed outside Reef</span><button class="btn" style="height:36px;background:var(--scl);color:var(--on-surface)">Reload</button><button class="btn p" style="height:36px">Keep mine</button></div>
+  <div class="text" style="margin-top:18px"><h1>Groceries</h1><p>Oats, lemons, coffee, rice, <span style="background:var(--primary-container);border-radius:4px">tomatoes|</span></p></div>
+ </div>
+ <div class="frame" style="width:628px;height:300px;background:var(--scl);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+  <svg width="96" height="96" data-cookie="9" data-amp="0.07" data-fill="var(--secondary-container)"><text x="48" y="62" text-anchor="middle" style="font-family:'Material Symbols Rounded';font-size:40px;fill:var(--on-secondary-container)">folder_open</text></svg>
+  <div style="font-size:19px;font-weight:500">Pick a folder for your notes</div>
+  <button class="btn p">Choose a folder</button>
+ </div>
+</div>
+<script src="apps.js"></script>
+</body></html>

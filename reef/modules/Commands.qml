@@ -213,6 +213,34 @@ Scope {
         function clear(): void { Coral.clear(); }
     }
 
+    // Dive, the game overlay: reef dive [open|close|card <id> on|off|toggle|pin|unpin|game-mode|library|pad <button>|replay|status]
+    IpcHandler {
+        target: "dive"
+
+        function toggle(): void { Dive.toggle(); }
+        function open(): void { Dive.show(); }
+        function close(): void { Dive.hide(); }
+        function card(id: string, state: string): void {
+            const c = Dive.card(id);
+            if (state === "on" || state === "off")
+                Dive.setCard(id, { on: state === "on" });
+            else if (state === "pin" || state === "unpin")
+                Dive.setCard(id, { on: c.on || state === "pin", pinned: state === "pin" });
+            else
+                Dive.toggleCard(id);
+        }
+        function replay(): void { Dive.saveReplay(); }
+        function gameMode(): void { GameMode.toggle(); }
+        function library(): void { Dive.openLibrary(); }
+        function pad(button: string): void { Dive.pad(button); }
+        function saveProfile(): void { Dive.saveProfile(); }
+        function status(): string {
+            return JSON.stringify({ open: Dive.open, screen: Dive.screenName, game: Dive.gameName, played: Dive.playedText,
+                cards: Dive.shownCards, pinned: Dive.pinnedCards, replay: Dive.replayOn, gameMode: GameMode.active,
+                profile: Dive.profile ? Dive.profileId : "", pads: Dive.pads, grab: Gamepad.grab });
+        }
+    }
+
     IpcHandler {
         target: "stopwatch"
 

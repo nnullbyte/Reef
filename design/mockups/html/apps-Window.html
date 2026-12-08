@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Apps · the shared window</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+.msgs{flex:1;display:flex;flex-direction:column;gap:20px;max-width:760px;width:100%;margin:0 auto;overflow:hidden}
+.q{align-self:flex-end;max-width:600px;background:var(--sch);border-radius:24px 24px 6px 24px;padding:14px 18px;font-size:17px;line-height:24px}
+.a{font-size:17px;line-height:26px;color:var(--on-surface)}
+.a p+p{margin-top:12px}
+.a code{font-family:'Google Sans Code';font-size:15px;background:var(--sch);padding:2px 6px;border-radius:6px}
+.under{display:flex;gap:6px;margin-top:10px;color:var(--on-surface-variant);align-items:center}
+.under .ms{font-size:20px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.composer{max-width:760px;width:100%;margin:0 auto 20px;background:var(--sch);border-radius:28px;padding:14px 14px 14px 22px;display:flex;align-items:center;gap:8px;font-size:17px;color:var(--on-surface-variant)}
+.composer .send{width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.thought{display:inline-flex;align-items:center;gap:6px;color:var(--on-surface-variant);font-size:15px;margin-bottom:8px}
+.rail{width:88px;padding:16px 16px;align-items:center}
+.rail .rbtn{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.rail .group{align-items:center;background:var(--scl);border-radius:28px;padding:6px 0;width:56px}
+.rail .group .ic{margin:4px 0}
+</style></head><body>
+<p class="caption">The shared app window (AppWindow) · the Coral app moved onto it · 1160 × 760 · text at app-text-scale 1.2</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Conversations">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">chat_bubble</span></span>Rain scene shader cost</a>
+    <a class="row"><span class="ic t-p"><span class="ms">chat_bubble</span></span>Open-Meteo codes</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Summarize: reading list</a>
+   </div>
+   <div class="nav-label">Previous 7 days</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Gamepad on Wayland</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Recipe for two]</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head">
+    <div><h1 class="title">Rain scene shader cost</h1></div>
+    <div class="tools"><button class="btn" style="height:40px"><span class="ms">memory</span>[local-model] <span class="mono muted" style="font-size:13px">local</span><span class="ms">expand_more</span></button>
+    <button class="tool" aria-label="More"><span class="ms">more_vert</span></button></div>
+   </div>
+   <div class="msgs">
+    <div class="q">Is it cheaper to draw rain with particles or one shader?</div>
+    <div class="a">
+     <div class="thought"><span class="ms" style="font-size:18px">chevron_right</span>Thought it through</div>
+     <p>For a few hundred streaks, one fragment shader is usually cheaper: it draws the whole layer in a single pass, while <code>QtQuick.Particles</code> updates and sorts every particle on the CPU each frame.</p>
+     <p>Particles win when drops have to interact with things, like splashing on a card's edge. A mix works well: the shader for falling rain, a small particle system only for splashes.</p>
+     <div class="under"><span class="ms">content_copy</span><span class="ms">refresh</span><span class="mono" style="font-size:13px">[local-model]</span></div>
+    </div>
+   </div>
+   <div class="composer"><span class="ms">add</span><span style="flex:1">Ask a follow-up…</span><span class="ms">mic</span><span class="send"><span class="ms">arrow_upward</span></span></div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Narrow (below app-compact-width): the sidebar folds to a rail · Settings, 720 wide</p>
+<div class="frame" style="width:880px;height:640px">
+ <section class="win" style="left:80px;width:720px;height:560px" aria-label="Settings">
+  <nav class="nav rail" aria-label="Settings sections">
+   <span class="rbtn" style="background:var(--scl)" aria-label="Search settings"><span class="ms">search</span></span>
+   <div class="group" style="margin-top:12px">
+    <span class="ic t-p" style="background:var(--secondary-container);width:44px;height:44px"><span class="ms f">palette</span></span>
+    <span class="ic t-p"><span class="ms">widgets</span></span><span class="ic t-p"><span class="ms">dock_to_bottom</span></span><span class="ic t-p"><span class="ms">lock</span></span>
+   </div>
+   <div class="group"><span class="ic t-t"><span class="ms">wifi</span></span><span class="ic t-t"><span class="ms">bluetooth</span></span></div>
+   <div class="group"><span class="ic t-s"><span class="ms">monitor</span></span><span class="ic t-s"><span class="ms">volume_up</span></span><span class="ic t-s"><span class="ms">keyboard</span></span></div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><h1 class="title">Look</h1></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:16px">
+    <span class="card-title">Colorfulness</span>
+    <div class="seg" style="align-self:flex-start"><span>Mono</span><span>Neutral</span><span class="on"><span class="ms" style="font-size:18px">check</span>Tinted</span><span>Vivid</span><span>Deep</span></div>
+    <span class="card-title">Theme</span>
+    <div class="seg" style="align-self:flex-start"><span class="on"><span class="ms" style="font-size:18px">check</span>Auto</span><span>Light</span><span>Dark</span></div>
+   </div>
+   <div class="card" style="display:flex;align-items:center;gap:16px"><div style="flex:1"><div class="card-title">Frosted apps</div><div class="muted" style="font-size:15px">Windows see-through over the blur</div></div><span class="switch on"></span></div>
+  </div>
+ </section>
+</div>
+</body></html>

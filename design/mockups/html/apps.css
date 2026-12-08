@@ -1,0 +1,84 @@
+/* Shared styles for the apps mockups (apps-*.html, dive-*.html).
+   Dark tinted reference scheme from design/tokens.json. Variable names are token names.
+   App windows draw text at app-text-scale (1.2): font sizes below are already multiplied. */
+@font-face{font-family:'Google Sans Flex';src:url('../../fonts/GoogleSansFlex-latin-full.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+@font-face{font-family:'Google Sans Code';src:url('../../fonts/GoogleSansCode-latin-wght.woff2') format('woff2');font-weight:300 800}
+@font-face{font-family:'Material Symbols Rounded';src:url('../../fonts/material-symbols-rounded.woff2') format('woff2');font-weight:100 700}
+
+:root{
+  --primary:#f9b7a8;--on-primary:#61342a;--primary-container:#76453b;--on-primary-container:#ffdbd4;
+  --secondary:#e7bdb4;--secondary-container:#51342e;--on-secondary-container:#dfb6ad;
+  --tertiary:#ffe4bf;--tertiary-container:#fdd494;--on-tertiary-container:#644815;
+  --error:#f97386;--error-container:#871c34;--on-error-container:#ff97a3;
+  --surface:#130d0b;--on-surface:#f9e0db;--on-surface-variant:#bca6a2;
+  --scl:#1a110f;--sc:#221715;--sch:#291d1a;--schh:#302220;--sclowest:#000;
+  --outline:#84716d;--outline-variant:#554441;
+  --island:#000;--on-island:#fff;--on-island-variant:#a8a8ad;--island-container:#1c1c1e;--island-container-high:#2c2c2e;--island-accent:#f9b7a8;
+  --shadow-menu:0 8px 28px rgba(0,0,0,.45);--shadow-dialog:0 16px 48px rgba(0,0,0,.55);--shadow-float:0 2px 8px rgba(0,0,0,.35);
+  /* app window (new tokens) */
+  --app-width:1160px;--app-height:760px;--app-nav-width:300px;--app-nav-row:56px;--app-tool:40px;
+  --settings-nav-icon:36px;--settings-close:32px;
+  --app-page-padding:32px;--app-gap:24px;--app-card-padding:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0807;color:var(--on-surface);font-family:'Google Sans Flex',system-ui,sans-serif;padding:24px;display:flex;flex-direction:column;gap:32px;align-items:flex-start}
+button,input,textarea{font:inherit;border:0;padding:0;background:none;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+.caption{font:500 14px/20px 'Google Sans Flex';color:#8f7f7b;letter-spacing:.02em}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-size:24px;font-variation-settings:'FILL' 0,'opsz' 24;user-select:none}
+.ms.f{font-variation-settings:'FILL' 1,'opsz' 24}
+.mono{font-family:'Google Sans Code',monospace}
+
+/* desktop behind a window */
+.frame{width:1280px;height:840px;position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 85% 15%,#3c2520 0 340px,transparent 341px),radial-gradient(circle at 5% 95%,#51342e 0 260px,transparent 261px),#130d0b}
+.frame.wide{width:1280px;height:800px}
+
+/* ---- the shared app window ---- */
+.win{position:absolute;left:60px;top:40px;width:var(--app-width);height:var(--app-height);border-radius:16px;background:var(--scl);box-shadow:0 0 0 2px var(--primary),var(--shadow-dialog);overflow:hidden;display:flex}
+.nav{width:var(--app-nav-width);flex:none;background:var(--sc);padding:16px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.search{height:var(--app-nav-row);border-radius:9999px;background:var(--scl);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--on-surface-variant);font-size:17px;flex:none}
+.search .ms{font-size:22px}
+.action{height:var(--app-nav-row);border-radius:9999px;background:var(--primary-container);color:var(--on-primary-container);display:flex;align-items:center;gap:12px;padding:0 20px;font-weight:600;font-size:17px;margin-top:8px;flex:none}
+.group{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.nav-label{font:600 13px/18px 'Google Sans Flex';color:var(--on-surface-variant);padding:12px 12px 4px;text-transform:none}
+.row{height:var(--app-nav-row);background:var(--scl);border-radius:4px;display:flex;align-items:center;gap:14px;padding:0 10px;font-size:17px;font-weight:500;color:var(--on-surface);flex:none}
+.group>.row:first-of-type{border-top-left-radius:28px;border-top-right-radius:28px}
+.group>.row:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.row.cur{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:9999px!important;font-weight:600}
+.row .trail{margin-left:auto;color:var(--on-surface-variant);font-size:14px;font-weight:500;padding-right:6px}
+.ic{width:var(--settings-nav-icon);height:var(--settings-nav-icon);border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ic .ms{font-size:20px}
+.t-p{background:var(--primary-container);color:var(--on-primary-container)}
+.t-s{background:var(--secondary-container);color:var(--on-secondary-container)}
+.t-t{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;padding:24px var(--app-page-padding) 0;gap:var(--app-gap);overflow:hidden}
+.head{display:flex;align-items:center;gap:12px;min-height:44px;padding-right:44px}
+.title{font-size:34px;line-height:44px;font-weight:500}
+.sub{font-size:16px;color:var(--on-surface-variant);margin-top:2px}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tool{width:var(--app-tool);height:var(--app-tool);border-radius:50%;background:var(--sch);display:flex;align-items:center;justify-content:center;color:var(--on-surface)}
+.tool .ms{font-size:22px}
+.close{position:absolute;right:12px;top:12px;width:var(--settings-close);height:var(--settings-close);border-radius:50%;background:var(--sch);display:flex;align-items:center;justify-content:center;z-index:5}
+.close .ms{font-size:20px}
+.btn{height:44px;border-radius:9999px;padding:0 20px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;background:var(--schh);color:var(--on-surface);white-space:nowrap}
+.btn .ms{font-size:20px}
+.btn.p{background:var(--primary);color:var(--on-primary);font-weight:700}
+.btn.pc{background:var(--primary-container);color:var(--on-primary-container)}
+.btn.tc{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.btn.err{background:var(--error-container);color:var(--on-error-container)}
+.card{background:var(--sch);border-radius:28px;padding:var(--app-card-padding)}
+.card-title{font-size:19px;line-height:26px;font-weight:600}
+.muted{color:var(--on-surface-variant)}
+.switch{width:52px;height:32px;border-radius:9999px;background:var(--schh);box-shadow:inset 0 0 0 2px var(--outline);position:relative;flex:none}
+.switch::after{content:'';position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--outline)}
+.switch.on{background:var(--primary);box-shadow:none}
+.switch.on::after{left:24px;top:4px;width:24px;height:24px;background:var(--on-primary)}
+.seg{display:flex;gap:4px;background:var(--sc);border-radius:9999px;padding:4px}
+.seg span{height:40px;border-radius:9999px;padding:0 18px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.seg span.on{background:var(--primary);color:var(--on-primary);font-weight:700}
+.chip{height:36px;border-radius:9999px;background:var(--schh);padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.focus{box-shadow:0 0 0 3px var(--primary)}
+
+/* the Island, for activity parts */
+.island{background:var(--island);color:var(--on-island);border-radius:9999px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.45)}

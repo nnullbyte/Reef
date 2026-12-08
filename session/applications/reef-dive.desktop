@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dive
+GenericName=Game overlay
+Comment=Reef's game overlay: capture, audio, performance and more over a game
+Exec=reef dive
+Icon=input-gaming
+Categories=Game;Utility;
+Keywords=reef;game;overlay;gaming;capture;
+StartupNotify=false
