@@ -46,6 +46,24 @@ Singleton {
     readonly property string cpuTempText: hasCpuTemp ? Math.round(cpuTemp) + "°C" : "–"
     readonly property string memPercentText: Math.round(mem * 100) + "%"
     readonly property string gpuUsageText: hasGpuUsage ? Math.round(gpuUsage * 100) + "%" : "–"
+    readonly property string memUsedText: (memUsed / 1048576).toFixed(1) + "G"
+
+    // The last few readings of each (0..1; temperatures over 100°C), oldest first: the Sonar
+    // cay's sparklines. Kept only while something holds the stats.
+    readonly property int historyLength: 24
+    property var history: ({ cpu: [], memory: [], gpu: [], temperature: [] })
+    function _push(key, v) {
+        if (!active)
+            return;
+        const h = Object.assign({}, history);
+        h[key] = h[key].concat([Math.max(0, Math.min(1, v))]).slice(-historyLength);
+        history = h;
+    }
+    onCpuChanged: _push("cpu", cpu)
+    onMemChanged: _push("memory", mem)
+    onGpuUsageChanged: if (hasGpuUsage) _push("gpu", gpuUsage)
+    onGpuTempChanged: if (!hasGpuUsage && hasGpu) _push("gpu", gpuTemp / 100)
+    onCpuTempChanged: if (hasCpuTemp) _push("temperature", cpuTemp / 100)
 
     // Network, bytes per second; the last stats-history readings of each, oldest first.
     property real rxRate: 0
@@ -188,7 +206,12 @@ Singleton {
     property string _cpuTempPath: ""
     property string _gpuTempPath: ""
     property string _gpuBusyPath: ""
-    onActiveChanged: if (active && !_found && !finder.running) finder.running = true
+    onActiveChanged: {
+        if (active && !_found && !finder.running)
+            finder.running = true;
+        if (!active)
+            history = { cpu: [], memory: [], gpu: [], temperature: [] };
+    }
     Process {
         id: finder
         command: ["sh", "-c", "for d in /sys/class/hwmon/hwmon*; do case $(cat $d/name 2>/dev/null) in k10temp|coretemp|zenpower|cpu_thermal) "

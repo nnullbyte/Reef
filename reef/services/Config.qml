@@ -34,7 +34,10 @@ Singleton {
             showIsland: m.showIsland ?? true,
             showCorners: m.showCorners ?? true,
             showWidgets: m.showWidgets ?? true,
-            barPosition: m.barPosition ?? "bottom",
+            // bottom | top | left | right
+            barPosition: ["bottom", "top", "left", "right"].includes(m.barPosition) ? m.barPosition : "bottom",
+            // island | notch (Settings → Bar & Island; a monitor may override it)
+            islandStyle: m.islandStyle === "island" || m.islandStyle === "notch" ? m.islandStyle : adapter.island.style,
             disabled: m.disabled ?? false       // turned off (services/Displays)
         };
     }
@@ -57,6 +60,34 @@ Singleton {
         adapter.monitors = all;
     }
 
+    // Brings an older config up to date, in one write (so the file watcher's reload can't
+    // undo half of it). layoutVersion 2: three cay zones ("start | center | end"), the
+    // Workspaces and Spotlight cays listed only when shown, and the clock its own cay
+    // (docked before Status, where it was).
+    property bool _migrating: false
+    function _migrate() {
+        const bar = adapter.bar;
+        if (bar.layoutVersion >= 2)
+            return;
+        _migrating = true;
+        let list = Array.from(bar.cays);
+        if (!bar.workspacesCay)
+            list = list.filter(id => id !== "workspaces");
+        if (!bar.showSpotlight)
+            list = list.filter(id => id !== "spotlight");
+        const gaps = list.filter(id => id === "|").length;
+        if (gaps === 0)
+            list.push("|", "|");
+        else if (gaps === 1)
+            list.splice(list.indexOf("|") + 1, 0, "|");
+        if (!list.includes("clock") && list.includes("status"))
+            list.splice(list.indexOf("status"), 0, "clock");
+        bar.cays = list;
+        bar.layoutVersion = 2;
+        _migrating = false;
+        file.writeAdapter();
+    }
+
     FileView {
         id: file
         path: root.path
@@ -64,10 +95,14 @@ Singleton {
         atomicWrites: true
         printErrors: false          // load failures are handled below
         onFileChanged: reload()
-        onLoaded: root._ready = true
-        onAdapterUpdated: writeAdapter()
+        onLoaded: {
+            root._migrate();
+            root._ready = true;
+        }
+        onAdapterUpdated: if (!root._migrating) writeAdapter()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
+                root._migrate();
                 writeAdapter();
                 root._ready = true;
             } else {
@@ -141,10 +176,22 @@ Singleton {
 
             // Settings → Bar & Island
             property JsonObject bar: JsonObject {
+                // The cays, in three zones split by "|": start | center | end (BarCays). The
+                // start zone packs from the bar's start, the end zone from its far end, the
+                // center zone is centered on the bar. A cay that isn't listed isn't shown.
+                // "clock" right before "status" in the same zone is drawn inside the Status cay.
+                property list<string> cays: ["dock", "navigator", "spotlight", "|", "|", "clock", "status"]
+                property int layoutVersion: 0            // migrations of `cays` already done (Config._migrate)
+                // Before layoutVersion 2 (migrated into `cays`, then unused):
                 property bool showSpotlight: true
-                // Cay order: before "|" from the start of the bar, after it from the far end.
-                property list<string> cays: ["dock", "navigator", "workspaces", "spotlight", "|", "status"]
-                property bool workspacesCay: false       // workspace numbers in their own cay, always shown
+                property bool workspacesCay: false
+                property bool clockDate: false           // the Clock cay shows the date before the time
+                property int flotsamVisible: 3           // background apps shown in the Flotsam cay; the rest fold into +N
+                property bool helmSecondary: true        // the Helm cay shows the window's title after the app's name
+                property list<string> sonarMetrics: ["cpu", "memory", "gpu"]   // cpu | memory | gpu | temperature
+                property string sonarApp: ""   // desktop entry id opened on click; "" picks a system monitor
+                // The control center's tiles pinned in the Lagoon cay (3 to 5).
+                property list<string> lagoonTiles: ["wifi", "bluetooth", "dnd", "nightLight", "micMute"]
                 property bool specialWorkspaces: true    // a special workspace shown: the numbers blur behind a list of them
                 // What the Spotlight cay shows: the first of these that's live, else `fallback`.
                 property JsonObject spotlight: JsonObject {
@@ -204,6 +251,11 @@ Singleton {
             }
 
             property JsonObject island: JsonObject {
+                // island: a floating pill at the top center; notch: hangs from the top edge of the
+                // screen (or sits in a top bar), opening into one wide panel with its tabs on top.
+                property string style: "island"
+                // The opened Notch's Now tab: two shortcut pills (Actions names).
+                property list<string> notchShortcuts: ["screenshot", "colorPicker"]
                 property string color: "black"           // black | graphite | tinted | light (Tokens.islandTones; for visibility)
                 property bool detectRecording: true      // show other apps' screen recordings as an activity
                 property bool peek: true                 // hover the resting Island to peek at the activity
@@ -374,7 +426,7 @@ Singleton {
                 property bool enabled: true
             }
 
-            // Settings → Displays: { "<output>": { showBar, showIsland, showCorners, barPosition } }
+            // Settings → Displays: { "<output>": { showBar, showIsland, showCorners, barPosition, islandStyle } }
             property var monitors: ({})
 
             // Settings → Coral

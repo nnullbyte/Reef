@@ -18,7 +18,8 @@ Reef's components are named after the sea. Use these names in code, settings and
 | **The Island** | The black pill at the top center | Reef's take on the Dynamic Island: live activities, the Shelf, quick tools, and Coral. |
 | **The Pearl** | The round form the Island morphs into | Lock screen centerpiece and Coral's voice mode. Shows the current activity or a default display (clock, weather, performance). |
 | **Coral** | The AI assistant | Lives in the Island. Speaks through the Pearl's wave pulse. Endpoint and model are chosen in Settings. |
-| **Cays** | The separate pill segments of the bar | *Proposed name* (a cay is a small island on a reef). The bar is four cays: **Dock**, **Navigator** (home, search, workspaces), **Spotlight** (the special widget) and **Status** (clock and tray). |
+| **Cays** | The separate pill segments of the bar | *Proposed name* (a cay is a small island on a reef). By default **Dock**, **Navigator** (home, search, workspaces), **Spotlight** (the special widget), **Clock** and **Status** (controls); any can be added, removed or moved, along with **Workspaces**, **Helm** (the focused window), **Flotsam** (background apps), **Sonar** (live system graphs), **Lagoon** (quick toggles), **Shanty** (synced lyrics) and **Spacers**. |
+| **The Notch** | The Island's other style | The Island hanging from the top edge as a notch (in a top bar, in the bar's line), its tabs as pills along its top. |
 | **The Shelf** | A tab of the Island | Temporary holding area for dropped files, images and text. |
 | **Tide panels** | Panels that hug a screen edge | Control/notification center and edit mode. |
 
@@ -138,7 +139,8 @@ They are synthesized, not recorded: each is one or two soft sine notes with gent
 | Widgets | Clock: shape, numbers (none / 12 3 6 9 / all / big hour), face color, hour ticks, second hand, date bubble |
 | Scale | Text size, Spacing, Corner roundness (multipliers on the tokens) |
 | Motion | Reduce motion, Animation speed multiplier, Island hover reveal on/off |
-| Per monitor | Show bar, show Island, bar position (bottom / left) |
+| Bar & Island | Cays on the bar and their order (three zones), Unified bar, Island style (Island / Notch), Island color, each cay's options |
+| Per monitor | Show bar, show Island, bar position (bottom / top / left / right), Island style |
 | Performance | Performance mode (Off / On battery / On: everything below off at once), disable blur, disable shape morphs (use crossfades), lower Pearl frame rate, disable the audio visualizer, still window thumbnails |
 | Sound | Master toggle, per-category toggles |
 | Coral | Local or cloud for chat, listening and speaking; local server and cloud service (endpoint, key, models, voice); voice on/off |

@@ -249,6 +249,22 @@ Singleton {
     // until the Pearl has folded back into it.
     property string pearlScreen: ""
 
+    // ── the Notch in a top bar ──────────────────────────────────
+    // A Notch on a monitor whose bar is on top sits in the bar's line: it tells the bar how
+    // wide it is at rest (its resting or activity width), and the bar's center zone splits
+    // around it (Bar.qml). { screen: width }; missing or 0 = no notch in the bar there.
+    property var notchSlots: ({})
+    function setNotchSlot(screen, w) {
+        if ((notchSlots[screen] ?? 0) === w)
+            return;
+        const s = Object.assign({}, notchSlots);
+        if (w > 0)
+            s[screen] = w;
+        else
+            delete s[screen];
+        notchSlots = s;
+    }
+
     // The one the user put on the main Island by swapping; forgotten when it ends.
     property string preferred: ""
 

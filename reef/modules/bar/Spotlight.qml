@@ -12,7 +12,7 @@ import qs.modules
 // With none of them, it shows its default widget: the weather, the system (CPU, memory and
 // GPU side by side, each with its icon: their use, or the CPU and GPU temperatures, a
 // setting), or nothing (then it folds away). Off entirely with Show Spotlight cay.
-// On the left (`vertical`) it's just the tile over its button, or the stats stacked.
+// On a side edge (`vertical`) it's just the tile over its button, or the stats stacked.
 Cay {
     id: root
 
@@ -25,15 +25,16 @@ Cay {
         const s = e.start;
         return s.getFullYear() === today.getFullYear() && s.getMonth() === today.getMonth() && s.getDate() === today.getDate() || s.getTime() <= Date.now() ? e : null;
     }
-    readonly property string kind: !Config.options.bar.showSpotlight ? ""
-        : settings.media && Media.active ? "media"
+    readonly property string kind: settings.media && Media.active ? "media"
         : settings.timers && Countdown.active ? "timer"
         : settings.timers && Stopwatch.active ? "stopwatch"
         : settings.events && event ? "event"
         : settings.fallback === "weather" ? "weather"
-        : settings.fallback === "system" ? "system"
+        // The Sonar cay already shows the system's load.
+        : settings.fallback === "system" && !BarCays.has("sonar") ? "system"
         : ""
     readonly property bool shown: kind !== ""
+    empty: !shown
 
     // The default widgets read their data only while shown.
     property bool _holdsWeather: false

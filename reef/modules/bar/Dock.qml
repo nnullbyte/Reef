@@ -8,7 +8,7 @@ import qs.components
 // Dock cay: pinned and running apps (SURFACES.md → Bar).
 // Click launches or focuses (and cycles windows); middle-click opens a new window;
 // right-click (or the Menu key, Shift+F10) asks the bar for the app menu (AppMenu).
-// On the left (`vertical`) the tiles stack and the running dot sits on the edge side.
+// On a side edge (`vertical`) the tiles stack; the running dot always sits on the edge side.
 Cay {
     id: root
 
@@ -85,11 +85,11 @@ Cay {
                 }
 
                 // Running indicator, centered in the cay padding on the screen-edge side
-                // (under the tile; left of it with the bar on the left).
+                // (under the tile along the bottom, over it on top, beside it on a side edge).
                 Rectangle {
                     readonly property real offset: (Tokens.cayHeight - Tokens.dockTile) / 4 - width / 2
-                    x: root.vertical ? -offset - width : (parent.width - width) / 2
-                    y: root.vertical ? (parent.height - height) / 2 : parent.height + offset
+                    x: root.edge === "left" ? -offset - width : root.edge === "right" ? parent.width + offset : (parent.width - width) / 2
+                    y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? -offset - height : parent.height + offset
                     width: Tokens.runningDot
                     height: Tokens.runningDot
                     radius: width / 2

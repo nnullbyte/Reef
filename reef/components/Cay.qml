@@ -8,15 +8,20 @@ import qs.theme
 // content with a spatial spring, so a cay re-forms in place when its content changes.
 // A cay can also grow upward (the Status cay becoming a quick menu): set `targetHeight`
 // and `targetRadius`; both follow with the same spring. It grows from its bottom edge.
-// With the bar on the left a cay is `vertical`: cay-height wide, its height following the
-// content, and leftPadding/rightPadding become the top and bottom padding.
+// On a side edge (left or right) a cay is `vertical`: cay-height wide, its height following
+// the content, and leftPadding/rightPadding become the top and bottom padding.
 //
 //   Cay { leftPadding: Tokens.space2; rightPadding: Tokens.space2; Row { … } }
 Item {
     id: root
 
     default property alias content: holder.data
-    property bool vertical: false
+    // The screen edge the bar is on (bottom | top | left | right); `vertical` on a side edge.
+    property string edge: "bottom"
+    property bool vertical: edge === "left" || edge === "right"
+    // Nothing to show right now (a Flotsam with no background apps, a Helm with no window):
+    // the bar folds the cay away and closes up the gap (Bar.qml).
+    property bool empty: false
     property real leftPadding: Tokens.space2
     property real rightPadding: Tokens.space2
     // Size the content wants along the bar; override to drive the re-form yourself.

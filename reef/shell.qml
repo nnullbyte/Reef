@@ -19,6 +19,8 @@ ShellRoot {
 
     // Hyprland's borders follow Reef's colors (a singleton starts on first use).
     readonly property bool _compositorTheme: CompositorTheme.enabled
+    // The outputs list (Settings → Displays) is read at start, so the page opens filled in.
+    readonly property var _displays: Displays.outputs
 
     // Session (M5): the lock covers every monitor; the polkit dialog opens on the focused one.
     LockScreen {}

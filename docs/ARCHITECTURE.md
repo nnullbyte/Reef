@@ -65,14 +65,21 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     ScreenScope.qml           ✓ one per monitor; surfaces get added here
     Commands.qml              ✓ IpcHandler "reef" (run, dev, scheme, status) + GlobalShortcut "reef:<action>"
     frame/ScreenCorners.qml   ✓ rounded-screen overlay (no input, no reserved space)
-    bar/                      ✓ Bar (PanelWindow, input mask = the cays; places the cays from BarCays.order), Dock,
+    bar/                      ✓ Bar (PanelWindow on any edge, input mask = the cays; lays the cays out by zone
+                                from BarCays: start / center / end, the center split around a Notch), Dock,
                                 Navigator, Spotlight, Status (grows into a quick menu), StatusItem
                                 (M7) WorkspacesCay + WorkspaceNumbers (shared with the Navigator), BarCays
-                                (singleton: the saved cay order), CayOrder (drag-to-reorder chips),
+                                (singleton: the cays on the bar, their zones, add / remove / save), CayOrder
+                                (drag-to-reorder chips with remove badges), CayPicker (add pills),
                                 AppMenu (right-click a Dock tile or a search app: pin, hide, actions)
+                                ClockCay, HelmCay, FlotsamCay (+ its DBus menu), SonarCay, LagoonCay,
+                                ShantyCay, SpacerCay: built by Loaders only while they're on the bar.
+                                Each bar reports its room and cay lengths to BarCays (report), folds what
+                                doesn't fit (Bar.fit), and the editor reads BarCays.fits / isFolded
     island/                   ✓ Island (one morphing body), IslandState (singleton: activities in priority
                                 order, swap, simulate), Activity (one activity's data), IslandActivity,
-                                IslandPeek, NowTab, IslandTabs (circles), IslandActivities + ActivityRow
+                                IslandPeek, NowTab, IslandTabs (circles), NotchTabs + NotchNowTab (the
+                                Notch style's header pills and wide Now row), IslandActivities + ActivityRow
                                 (the pill under the expanded Island), IslandButton
                                 (M6) ShelfTab, ClipboardTab, ToolsTab (calculator, emoji, color, screenshot),
                                 IslandTextButton, IslandSearchField
@@ -123,6 +130,7 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 (grim per monitor) + the user's name and picture, power actions, keyboard layouts
                                 (read with hyprctl devices, applied with hyprctl eval, switched with
                                 switchxkblayout; the xkb catalog from evdev.lst), polkit agent
+    ActiveWindow  Tray        ✓ the focused window and its actions (Helm cay); background apps (Flotsam cay)
     Lyrics                    ✓ lyrics for the playing track while a widget shows them: an .lrc beside a
                                 local file (FileView), xesam:asText, else lrclib.net through curl (/api/get, then
                                 /api/search); LRC parsed with [offset:], position smoothed every lyrics-tick.
@@ -215,9 +223,10 @@ hypr/
 | Audio | `Quickshell.Services.Pipewire` |
 | Media | `Quickshell.Services.Mpris`. Pull the album art's color for `island-accent`. |
 | Notifications | `Quickshell.Services.Notifications`. Reef **is** the notification server. Only one program can own `org.freedesktop.Notifications`: while another shell (Caelestia) runs, Reef receives none. Test with `dbus-run-session` and an isolated `XDG_CONFIG_HOME`. |
-| Tray | `Quickshell.Services.SystemTray`, shown inside the Status cay overflow. |
+| Tray | `Quickshell.Services.SystemTray` through `services/Tray` (non-passive items), shown by the Flotsam cay; item menus are read with `QsMenuOpener` and drawn as Reef rows. |
+| Focused window | `services/ActiveWindow`: `Hyprland.activeToplevel` (falling back to the toplevel first in Hyprland's focus history until the first focus event) and its IPC object for floating / pinned / fullscreen, refreshed on Hyprland's events; actions dispatch in Lua or classic syntax per `Hyprland.usingLua`. |
 | Battery | `Quickshell.Services.UPower` |
-| Network / Bluetooth | Quickshell's networking and Bluetooth modules if your version has them, otherwise `nmcli` and `bluetoothctl` through `Process`. |
+| Network / Bluetooth | Quickshell's networking and Bluetooth modules if your version has them, otherwise `nmcli` and `bluetoothctl` through `Process`. Pairing needs an agent, which Quickshell's Bluetooth module doesn't provide: `services/BluetoothState` runs `bluetoothctl --agent KeyboardDisplay` (plus `default-agent`) with stdin open while scanning or pairing, reads its prompts (colors stripped) and writes the answers. |
 | Lock | `WlSessionLock` plus `Quickshell.Services.Pam`. Idle: `services/Idle` (Quickshell's `IdleMonitor`; no hypridle). Lid: `gdbus monitor` on logind (`LidClosed`, `PrepareForSleep`) and a `systemd-inhibit --mode=delay` sleep lock released once the lock is secure; both ship with glib2 and systemd, which Qt and Hyprland already need. |
 | Login screen | An SDDM theme (Qt 6 greeter, `sddm-greeter-qt6`) that is the lock screen's own QML: `reef/scripts/build-sddm.py` copies `modules/lock` with `sddm/shims` behind it into `/usr/share/sddm/themes/reef`. SDDM can't read the user's config, so `services/GreeterExport` writes it to `/var/lib/reef/greeter/theme.conf.user`, which the theme links to. |
 | Polkit | Quickshell's polkit agent if available, otherwise a small agent process that the UI talks to. |
@@ -303,14 +312,15 @@ hypr/
   - **Look**: colorfulness, theme, transparency, seed or static color, home logo.
   - **Scale**: text, spacing and corner multipliers.
   - **Motion**: reduce motion, speed, Island hover reveal.
-  - **Per monitor**: bar on/off, Island on/off, bar position.
+  - **Per monitor**: bar on/off, Island on/off, bar position (four edges), Island style.
   - **Performance**: `performance.mode` (off | battery | on), blur, shape morphs, visualizer FPS, live thumbnails.
   - **Idle** (Power & performance → When idle): `idle.enabled`, `lockMinutes`, `screenOffMinutes`, `suspendMinutes`, `suspendOnBatteryMinutes`, `whileMedia`.
   - **Apps** (Look → Apps): `appTheme.kitty`, `appTheme.kittyOpacity` (-1 = the token), `appTheme.gtk`. Recordings: `recordings.folder`, `recordings.fps`.
   - **Sound**: `sounds.enabled`, `sounds.volume`, and one switch per category (`lock`, `power`, `island`, `shelf`, `coralListen`, `coralReply`, `notification`).
   - **Coral**: endpoint, model, voice, keybind.
   - **Widgets and tiles**, as saved by edit mode and the control center's edit state: `home.layouts` (per monitor: `{ id, kind, x, y, size, options }`), `controlCenter.tiles` (the ones shown, in order), `controlCenter.sizes` (`small` | `large`), plus `home.weatherLocation`, `home.temperatureUnit`, `home.wiggle`.
-  - **Bar**: `bar.unified`, `bar.statusKeyboard`, `bar.spotlight.system` (`usage` | `temperature`), and the rest of `bar.*`.
+  - **Bar**: `bar.cays` (the ids in bar order with two `"|"` zone dividers; `spacer1`…`spacer3` for Spacers), `bar.layoutVersion` (the migration from the old `workspacesCay` / `showSpotlight` switches and the clock inside Status: `Config._migrate()` rewrites `cays` once and saves), `bar.unified`, `bar.statusKeyboard`, `bar.spotlight.system` (`usage` | `temperature`), the cays' options (`clockDate`, `helmSecondary`, `flotsamVisible`, `sonarMetrics`, `sonarApp`, `lagoonTiles`), and the rest of `bar.*`. The bar's edge is per monitor (`monitors.<output>.barPosition`: bottom | top | left | right).
+  - **Island**: `island.style` (`island` | `notch`; per monitor `monitors.<output>.islandStyle` overrides it), `island.notchShortcuts`, `island.color`, `island.activities.*` and the rest of `island.*`.
   - **Keyboard**: `keyboard.layouts` (`[{ layout, variant }]`; empty = Hyprland's `input.layout`), `keyboard.options`.
   - **Lock**: `lock.background` (`blur` | `wallpaper`), `lock.user`, `lock.status`, `lock.powerButtons`, `lock.pearl.*`.
   - **Search**: `search.files`, `search.calculator`, `search.run`, `search.commands`.

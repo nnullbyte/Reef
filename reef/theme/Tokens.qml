@@ -105,6 +105,21 @@ Singleton {
 
     // Fixed sizes for shell chrome (pixel sizes follow the zoom)
     readonly property real cayHeight: 40 * zoom
+    readonly property real barSpacer: 32 * zoom
+    readonly property real barHelmTextMax: 220 * zoom
+    readonly property real barShantyTextMax: 190 * zoom
+    readonly property real barSonarSparkWidth: 32 * zoom
+    readonly property real barSonarSparkHeight: 14 * zoom
+    readonly property real barClockDateGap: 8 * zoom
+    readonly property real notchFillet: 10 * zoom
+    readonly property real notchExpandedWidth: 760 * zoom
+    readonly property real notchTabHeight: 32 * zoom
+    readonly property real notchArt: 128 * zoom
+    readonly property real notchAppBadge: 34 * zoom
+    readonly property real notchShortcutWidth: 200 * zoom
+    readonly property real notchShortcutHeight: 56 * zoom
+    readonly property real notchGlance: 128 * zoom
+    readonly property real notchCoralRing: 30 * zoom
     readonly property real islandCollapsedHeight: 32 * zoom
     readonly property real islandCollapsedWidth: 120 * zoom
     readonly property real pearlSize: 160 * zoom

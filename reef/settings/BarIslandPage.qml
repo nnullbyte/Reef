@@ -6,6 +6,7 @@ import qs.services
 import qs.components
 import qs.modules
 import qs.modules.bar
+import qs.modules.controlcenter
 
 // Settings → Bar & Island: the bar, the Island and its activities, home widgets,
 // notifications and the smaller tools that live in them.
@@ -17,6 +18,66 @@ Column {
     readonly property var bar: Config.options.bar
     readonly property var island: Config.options.island
 
+    // A pill that is on or off, for picking several of a list (Sonar metrics, Lagoon tiles).
+    component PickChip: Item {
+        id: pick
+        property string text: ""
+        property string icon: ""
+        property bool on: false
+        property bool canTurnOn: true
+        signal toggled
+        width: pickRow.implicitWidth + Tokens.space3 * 2
+        height: Tokens.chipHeight
+        opacity: on || canTurnOn ? 1 : 0.5
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.checked: on
+        Accessible.name: text
+        Keys.onReturnPressed: if (on || canTurnOn) toggled()
+        Keys.onSpacePressed: if (on || canTurnOn) toggled()
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: pick.on ? Colors.secondaryContainer : pickMouse.containsMouse ? Qt.tint(Colors.surfaceContainerHighest, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : Colors.surfaceContainerHighest
+            border.width: pick.activeFocus ? 2 : 0
+            border.color: Colors.primary
+            Behavior on color { ColorAnimation { duration: Motion.duration(Motion.effectsFast) } }
+        }
+        Row {
+            id: pickRow
+            anchors.centerIn: parent
+            spacing: Tokens.space1
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: pick.on ? "check" : pick.icon
+                size: Tokens.iconXs
+                color: pick.on ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
+            }
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                style: "chipLabel"
+                color: pick.on ? Colors.on.secondaryContainer : Colors.on.surface
+                text: pick.text
+            }
+        }
+        MouseArea {
+            id: pickMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: pick.on || pick.canTurnOn ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: if (pick.on || pick.canTurnOn) pick.toggled()
+        }
+    }
+    function toggleIn(list, id, max) {
+        const l = Array.from(list);
+        const i = l.indexOf(id);
+        if (i >= 0)
+            l.splice(i, 1);
+        else if (l.length < max)
+            l.push(id);
+        return l;
+    }
+
     SettingsSection {
         width: parent.width
         title: "Bar"
@@ -25,10 +86,51 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Cay order"
+                text: "Position on this screen"
             }
-            CayOrder {
+            SegmentedButtons {
                 width: parent.width
+                label: "Bar position"
+                options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
+                current: Config.monitor(Monitors.focused).barPosition
+                onSelected: v => Config.setMonitor(Monitors.focused, "barPosition", v)
+            }
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space3
+            StyledText {
+                style: "rowLabel"
+                text: "Cays"
+            }
+            Flickable {
+                width: parent.width
+                height: order.implicitHeight + Tokens.spaceHalf * 2
+                contentWidth: order.implicitWidth
+                contentHeight: height
+                clip: true
+                flickableDirection: Flickable.HorizontalFlick
+                boundsBehavior: Flickable.StopAtBounds
+                CayOrder {
+                    id: order
+                    y: Tokens.spaceHalf
+                    chipColor: Colors.surfaceContainerHighest
+                    trayColor: Colors.surfaceContainerHigh
+                    vertical: ["left", "right"].includes(Config.monitor(Monitors.focused).barPosition)
+                }
+            }
+            CayPicker {
+                id: picker
+                width: parent.width
+                pillColor: Colors.surfaceContainerHighest
+            }
+            StyledText {
+                readonly property string cay: order.hot !== "" ? BarCays.kind(order.hot) : picker.hot
+                width: parent.width
+                style: "bodySm"
+                color: Colors.on.surfaceVariant
+                wrapMode: Text.WordWrap
+                text: cay !== "" ? `${BarCays.labels[cay]}: ${BarCays.descriptions[cay]}` : " "
             }
         }
         SwitchRow {
@@ -40,23 +142,10 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Workspaces in their own cay"
-            description: "Numbered and always shown; the Navigator's grid button opens the overview."
-            checked: root.bar.workspacesCay
-            onToggled: Config.options.bar.workspacesCay = !checked
-        }
-        SwitchRow {
-            width: parent.width
             text: "List special workspaces"
             description: "While one is shown, the workspace numbers blur behind the special workspaces and their apps."
             checked: root.bar.specialWorkspaces
             onToggled: Config.options.bar.specialWorkspaces = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Show Spotlight cay"
-            checked: root.bar.showSpotlight
-            onToggled: Config.options.bar.showSpotlight = !checked
         }
         SwitchRow {
             width: parent.width
@@ -100,6 +189,89 @@ Column {
                 options: [{ value: "hh:mm", label: "24-hour" }, { value: "h:mm AP", label: "12-hour" }]
                 current: root.bar.clockFormat
                 onSelected: v => Config.options.bar.clockFormat = v
+            }
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: "Cays"
+        SwitchRow {
+            width: parent.width
+            text: "Date beside the clock"
+            description: "In the Clock cay, when it isn't docked in Status."
+            checked: root.bar.clockDate
+            onToggled: Config.options.bar.clockDate = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Window title in Helm"
+            description: "Off: only the app's name."
+            checked: root.bar.helmSecondary
+            onToggled: Config.options.bar.helmSecondary = !checked
+        }
+        SliderRow {
+            width: parent.width
+            text: "Background apps shown in Flotsam"
+            icon: "apps"
+            from: 1
+            to: 8
+            stepSize: 1
+            value: root.bar.flotsamVisible
+            onMoved: v => Config.options.bar.flotsamVisible = v
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Sonar shows"
+            }
+            Flow {
+                width: parent.width
+                spacing: Tokens.space2
+                Repeater {
+                    model: [["cpu", "CPU", "memory"], ["memory", "Memory", "memory_alt"], ["gpu", "GPU", "developer_board"], ["temperature", "Temperature", "thermostat"]]
+                    PickChip {
+                        required property var modelData
+                        text: modelData[1]
+                        icon: modelData[2]
+                        on: root.bar.sonarMetrics.includes(modelData[0])
+                        canTurnOn: root.bar.sonarMetrics.length < 4
+                        onToggled: {
+                            const l = root.toggleIn(root.bar.sonarMetrics, modelData[0], 4);
+                            if (l.length > 0)
+                                Config.options.bar.sonarMetrics = l;
+                        }
+                    }
+                }
+            }
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Lagoon toggles (up to five)"
+            }
+            Flow {
+                width: parent.width
+                spacing: Tokens.space2
+                Repeater {
+                    model: QuickTiles.all.filter(t => QuickTiles.available(t))
+                    PickChip {
+                        required property string modelData
+                        text: QuickTiles.label(modelData)
+                        icon: QuickTiles.icon(modelData)
+                        on: root.bar.lagoonTiles.includes(modelData)
+                        canTurnOn: root.bar.lagoonTiles.length < 5
+                        onToggled: {
+                            const l = root.toggleIn(root.bar.lagoonTiles, modelData, 5);
+                            if (l.length > 0)
+                                Config.options.bar.lagoonTiles = l;
+                        }
+                    }
+                }
             }
         }
     }
@@ -161,6 +333,21 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Island"
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Style"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Island style"
+                options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
+                current: root.island.style
+                onSelected: v => Config.options.island.style = v
+            }
+        }
         Column {
             width: parent.width
             spacing: Tokens.space2

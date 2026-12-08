@@ -20,6 +20,8 @@ PanelWindow {
     screen: modelData
 
     anchors.right: true
+    // Beside a bar on the right it floats space-4 from the bar's inner edge instead.
+    margins.right: PanelState.barReserve(modelData?.name ?? "", "right")
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay

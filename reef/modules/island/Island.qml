@@ -18,6 +18,15 @@ import qs.modules
 //             activities sit in a pill under it, as wide as it (parts/Island-Now)
 //   hidden    up behind the top edge while an app is open; pointing at the top
 //             center for island-reveal-delay drops it back in over the app.
+// With the bar along the top it sits under the bar.
+//
+// Island style → Notch (island.style, or per monitor): the same body hangs from the top
+// edge instead (square top corners, concave notch-fillet fillets joining it to the edge)
+// and every form grows down out of it. In a top bar it sits in the bar's line, as deep as
+// the cays, never hides, and the bar's center zone splits around it (IslandState.notchSlots).
+// The secondary activity's glyph joins the notch's right end instead of a circle beside it;
+// opened, the tabs are pills along its top (NotchTabs, with a gear to Settings), Now is a wide
+// row (NotchNowTab) and the other live activities sit inside it under a rule.
 // The old content fades out (effects-fast) and the new one fades in after
 // content-fade-delay. It never reserves space.
 PanelWindow {
@@ -44,7 +53,7 @@ PanelWindow {
     // Where the body sits: centered, or space-4 from the left edge.
     readonly property real bodyX: (width - body.width) / 2 * (1 - asideSpring.value) + Tokens.space4 * asideSpring.value
     implicitWidth: Math.max(Tokens.islandNotificationWidth, Tokens.islandPeekWidth + (Tokens.space2 + Tokens.islandCollapsedHeight) * 2,
-        Tokens.islandExpandedWidth + (Tokens.space2 + Tokens.islandTab) * 2) + shadowRoom * 2
+        Tokens.islandExpandedWidth + (Tokens.space2 + Tokens.islandTab) * 2, Tokens.notchExpandedWidth + Tokens.notchFillet * 2) + shadowRoom * 2
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
@@ -71,15 +80,20 @@ PanelWindow {
     Component.onCompleted: {
         _registeredAs = modelData?.name ?? "";
         IslandState.registerBody(_registeredAs, _bodyRect);
+        IslandState.setNotchSlot(_registeredAs, notchSlot);
     }
-    Component.onDestruction: IslandState.unregisterBody(_registeredAs, _bodyRect)
+    Component.onDestruction: {
+        IslandState.unregisterBody(_registeredAs, _bodyRect);
+        IslandState.setNotchSlot(_registeredAs, 0);
+    }
 
     // Tall enough for the expanded Island plus its shadow; only the body takes input.
     readonly property real shadowRoom: Colors.shadowIsland.blur + Colors.shadowIsland.y * 2
     readonly property real activitiesHeight: activityRows.implicitHeight + Tokens.space3 * 2
     // Room for the tallest of: the expanded Island and its activities pill, the tab
     // circles beside it (taller than a short Island: "Nothing playing"), a notification.
-    implicitHeight: Tokens.space2 + Math.max(expandedContent.implicitHeight + Tokens.space4 * 2 + Tokens.space2 + activitiesHeight,
+    // (Under a top bar it starts that much lower, so the window is that much taller.)
+    implicitHeight: Math.max(Tokens.space2, restY) + Math.max(expandedContent.implicitHeight + Tokens.space4 * 2 + Tokens.space2 + activitiesHeight,
         tabs.implicitHeight, notificationHeight) + shadowRoom
 
     mask: Region {
@@ -90,10 +104,35 @@ PanelWindow {
         Region { item: activitiesPill }
     }
 
+    // ── style ───────────────────────────────────────────────────
+    readonly property string screenName: modelData?.name ?? ""
+    readonly property bool notch: Config.monitor(screenName).islandStyle === "notch"
+    readonly property bool notchInBar: notch && PanelState.barCovers(screenName, "top") > 0
+    // 0 = Island, 1 = Notch: the corners, the fillets and the resting place morph between them.
+    Spring {
+        id: notchness
+        spec: Motion.spatialDefault
+        target: root.notch ? 1 : 0
+    }
+    // The resting notch: as deep as the cays in a top bar (to the backdrop's edge when it's
+    // unified), else the collapsed Island's height.
+    readonly property real notchRestHeight: !notchInBar ? Tokens.islandCollapsedHeight
+        : Config.options.bar.unified ? PanelState.barZone : PanelState.barEdgeGap + Tokens.cayHeight
+    readonly property real restHeight: notch ? notchRestHeight : Tokens.islandCollapsedHeight
+    // Where the body rests: the top edge (Notch), else space-2 under the edge or a top bar.
+    // While edit mode has slid the bar away, it takes the bar's old place.
+    readonly property real restY: notch ? 0 : Tokens.space2 + PanelState.barCovers(screenName, "top")
+
+    // In a top bar, the notch tells the bar how much of its line it takes at rest.
+    readonly property real notchSlot: !notchInBar || away ? 0
+        : activityWidth(activity === "" ? "rest" : activity) + (secondary !== "" ? Tokens.space2 + Tokens.islandCollapsedHeight : 0) + Tokens.notchFillet * 2
+    onNotchSlotChanged: IslandState.setNotchSlot(screenName, notchSlot)
+
     // ── state ───────────────────────────────────────────────────
     readonly property bool expanded: IslandState.expanded && IslandState.screenName === (modelData?.name ?? "")
     readonly property bool overApps: Workspaces.windowCount(Workspaces.activeOn((modelData?.name ?? ""))) > 0
-    readonly property bool hidesOverApps: overApps && Config.options.motion.islandHoverReveal
+    // A notch in a top bar stays: the bar's line would have a hole without it.
+    readonly property bool hidesOverApps: overApps && Config.options.motion.islandHoverReveal && !notchInBar
     readonly property string activity: IslandState.activity
     readonly property bool hovered: bodyHover.hovered
     property bool revealed: false
@@ -138,14 +177,19 @@ PanelWindow {
         : form === "expanded" ? expandedWidth
         : form === "editing" ? Tokens.islandEditingWidth
         : activityWidth(form)
-    // The Tools tab is narrower (parts/Island-Tools); the Island morphs between them.
-    readonly property real expandedWidth: IslandState.tab === "tools" ? Tokens.islandToolsWidth : Tokens.islandExpandedWidth
+    // The Tools tab is narrower (parts/Island-Tools); the Island morphs between them. The
+    // Notch's Now tab is its wide row.
+    readonly property real expandedWidth: IslandState.tab === "tools" ? Tokens.islandToolsWidth
+        : notch && IslandState.tab === "now" ? Tokens.notchExpandedWidth
+        : Tokens.islandExpandedWidth
     readonly property real formHeight: form === "peek" ? Tokens.islandPeekHeight
         : form === "expanded" ? expandedContent.implicitHeight + Tokens.space4 * 2
         : form === "notification" ? notificationHeight
-        : form === "editing" ? Tokens.islandBannerHeight
-        : Tokens.islandCollapsedHeight
-    readonly property real formRadius: (form === "peek" || form === "expanded" || form === "notification") ? Tokens.radiusXl : formHeight / 2
+        : form === "editing" ? Math.max(Tokens.islandBannerHeight, restHeight)
+        : restHeight
+    // A resting notch's lower corners are radius-lg (it's no pill); the open forms radius-xl.
+    readonly property real formRadius: (form === "peek" || form === "expanded" || form === "notification") ? Tokens.radiusXl
+        : notch ? Math.min(Tokens.radiusLg, formHeight / 2) : formHeight / 2
 
     // ── reveal over apps ────────────────────────────────────────
     Timer {
@@ -204,7 +248,7 @@ PanelWindow {
     Spring {
         id: ySpring
         spec: Motion.spatialDefault
-        target: root.mode === "hidden" ? -(root.formHeight + root.shadowRoom) : Tokens.space2
+        target: root.mode === "hidden" ? -(root.formHeight + root.shadowRoom) : root.restY
     }
     Spring {
         id: shadowOpacity
@@ -214,12 +258,15 @@ PanelWindow {
 
     // ── secondary activity ──────────────────────────────────────
     // With two live activities, the second shows as a small black circle beside the
-    // Island holding just its glyph. It slides out from behind the Island and follows it
+    // Island holding just its glyph (in the Notch, at the notch's right end, which grows to
+    // hold it). It slides out from behind the Island and follows it
     // through the peek; clicking it (or Super+Shift+I) puts it on the Island. Expanded,
     // every other activity moves into the pill under the Island instead.
     readonly property string secondary: IslandState.secondaryActivity
     readonly property bool secondaryShown: secondary !== "" && !expanded && mode !== "notification"
         && (mode === "peek" || IslandState.isActivity(mode))
+
+    readonly property real secondaryRoom: notch ? secondaryOut.value : 0
 
     // Collapsed width of an activity (the resting pill for anything else).
     function activityWidth(key) {
@@ -259,15 +306,16 @@ PanelWindow {
         offset.y: Colors.shadowIsland.y
         blur: Colors.shadowIsland.blur
         color: Colors.shadowIsland.color
-        opacity: shadowOpacity.value * secondaryOpacity.value
+        opacity: shadowOpacity.value * secondaryOpacity.value * (1 - notchness.value)
         visible: secondaryCircle.visible && opacity > 0.01
     }
 
     Rectangle {
         id: secondaryCircle
-        // Tucked behind the Island's right end, then out beside it.
-        x: body.x + body.width - width + secondaryOut.value
-        y: body.y + (Math.min(body.height, Tokens.islandPeekHeight) - height) / 2
+        // Tucked behind the Island's right end, then out beside it; in the Notch, at its end.
+        x: root.notch ? body.x + body.width - width - (root.restHeight - height) / 2 : body.x + body.width - width + secondaryOut.value
+        y: body.y + (Math.min(body.height, root.form === "peek" ? Tokens.islandPeekHeight : root.restHeight) - height) / 2
+        z: root.notch ? 1 : 0
         width: Tokens.islandCollapsedHeight
         height: width
         radius: width / 2
@@ -333,14 +381,15 @@ PanelWindow {
         id: tabs
         x: body.x - Tokens.space2 - width + (1 - besideOut.value) * (Tokens.space2 + width)
         y: body.y
-        opacity: besideOpacity.value
+        opacity: besideOpacity.value * (1 - notchness.value)
         visible: opacity > 0.01
-        enabled: root.expanded
+        enabled: root.expanded && !root.notch
         shadowOpacity: shadowOpacity.value
     }
 
     // The other live activities, in a pill under the Island as wide as it.
-    readonly property bool activitiesShown: expanded && activityRows.count > 0
+    // (The Notch holds them itself, under its tab.)
+    readonly property bool activitiesShown: expanded && !notch && activityRows.count > 0
     Spring {
         id: activitiesOpacity
         spec: Motion.effectsDefault
@@ -403,9 +452,13 @@ PanelWindow {
         id: body
         x: root.bodyX
         y: ySpring.value
-        width: wSpring.value
+        // The Notch's end grows to hold the secondary activity.
+        width: wSpring.value + root.secondaryRoom
         height: hSpring.value
         radius: Math.min(rSpring.value, height / 2)
+        // Square against the top edge as a notch.
+        topLeftRadius: radius * (1 - notchness.value)
+        topRightRadius: radius * (1 - notchness.value)
         color: Colors.island
         clip: true
 
@@ -458,9 +511,10 @@ PanelWindow {
         // Collapsed activities share one item; its kind follows the form.
         IslandActivity {
             id: activityContent
+            x: (parent.width - root.secondaryRoom - width) / 2
+            y: (Math.min(parent.height, root.restHeight) - height) / 2
             width: root.formWidth
             height: Tokens.islandCollapsedHeight
-            anchors.centerIn: parent
             activity: IslandState.byKey(IslandState.isActivity(root.form) ? root.form : root.activity)
             opacity: activityOpacity.value
             visible: opacity > 0.01
@@ -505,9 +559,10 @@ PanelWindow {
         }
 
         IslandPeek {
+            x: (parent.width - root.secondaryRoom - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
             width: Tokens.islandPeekWidth
             height: Tokens.islandPeekHeight
-            anchors.centerIn: parent
             activity: IslandState.byKey(root.activity)
             opacity: peekOpacity.value
             visible: opacity > 0.01
@@ -556,11 +611,24 @@ PanelWindow {
             // Island holds one tab's controls, not five. Their state lives in services
             // (IslandState.toolsPage, Clipboard, Shelf, …); Coral's tab stays built once
             // opened, so a half-typed question survives a look at another tab.
+            // The Notch's own header: its tabs as pills, and Settings.
+            NotchTabs {
+                width: parent.width
+                visible: root.notch
+            }
             Loader {
                 width: parent.width
                 visible: IslandState.tab === "now"
                 active: IslandState.tab === "now"
-                sourceComponent: NowTab {}
+                sourceComponent: root.notch ? notchNow : islandNow
+                Component {
+                    id: islandNow
+                    NowTab {}
+                }
+                Component {
+                    id: notchNow
+                    NotchNowTab {}
+                }
             }
             Loader {
                 id: shelfTab
@@ -592,7 +660,38 @@ PanelWindow {
                 active: IslandState.tab === "coral" || item !== null
                 sourceComponent: CoralTab {}
             }
+            // The Notch's other live activities, under a rule.
+            Rectangle {
+                width: parent.width
+                height: 1
+                visible: notchActivities.visible
+                color: Colors.islandContainerHigh
+            }
+            IslandActivities {
+                id: notchActivities
+                width: parent.width
+                visible: root.notch && count > 0
+            }
         }
+    }
+
+    // The Notch's fillets: concave corners joining it to the top edge on either side. They
+    // ride with the body (up behind the edge when it hides) and grow in with the style.
+    EdgeFillet {
+        corner: "topRight"
+        size: Tokens.notchFillet * notchness.value
+        x: body.x - size
+        y: body.y
+        color: Colors.island
+        visible: notchness.value > 0.01 && body.y > -size
+    }
+    EdgeFillet {
+        corner: "topLeft"
+        size: Tokens.notchFillet * notchness.value
+        x: body.x + body.width
+        y: body.y
+        color: Colors.island
+        visible: notchness.value > 0.01 && body.y > -size
     }
 
     // Keep awake: inhibit idle while this surface is mapped.

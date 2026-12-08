@@ -52,9 +52,13 @@ PanelWindow {
     readonly property bool open: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property string section: open ? PanelState.editSection : ""
     readonly property var monitor: Config.monitor(screenName)
-    readonly property bool barLeft: monitor.barPosition === "left"
+    readonly property string barEdge: monitor.barPosition
+    readonly property real barZone: monitor.showBar ? PanelState.barZone : 0
+    // The control center opens from the left beside a right-edge bar (ControlCenter.qml).
+    readonly property bool ccFromLeft: monitor.showBar && barEdge === "right"
     // Where the desktop starts on the screen (beside a left bar): Home's coordinates.
-    readonly property real desktopX: barLeft && monitor.showBar ? PanelState.barZone : 0
+    readonly property real desktopX: barEdge === "left" ? barZone : 0
+    readonly property real desktopY: barEdge === "top" ? barZone : 0
 
     // Bar section: its island is the cay order.
     property bool ordering: false
@@ -77,11 +81,12 @@ PanelWindow {
     readonly property var islands: [homeIsland, controlCenterIsland, barIsland, wallpaperIsland, settingsIsland, doneIsland]
     readonly property real totalWidth: homeIsland.width + controlCenterIsland.width + barIsland.width
         + wallpaperIsland.width + settingsIsland.width + doneIsland.width + gap * 5
-    // Centered on the screen; at the bottom-left, away from the control center; beside a
-    // left bar; clear of the Island at the top-left.
-    readonly property real centerX: section === "controlCenter" ? Tokens.space4 + totalWidth / 2
+    // Centered on the screen; at the bottom corner away from the control center; centered
+    // in what a side bar leaves; clear of the Island at the top-left.
+    readonly property bool besideBar: (section === "bar" || section === "wallpaper") && (barEdge === "left" || barEdge === "right")
+    readonly property real centerX: section === "controlCenter" ? (ccFromLeft ? width - Tokens.space4 - totalWidth / 2 : Tokens.space4 + totalWidth / 2)
         : atTop ? Math.max(width / 2, islandAside + totalWidth / 2)
-        : barLeft && (section === "bar" || section === "wallpaper") ? (desktopX + width) / 2 : width / 2
+        : besideBar ? (barEdge === "left" ? (barZone + width) / 2 : (width - barZone) / 2) : width / 2
     function islandX(index) {
         let x = centerSpring.value - totalWidth / 2;
         for (let i = 0; i < index; i++)
@@ -299,9 +304,11 @@ PanelWindow {
         id: barIsland
         index: 2
         key: "bar"
-        icon: root.barLeft ? "dock_to_left" : "dock_to_bottom"
+        icon: ({ bottom: "bottom_panel_open", top: "top_panel_open", left: "left_panel_open", right: "right_panel_open" })[root.barEdge] ?? "bottom_panel_open"
         label: "Bar"
         body: barBody
+        // Editing the cays: the zones and the cays to add stack above the island's name.
+        stacked: root.ordering
     }
     EditIsland {
         id: wallpaperIsland
@@ -545,7 +552,7 @@ PanelWindow {
     }
     // Adds the widget under the pointer (screen coordinates), riding on it until a click.
     function addCarried(kind, size, option, at) {
-        const id = Home.addCarried(screenName, kind, size, Qt.point(at.x - desktopX, at.y));
+        const id = Home.addCarried(screenName, kind, size, Qt.point(at.x - desktopX, at.y - desktopY));
         if (option)
             Home.setOption(screenName, id, option.key, option.value);
         hoverKind = "";
@@ -946,14 +953,16 @@ PanelWindow {
     // ── Bar ─────────────────────────────────────────────────────
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
     readonly property var barToggles: [
-        { icon: "dock_to_left", label: "Bar on the left", on: barLeft,
-            run: () => Config.setMonitor(screenName, "barPosition", barLeft ? "bottom" : "left") },
+        // The edge, on this monitor: one button that moves the bar on round the screen
+        // (clockwise), showing where it is now.
+        { icon: ({ bottom: "bottom_panel_open", right: "right_panel_open", top: "top_panel_open", left: "left_panel_open" })[barEdge],
+            label: ({ bottom: "Bar along the bottom", right: "Bar on the right", top: "Bar along the top", left: "Bar on the left" })[barEdge],
+            on: false,
+            run: () => Config.setMonitor(screenName, "barPosition", ({ bottom: "left", left: "top", top: "right", right: "bottom" })[barEdge]) },
         { icon: "view_day", label: "Unified bar", on: Config.options.bar.unified,
             run: () => Config.options.bar.unified = !Config.options.bar.unified },
-        { icon: "filter_1", label: "Workspaces in their own cay", on: Config.options.bar.workspacesCay,
-            run: () => Config.options.bar.workspacesCay = !Config.options.bar.workspacesCay },
-        { icon: "music_note", label: "Spotlight cay", on: Config.options.bar.showSpotlight,
-            run: () => Config.options.bar.showSpotlight = !Config.options.bar.showSpotlight },
+        { icon: "call_to_action", label: "Island as a notch", on: monitor.islandStyle === "notch",
+            run: () => Config.options.island.style = monitor.islandStyle === "notch" ? "island" : "notch" },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
             run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
         { icon: "width", label: "Panels push the bar", on: Config.options.bar.panelsPushBar,
@@ -972,8 +981,8 @@ PanelWindow {
         id: barBody
         Item {
             id: barContent
-            implicitWidth: root.ordering ? orderRow.implicitWidth : toggles.implicitWidth
-            implicitHeight: Tokens.editIslandButton
+            implicitWidth: root.ordering ? editor.implicitWidth : toggles.implicitWidth
+            implicitHeight: root.ordering ? editor.implicitHeight : Tokens.editIslandButton
 
             Row {
                 id: toggles
@@ -998,16 +1007,18 @@ PanelWindow {
                     }
                 }
                 SettingTile {
-                    icon: "swap_horiz"
-                    label: "Reorder cays"
+                    icon: "edit"
+                    label: "Edit cays"
                     toggle: false
                     onActivated: root.ordering = true
                 }
             }
 
-            Row {
-                id: orderRow
-                spacing: Tokens.space2
+            // Editing the cays: the bar's zones (drag, arrows, remove badges) with Done, and
+            // the cays that can be added under them.
+            Column {
+                id: editor
+                spacing: Tokens.space3
                 opacity: orderFade.value
                 visible: opacity > 0.01
                 enabled: root.ordering
@@ -1016,18 +1027,35 @@ PanelWindow {
                     spec: Motion.effectsFast
                     target: root.ordering ? 1 : 0
                 }
-                CayOrder {
-                    id: cayOrder
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: BarCays.shown.length * (Tokens.editIslandButton + Tokens.space3)
+                Row {
+                    id: orderRow
+                    spacing: Tokens.space3
+                    CayOrder {
+                        id: cayOrder
+                        anchors.verticalCenter: parent.verticalCenter
+                        vertical: root.barEdge === "left" || root.barEdge === "right"
+                    }
+                    CayButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: Tokens.editIslandButton
+                        icon: "check"
+                        label: "Done editing cays"
+                        selected: true
+                        onClicked: root.ordering = false
+                    }
                 }
-                CayButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: Tokens.editIslandButton
-                    icon: "check"
-                    label: "Done reordering"
-                    selected: true
-                    onClicked: root.ordering = false
+                CayPicker {
+                    id: cayPicker
+                    width: Math.max(orderRow.implicitWidth, Tokens.searchWidth)
+                }
+                // What the cay pointed at (on the bar or to add) is.
+                StyledText {
+                    readonly property string cay: cayOrder.hot !== "" ? BarCays.kind(cayOrder.hot) : cayPicker.hot
+                    width: cayPicker.width
+                    style: "bodySm"
+                    color: Colors.on.surfaceVariant
+                    elide: Text.ElideRight
+                    text: cay !== "" ? `${BarCays.labels[cay]}: ${BarCays.descriptions[cay]}` : " "
                 }
             }
 

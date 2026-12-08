@@ -94,6 +94,66 @@ Column {
         }
     }
 
+    // ── the pairing agent's question ────────────────────────────
+    // A device being paired asks to compare a code, for a PIN or passkey, or shows one to
+    // type on it (BluetoothState's agent).
+    readonly property var request: BluetoothState.request
+    readonly property string requestName: request?.device?.name ?? "the device"
+    SettingsSection {
+        width: parent.width
+        visible: root.request !== null
+        title: "Pairing with " + root.requestName
+
+        StyledText {
+            width: parent.width
+            style: "bodyMd"
+            color: Colors.on.surface
+            wrapMode: Text.Wrap
+            text: {
+                const r = root.request;
+                if (!r)
+                    return "";
+                return r.kind === "confirm" ? `Does ${root.requestName} show this code?`
+                    : r.kind === "accept" ? `Pair with ${root.requestName}?`
+                    : r.kind === "display" ? `Type this code on ${root.requestName}, then press Enter on it.`
+                    : r.kind === "pin" ? `PIN for ${root.requestName}`
+                    : `Passkey for ${root.requestName}`;
+            }
+        }
+        StyledText {
+            visible: ["confirm", "display"].includes(root.request?.kind ?? "")
+            style: "numeralLg"
+            color: Colors.primary
+            text: root.request?.code ?? ""
+            Accessible.name: "Code " + (root.request?.code ?? "").split("").join(" ")
+        }
+        TextFieldRow {
+            id: codeField
+            width: parent.width
+            visible: ["pin", "passkey"].includes(root.request?.kind ?? "")
+            text: root.request?.kind === "pin" ? "PIN" : "Passkey"
+            placeholder: root.request?.kind === "pin" ? "0000" : "123456"
+            property string typed: ""
+            onEdited: v => typed = v
+        }
+        Row {
+            spacing: Tokens.space2
+            PillButton {
+                height: Tokens.settingsButtonHeight
+                neutralColor: Colors.surfaceContainerHighest
+                text: root.request?.kind === "display" ? "Cancel pairing" : "Cancel"
+                onClicked: BluetoothState.answer(false)
+            }
+            PillButton {
+                visible: root.request?.kind !== "display"
+                height: Tokens.settingsButtonHeight
+                accent: true
+                text: "Pair"
+                onClicked: BluetoothState.answer(["pin", "passkey"].includes(root.request?.kind) ? codeField.typed.trim() : true)
+            }
+        }
+    }
+
     // ── pairing ─────────────────────────────────────────────────
     Row {
         visible: root.pairing

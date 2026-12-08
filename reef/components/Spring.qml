@@ -28,6 +28,14 @@ QtObject {
         _snapping = false;
     }
 
+    // Jump straight to v and rest there, leaving `target` (and its binding) alone: for
+    // something that appears where it belongs instead of travelling there.
+    function jump(v) {
+        anim.running = false;
+        velocity = 0;
+        value = v;
+    }
+
     // Start again from v and spring to `target` (a fade-in when target hasn't changed).
     function restartFrom(v) {
         value = v;
@@ -64,8 +72,9 @@ QtObject {
     onTargetChanged: {
         if (!_ready || _snapping)
             return;
+        // (jump, not snap: snap assigns `target`, which would break its binding.)
         if (Motion.reduceMotion && !spec.effects) {
-            snap(target);
+            jump(target);
             return;
         }
         _range = Math.max(Math.abs(target - value), 1e-6);

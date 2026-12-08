@@ -44,7 +44,7 @@ Singleton {
     // top-left corner to give them the room.
     function editAtTop(screen) {
         return panel === "editMode" && screenName === screen && (editSection === "bar" || editSection === "wallpaper")
-            && Config.monitor(screen).barPosition !== "left";
+            && Config.monitor(screen).barPosition === "bottom";
     }
 
     // The control center's edit state: its tiles to rearrange, resize, add and remove. It's
@@ -57,8 +57,32 @@ Singleton {
     property string screenName: ""
 
     // What the bar reserves along its edge: cay-height + space-2, or the unified bar's
-    // backdrop (cay-height plus bar-unified-padding on both sides).
-    readonly property real barZone: Config.options.bar.unified ? Tokens.cayHeight + Tokens.barUnifiedPadding * 2 : Tokens.cayHeight + Tokens.space2
+    // backdrop (cay-height plus bar-unified-padding on both sides). Whole pixels: the
+    // compositor's exclusive zone is, and with Scale's zoom the tokens aren't (at 1.1 the
+    // backdrop was drawn 0.8px thinner than the cays it holds, which showed as a sliver).
+    readonly property real barZone: Math.ceil(Config.options.bar.unified ? Tokens.cayHeight + Tokens.barUnifiedPadding * 2 : Tokens.cayHeight + Tokens.space2)
+    // The cays' distance from the screen edge: centered in the unified backdrop, else space-2
+    // (whatever rounding up the zone added goes on the inner side).
+    readonly property real barEdgeGap: Config.options.bar.unified ? (barZone - Tokens.cayHeight) / 2 : Tokens.space2
+    // The edge the bar is on, on a monitor: bottom | top | left | right.
+    function barEdge(screen) {
+        return Config.monitor(screen).barPosition;
+    }
+    // What the bar reserves on one side of a monitor (0 without a bar or on other sides).
+    function barReserve(screen, side) {
+        const m = Config.monitor(screen);
+        return m.showBar && m.barPosition === side ? barZone : 0;
+    }
+
+    // Edit mode takes the bar's place on its monitor (the bar slides off its edge), except
+    // while the bar itself or the wallpaper is being edited.
+    function barEditHidden(screen) {
+        return panel === "editMode" && screenName === screen && editSection !== "bar" && editSection !== "wallpaper";
+    }
+    // What the bar covers on one side right now: its reserve, or 0 while it's slid away.
+    function barCovers(screen, side) {
+        return barEditHidden(screen) ? 0 : barReserve(screen, side);
+    }
 
     // The workspace the overview has selected. The overview and the Navigator cay's
     // workspaces both show and move it, so they always agree.

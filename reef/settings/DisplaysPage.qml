@@ -55,7 +55,7 @@ Column {
                 SegmentedButtons {
                     width: parent.width
                     label: "Bar position"
-                    options: [{ value: "bottom", label: "Bottom" }, { value: "left", label: "Left" }]
+                    options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
                     current: screenSection.m.barPosition
                     onSelected: v => Config.setMonitor(screenSection.name, "barPosition", v)
                 }
@@ -66,6 +66,22 @@ Column {
                 text: "Island"
                 checked: screenSection.m.showIsland
                 onToggled: Config.setMonitor(screenSection.name, "showIsland", !checked)
+            }
+            Column {
+                width: parent.width
+                spacing: Tokens.space2
+                visible: screenSection.inUse && screenSection.m.showIsland
+                StyledText {
+                    style: "rowLabel"
+                    text: "Island style"
+                }
+                SegmentedButtons {
+                    width: parent.width
+                    label: "Island style"
+                    options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
+                    current: screenSection.m.islandStyle
+                    onSelected: v => Config.setMonitor(screenSection.name, "islandStyle", v)
+                }
             }
             SwitchRow {
                 width: parent.width

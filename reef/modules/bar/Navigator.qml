@@ -13,8 +13,9 @@ import qs.modules.search
 // screens/PowerActions): the icons scale away, the cay re-forms to the power actions
 // (power-cay-height) and they pop in staggered; hovering Power off turns it
 // error-container with a tooltip.
-// On the left (`vertical`) every form stacks; search opens as a floating panel at the
-// bottom center of the screen (Bar.qml) and the search button stays lit while it's open.
+// On a side edge (`vertical`) every form stacks. Only along the bottom does search grow out
+// of the cay; on the other edges it opens as a floating panel (Bar.qml: at the bottom center,
+// or dropping from the top center under a top bar) and the search button stays lit.
 Cay {
     id: root
 
@@ -27,9 +28,9 @@ Cay {
     readonly property bool superHeld: PanelState.superHeld && PanelState.superScreen === screenName
     readonly property bool power: PanelState.panel === "power" && PanelState.screenName === screenName
     // With the separate Workspaces cay the Navigator stays in its home form.
-    readonly property bool ownCay: Config.options.bar.workspacesCay
-    // On the left search floats at the bottom center instead (Bar.qml) and the cay stays.
-    readonly property string form: power ? "power" : searching && !vertical ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
+    readonly property bool ownCay: BarCays.has("workspaces")
+    // Off the bottom edge search floats instead (Bar.qml) and the cay stays.
+    readonly property string form: power ? "power" : searching && edge === "bottom" && BarCays.has("navigator") ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
     property string shownForm: form
 
     leftPadding: form === "search" ? Tokens.space2 : form === "power" ? Tokens.cayPaddingTight : Tokens.space1
@@ -260,12 +261,13 @@ Cay {
                     }
                 }
 
-                // Above the cay; beside it (to the right) with the bar on the left.
+                // On the cay's inner side: above it along the bottom, below it on top,
+                // beside it on a side edge.
                 Rectangle {
                     visible: powerButton.danger
                     readonly property real clearance: (Tokens.powerCayHeight - Tokens.powerButton) / 2 + Tokens.space2
-                    x: root.vertical ? parent.width + clearance : (parent.width - width) / 2
-                    y: root.vertical ? (parent.height - height) / 2 : -clearance - height
+                    x: root.edge === "left" ? parent.width + clearance : root.edge === "right" ? -clearance - width : (parent.width - width) / 2
+                    y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? parent.height + clearance : -clearance - height
                     width: tip.implicitWidth + Tokens.cayPadding * 2
                     height: Tokens.chipHeight
                     radius: height / 2

@@ -79,6 +79,9 @@ Built and running; checked on a temporary second shell (the control center and i
 - [ ] Lock screen: the desktop blurred behind it; the user, password and power islands centered, growing out of the bar.
 - [ ] Keyboard layouts: Settings → Keyboard & shortcuts adds, orders and removes them; Super+Space switches; the Status cay shows the current one.
 - [ ] The bar on the left: grown cays (search, Status menus) stay on screen and over their neighbours instead of pushing them along. A unified bar (one backdrop along the edge). The Spotlight's system view shows CPU, memory and GPU with their own icons (use or temperature).
+- [ ] The bar on any edge (bottom, top, left, right; per monitor), with the control center coming in from the left when the bar is on the right, and the Island under a top bar. The bar's zone rounded up to whole pixels (no sliver beside the cays at a zoomed scale).
+- [ ] Cays in three zones (start, center, end) that can be added, removed and reordered in edit mode's Bar section and Settings → Bar & Island, and seven new cays: Clock, Helm, Flotsam, Sonar, Lagoon, Shanty and Spacer, each with its settings; cays fold away rather than overlap, and the editor names each one plainly and refuses ones with no room. Checked on a temporary second shell (each edge, the new cays, the editor in Settings); not yet by hand.
+- [ ] Island style → Notch: the Island hanging from the top edge with fillets, in a top bar's line (the center cays split around it), the second activity merged into it, tab pills and a gear when open, and a wide Now row (artwork with the player's badge, controls, two shortcuts, a Coral button). Checked on a temporary second shell; not yet by hand.
 
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:

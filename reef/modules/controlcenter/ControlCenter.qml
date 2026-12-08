@@ -20,6 +20,9 @@ import qs.modules.menus
 // Quick menus opened while it's open (a tile's menu, the Island's output button, a
 // keybind) float inside it as an elevated card over a scrim; Escape or a click on the
 // scrim closes just the menu. The bar moves aside for it (Bar.qml).
+// Beside a bar on the right edge it opens from the left instead (`fromLeft`), mirrored: its
+// fillets on its right side, its outer corners the screen's left ones; it never meets that
+// bar, so nothing is pushed.
 PanelWindow {
     id: root
 
@@ -28,10 +31,12 @@ PanelWindow {
     property var barWindow: null
     screen: modelData
 
+    readonly property bool fromLeft: Config.monitor(modelData?.name ?? "").showBar && Config.monitor(modelData?.name ?? "").barPosition === "right"
     anchors {
         top: true
         bottom: true
-        right: true
+        right: !root.fromLeft
+        left: root.fromLeft
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -142,28 +147,29 @@ PanelWindow {
     // ── panel ───────────────────────────────────────────────────
     Item {
         id: panel
-        x: slide.value
+        x: root.fromLeft ? -slide.value : slide.value
         width: root.width
         height: root.height
 
+        // Positioned, not anchored: an anchor released when the side changes would stay put.
         EdgeFillet {
             id: topFillet
-            anchors.top: parent.top
-            anchors.right: body.left
-            corner: "topRight"
+            x: root.fromLeft ? body.width : body.x - width
+            y: 0
+            corner: root.fromLeft ? "topLeft" : "topRight"
             color: Colors.chrome(Colors.surfaceContainerLow)
         }
         EdgeFillet {
             id: bottomFillet
-            anchors.bottom: parent.bottom
-            anchors.right: body.left
-            corner: "bottomRight"
+            x: root.fromLeft ? body.width : body.x - width
+            y: parent.height - height
+            corner: root.fromLeft ? "bottomLeft" : "bottomRight"
             color: Colors.chrome(Colors.surfaceContainerLow)
         }
 
         Rectangle {
             id: body
-            anchors.right: parent.right
+            x: root.fromLeft ? 0 : parent.width - width
             width: Tokens.panelWidth
             height: parent.height
             color: Colors.chrome(Colors.surfaceContainerLow)

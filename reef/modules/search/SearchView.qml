@@ -42,6 +42,9 @@ Item {
     function open() {
         input.text = PanelState.searchText;
         PanelState.searchText = "";
+        // The query is shared by every search field (each bar has its own): set it even
+        // when this field's text didn't change, or another field's last search shows.
+        Search.query = input.text;
         selected = 0;
         input.forceActiveFocus();
     }
@@ -72,8 +75,7 @@ Item {
     // header above the first row of each section.
     ListView {
         id: list
-        anchors.bottom: field.top
-        anchors.bottomMargin: Tokens.space2
+        y: field.y - Tokens.space2 - height
         width: parent.width
         height: root.resultsHeight
         visible: root.hasResults
@@ -119,7 +121,7 @@ Item {
 
     Rectangle {
         id: field
-        anchors.bottom: parent.bottom
+        y: root.height - height
         width: parent.width
         height: Tokens.searchFieldHeight
         radius: height / 2
