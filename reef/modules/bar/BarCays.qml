@@ -13,7 +13,10 @@ Singleton {
     id: root
 
     // Every cay, in the order the Add cays row offers them.
-    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
+    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "menu", "date", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
+    // The single-purpose cays (each one thing the Status cay also shows), packed at the end
+    // by default. The Status cay leaves out what one of them already shows.
+    readonly property var singles: ["date", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power"]
     readonly property int maxSpacers: 3
     // What each one is called, in plain words (the ids stay as they were saved).
     readonly property var labels: ({
@@ -29,6 +32,15 @@ Singleton {
             lagoon: "Toggles",
             shanty: "Lyrics",
             spacer: "Space",
+            menu: "System Menu",
+            date: "Date",
+            wifi: "Wi-Fi",
+            bluetooth: "Bluetooth",
+            sound: "Sound",
+            battery: "Battery",
+            notifications: "Notifications",
+            keyboard: "Keyboard",
+            power: "Power",
             "|": "Zone"
         })
     readonly property var icons: ({
@@ -37,13 +49,22 @@ Singleton {
             workspaces: "filter_1",
             spotlight: "music_note",
             clock: "schedule",
-            status: "wifi",
+            status: "tune",
             flotsam: "widgets",
             helm: "web_asset",
             sonar: "monitoring",
             lagoon: "toggle_on",
             shanty: "lyrics",
             spacer: "space_bar",
+            menu: "menu",
+            date: "calendar_today",
+            wifi: "wifi",
+            bluetooth: "bluetooth",
+            sound: "volume_up",
+            battery: "battery_full",
+            notifications: "notifications",
+            keyboard: "keyboard",
+            power: "power_settings_new",
             "|": "more_vert"
         })
     // A cay id without its Spacer number: "spacer2" → "spacer".
@@ -171,7 +192,7 @@ Singleton {
         if (id === "clock" && zone === undefined && has("status")) {
             l.splice(l.indexOf("status"), 0, id);
         } else {
-            const z = zone ?? (id === "status" ? "end" : "start");
+            const z = zone ?? (id === "status" || singles.includes(id) ? "end" : "start");
             const a = l.indexOf("|"), b = l.indexOf("|", a + 1);
             l.splice(z === "start" ? a : z === "center" ? b : l.length, 0, id);
         }

@@ -22,7 +22,7 @@ Item {
     property bool vertical: false
     property bool hovered: false             // set by the Status cay
     default property alias content: holder.data
-    readonly property bool active: menu !== "" && PanelState.barMenu(screenName) === menu
+    readonly property bool active: menu !== "" && PanelState.barMenu(screenName, "status") === menu
 
     x: vertical ? 0 : xSpring.value
     y: vertical ? ySpring.value : 0

@@ -4,6 +4,11 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- **New cays**: System Menu, Date, Wi-Fi, Bluetooth, Sound, Battery, Notifications, Keyboard and Power, each one thing from the Status cay as its own cay. Wi-Fi, Bluetooth, Sound, Battery, Date and System Menu grow into their quick menu like the Clock. The Status cay leaves out anything that has its own cay.
+- **Battery menu**: the charge, time left and the power mode. **System menu**: About, Settings, Edit home, Lock, Sleep, Restart, Log out, Power off.
+- `reef run batteryMenu` and `reef run systemMenu`.
+
 ### Fixed
 - **Typing**: after a click on the desktop with a Note widget on it, the keyboard no longer stays stuck on the desktop (typing went nowhere until search was opened and closed).
 

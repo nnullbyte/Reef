@@ -206,6 +206,29 @@ Column {
             checked: root.bar.helmSecondary
             onToggled: Config.options.bar.helmSecondary = !checked
         }
+        SwitchRow {
+            width: parent.width
+            text: "Charge beside the battery"
+            description: "In the Battery cay."
+            checked: root.bar.batteryPercent
+            onToggled: Config.options.bar.batteryPercent = !checked
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Date cay format"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Date cay format"
+                options: [{ value: "ddd d MMM", label: Qt.formatDate(Time.now, "ddd d MMM") }, { value: "d MMM", label: Qt.formatDate(Time.now, "d MMM") },
+                    { value: "dddd d MMMM", label: Qt.formatDate(Time.now, "dddd d MMMM") }, { value: "dd/MM", label: Qt.formatDate(Time.now, "dd/MM") }]
+                current: root.bar.dateFormat
+                onSelected: v => Config.options.bar.dateFormat = v
+            }
+        }
         SliderRow {
             width: parent.width
             text: "Apps shown in the Tray"

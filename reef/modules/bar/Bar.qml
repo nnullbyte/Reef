@@ -94,7 +94,9 @@ PanelWindow {
     // A quick menu opened by hovering takes the keyboard only when clicked (OnDemand),
     // so it never steals typing from the focused app.
     // The app menu (right-click a Dock tile or an app in search) takes it while open.
-    readonly property bool cayMenuOpen: status.menuOpen || (clockSlot.item?.menuOpen ?? false) || (flotsamSlot.item?.menuOpen ?? false)
+    readonly property bool cayMenuOpen: status.menuOpen || (flotsamSlot.item?.menuOpen ?? false) || menuSlots.some(c => c.item?.menuOpen ?? false)
+    // The cays that grow into a quick menu (MenuCay).
+    readonly property var menuSlots: [clockSlot, menuSlot, dateSlot, wifiSlot, bluetoothSlot, soundSlot, batterySlot, notificationsSlot, keyboardSlot, powerSlot]
     WlrLayershell.keyboardFocus: keyboardActive || searching || power || appMenu.open ? WlrKeyboardFocus.Exclusive
         : cayMenuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -521,6 +523,15 @@ PanelWindow {
         CayFrost { cay: sonarSlot }
         CayFrost { cay: lagoonSlot }
         CayFrost { cay: shantySlot }
+        CayFrost { cay: menuSlot }
+        CayFrost { cay: dateSlot }
+        CayFrost { cay: wifiSlot }
+        CayFrost { cay: bluetoothSlot }
+        CayFrost { cay: soundSlot }
+        CayFrost { cay: batterySlot }
+        CayFrost { cay: notificationsSlot }
+        CayFrost { cay: keyboardSlot }
+        CayFrost { cay: powerSlot }
         // The floating search: its rounded end, its square half on the edge and the two fillets.
         FrostRegion {
             bounds: root.bounds
@@ -696,6 +707,15 @@ PanelWindow {
         Region { item: root.fits("sonar") ? sonarSlot : null }
         Region { item: root.fits("lagoon") ? lagoonSlot : null }
         Region { item: root.fits("shanty") ? shantySlot : null }
+        Region { item: root.fits("menu") ? menuSlot : null }
+        Region { item: root.fits("date") ? dateSlot : null }
+        Region { item: root.fits("wifi") ? wifiSlot : null }
+        Region { item: root.fits("bluetooth") ? bluetoothSlot : null }
+        Region { item: root.fits("sound") ? soundSlot : null }
+        Region { item: root.fits("battery") ? batterySlot : null }
+        Region { item: root.fits("notifications") ? notificationsSlot : null }
+        Region { item: root.fits("keyboard") ? keyboardSlot : null }
+        Region { item: root.fits("power") ? powerSlot : null }
         Region { item: root.fits("spacer") ? spacerSlot1 : null }
         Region { item: root.fits("spacer2") ? spacerSlot2 : null }
         Region { item: root.fits("spacer3") ? spacerSlot3 : null }
@@ -706,7 +726,8 @@ PanelWindow {
     readonly property var slots: ({
             dock: dock, navigator: navigator, workspaces: workspaces, spotlight: spotlight, status: status,
             clock: clockSlot, flotsam: flotsamSlot, helm: helmSlot, sonar: sonarSlot, lagoon: lagoonSlot,
-            shanty: shantySlot, spacer: spacerSlot1, spacer2: spacerSlot2, spacer3: spacerSlot3
+            shanty: shantySlot, spacer: spacerSlot1, spacer2: spacerSlot2, spacer3: spacerSlot3,
+            menu: menuSlot, date: dateSlot, wifi: wifiSlot, bluetooth: bluetoothSlot, sound: soundSlot, battery: batterySlot, notifications: notificationsSlot, keyboard: keyboardSlot, power: powerSlot
         })
     function itemOf(id) {
         return slots[id] ?? null;
@@ -745,10 +766,12 @@ PanelWindow {
     }
     // Which cays fit: the bar's length less its ends, the control center's push and the notch,
     // shared by the cays and the space-2 between them. When they don't all fit, cays fold away
-    // until the rest do, most recently added kinds first (Spacers, then Shanty, Sonar, Helm,
-    // Lagoon, Flotsam, Spotlight, the Clock, Workspaces, the Dock); the Navigator and Status
-    // always stay. Nothing ever overlaps.
-    readonly property var foldOrder: ["spacer3", "spacer2", "spacer", "shanty", "sonar", "helm", "lagoon", "flotsam", "spotlight", "clock", "workspaces", "dock"]
+    // until the rest do, most optional first: Spacers, Shanty, Sonar, Helm, Lagoon, Flotsam,
+    // the single-purpose cays (Keyboard, Power, Date, Notifications, Sound, Bluetooth, Battery,
+    // Wi-Fi), the System Menu, Spotlight, the Clock, Workspaces, the Dock. The Navigator and
+    // Status always stay (Status unless everything in it has its own cay). Nothing overlaps.
+    readonly property var foldOrder: ["spacer3", "spacer2", "spacer", "shanty", "sonar", "helm", "lagoon", "flotsam",
+        "keyboard", "power", "date", "notifications", "sound", "bluetooth", "battery", "wifi", "menu", "spotlight", "clock", "workspaces", "dock"]
     // Measured at rest only: while a menu, search or the power actions grow a cay, the last
     // fit holds (a menu opening never folds its neighbours away).
     property var fit: ({ shown: [], folded: [], free: 0, sizes: {} })
@@ -1018,6 +1041,115 @@ PanelWindow {
         cayId: "clock"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: ClockCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    // The single-purpose cays (each also part of the Status cay) and the System Menu.
+    CaySlot {
+        id: menuSlot
+        cayId: "menu"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: SystemMenuCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: dateSlot
+        cayId: "date"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: DateCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: wifiSlot
+        cayId: "wifi"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: WifiCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: bluetoothSlot
+        cayId: "bluetooth"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: BluetoothCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: soundSlot
+        cayId: "sound"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: SoundCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: batterySlot
+        cayId: "battery"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: BatteryCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: notificationsSlot
+        cayId: "notifications"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: NotificationsCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: keyboardSlot
+        cayId: "keyboard"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: KeyboardCay {
+            edge: root.edge
+            shadow: !root.unified
+            solid: root.unified
+            screenName: root.screenName
+            keyboardActive: root.keyboardActive
+        }
+    }
+    CaySlot {
+        id: powerSlot
+        cayId: "power"
+        z: item?.menuOpen ? 1 : 0
+        sourceComponent: PowerCay {
             edge: root.edge
             shadow: !root.unified
             solid: root.unified

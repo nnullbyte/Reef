@@ -8,7 +8,9 @@ import qs.theme
 // Which Tide panel and quick menu are open, and on which monitor.
 //   panel: "" | "controlCenter" | "search" | "overview" | "editMode" | "power"
 //   editSection (edit mode's island): "" | "home" | "controlCenter" | "bar" | "wallpaper"
-//   menu:  "" | "calendar" | "wifi" | "bluetooth" | "audio"
+//   menu:  "" | "calendar" | "wifi" | "bluetooth" | "audio" | "battery" | "system"
+//   menuOwner: the cay a bar menu grows out of ("status", "clock", "wifi"…; "" inside the
+//     control center), so two cays that offer the same menu don't both open it.
 // A quick menu has two homes (SURFACES.md → Quick menus):
 //   - with the control center open, it floats inside it. This is the default: opening
 //     a menu from anywhere (a tile, the Island, a keybind, IPC) opens the control center.
@@ -54,6 +56,7 @@ Singleton {
         edit("controlCenter", screen);
     }
     property string menu: ""
+    property string menuOwner: ""
     property string screenName: ""
 
     // What the bar reserves along its edge: cay-height + space-2, or the unified bar's
@@ -114,11 +117,13 @@ Singleton {
         onTriggered: root.superHeld = true
     }
 
-    readonly property var menus: ["calendar", "wifi", "bluetooth", "audio"]
+    readonly property var menus: ["calendar", "wifi", "bluetooth", "audio", "battery", "system"]
 
-    // The menu shown in the Status cay of `screen`, if any.
-    function barMenu(screen) {
-        return panel === "" && screenName === screen ? menu : "";
+    // The menu grown out of a cay on `screen`, if any; with `owner`, only that cay's.
+    function barMenu(screen, owner) {
+        if (panel !== "" || screenName !== screen)
+            return "";
+        return owner === undefined || owner === menuOwner ? menu : "";
     }
 
     function _screen(screen) {
@@ -157,6 +162,7 @@ Singleton {
             screenName = s;
             panel = "controlCenter";
             menu = name;
+            menuOwner = "";
         } else {
             menu = "";
             screenName = s;
@@ -164,18 +170,19 @@ Singleton {
         }
     }
 
-    // The Status cay's own menu (no panel).
-    function openBarMenu(name, screen) {
+    // A cay's own menu (no panel). `owner` is the cay it grows out of (default: Status).
+    function openBarMenu(name, screen, owner) {
         panel = "";
         screenName = screen;
+        menuOwner = owner ?? "status";
         menu = name;
     }
 
-    function toggleBarMenu(name, screen) {
-        if (barMenu(screen) === name)
+    function toggleBarMenu(name, screen, owner) {
+        if (barMenu(screen, owner ?? "status") === name)
             closeAll();
         else
-            openBarMenu(name, screen);
+            openBarMenu(name, screen, owner);
     }
 
     function closeMenu() {

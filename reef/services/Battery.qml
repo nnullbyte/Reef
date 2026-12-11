@@ -32,6 +32,28 @@ Singleton {
         PowerProfiles.profile = PowerProfile.PowerSaver;
     }
 
+    // The power mode (power-profiles-daemon): "saver" | "balanced" | "performance".
+    readonly property bool hasPerformance: PowerProfiles.hasPerformanceProfile ?? false
+    readonly property string profile: PowerProfiles.profile === PowerProfile.PowerSaver ? "saver"
+        : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
+    function setProfile(name) {
+        PowerProfiles.profile = name === "saver" ? PowerProfile.PowerSaver
+            : name === "performance" ? PowerProfile.Performance : PowerProfile.Balanced;
+    }
+
+    // Time to empty (unplugged) or to full (charging), in plain words; "" when UPower can't tell.
+    readonly property real secondsLeft: charging ? (device.timeToFull ?? 0) : (device.timeToEmpty ?? 0)
+    readonly property string timeLeft: {
+        const s = secondsLeft;
+        if (!present || full || s <= 0)
+            return "";
+        const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+        const t = h > 0 ? `${h} h ${m} min` : `${m} min`;
+        return charging ? `${t} until full` : `${t} left`;
+    }
+    readonly property string stateText: !present ? "No battery" : full ? "Fully charged"
+        : charging ? "Charging" : unplugged ? "On battery" : "Plugged in"
+
     readonly property string icon: B.icon(present, full, charging, level)
 
     readonly property string label: present ? `Battery ${percent}${charging ? ", charging" : ""}` : "No battery"

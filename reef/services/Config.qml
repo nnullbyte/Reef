@@ -217,6 +217,8 @@ Singleton {
                 // concave fillets where it meets the desktop (the cays stay separate on it).
                 property bool unified: false
                 property bool statusKeyboard: true       // the keyboard layout in the Status cay (with more than one)
+                property bool batteryPercent: true       // the Battery cay shows the charge beside its icon
+                property string dateFormat: "ddd d MMM"  // the Date cay (Qt date format)
             }
 
             // The control center's quick toggles (QuickTiles): the ones shown, in order, and

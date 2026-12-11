@@ -63,6 +63,8 @@ Singleton {
         ["bar", "Cay order", "reorder rearrange move apps dock home navigator status"],
         ["bar", "Workspaces in their own cay", "numbers workspace cay"],
         ["bar", "Bluetooth in the Status cay", "status bar"],
+        ["bar", "Charge beside the battery", "battery cay percent percentage"],
+        ["bar", "Date cay format", "date cay day month"],
         ["bar", "Now Playing", "special widget media timer event weather system default spotlight"],
         ["bar", "Panels push the bar", "tide control center"],
         ["bar", "Workspaces", "navigator count"],

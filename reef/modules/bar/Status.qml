@@ -27,7 +27,9 @@ import qs.modules.menus
 // On the top edge everything mirrors downward (the menu grows under the row), and on the
 // right edge leftward (the menu sits left of the column). Without the clock (`showClock`
 // off: the Clock cay isn't docked here) the row starts with the controls, and the
-// calendar menu belongs to the Clock cay instead.
+// calendar menu belongs to the Clock cay instead. A control that has its own cay on the bar
+// (Wi-Fi, Bluetooth, Sound, Battery, Notifications, Keyboard: BarCays.singles) is left out
+// here, so it never shows twice.
 Cay {
     id: root
 
@@ -47,7 +49,7 @@ Cay {
 
     readonly property bool panelOpen: PanelState.screenName === screenName && PanelState.panel === "controlCenter"
     readonly property string menu: {
-        const m = PanelState.barMenu(screenName);
+        const m = PanelState.barMenu(screenName, "status");
         return m === "calendar" && !showClock ? "" : m;
     }
     readonly property bool menuOpen: menu !== ""
@@ -87,6 +89,8 @@ Cay {
         : menuOpen && content.item ? Tokens.cayHeight + menuWidth : Tokens.cayHeight
     targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
     contentWidth: layout.width
+    // Everything it shows has its own cay, and the clock isn't docked: nothing left to show.
+    empty: !showClock && [kb, bell, net, bt, vol, battery].every(i => !i.visible)
 
     ColorSpring {
         id: bg
@@ -263,7 +267,7 @@ Cay {
             screenName: root.screenName
             key: "keyboard"
             label: "Keyboard layout " + Keyboard.layout
-            visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== ""
+            visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== "" && !BarCays.has("keyboard")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -278,6 +282,7 @@ Cay {
             id: bell
             screenName: root.screenName
             key: "bell"
+            visible: !BarCays.has("notifications")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -293,6 +298,7 @@ Cay {
             id: net
             screenName: root.screenName
             menu: "wifi"
+            visible: !BarCays.has("wifi")
             label: Network.label
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -310,7 +316,7 @@ Cay {
             screenName: root.screenName
             menu: "bluetooth"
             label: `Bluetooth, ${BluetoothState.label}`
-            visible: BluetoothState.available && Config.options.bar.statusBluetooth
+            visible: BluetoothState.available && Config.options.bar.statusBluetooth && !BarCays.has("bluetooth")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -326,6 +332,7 @@ Cay {
             id: vol
             screenName: root.screenName
             menu: "audio"
+            visible: !BarCays.has("sound")
             label: Audio.label
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -342,7 +349,7 @@ Cay {
             id: battery
             screenName: root.screenName
             key: "battery"
-            visible: Battery.present
+            visible: Battery.present && !BarCays.has("battery")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical

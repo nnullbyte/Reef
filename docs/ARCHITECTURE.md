@@ -74,8 +74,12 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 (singleton: the cays on the bar, their zones, add / remove / save), CayOrder
                                 (drag-to-reorder chips with remove badges), CayPicker (add pills),
                                 AppMenu (right-click a Dock tile or a search app: pin, hide, actions)
-                                ClockCay, HelmCay, FlotsamCay (+ its DBus menu), SonarCay, LagoonCay,
-                                ShantyCay, SpacerCay: built by Loaders only while they're on the bar.
+                                MenuCay (a one-thing cay that grows into its own quick menu; owns it
+                                through PanelState.menuOwner) and the cays on it: ClockCay, DateCay,
+                                WifiCay, BluetoothCay, SoundCay, BatteryCay, NotificationsCay,
+                                KeyboardCay, PowerCay, SystemMenuCay; HelmCay, FlotsamCay (+ its DBus
+                                menu), SonarCay, LagoonCay, ShantyCay, SpacerCay: all built by Loaders
+                                only while they're on the bar.
                                 Each bar reports its room and cay lengths to BarCays (report), folds what
                                 doesn't fit (Bar.fit), and the editor reads BarCays.fits / isFolded
     island/                   ✓ Island (one morphing body), IslandState (singleton: activities in priority
@@ -102,7 +106,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 Crosshair, Window, Tasks), Crosshair, RangeBar, LibraryView
     controlcenter/            ✓ ControlCenter (Tide panel), NotificationCard
     menus/                    ✓ MenuContent (one menu by name) + CalendarMenu, WifiMenu, BluetoothMenu,
-                                AudioMenu; hosted by the Status cay and the control center
+                                AudioMenu, BatteryMenu, SystemMenu; hosted by the Status cay, the
+                                MenuCays and the control center
     PanelState.qml            ✓ which panel/menu is open, on which monitor, and the menu's home
     osd/                      ✓ floating OSD
     toasts/                   ✓ Toast window

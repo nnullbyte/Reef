@@ -15,9 +15,9 @@ Loader {
     property real minHeight: 0
     // The menu is busy (typing a Wi-Fi password): don't close it on hover-out.
     readonly property bool holdOpen: item?.holdOpen ?? false
-    readonly property string title: ({ calendar: "Calendar", wifi: "Wi-Fi", bluetooth: "Bluetooth", audio: "Audio output" })[menu] ?? ""
+    readonly property string title: ({ calendar: "Calendar", wifi: "Wi-Fi", bluetooth: "Bluetooth", audio: "Audio output", battery: "Battery", system: "System" })[menu] ?? ""
 
-    sourceComponent: ({ calendar: calendarMenu, wifi: wifiMenu, bluetooth: bluetoothMenu, audio: audioMenu })[menu] ?? null
+    sourceComponent: ({ calendar: calendarMenu, wifi: wifiMenu, bluetooth: bluetoothMenu, audio: audioMenu, battery: batteryMenu, system: systemMenu })[menu] ?? null
 
     Binding {
         target: root.item
@@ -30,4 +30,6 @@ Loader {
     Component { id: wifiMenu; WifiMenu { active: root.live } }
     Component { id: bluetoothMenu; BluetoothMenu { active: root.live } }
     Component { id: audioMenu; AudioMenu {} }
+    Component { id: batteryMenu; BatteryMenu {} }
+    Component { id: systemMenu; SystemMenu {} }
 }

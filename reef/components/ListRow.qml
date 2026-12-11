@@ -12,6 +12,8 @@ Item {
     property string title: ""
     property string subtitle: ""
     property bool selected: false
+    // A destructive row (Power off, Remove): its icon and title in `error`.
+    property bool danger: false
     property string trailingIcon: ""
     default property alias extra: extraHolder.data
     signal clicked
@@ -24,7 +26,7 @@ Item {
     Keys.onReturnPressed: clicked()
     Keys.onSpacePressed: clicked()
 
-    readonly property color fg: selected ? Colors.on.primaryContainer : Colors.on.surface
+    readonly property color fg: selected ? Colors.on.primaryContainer : danger ? Colors.error : Colors.on.surface
 
     ColorSpring {
         id: bg

@@ -43,6 +43,19 @@ The clock, then the keyboard layout (with more than one), notifications, Wi-Fi o
 
 Turn off "Status menus on hover" in Settings → Bar & Island to open menus with a click instead.
 
+## More cays
+
+Edit mode and Settings → Bar & Island can add more cays, each doing one thing:
+
+- **Wi-Fi**, **Bluetooth**, **Sound** and **Battery**: rest on one for its quick menu. Scroll over Sound to change the volume. Battery shows the charge beside its icon (Settings → Bar & Island → Cays → "Charge beside the battery").
+- **Date**: today's date; rest on it for the calendar. Pick its format in Settings → Bar & Island → Cays.
+- **Notifications**: the bell; click it for the control center.
+- **Keyboard**: your layout; click to switch (shown with more than one layout).
+- **Power**: opens the power actions.
+- **System Menu**: your logo; rest on it for About this computer, Settings, Edit home, Lock, Sleep, Restart, Log out and Power off.
+
+When one of these is on the bar, the Status cay leaves out the same thing, so you never see it twice.
+
 ## Quick menus
 
 ![Quick menus](../../design/mockups/screens/QuickMenus.png)
@@ -51,6 +64,8 @@ Turn off "Status menus on hover" in Settings → Bar & Island to open menus with
 - **Wi-Fi**: a switch, the networks around you, and Network settings.
 - **Bluetooth**: a switch and your paired devices. Pair new devices in Settings → Bluetooth.
 - **Audio output**: your outputs and the volume slider.
+- **Battery**: the charge, time left, and the power mode (Saver, Balanced, Performance).
+- **System**: About, Settings, Edit home, and the power actions.
 
 Opened from anywhere else (a control center tile, a key, the `reef` command), the same menus float inside the control center.
 
