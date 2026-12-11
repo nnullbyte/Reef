@@ -300,7 +300,7 @@ The Island surface stays narrow at rest. It's anchored left or right with a marg
 
 ---
 
-## Phase 6: Right-click menus everywhere (Pixel-style)
+## Phase 6: Right-click menus everywhere (Pixel-style) ✓
 
 Reef already has **ten** menu-like popups, each drawn its own way. This phase turns them into **one** menu system in the Pixel style, then gives everything else on the desktop a right-click menu through that same system. Nothing that works today is lost or changes what it does. Only the look and the code underneath are unified.
 
@@ -383,6 +383,15 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 1. Build `ContextMenu` + `ContextMenus` + `ContextMenuHost`, and port `HomeMenu` onto them, checking it looks and behaves the same except for the new style.
 2. Port the rest of the existing menus: `AppMenu`, the Tray, then the in-app ones (`FormatMenu`, the Notes and Coral header menus, `ChoiceMenu`, `DeviceMenu`) and the tile right-click.
 3. Add the new menus in the order of the table in 6.3, cays first. Each cay gets a `menuModel()` function, so Phase 4's component card and this phase share the same actions.
+
+---
+
+### 6.6 As built
+- `HomeMenu.qml`, `AppMenu.qml` and `FormatMenu.qml` are gone (their models live in `Desktop.qml`, `Menus.qml` and `NoteEditor.qml`); `ChoiceMenu` and `DeviceMenu` are thin adapters over `ContextMenuPopup`. The Tray keeps its DBus stack and feeds a live model (`ContextMenus.update`), so its submenus replace the menu with Back instead of the in-card slide.
+- The Notes format menu's marks are a button row and its line style a segmented row that closes; the blocks show a check instead of `secondary-container`.
+- A unified bar's backdrop now takes input (right-clicks), so a left click on its empty part no longer passes through.
+- New: notification muting (`notifications.muted`) for "Mute this app". `reef menu <name>` opens a menu at the screen's center.
+- **Not built yet** from 6.3: the Workspaces numerals, Now Playing, each Toggles (Lagoon) tile, Island activities, quick-menu rows (networks, devices), non-app search results and overview windows. A Status cay item gets the Status cay's generic menu, not its item's own.
 
 ---
 

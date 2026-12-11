@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // An M3 Expressive connected button group (screens/Settings: Colorfulness, Theme).
 // Equal widths, space-half apart. The ends are rounded fully on the outside and radius-sm
@@ -94,7 +95,10 @@ Row {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.selected(seg.modelData.value)
+                onClicked: {
+                    Sounds.tick();
+                    root.selected(seg.modelData.value);
+                }
             }
         }
     }

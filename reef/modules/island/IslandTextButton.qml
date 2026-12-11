@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 import qs.components
 
 // A text (and optional icon) button on the Island's black: the Shelf's Clear, calculator
@@ -97,6 +98,9 @@ Item {
         hoverEnabled: true
         enabled: root.enabledState
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

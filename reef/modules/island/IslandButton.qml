@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 import qs.components
 
 // A button inside the Island (black surroundings, island colors).
@@ -83,6 +84,9 @@ Item {
         hoverEnabled: true
         enabled: root.enabledState
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

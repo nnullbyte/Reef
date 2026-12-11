@@ -2,6 +2,7 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // The Island's Clipboard tab (parts/Island-Clipboard; Super+V): a search field and the
 // history, pinned entries first on island-container-high. Each row has a glyph (a swatch
@@ -118,8 +119,21 @@ Column {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onEntered: root.current = row.index
-                onClicked: root.choose(row.entry)
+                // Right-click: Copy · Pin/Unpin · Delete.
+                onClicked: event => {
+                    if (event.button !== Qt.RightButton) {
+                        root.choose(row.entry);
+                        return;
+                    }
+                    const e = row.entry;
+                    ContextMenus.showAt(mouse, event.x, event.y, [
+                        [{ icon: "content_copy", text: "Copy", run: () => root.choose(e) }],
+                        [{ icon: e.pinned ? "keep_off" : "keep", text: e.pinned ? "Unpin" : "Pin", run: () => e.pinned ? Clipboard.unpin(e) : Clipboard.pin(e) }],
+                        [{ icon: "delete", text: "Delete", danger: true, run: () => Clipboard.remove(e) }]
+                    ], { name: "Clipboard item menu" });
+                }
             }
 
             // Glyph

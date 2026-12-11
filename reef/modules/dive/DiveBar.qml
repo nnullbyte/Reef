@@ -69,6 +69,7 @@ Item {
                 color: Colors.on.surfaceVariant
             }
             TextInput {
+                TypingSounds {}
                 id: search
                 anchors.left: searchIcon.right
                 anchors.leftMargin: Tokens.space2

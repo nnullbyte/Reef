@@ -138,6 +138,7 @@ PanelWindow {
         id: grab
         property bool armed: false
         windows: [root].concat(root.barWindows.length > 0 ? root.barWindows : root.barWindow ? [root.barWindow] : [])
+            .concat(ContextMenus.hosts[root.modelData?.name ?? ""] ? [ContextMenus.hosts[root.modelData?.name ?? ""]] : [])
         active: root.open && armed
         onCleared: if (PanelState.panel === "controlCenter") PanelState.closeAll()
     }
@@ -294,6 +295,7 @@ PanelWindow {
                                         model: modelData
 
                                         Tile {
+                                            id: tileItem
                                             required property string modelData
                                             wide: QuickTiles.wide(modelData)
                                             icon: QuickTiles.icon(modelData)
@@ -304,6 +306,7 @@ PanelWindow {
                                             hasMenu: QuickTiles.hasMenu(modelData)
                                             onToggled: QuickTiles.toggle(modelData)
                                             onMenuRequested: QuickTiles.openMenu(modelData)
+                                            onContextRequested: at => ContextMenus.showAt(tileItem, at.x, at.y, Menus.tile(modelData, root.modelData?.name ?? ""), { header: { icon: QuickTiles.icon(modelData), title: QuickTiles.label(modelData) } })
                                         }
                                     }
                                 }

@@ -58,8 +58,8 @@ Singleton {
     readonly property real powerClockGap: 40 * spacingScale
     readonly property real rawWidgetInset: 72
     readonly property real widgetInset: 72 * spacingScale
-    readonly property real rawWidgetInsetTop: 112
-    readonly property real widgetInsetTop: 112 * spacingScale
+    readonly property real rawWidgetInsetTop: 144
+    readonly property real widgetInsetTop: 144 * spacingScale
     readonly property real rawSettingsPagePadding: 40
     readonly property real settingsPagePadding: 40 * spacingScale
     readonly property real rawSettingsGap: 28
@@ -294,8 +294,8 @@ Singleton {
     readonly property real widgetSystemWidth: 220 * zoom
     readonly property real widgetSystemBar: 8 * zoom
     readonly property real widgetCalendarWidth: 300 * zoom
-    readonly property real widgetMusicSmall: 180 * zoom
-    readonly property real widgetMusicLarge: 384 * zoom
+    readonly property real widgetMusicSmall: 192 * zoom
+    readonly property real widgetMusicLarge: 408 * zoom
     readonly property real widgetMusicArtSm: 76 * zoom
     readonly property real widgetMusicArtIcon: 36 * zoom
     readonly property real widgetMusicPlaySm: 44 * zoom
@@ -325,6 +325,12 @@ Singleton {
     readonly property real wallpaperEdgeWidth: 40 * zoom
     readonly property real wallpaperEdgeBlur: 32 * zoom
     readonly property real islandEditingWidth: 240 * zoom
+    readonly property real contextMenuRadius: 20 * zoom
+    readonly property real contextMenuRow: 48 * zoom
+    readonly property real contextMenuRowCompact: 40 * zoom
+    readonly property real contextMenuIcon: 20 * zoom
+    readonly property real contextMenuMinWidth: 200 * zoom
+    readonly property real contextMenuMaxWidth: 320 * zoom
     readonly property real islandCornerGap: 44 * zoom
     readonly property real islandBannerHeight: 40 * zoom
     readonly property real islandBannerButton: 28 * zoom
@@ -361,10 +367,10 @@ Singleton {
     readonly property real settingsPaletteCard: 112 * zoom
     readonly property real settingsPaletteDot: 14 * zoom
     readonly property real settingsTwoColumnMin: 620 * zoom
-    readonly property real widgetScaleSmall: 0.75
     readonly property real barScaleCompact: 0.8
     readonly property real barScaleLarge: 1.2
-    readonly property real widgetScaleLarge: 1.3
+    readonly property real widgetScaleLarge: 1.5
+    readonly property real widgetCell: 72 * zoom
     readonly property real settingsTextScale: 1.2
     readonly property real settingsNavIcon: 36 * zoom
     readonly property real widgetDateSize: 180 * zoom
@@ -482,6 +488,18 @@ Singleton {
     readonly property real diveSearchWidth: 360 * zoom
     readonly property real diveCrosshair: 24 * zoom
     readonly property real diveCrosshairStroke: 2 * zoom
+    readonly property real taskmanRow: 44 * zoom
+    readonly property real taskmanColNum: 88 * zoom
+    readonly property real taskmanColWide: 132 * zoom
+    readonly property real taskmanDevice: 248 * zoom
+    readonly property real taskmanDeviceSpark: 36 * zoom
+    readonly property real taskmanGraph: 240 * zoom
+    readonly property real taskmanHistory: 60
+    readonly property real taskmanRefresh: 1500
+    readonly property real visualizerWideBars: 48
+    readonly property real visualizerStripHeight: 40 * zoom
+    readonly property real visualizerWideGap: 3 * zoom
+    readonly property real visualizerWideBarMax: 10 * zoom
 
     // Type
     readonly property var fontFamilies: ({"sans": "Google Sans Flex", "mono": "Google Sans Code"})
@@ -565,40 +583,40 @@ Singleton {
         "dialogTitle": {"family": "sans", "size": 22, "lineHeight": 28, "weight": 500, "letterSpacing": 0, "wdth": 100, "rond": 0, "emphasized": false, "sample": "Authentication required"}
     })
 
-    // Reference color schemes (seed #e8735a). Colors.qml uses these with no wallpaper.
-    readonly property string seed: "#e8735a"
+    // Reference color schemes (seed #4a7aa5). Colors.qml uses these with no wallpaper.
+    readonly property string seed: "#4a7aa5"
     readonly property var themeIds: ["dark", "light", "dark-neutral", "light-neutral"]
     readonly property var referenceSchemes: ({
         "dark": {
-            "primary": "#f9b7a8",
-            "onPrimary": "#61342a",
-            "primaryContainer": "#76453b",
-            "onPrimaryContainer": "#ffdbd4",
-            "secondary": "#e7bdb4",
-            "onSecondary": "#563933",
-            "secondaryContainer": "#51342e",
-            "onSecondaryContainer": "#dfb6ad",
-            "tertiary": "#ffe4bf",
-            "onTertiary": "#6d501d",
-            "tertiaryContainer": "#fdd494",
-            "onTertiaryContainer": "#644815",
-            "error": "#f97386",
-            "onError": "#490013",
-            "errorContainer": "#871c34",
-            "onErrorContainer": "#ff97a3",
-            "surface": "#130d0b",
-            "onSurface": "#f9e0db",
-            "onSurfaceVariant": "#bca6a2",
-            "surfaceContainerLowest": "#000000",
-            "surfaceContainerLow": "#1a110f",
-            "surfaceContainer": "#221715",
-            "surfaceContainerHigh": "#291d1a",
-            "surfaceContainerHighest": "#302220",
-            "outline": "#84716d",
-            "outlineVariant": "#554441",
-            "inverseSurface": "#fff8f6",
-            "inverseOnSurface": "#5d5350",
-            "inversePrimary": "#855247",
+            "primary": "#a9caef",
+            "onPrimary": "#043350",
+            "primaryContainer": "#254a68",
+            "onPrimaryContainer": "#cfe5ff",
+            "secondary": "#bac8d9",
+            "onSecondary": "#25313f",
+            "secondaryContainer": "#3c4856",
+            "onSecondaryContainer": "#d6e4f5",
+            "tertiary": "#9bd1c6",
+            "onTertiary": "#003830",
+            "tertiaryContainer": "#194f46",
+            "onTertiaryContainer": "#b6eee2",
+            "error": "#ffb3ad",
+            "onError": "#680012",
+            "errorContainer": "#92001e",
+            "onErrorContainer": "#ffdad6",
+            "surface": "#0e141a",
+            "onSurface": "#dce3ec",
+            "onSurfaceVariant": "#bcc8d7",
+            "surfaceContainerLowest": "#070f16",
+            "surfaceContainerLow": "#171c22",
+            "surfaceContainer": "#1b2026",
+            "surfaceContainerHigh": "#252a31",
+            "surfaceContainerHighest": "#30353c",
+            "outline": "#8692a0",
+            "outlineVariant": "#3d4854",
+            "inverseSurface": "#dce3ec",
+            "inverseOnSurface": "#2b3137",
+            "inversePrimary": "#3f6182",
             "crosshairWhite": "#ffffff",
             "crosshairGreen": "#3ddc84",
             "crosshairRed": "#ff4d4d",
@@ -608,44 +626,44 @@ Singleton {
             "onIslandVariant": "#a8a8ad",
             "islandContainer": "#1c1c1e",
             "islandContainerHigh": "#2c2c2e",
-            "islandAccent": "#f9b7a8",
-            "onIslandAccent": "#61342a",
+            "islandAccent": "#a9caef",
+            "onIslandAccent": "#043350",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#80000000",
             "screenCorner": "#000000",
-            "scrimHeavy": "#8c282423"
+            "scrimHeavy": "#8c333538"
         },
         "light": {
-            "primary": "#8c4e41",
-            "onPrimary": "#fff7f6",
-            "primaryContainer": "#fdad9c",
-            "onPrimaryContainer": "#622d21",
-            "secondary": "#785750",
-            "onSecondary": "#fff7f6",
-            "secondaryContainer": "#ffdad3",
-            "onSecondaryContainer": "#694a43",
-            "tertiary": "#785a26",
-            "onTertiary": "#fff8f2",
-            "tertiaryContainer": "#fdd494",
-            "onTertiaryContainer": "#644815",
-            "error": "#a8364b",
-            "onError": "#fff7f7",
-            "errorContainer": "#f97386",
-            "onErrorContainer": "#6e0523",
-            "surface": "#fff8f6",
-            "onSurface": "#3e2f2c",
-            "onSurfaceVariant": "#6d5b57",
+            "primary": "#3f6182",
+            "onPrimary": "#ffffff",
+            "primaryContainer": "#cfe5ff",
+            "onPrimaryContainer": "#001d32",
+            "secondary": "#53606e",
+            "onSecondary": "#ffffff",
+            "secondaryContainer": "#d6e4f5",
+            "onSecondaryContainer": "#101d29",
+            "tertiary": "#33675e",
+            "onTertiary": "#ffffff",
+            "tertiaryContainer": "#b6eee2",
+            "onTertiaryContainer": "#00201b",
+            "error": "#bf002a",
+            "onError": "#ffffff",
+            "errorContainer": "#ffdad6",
+            "onErrorContainer": "#410000",
+            "surface": "#f6faff",
+            "onSurface": "#171c22",
+            "onSurfaceVariant": "#3d4854",
             "surfaceContainerLowest": "#ffffff",
-            "surfaceContainerLow": "#fff0ee",
-            "surfaceContainer": "#ffe9e5",
-            "surfaceContainerHigh": "#fae3df",
-            "surfaceContainerHighest": "#f6ddd8",
-            "outline": "#8a7672",
-            "outlineVariant": "#c3ada8",
-            "inverseSurface": "#130d0b",
-            "inverseOnSurface": "#a79a97",
-            "inversePrimary": "#fdad9c",
+            "surfaceContainerLow": "#edf4fd",
+            "surfaceContainer": "#e8eef7",
+            "surfaceContainerHigh": "#e2e9f1",
+            "surfaceContainerHighest": "#dce3ec",
+            "outline": "#6d7886",
+            "outlineVariant": "#bcc8d7",
+            "inverseSurface": "#2b3137",
+            "inverseOnSurface": "#ebf1fa",
+            "inversePrimary": "#a9caef",
             "crosshairWhite": "#ffffff",
             "crosshairGreen": "#3ddc84",
             "crosshairRed": "#ff4d4d",
@@ -655,44 +673,44 @@ Singleton {
             "onIslandVariant": "#a8a8ad",
             "islandContainer": "#1c1c1e",
             "islandContainerHigh": "#2c2c2e",
-            "islandAccent": "#f9b7a8",
-            "onIslandAccent": "#61342a",
+            "islandAccent": "#a9caef",
+            "onIslandAccent": "#043350",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#52000000",
             "screenCorner": "#000000",
-            "scrimHeavy": "#8cf5ecea"
+            "scrimHeavy": "#8cebeef2"
         },
         "dark-neutral": {
-            "primary": "#f9b7a8",
-            "onPrimary": "#61342a",
-            "primaryContainer": "#76453b",
-            "onPrimaryContainer": "#ffdbd4",
-            "secondary": "#e7bdb4",
-            "onSecondary": "#563933",
-            "secondaryContainer": "#51342e",
-            "onSecondaryContainer": "#dfb6ad",
-            "tertiary": "#ffe4bf",
-            "onTertiary": "#6d501d",
-            "tertiaryContainer": "#fdd494",
-            "onTertiaryContainer": "#644815",
-            "error": "#f97386",
-            "onError": "#490013",
-            "errorContainer": "#871c34",
-            "onErrorContainer": "#ff97a3",
-            "surface": "#100e0d",
-            "onSurface": "#eee3e1",
-            "onSurfaceVariant": "#b2a9a7",
-            "surfaceContainerLowest": "#000000",
-            "surfaceContainerLow": "#161312",
-            "surfaceContainer": "#1c1918",
-            "surfaceContainerHigh": "#231f1e",
-            "surfaceContainerHighest": "#2a2523",
-            "outline": "#7c7472",
-            "outlineVariant": "#4d4645",
-            "inverseSurface": "#fff8f6",
-            "inverseOnSurface": "#585453",
-            "inversePrimary": "#855247",
+            "primary": "#a9caef",
+            "onPrimary": "#043350",
+            "primaryContainer": "#254a68",
+            "onPrimaryContainer": "#cfe5ff",
+            "secondary": "#bac8d9",
+            "onSecondary": "#25313f",
+            "secondaryContainer": "#3c4856",
+            "onSecondaryContainer": "#d6e4f5",
+            "tertiary": "#9bd1c6",
+            "onTertiary": "#003830",
+            "tertiaryContainer": "#194f46",
+            "onTertiaryContainer": "#b6eee2",
+            "error": "#ffb3ad",
+            "onError": "#680012",
+            "errorContainer": "#92001e",
+            "onErrorContainer": "#ffdad6",
+            "surface": "#111416",
+            "onSurface": "#e0e3e6",
+            "onSurfaceVariant": "#c2c7ce",
+            "surfaceContainerLowest": "#0c0e12",
+            "surfaceContainerLow": "#1a1c1e",
+            "surfaceContainer": "#1e2022",
+            "surfaceContainerHigh": "#282a2d",
+            "surfaceContainerHighest": "#333538",
+            "outline": "#8c9197",
+            "outlineVariant": "#43474d",
+            "inverseSurface": "#e0e3e6",
+            "inverseOnSurface": "#2e3133",
+            "inversePrimary": "#3f6182",
             "crosshairWhite": "#ffffff",
             "crosshairGreen": "#3ddc84",
             "crosshairRed": "#ff4d4d",
@@ -702,44 +720,44 @@ Singleton {
             "onIslandVariant": "#a8a8ad",
             "islandContainer": "#1c1c1e",
             "islandContainerHigh": "#2c2c2e",
-            "islandAccent": "#f9b7a8",
-            "onIslandAccent": "#61342a",
+            "islandAccent": "#a9caef",
+            "onIslandAccent": "#043350",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#80000000",
             "screenCorner": "#000000",
-            "scrimHeavy": "#8c282423"
+            "scrimHeavy": "#8c333538"
         },
         "light-neutral": {
-            "primary": "#8c4e41",
-            "onPrimary": "#fff7f6",
-            "primaryContainer": "#fdad9c",
-            "onPrimaryContainer": "#622d21",
-            "secondary": "#785750",
-            "onSecondary": "#fff7f6",
-            "secondaryContainer": "#ffdad3",
-            "onSecondaryContainer": "#694a43",
-            "tertiary": "#785a26",
-            "onTertiary": "#fff8f2",
-            "tertiaryContainer": "#fdd494",
-            "onTertiaryContainer": "#644815",
-            "error": "#a8364b",
-            "onError": "#fff7f7",
-            "errorContainer": "#f97386",
-            "onErrorContainer": "#6e0523",
-            "surface": "#fff8f6",
-            "onSurface": "#373130",
-            "onSurfaceVariant": "#655d5c",
+            "primary": "#3f6182",
+            "onPrimary": "#ffffff",
+            "primaryContainer": "#cfe5ff",
+            "onPrimaryContainer": "#001d32",
+            "secondary": "#53606e",
+            "onSecondary": "#ffffff",
+            "secondaryContainer": "#d6e4f5",
+            "onSecondaryContainer": "#101d29",
+            "tertiary": "#33675e",
+            "onTertiary": "#ffffff",
+            "tertiaryContainer": "#b6eee2",
+            "onTertiaryContainer": "#00201b",
+            "error": "#bf002a",
+            "onError": "#ffffff",
+            "errorContainer": "#ffdad6",
+            "onErrorContainer": "#410000",
+            "surface": "#f7fafd",
+            "onSurface": "#1a1c1e",
+            "onSurfaceVariant": "#43474d",
             "surfaceContainerLowest": "#ffffff",
-            "surfaceContainerLow": "#faf2f0",
-            "surfaceContainer": "#f5ecea",
-            "surfaceContainerHigh": "#f0e6e4",
-            "surfaceContainerHighest": "#ebe0de",
-            "outline": "#817977",
-            "outlineVariant": "#b9b0ae",
-            "inverseSurface": "#100e0d",
-            "inverseOnSurface": "#a19c9b",
-            "inversePrimary": "#fdad9c",
+            "surfaceContainerLow": "#f1f4f7",
+            "surfaceContainer": "#ebeef2",
+            "surfaceContainerHigh": "#e6e8ec",
+            "surfaceContainerHighest": "#e0e3e6",
+            "outline": "#73777e",
+            "outlineVariant": "#c2c7ce",
+            "inverseSurface": "#2e3133",
+            "inverseOnSurface": "#eef1f4",
+            "inversePrimary": "#a9caef",
             "crosshairWhite": "#ffffff",
             "crosshairGreen": "#3ddc84",
             "crosshairRed": "#ff4d4d",
@@ -749,13 +767,13 @@ Singleton {
             "onIslandVariant": "#a8a8ad",
             "islandContainer": "#1c1c1e",
             "islandContainerHigh": "#2c2c2e",
-            "islandAccent": "#f9b7a8",
-            "onIslandAccent": "#61342a",
+            "islandAccent": "#a9caef",
+            "onIslandAccent": "#043350",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#52000000",
             "screenCorner": "#000000",
-            "scrimHeavy": "#8cf5ecea"
+            "scrimHeavy": "#8cebeef2"
         }
     })
     // Roles that never change with the wallpaper (the Island family).

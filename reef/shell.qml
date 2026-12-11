@@ -8,6 +8,7 @@ import qs.modules.notes
 import qs.modules.weather
 import qs.modules.calendar
 import qs.modules.photos
+import qs.modules.taskmanager
 import qs.modules.polkit
 import qs.services
 import qs.settings
@@ -84,6 +85,12 @@ ShellRoot {
     LazyLoader {
         active: Photos.appOpen
         PhotosApp {}
+    }
+
+    // Task Manager: its own window, built only while open (TaskManager reads only then).
+    LazyLoader {
+        active: TaskManager.appOpen
+        TaskManagerApp {}
     }
 
     // The Settings app (M7): its own window, built only while open.

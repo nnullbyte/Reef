@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A label with a switch at the end (edit mode's Bar card, Settings). Clicking the label
 // toggles it too. An optional second line describes the setting.
@@ -40,7 +41,10 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggled()
+        onClicked: {
+            Sounds.toggle(!root.checked);
+            root.toggled();
+        }
     }
     Switch {
         id: toggle

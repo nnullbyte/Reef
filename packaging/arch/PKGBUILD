@@ -42,7 +42,7 @@ optdepends=(
     'pwvucontrol: the volume mixer'
     'sddm: the login screen (reef install --greeter)'
     'hyprpicker: the color picker'
-    'btop: the system monitor (Ctrl+Shift+Escape)'
+    'btop: a terminal system monitor instead of Task Manager (apps.monitor in variables.lua)'
     'wtype: typing the newest clipboard entry'
     'adw-gtk-theme: GTK apps in the Reef colors'
 )

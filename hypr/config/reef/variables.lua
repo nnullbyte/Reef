@@ -17,8 +17,9 @@ return {
         editor   = lib.which({ "codium", "code", "zeditor", "gnome-text-editor", "kate", "mousepad" }),
         audio    = lib.which({ "pwvucontrol", "pavucontrol" }),
         picker   = lib.which({ "hyprpicker -a" }),
-        -- The system monitor on Ctrl+Shift+Escape, in its own special workspace.
-        monitor  = lib.which({ "btop", "htop" }),
+        -- Ctrl+Shift+Escape: Reef's Task Manager ("reef"), or a terminal monitor such as
+        -- "btop" in its own special workspace.
+        monitor  = "reef",
     },
 
     -- The main modifier for the workspace number keys (Reef's keys are in reef.lua).

@@ -106,4 +106,35 @@ Column {
         }
     }
 
+    // Apps muted from a notification's menu: they still reach the control center.
+    SettingsSection {
+        width: parent.width
+        visible: Notifications.mutedApps.length > 0
+        title: "Muted apps"
+        Repeater {
+            model: Notifications.mutedApps
+            Item {
+                required property string modelData
+                width: parent.width
+                height: Tokens.settingsButtonHeight
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - unmute.width - Tokens.space3
+                    style: "rowLabel"
+                    elide: Text.ElideRight
+                    text: modelData + ((Config.options.notifications.muted[modelData] ?? 0) > 0 ? " · until tomorrow" : "")
+                }
+                PillButton {
+                    id: unmute
+                    anchors.right: parent.right
+                    height: Tokens.settingsButtonHeight
+                    neutralColor: Colors.surfaceContainerHighest
+                    text: "Unmute"
+                    Accessible.name: "Unmute " + modelData
+                    onClicked: Notifications.unmute(modelData)
+                }
+            }
+        }
+    }
+
 }

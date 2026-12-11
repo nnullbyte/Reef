@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 import qs.components
 
 // A round icon button on the Coral app's surfaces (under messages, in the sidebar, the
@@ -56,6 +57,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: root.enabledState ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: if (root.enabledState) root.clicked()
+        onClicked: if (root.enabledState) {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

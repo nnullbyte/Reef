@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A row in a quick menu (networks, devices, outputs). The selected/connected row
 // sits on primary-container (screens/QuickMenus). Rows stay plain rounded rectangles.
@@ -94,7 +95,10 @@ Item {
         height: Tokens.listRowHeight
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 
     // Extra content under the row (a password field).

@@ -144,7 +144,15 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     DefaultApps.qml           ✓ default apps through xdg-mime; the terminal in ~/.config/xdg-terminals.list
     Actions.qml               ✓ named actions shared by keybinds, IPC, search's commands and buttons
     Workspaces  Apps  Audio  Network  Battery  Media  Time   ✓ (M1)
-    Countdown  Recording  Brightness  Toasts  Visualizer     ✓ (M2; Countdown holds several timers from M14)
+    Countdown  Recording  Brightness  Toasts  Visualizer     ✓ (M2; Countdown holds several timers from M14;
+                                Visualizer runs one cava for everyone: 5 bands, or visualizer-wide-bars while a
+                                wide user (the Visualizer widget, the strip under the bar) shows, restarted with
+                                its new config when that changes)
+    TaskManager               ✓ the Task Manager app: one `sh` pass per taskman-refresh reads /proc/stat, every
+                                /proc/<pid>/stat, `ps` (owner, command line), `hyprctl clients -j` (which pids own
+                                windows) and /proc/diskstats; startup apps through scripts/autostart.py (XDG
+                                autostart, the user's Hidden= copy); services through systemctl --user/--system.
+                                Holds SystemStats and reads only while open
     Privacy  Stopwatch  KeepAwake  BluetoothNotice           ✓ (M2 activities)
     Notifications  NightLight  Calendar  Focus  BluetoothState  Screenshot   ✓ (M3)
     Clipboard  Shelf  Calculator  Emoji  ColorPicker   ✓ (M6) cliphist + pins, the Shelf's items,
@@ -158,7 +166,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 local file (FileView), xesam:asText, else lrclib.net through curl (/api/get, then
                                 /api/search); LRC parsed with [offset:], position smoothed every lyrics-tick.
                                 Media reads the album art's color (ColorQuantizer; remote art fetched with curl)
-    Home  Weather  SystemStats  OsInfo   ✓ (M7) widget layouts per monitor, Open-Meteo through curl (M16), /proc +
+    Home  Weather  SystemStats  OsInfo   ✓ (M7) widget layouts per monitor (footprints on the widget grid:
+                                Home.spans/footprint), Open-Meteo through curl (M16), /proc +
                                 nvidia-smi/hwmon readings (CPU and GPU temperature and load; only while a widget
                                 holds them), /etc/os-release. Their parsing (weather.js, stats.js, and battery.js
                                 for Battery's glyph) is pure JS the login screen's shims share
@@ -319,6 +328,7 @@ hypr/
 - **DragHandler zeroes `activeTranslation` before `onActiveChanged(false)` runs.** Keep the last translation yourself (in `onActiveTranslationChanged`) and use it on release, or the drop lands where the drag started (the home widgets did).
 - **Zoom.** `scale.zoom` multiplies spacing, corners, type and every pixel size token in `Tokens` (gen-tokens appends `* zoom` to px sizes; ratios and angles stay). Code that uses tokens zooms for free; raw numbers wouldn't. A `FloatingWindow` (Settings) keeps the size Hyprland gave it when it mapped, so changing `implicitWidth` later does nothing: Settings finds its own window in `hyprctl clients -j` (pid + title) and dispatches `hl.dsp.window.resize({ x, y, window = "address:…" })`. Its `minimumSize` must never exceed that size, or Qt draws the content past the window's edge (the old zoom bug).
 - **Presets** (`services/Presets.qml` → `scripts/presets.py`): one JSON file per preset with the config (less `PERSONAL` groups) and the wallpaper as base64. Loading writes `config.json` atomically and Config's file watcher reloads everything live; commands run one at a time, the next once the last has answered and exited.
+- **Context menus**: `components/ContextMenu.qml` draws a model (groups of rows; checks, submenus, segmented and button rows), `components/ContextMenuPopup.qml` places and animates it inside a window (apps), and `services/ContextMenus.qml` + `modules/ContextMenuHost.qml` show desktop menus on an Overlay surface per monitor, one at a time. Callers pass their item; `ContextMenus.windowOrigin` turns a layer surface's anchors, margins and the reserved strips into screen coordinates. `modules/Menus.qml` builds the shell's menus from owners' actions. Focus grabs add `ContextMenus.hosts[screen]` to their windows so a click in a menu counts as inside.
 - **Reset** (`Config.reset(groups)` → `scripts/reset-config.py`): removes top-level groups from `config.json` ("all" keeps `user`, `coral`, `calendar`, `weather`), then `Quickshell.reload(true)`. A plain file reload isn't relied on to reset missing keys; the hard reload rebuilds the adapter from its defaults; while it runs, Config neither reloads nor writes the file.
 - **Scaled surfaces stay sharp.** A window that draws its content scaled (a Compact or Large bar component, the home widgets) sets `scaledContent` and `contentScale`: `StyledText` and `Icon` then use `Text.QtRendering` (distance fields, sharp under a `scale`) instead of the hinted `NativeRendering`, and `AppIcon`, `HomeLogo` and the Tray's icons ask `IconImage` for `contentScale` times their size. Anything that places itself from a scaled item maps both of its corners (`mapToItem`) rather than using `width`/`height`.
 - **Input masks follow geometry, not visibility.** A `Region { item }` in a `mask` uses the item's rect whether or not it's `visible` or transparent, so an item that hides by opacity but keeps its size (the closed app menu, parked at the bar's top-left) goes on taking clicks there. Mask such items only while they're visible (`item: x.visible ? x : null`), or give them zero size when hidden.

@@ -200,7 +200,7 @@ PanelWindow {
     HyprlandFocusGrab {
         id: grab
         property bool armed: false
-        windows: root.barWindow ? [root, root.barWindow] : [root]
+        windows: (root.barWindow ? [root, root.barWindow] : [root]).concat(ContextMenus.hosts[root.modelData?.name ?? ""] ? [ContextMenus.hosts[root.modelData?.name ?? ""]] : [])
         active: root.open && armed
         onCleared: if (root.open) PanelState.closeAll()
     }

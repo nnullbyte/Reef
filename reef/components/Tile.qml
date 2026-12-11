@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A quick toggle (SURFACES.md → Control center; MOTION.md → Toggle on).
 // Off: a squircle (radius-tile) on surface-container-high. On: morphs to a pill
@@ -24,6 +25,8 @@ Item {
     readonly property bool pressed: mouse.pressed
     signal toggled
     signal menuRequested
+    // Right-click: the tile's context menu (its owner shows it), at this point in the tile.
+    signal contextRequested(point at)
 
     implicitHeight: Tokens.tileHeight
 
@@ -130,9 +133,9 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: event => {
             if (event.button === Qt.RightButton) {
-                if (root.hasMenu)
-                    root.menuRequested();
+                root.contextRequested(Qt.point(event.x, event.y));
             } else {
+                Sounds.click();
                 root.toggled();
             }
         }

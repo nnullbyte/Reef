@@ -49,6 +49,9 @@ Singleton {
 
     // What each page holds, for "Search settings": [page, label, extra words].
     readonly property var index: [
+        ["look", "Icons in menus", "right-click context menu icons"],
+        ["look", "Compact menus", "right-click context menu dense smaller rows"],
+        ["notifications", "Muted apps", "mute unmute app notifications silence"],
         ["look", "Wallpaper", "background image picture"],
         ["look", "Seed color", "accent static color wallpaper colors"],
         ["look", "Palette", "gruvbox catppuccin nord tokyo night rose pine everforest solarized dracula theme scheme classic"],

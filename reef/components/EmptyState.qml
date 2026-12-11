@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // An app's empty or error state (SURFACES.md → Apps (shared window)): an M3E shape
 // (settings-option-glyph × 2) in the app's tint holding the icon, one title-md line, and at
@@ -41,6 +42,9 @@ Column {
         icon: "add"
         text: root.buttonText
         tone: "accent"
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

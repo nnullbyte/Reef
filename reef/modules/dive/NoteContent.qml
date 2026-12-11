@@ -14,6 +14,7 @@ Rectangle {
     border.color: Colors.primary
 
     TextEdit {
+        TypingSounds {}
         id: edit
         x: Tokens.space3
         y: Tokens.space3

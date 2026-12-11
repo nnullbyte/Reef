@@ -38,6 +38,7 @@ Column {
             color: Colors.tertiary
         }
         TextInput {
+            TypingSounds {}
             id: field
             anchors.left: spark.right
             anchors.leftMargin: Tokens.space2

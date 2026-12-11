@@ -11,6 +11,7 @@
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
 #   reef calendar [month | week | agenda] [YYYY-MM-DD | today | tomorrow] | close | refresh | status   the Calendar app
 #   reef clock [alarms | timers | stopwatch | world | close | alarm <HH:MM> [label] | ring | stop | snooze | status]   the Clock app and its alarms
+#   reef taskmanager [processes | performance | startup | services | close]   the Task Manager app
 #   reef weather [<city> | close | refresh | scene <scene> [hh:mm] [wind km/h] | scene off | status]   the Weather app (scene forces a sky, to review it)
 #   reef dive [open | close | card <name> [on|off|pin|unpin] | game-mode | library | pad <button> | replay | status]   the game overlay (Super+G)
 #   reef clipboard | emoji | shelf | tools | color-picker
@@ -819,7 +820,7 @@ cmd_uninstall() {
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
@@ -840,6 +841,7 @@ cmd_prefix() {
     run install -Dm644 "$SRC/session/applications/reef-dive.desktop" "$p/usr/share/applications/reef-dive.desktop"
     run install -Dm644 "$SRC/session/applications/reef-clock.desktop" "$p/usr/share/applications/reef-clock.desktop"
     run install -Dm644 "$SRC/session/applications/reef-weather.desktop" "$p/usr/share/applications/reef-weather.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-taskmanager.desktop" "$p/usr/share/applications/reef-taskmanager.desktop"
     run install -Dm644 "$SRC/session/applications/reef-calendar.desktop" "$p/usr/share/applications/reef-calendar.desktop"
     run install -Dm644 "$SRC/session/applications/reef-photos.desktop" "$p/usr/share/applications/reef-photos.desktop"
     run install -Dm644 "$SRC/session/applications/reef-notes.desktop" "$p/usr/share/applications/reef-notes.desktop"
@@ -920,6 +922,13 @@ cmd_shell() {
                 month|week|agenda) ipc calendar open "$1" "${2:-}" ;;
                 today|tomorrow|[0-9][0-9][0-9][0-9]-[0-9]*-[0-9]*) ipc calendar open "" "$1" ;;
                 *) die "calendar [month|week|agenda] [YYYY-MM-DD|today|tomorrow] | close | refresh | status" ;;
+            esac ;;
+        taskmanager|tasks)
+            case "${1:-}" in
+                "") ipc taskmanager toggle ;;
+                close) ipc taskmanager close ;;
+                processes|performance|startup|services) ipc taskmanager open "$1" ;;
+                *) die "taskmanager [processes|performance|startup|services] | close" ;;
             esac ;;
         weather)
             case "${1:-}" in

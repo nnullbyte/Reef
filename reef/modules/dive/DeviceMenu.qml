@@ -1,10 +1,12 @@
 import QtQuick
+import Quickshell
 import qs.theme
 import qs.services
 import qs.components
 
-// A device picker in Dive's Audio card: a button with the current device that opens the
-// list in place, under it.
+// A device picker in Dive's Audio card: a button with the current device that opens a
+// context menu of the devices under it (in choice mode: the current one checked), drawn over
+// Dive's whole window.
 Column {
     id: root
 
@@ -12,7 +14,7 @@ Column {
     property string label: ""
     property var current: null
     property var devices: []
-    property bool expanded: false
+    readonly property bool expanded: popup.open
     signal picked(var node)
 
     spacing: Tokens.spaceHalf
@@ -23,7 +25,14 @@ Column {
         height: Tokens.chipHeight + Tokens.space1
         radius: Tokens.radiusMd
         label: root.label + ": " + Audio.outputName(root.current) + (root.expanded ? ", open" : "")
-        onClicked: root.expanded = !root.expanded
+        onClicked: {
+            if (popup.open) {
+                popup.hide();
+                return;
+            }
+            popup.show([root.devices.map(n => ({ text: Audio.outputName(n), checked: n === root.current ? true : undefined, run: () => root.picked(n) }))],
+                { beside: button, side: "below" });
+        }
         Row {
             x: Tokens.space3
             anchors.verticalCenter: parent.verticalCenter
@@ -51,29 +60,12 @@ Column {
         }
     }
 
-    Repeater {
-        model: root.expanded ? root.devices : []
-        ToneButton {
-            required property var modelData
-            width: root.width
-            height: Tokens.chipHeight
-            radius: Tokens.radiusSm
-            tone: modelData === root.current ? "secondary" : "neutral"
-            neutralColor: Colors.surfaceContainerLow
-            label: Audio.outputName(modelData)
-            onClicked: {
-                root.picked(modelData);
-                root.expanded = false;
-            }
-            StyledText {
-                x: Tokens.space3
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - Tokens.space3 * 2
-                elide: Text.ElideRight
-                style: "bodySm"
-                color: parent.content
-                text: Audio.outputName(parent.modelData)
-            }
-        }
+    ContextMenuPopup {
+        id: popup
+        parent: root.QsWindow.window?.contentItem ?? root
+        anchors.fill: parent
+        z: 100
+        Accessible.name: root.label
+        onDismissed: button.forceActiveFocus()
     }
 }

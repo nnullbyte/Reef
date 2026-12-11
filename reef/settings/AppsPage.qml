@@ -275,6 +275,7 @@ Column {
                 size: Tokens.iconSm
             }
             TextInput {
+                TypingSounds {}
                 id: filterInput
                 anchors.left: filterIcon.right
                 anchors.leftMargin: Tokens.space2

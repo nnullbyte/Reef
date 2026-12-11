@@ -4,6 +4,7 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // The Island's Shelf tab (parts/Island-Shelf). "Shelf" and the count, Clear, then the
 // items four to a row: files with a badge (images get the rounded-leaf badge), text as
@@ -120,6 +121,20 @@ Column {
                 }
                 TapHandler {
                     onTapped: root.open(tile.item)
+                }
+                // Right-click: Open, Open folder · Copy · Remove.
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: eventPoint => {
+                        const it = tile.item, i = tile.index;
+                        const text = it.kind === "text";
+                        ContextMenus.showAt(tile, eventPoint.position.x, eventPoint.position.y, [
+                            [{ icon: "open_in_new", text: text ? "Copy text" : "Open", run: () => root.open(it) }]
+                                .concat(text ? [] : [{ icon: "folder_open", text: "Open folder", run: () => Quickshell.execDetached(["xdg-open", it.path.replace(/\/[^/]*$/, "") || "/"]) }]),
+                            text ? [] : [{ icon: "content_copy", text: "Copy path", run: () => Quickshell.clipboardText = it.path }],
+                            [{ icon: "delete", text: "Remove", danger: true, run: () => Shelf.remove(i) }]
+                        ], { name: (it.name || it.text || "Shelf item") + " menu" });
+                    }
                 }
 
                 // A file: its badge and name.

@@ -96,6 +96,7 @@ Item {
         border.color: Colors.primary
     }
     TextInput {
+        TypingSounds {}
         id: input
         anchors.fill: parent
         anchors.leftMargin: Tokens.space3_5

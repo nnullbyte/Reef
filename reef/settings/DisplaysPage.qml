@@ -109,6 +109,13 @@ Column {
             }
             SwitchRow {
                 width: parent.width
+                visible: screenSection.inUse && screenSection.m.showBar
+                text: "Visualizer under the bar"
+                checked: screenSection.m.barVisualizer
+                onToggled: Config.setMonitor(screenSection.name, "barVisualizer", !checked)
+            }
+            SwitchRow {
+                width: parent.width
                 visible: screenSection.inUse
                 text: "Rounded screen corners"
                 checked: screenSection.m.showCorners

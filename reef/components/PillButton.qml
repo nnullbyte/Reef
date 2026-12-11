@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A full-width text button (dialogs: Cancel, Authenticate). radius-full; pressing
 // squashes the corners toward radius-md (DESIGN.md §4).
@@ -69,6 +70,9 @@ Item {
         hoverEnabled: true
         enabled: root.enabledState
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

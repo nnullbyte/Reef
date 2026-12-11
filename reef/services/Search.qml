@@ -105,6 +105,7 @@ Singleton {
         { id: "reef-photos", name: "Photos", keys: "photos pictures images gallery albums screenshots recordings videos viewer reef", icon: "photo_library", run: () => Photos.open("") },
         { id: "reef-calendar", name: "Calendar", keys: "calendar events agenda month week day schedule appointment ics reef", icon: "calendar_month", run: () => Calendar.open("", "") },
         { id: "reef-clock", name: "Clock", keys: "alarm alarms timer timers stopwatch world clock time zone reef", icon: "alarm", run: () => Clock.open("") },
+        { id: "reef-taskmanager", name: "Task Manager", keys: "task manager processes performance cpu memory ram disk network gpu startup services kill end task system monitor top htop reef", icon: "monitoring", run: () => TaskManager.open("") },
         { id: "reef-dive", name: "Dive", keys: "game overlay gaming capture performance fps reef", icon: "sports_esports", run: () => Dive.show() }
     ]
     function reefAppResult(a) {
@@ -169,6 +170,9 @@ Singleton {
         { title: "Dark theme", path: "Look", icon: "dark_mode", keys: "theme appearance", on: Config.options.look.theme === "dark", run: () => root.setTheme("dark") },
         { title: "Light theme", path: "Look", icon: "light_mode", keys: "theme appearance", on: Config.options.look.theme === "light", run: () => root.setTheme("light") },
         { title: "Automatic theme", path: "Look", icon: "brightness_auto", keys: "theme appearance auto schedule", on: Config.options.look.theme === "auto", run: () => root.setTheme("auto") },
+        { title: "Font", path: "Look", icon: "font_download", keys: "font typeface type text space mono grotesk google sans family", run: () => Actions.openSettings("look") },
+        { title: "Click sounds", path: "Sound", icon: "keyboard", keys: "click clicks mechanical keyboard typing sounds switch thock", on: Config.options.sounds.clicks, run: () => Config.options.sounds.clicks = !Config.options.sounds.clicks },
+        { title: "Visualizer under the bar", path: "Home & widgets", icon: "graphic_eq", keys: "cava visualizer audio bars spectrum music", on: Config.options.visualizer.underBar, run: () => Config.options.visualizer.underBar = !Config.options.visualizer.underBar },
         { title: "Monochrome colors", path: "Look", icon: "contrast", keys: "colorfulness scheme gray black white", on: Config.options.look.colorfulness === "monochrome", run: () => root.setColorfulness("monochrome") },
         { title: "Neutral colors", path: "Look", icon: "palette", keys: "colorfulness scheme gray", on: Config.options.look.colorfulness === "neutral", run: () => root.setColorfulness("neutral") },
         { title: "Tinted colors", path: "Look", icon: "palette", keys: "colorfulness scheme", on: Config.options.look.colorfulness === "tinted", run: () => root.setColorfulness("tinted") },

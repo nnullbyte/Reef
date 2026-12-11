@@ -54,13 +54,16 @@ lib.bind(keys.files, exec(apps.files))
 if apps.audio then lib.bind(keys.audio, exec(apps.audio)) end
 if apps.picker then lib.bind(keys.picker, exec(apps.picker)) end
 
--- The system monitor, in a terminal of its own on the sysmon special workspace.
-if apps.monitor then
+-- Ctrl+Shift+Escape: Reef's Task Manager. Set apps.monitor = "btop" (or htop) in
+-- variables.lua to keep a terminal monitor on its sysmon special workspace instead.
+if apps.monitor and apps.monitor ~= "reef" then
     local term = apps.terminal:match("^(%S+)")
     local cmd = term == "kitty" and ("kitty --class reef-sysmon -T 'System monitor' " .. apps.monitor)
         or term == "foot" and ("foot -a reef-sysmon -T 'System monitor' " .. apps.monitor)
         or (apps.terminal .. " -e " .. apps.monitor)
     vars.specials.sysmon = vars.specials.sysmon and lib.merge(vars.specials.sysmon, { key = keys.sysmon, exec = cmd })
+else
+    lib.bind(keys.sysmon, exec("qs -c reef ipc call taskmanager toggle"))
 end
 
 -- Reef itself: restart (after an update, or if it misbehaves), stop, and the lock's

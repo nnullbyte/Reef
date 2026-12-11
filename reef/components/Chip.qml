@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A small pill button with a label (Clear all, notification actions, Reply).
 // tone: "accent" (primary) or "neutral" (surface-container-high / -highest).
@@ -56,6 +57,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

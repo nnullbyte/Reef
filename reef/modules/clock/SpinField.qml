@@ -33,6 +33,7 @@ Item {
         border.color: Colors.primary
     }
     TextInput {
+        TypingSounds {}
         id: input
         anchors.fill: parent
         horizontalAlignment: TextInput.AlignHCenter

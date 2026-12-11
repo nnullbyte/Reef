@@ -135,6 +135,7 @@ Rectangle {
             }
 
             TextEdit {
+                TypingSounds {}
                 id: input
                 width: scroller.width
                 wrapMode: TextEdit.Wrap

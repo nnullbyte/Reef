@@ -271,4 +271,52 @@ Column {
             onSelected: v => Config.options.home.temperatureUnit = v
         }
     }
+
+    SettingsSection {
+        width: parent.width
+        title: "Visualizer"
+        SwitchRow {
+            width: parent.width
+            text: "Under the bar"
+            description: "A strip of see-through bars along the main bar while music plays"
+            checked: Config.options.visualizer.underBar
+            onToggled: Config.options.visualizer.underBar = !checked
+        }
+        SegmentedButtons {
+            width: parent.width
+            visible: Config.options.visualizer.underBar
+            label: "Strip layer"
+            options: [{ value: "desktop", label: "Behind windows" }, { value: "above", label: "Over windows" }]
+            current: Config.options.visualizer.layer
+            onSelected: v => Config.options.visualizer.layer = v
+        }
+        SegmentedButtons {
+            width: parent.width
+            visible: Config.options.visualizer.underBar
+            label: "Strip style"
+            options: [{ value: "bars", label: "Bars" }, { value: "mirror", label: "Mirror" }, { value: "wave", label: "Wave" }]
+            current: Config.options.visualizer.style
+            onSelected: v => Config.options.visualizer.style = v
+        }
+        SegmentedButtons {
+            width: parent.width
+            visible: Config.options.visualizer.underBar
+            label: "Strip color"
+            options: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }]
+            current: Config.options.visualizer.color
+            onSelected: v => Config.options.visualizer.color = v
+        }
+        SliderRow {
+            width: parent.width
+            visible: Config.options.visualizer.underBar
+            text: "Strip opacity"
+            icon: "opacity"
+            from: 20
+            to: 100
+            stepSize: 5
+            value: Math.round(Config.options.visualizer.opacity * 100)
+            format: v => `${v}%`
+            onMoved: v => Config.options.visualizer.opacity = v / 100
+        }
+    }
 }

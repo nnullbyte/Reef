@@ -39,6 +39,7 @@ FocusScope {
     }
 
     TextInput {
+        TypingSounds {}
         id: input
         anchors.left: glyph.right
         anchors.right: parent.right

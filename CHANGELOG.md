@@ -5,6 +5,16 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
+- **Task Manager**: a Reef app like Windows' Task Manager. **Processes** (apps and background processes with live CPU, memory, PID and user; sortable; End task and End now), **Performance** (CPU, memory, disk, network and GPU graphs with details), **Startup apps** (turn XDG autostart entries on or off) and **Services** (start, stop and restart user or system services). Ctrl+Shift+Escape, search, the System widget and `reef taskmanager` open it.
+- **Visualizer** home widget: see-through cava bars, a mirror or a soft wave on the wallpaper, in four colors, at any rotation, and resizable to any size in edit mode (its corner handle or Shift+arrows). **Under the bar** (Settings → Widgets → Visualizer, per monitor in Displays) runs a strip of it along the main bar.
+- **Mechanical sounds**: rounded tactile clicks on every button, cay, row, tile, switch, menu item and slider step, brighter mechanical keys for typing into any of the shell's text fields (Settings → Sound → Clicks and Typing), and the lock, power, Island, Shelf, Coral and notification sounds remade as soft thocks, knocks and pops instead of tones.
+- **Font** setting (Settings → Look → Font): Google Sans, **Space Grotesk**, **Space Mono** (both bundled) or any installed font.
+
+### Changed
+- **Lagoon-blue colors**: Reef's own colors, its default wallpaper and the color logo are a calm blue with a seafoam accent instead of coral and brown.
+- **Widget grid**: every widget size is whole widget cells (Small, Medium and Large are the same size for every widget of a shape), and every widget snaps to the same home-grid, so their edges line up. The default layout has a Large clock.
+- **Right-click menus everywhere**, in one Pixel-style design: grouped cards, a header for the thing they're about, checks, submenus and full keyboard use. The desktop, widgets, apps, the System menu, the tray, Notes, Coral, Calendar and Dive menus now all share it, and cays, a unified bar's empty part, the Island, notifications, control-center tiles, Shelf and clipboard items gained one. Settings → Look → Menus: Icons in menus and Compact menus. `reef menu …` opens one from the keyboard.
+- **Mute an app's notifications** from a notification's menu (until tomorrow or always); Settings → Notifications lists muted apps.
 - **Island position**: Left, Center or Right (Settings → Island, edit mode's Island card: click the Island while editing the bars). With **Move out of the way** on, it moves to another place when widgets, a top bar's cays, the control center or edit mode's islands are where it rests, and below its position as a last resort. A Notch in a top bar keeps its place and the bar makes room at either end.
 - `reef status` shows where each Island rests and what it keeps clear of.
 - **Reset** (Settings → About): put everything, or just the look, the bars and Control Center, the widgets, the Island, the lock screen, notifications or sounds, back to their defaults. Your name and accounts survive a full reset. Also `reef config reset all|<group> …`.

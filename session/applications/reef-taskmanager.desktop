@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Task Manager
+GenericName=System Monitor
+Comment=Processes, performance, startup apps and services
+Exec=reef taskmanager
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+Keywords=reef;task;processes;performance;cpu;memory;kill;startup;services;
+StartupNotify=false

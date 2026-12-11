@@ -36,6 +36,12 @@ Scope {
     // Home widgets on the desktop (bottom layer, under windows).
     Desktop { modelData: root.modelData }
 
+    // The visualizer strip along the main bar's inner side.
+    LazyLoader {
+        active: root.settings.showBar && root.settings.barVisualizer && BarLayout.firstEdge(root.modelData?.name ?? "") !== ""
+        BarVisualizer { modelData: root.modelData }
+    }
+
     // The bar's components (BarLayout): one window each, keyed by id so changing one's options
     // keeps its window. Each side they take is reserved once (EdgeReserve).
     Variants {
@@ -107,4 +113,7 @@ Scope {
     // OSD and toasts appear on whichever monitor has focus.
     Osd { modelData: root.modelData }
     Toast { modelData: root.modelData }
+
+    // Context menus (ContextMenus), last so they're above edit mode on the Overlay layer.
+    ContextMenuHost { modelData: root.modelData }
 }

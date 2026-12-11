@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // The thick M3 Expressive slider (screens/ControlCenter): a filled part with its icon,
 // a gap, a tall handle bar, another gap, then the track. Drag, click, scroll, or use
@@ -14,6 +15,15 @@ Item {
     property string label: ""
     property real step: 0.05
     signal moved(real value)
+    // A light detent each time a move crosses a step (Settings → Sound → Clicks).
+    property int _lastStep: -1
+    onMoved: v => {
+        const q = Math.round(v / Math.max(0.001, step));
+        if (q !== _lastStep) {
+            _lastStep = q;
+            Sounds.tick();
+        }
+    }
 
     implicitHeight: Tokens.sliderHandleHeight
 

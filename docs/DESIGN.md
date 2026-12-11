@@ -35,7 +35,7 @@ Reef's components are named after the sea. Use these names in code, settings and
 
 ### Source
 The **Palette** setting picks where colors come from:
-- **Wallpaper** *(default)*: every role is generated in Reef (`services/schemegen.js`, no external tool) from the wallpaper's main colors, read with Quickshell's `ColorQuantizer` and grouped into hue families; the most prominent family seeds the scheme. A **static seed color** replaces the wallpaper's. Roles follow the M3 tone recipe (primary tone 80 on dark, 40 on light, surfaces 4–22 / 90–100), so contrast matches M3; hue and chroma are CIE LCh. The values in `tokens.json` are the **reference scheme** from seed `#e8735a` (coral), used with no wallpaper and no seed.
+- **Wallpaper** *(default)*: every role is generated in Reef (`services/schemegen.js`, no external tool) from the wallpaper's main colors, read with Quickshell's `ColorQuantizer` and grouped into hue families; the most prominent family seeds the scheme. A **static seed color** replaces the wallpaper's. Roles follow the M3 tone recipe (primary tone 80 on dark, 40 on light, surfaces 4–22 / 90–100), so contrast matches M3; hue and chroma are CIE LCh. The values in `tokens.json` are the **reference scheme** from seed `#4a7aa5` (lagoon blue, with a `#5fa89a` seafoam tertiary) at calm chroma (primary 22, secondary 10, tertiary 20 LCh: a quiet blue, never vivid), used with no wallpaper and no seed. Reef's default wallpaper is drawn in the same lagoon blues, so a fresh install's scheme is blue too. (The mockups in `design/mockups/` predate this and still show the old coral reference; their layout and sizes still hold.)
 - **A classic palette**: Gruvbox, Catppuccin, Nord, Tokyo Night, Rosé Pine, Everforest, Solarized or Dracula, each with a dark and a light variant (`color.palettes` in tokens). Reef derives the container and on-* roles from each palette's surfaces and four accents and raises any text below 4.5:1 (accents below 3:1 against the cays) until it passes. Colorfulness doesn't apply.
 
 ### The Colorfulness setting
@@ -84,6 +84,7 @@ Reef uses shape the way M3 Expressive does: **shape signals state and personalit
   - `ROND` (roundness) at 0 for body text (sharp), raised to about 50–100 on playful surfaces (the Pearl, home widget numerals, Coral's name).
   - `wdth` narrows numerals in tight spots, such as the vertical clock when the bar is on the left.
 - **Google Sans Code** (mono) for keybind hints, the calculator, clipboard entries, IPs, performance stats and Coral's code blocks.
+- **Settings → Look → Font** swaps the UI font: Google Sans (the design's, above), **Space Grotesk**, **Space Mono** (which also takes over the mono styles), or any installed family by name. All are bundled but the last. Every style keeps its size, weight and spacing; the roundness and width axes only apply to Google Sans Flex.
 - **Emphasized** styles (`*-emphasized`) are for the moment something changes: a confirmation title, the Island's primary line, the selected item.
 - **Numerals** styles are for clocks and big readings only; they never hold words.
 - Global **Text size** scale in Settings multiplies every style.
@@ -102,7 +103,7 @@ Reef uses shape the way M3 Expressive does: **shape signals state and personalit
 Files are in [`design/logo/`](../design/logo/):
 | File | Use |
 | --- | --- |
-| `reef-mark-color.svg` | Light backgrounds. Ring `#c9523a` (4.2:1 on the light surface). |
+| `reef-mark-color.svg` | Light backgrounds. Ring `#3f6182`, the reference light `primary` (6.2:1 on the light surface). |
 | `reef-mark-on-dark.svg` | Dark backgrounds and the Island. Ring white. |
 | `reef-mark-mono.svg` | One ink (black). For print, stencils, and recoloring in code. |
 
@@ -118,9 +119,9 @@ Setting: **Home logo** = Reef mark *(default)* · distro logo (from `/etc/os-rel
 
 ## 8. Sound
 
-Sounds are **very subtle**, short (under 150 ms) and soft, at low volume, with one master toggle, a volume and per-category toggles. The sounds: lock and unlock, power menu open, Island expand (when you open it), a file landing on the Shelf, Coral starting to listen, Coral finishing a reply, notification (only when Do not disturb is off), and a soft tick for each character typed into the lock screen's password (`keystroke-1…3` in turn, `keystroke-erase` for erasing; quieter than the rest, peak 0.16). Never a sound on hover.
+Sounds are **very subtle**, short (under 150 ms) and soft, at low volume, with one master toggle, a volume and per-category toggles. The sounds: lock and unlock, power menu open, Island expand (when you open it), a file landing on the Shelf, Coral starting to listen, Coral finishing a reply, notification (only when Do not disturb is off), a **mechanical switch click** on every press of the shell's controls (buttons, cays, rows, tiles, menu items, chips: `click-1…4` in turn; `toggle-on` / `toggle-off` for switches; a light `tick` for slider steps and segmented buttons), and a **mechanical key** for each character typed into the shell's text fields (`keystroke-1…3` in turn, `keystroke-erase` for erasing; peak 0.2). Clicks and Typing are categories of their own (Settings → Sound). Never a sound on hover.
 
-They are synthesized, not recorded: each is one or two soft sine notes with gentle overtones and a quick decay (lock falls a fourth, unlock rises it; Coral's listen rises, its reply falls back). The notes live in `tokens.json` → `sound`, and `reef/scripts/gen-sounds.py` renders them to `reef/assets/sounds/`.
+They are synthesized, not recorded. Alarms are soft sine notes with gentle overtones. Everything but the alarms is mechanical instead, built from band-passed noise clicks and clacks and short pure-sine thocks gliding down, with no lasting tones: the keys a bright switch with a release about 70 ms later; the clicks a rounder, deeper tactile clack, their four variants within a few percent of each other; toggles a press and a latch; lock and unlock two latches falling or rising; power one deep thock; the Island a soft pop; the Shelf a drop; Coral two light taps; notifications two soft knocks. The notes live in `tokens.json` → `sound`, and `reef/scripts/gen-sounds.py` renders them to `reef/assets/sounds/`.
 
 ## 9. Voice (UI copy)
 
@@ -134,7 +135,7 @@ They are synthesized, not recorded: each is one or two soft sine notes with gent
 
 | Area | Settings |
 | --- | --- |
-| Look | Palette (Wallpaper or a classic palette), Colorfulness (Mono / Neutral / Tinted / Vivid / Deep), Light/Dark/Auto, Transparency (Solid / Frosted), Static seed color, Home logo |
+| Look | Palette (Wallpaper or a classic palette), Colorfulness (Mono / Neutral / Tinted / Vivid / Deep), Light/Dark/Auto, Transparency (Solid / Frosted), Static seed color, Font (Google Sans / Space Grotesk / Space Mono / any installed), Home logo |
 | Apps | Default apps (browser, files, terminal, mail, text, images, video, music, PDF), the Dock's pins and their order, which apps search lists |
 | Widgets | Clock: shape, numbers (none / 12 3 6 9 / all / big hour), face color, hour ticks, second hand, date bubble |
 | Scale | Text size, Spacing, Corner roundness (multipliers on the tokens) |
@@ -142,5 +143,5 @@ They are synthesized, not recorded: each is one or two soft sine notes with gent
 | Bar & Island | Cays on the bar and their order (three zones), Unified bar, Island style (Island / Notch), Island color, each cay's options |
 | Per monitor | Show bar, show Island, bar position (bottom / top / left / right), Island style |
 | Performance | Performance mode (Off / On battery / On: everything below off at once), disable blur, disable shape morphs (use crossfades), lower Pearl frame rate, disable the audio visualizer, still window thumbnails |
-| Sound | Master toggle, per-category toggles |
+| Sound | Master toggle, per-category toggles (Clicks and Typing among them) |
 | Coral | Local or cloud for chat, listening and speaking; local server and cloud service (endpoint, key, models, voice); voice on/off |

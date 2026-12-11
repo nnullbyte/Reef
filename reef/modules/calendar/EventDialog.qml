@@ -89,8 +89,8 @@ Item {
     function _show(item) {
         origin = _from(item);
         asking = "";
-        repeatMenu.open = false;
-        reminderMenu.open = false;
+        repeatMenu.close();
+        reminderMenu.close();
         open = true;
         shown.restartFrom(0);
     }
@@ -105,8 +105,8 @@ Item {
     // Escape: a menu, the question, then the dialog.
     function back() {
         if (repeatMenu.open || reminderMenu.open) {
-            repeatMenu.open = false;
-            reminderMenu.open = false;
+            repeatMenu.close();
+            reminderMenu.close();
         } else if (asking !== "")
             asking = "";
         else
@@ -319,6 +319,7 @@ Item {
                         border.width: titleInput.activeFocus ? 2 : 0
                         border.color: Colors.primary
                         TextInput {
+                            TypingSounds {}
                             id: titleInput
                             anchors.fill: parent
                             anchors.leftMargin: Tokens.space3_5
@@ -762,6 +763,7 @@ Item {
             border.color: Colors.primary
         }
         TextInput {
+            TypingSounds {}
             id: countInput
             anchors.fill: parent
             horizontalAlignment: TextInput.AlignHCenter
@@ -808,6 +810,7 @@ Item {
             size: Tokens.iconMd
         }
         TextInput {
+            TypingSounds {}
             id: placeInput
             visible: !box.multiline
             anchors.left: boxIcon.right
@@ -835,6 +838,7 @@ Item {
             }
         }
         TextEdit {
+            TypingSounds {}
             id: notesEdit
             visible: box.multiline
             anchors.left: boxIcon.right

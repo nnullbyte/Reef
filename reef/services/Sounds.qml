@@ -8,8 +8,14 @@ import Quickshell.Io
 // The files are assets/sounds/<name>.wav, synthesized from tokens.json by
 // scripts/gen-sounds.py, and played with pw-play (or paplay) in the background.
 //
+// Clicks and keystrokes are mechanical (a switch's click, clack and thock): the shared
+// controls call them, so nearly everything in the shell clicks (Settings → Sound → Clicks).
+//
 //   Sounds.play("shelf")
-//   Sounds.keystroke(erased)     the password's typing tick (three in turn, or the erase)
+//   Sounds.click()               a press (four switches in turn, so quick presses vary)
+//   Sounds.toggle(on)            a switch latching on or off
+//   Sounds.tick()                a light detent: a slider step, a segment, the selection moving
+//   Sounds.keystroke(erased)     a key typed into a text field (three in turn, or the erase)
 Singleton {
     id: root
 
@@ -18,8 +24,21 @@ Singleton {
     readonly property var categories: ({
         lock: "lock", unlock: "lock", power: "power", island: "island", shelf: "shelf",
         listen: "coralListen", reply: "coralReply", notification: "notification",
-        "keystroke-1": "typing", "keystroke-2": "typing", "keystroke-3": "typing", "keystroke-erase": "typing"
+        "keystroke-1": "typing", "keystroke-2": "typing", "keystroke-3": "typing", "keystroke-erase": "typing",
+        "click-1": "clicks", "click-2": "clicks", "click-3": "clicks", "click-4": "clicks",
+        "toggle-on": "clicks", "toggle-off": "clicks", tick: "clicks"
     })
+    property int _click: 0
+    function click() {
+        _click = (_click + 1) % 4;
+        play(`click-${_click + 1}`);
+    }
+    function toggle(on) {
+        play(on ? "toggle-on" : "toggle-off");
+    }
+    function tick() {
+        play("tick");
+    }
     property int _key: 0
     function keystroke(erased) {
         if (erased) {
@@ -35,6 +54,7 @@ Singleton {
     // Asked for before the player check finished (the service starts on first use).
     property string _pending: ""
     property var _last: ({})
+    property real _lastClick: 0
 
     function play(name) {
         const category = categories[name];
@@ -47,10 +67,15 @@ Singleton {
         if (player === "")
             return;
         // The same sound twice within a moment (two monitors reacting) plays once; typing
-        // ticks only drop true doubles.
+        // and clicks only drop true doubles (one press reaching two handlers).
         const now = Date.now();
-        if (now - (_last[name] ?? 0) < (category === "typing" ? 15 : 80))
+        if (now - (_last[name] ?? 0) < (category === "typing" ? 15 : category === "clicks" ? 30 : 80))
             return;
+        // A press heard twice through two controls (a button inside a row) plays once.
+        if (category === "clicks" && now - _lastClick < 30)
+            return;
+        if (category === "clicks")
+            _lastClick = now;
         _last[name] = now;
         const file = Quickshell.shellPath(`assets/sounds/${name}.wav`);
         const v = Math.max(0, Math.min(1, options.volume));

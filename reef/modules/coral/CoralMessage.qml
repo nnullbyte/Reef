@@ -68,6 +68,7 @@ Item {
                 bottomRightRadius: Tokens.coralBubbleTail
 
                 TextEdit {
+                    TypingSounds {}
                     id: question
                     x: Tokens.space4
                     y: Tokens.space3
@@ -95,6 +96,7 @@ Item {
                 border.color: Colors.primary
 
                 TextEdit {
+                    TypingSounds {}
                     id: editor
                     x: Tokens.space4
                     y: Tokens.space3
@@ -176,6 +178,7 @@ Item {
             radius: Tokens.radiusLg
             color: Colors.surfaceContainer
             TextEdit {
+                TypingSounds {}
                 id: thought
                 x: Tokens.space4
                 y: Tokens.space3
@@ -228,6 +231,7 @@ Item {
         }
 
         TextEdit {
+            TypingSounds {}
             width: parent.width
             visible: !root.mine && text !== ""
             readOnly: true

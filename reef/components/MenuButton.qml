@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // The full-width button at the bottom of a quick menu ("Network settings").
 Item {
@@ -42,6 +43,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

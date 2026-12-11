@@ -39,6 +39,7 @@ Column {
         border.color: Colors.primary
 
         TextInput {
+            TypingSounds {}
             id: input
             anchors.fill: parent
             anchors.leftMargin: Tokens.space4

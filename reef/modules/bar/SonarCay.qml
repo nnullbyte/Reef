@@ -110,7 +110,12 @@ Cay {
     Accessible.name: "System monitor. " + metrics.map(m => `${spoken[m]} ${value(m)}`).join(", ")
     Keys.onReturnPressed: open()
     Keys.onSpacePressed: open()
+    // Task Manager's Performance page, unless another monitor is chosen (bar.sonarApp).
     function open() {
+        if (Config.options.bar.sonarApp === "") {
+            TaskManager.open("performance");
+            return;
+        }
         const apps = DesktopEntries.applications.values;
         const known = ["io.missioncenter.MissionCenter", "net.nokyan.Resources", "org.gnome.SystemMonitor", "gnome-system-monitor", "org.kde.plasma-systemmonitor", "btop", "htop"];
         const pick = Config.options.bar.sonarApp;

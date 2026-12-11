@@ -6,15 +6,15 @@ import qs.theme
 // Home widgets (SURFACES.md → Home widgets, Edit mode): which ones sit on each monitor's
 // desktop, where, how big and set up how. A layout is a list of
 // { id, kind, x, y, size, options }, with x and y measured from the top-left of the free
-// desktop (the screen minus the bar). size is small, medium or large (widget-scale-small,
-// 1, widget-scale-large; music and lyrics lay out per size instead, layoutKinds); options are the widget's own settings (optionSpecs). Monitors
+// desktop (the screen minus the bar). size is small, medium or large: a footprint of whole
+// widget cells (footprint(); the widget grid below); options are the widget's own settings (optionSpecs). Monitors
 // without a saved layout show the default one (screens/Home). Edit mode adds, moves,
 // resizes, sets up and removes widgets; every change is saved to Config at once.
 Singleton {
     id: root
 
     // The kinds, in the order edit mode lists them.
-    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps"]
+    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"]
     readonly property var labels: ({
             clock: "Clock",
             weather: "Weather",
@@ -26,7 +26,8 @@ Singleton {
             battery: "Battery",
             notes: "Note",
             photo: "Photo",
-            apps: "Apps"
+            apps: "Apps",
+            visualizer: "Visualizer"
         })
     readonly property var icons: ({
             clock: "schedule",
@@ -39,7 +40,8 @@ Singleton {
             battery: "battery_full",
             notes: "sticky_note_2",
             photo: "image",
-            apps: "apps"
+            apps: "apps",
+            visualizer: "graphic_eq"
         })
     // Each kind's file in modules/home (the desktop and the lock screen's windows load them).
     readonly property var files: ({
@@ -53,7 +55,8 @@ Singleton {
             battery: "BatteryWidget.qml",
             notes: "NotesWidget.qml",
             photo: "PhotoWidget.qml",
-            apps: "AppsWidget.qml"
+            apps: "AppsWidget.qml",
+            visualizer: "VisualizerWidget.qml"
         })
     // A note widget's text has the keyboard (the desktop gives it back otherwise: Desktop.qml).
     property bool typingNote: false
@@ -61,17 +64,66 @@ Singleton {
     readonly property var sizes: ["small", "medium", "large"]
     readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
 
-    // Kinds with a layout of their own for each size (MusicSurface), which don't scale.
-    readonly property var layoutKinds: ["media", "lyrics"]
+    // ── the widget grid (SURFACES.md → Home widgets) ──
+    // Every widget sits on whole widget cells: a footprint of c × r cells is
+    // c × widget-cell − home-grid by r × widget-cell − home-grid, so every size of every
+    // widget starts and ends on the home-grid it snaps to. The size category sets the rows
+    // (Small 2, Medium 3, Large 4); the kind's shape sets the columns. Music and lyrics keep
+    // the player's own shape, and the visualizer is a strip.
+    readonly property var shapes: ({
+            clock: "square", weather: "square", date: "square", battery: "square", photo: "square", calendar: "square",
+            system: "wide", notes: "wide", apps: "wide",
+            media: "music", lyrics: "music",
+            visualizer: "strip"
+        })
+    // [columns, rows] per shape and size.
+    readonly property var spans: ({
+            square: { small: [2, 2], medium: [3, 3], large: [4, 4] },
+            wide: { small: [3, 2], medium: [4, 3], large: [6, 4] },
+            music: { small: [3, 3], medium: [6, 3], large: [6, 6] },
+            strip: { small: [4, 2], medium: [6, 2], large: [9, 3] }
+        })
+    function span(cells) {
+        return cells * Tokens.widgetCell - Tokens.homeGrid;
+    }
+    // { width, height, columns, rows } of a kind at a size.
+    function footprint(kind, size) {
+        const s = spans[shapes[kind] ?? "square"][sizes.includes(size) ? size : "medium"];
+        return { width: span(s[0]), height: span(s[1]), columns: s[0], rows: s[1] };
+    }
 
+    // Kinds with a layout of their own for each size (MusicSurface), which size themselves.
+    readonly property var layoutKinds: ["media", "lyrics"]
+    // Kinds drawn at their footprint's own size, unscaled (the visualizer's bars).
+    readonly property var fillKinds: ["visualizer"]
+    // Kinds you can resize freely in edit mode (a handle on the outline's corner; Shift+arrows),
+    // in home-grid steps: their entry keeps { width, height } over the size's footprint.
+    readonly property var freeKinds: ["visualizer"]
+    readonly property real minFree: Tokens.homeGrid * 2
+    // A placed widget's footprint: its own size when it has one (freeKinds), else its size's.
+    function footprintOf(entry) {
+        const kind = entry?.kind ?? "";
+        if (freeKinds.includes(kind) && entry.width > 0 && entry.height > 0)
+            return { width: entry.width, height: entry.height };
+        return footprint(kind, entry?.size ?? "medium");
+    }
+
+    // How much a kind's drawing (designed at baseOf) is scaled to fit a footprint; it's then
+    // given the footprint over that scale, so it fills it exactly (any slack goes to the
+    // side its layout can grow along).
     function scaleOf(size, kind) {
-        if (layoutKinds.includes(kind))
+        if (layoutKinds.includes(kind) || fillKinds.includes(kind))
             return 1;
-        return size === "small" ? Tokens.widgetScaleSmall : size === "large" ? Tokens.widgetScaleLarge : 1;
+        return fitScale(kind, footprint(kind, size).width, footprint(kind, size).height);
+    }
+    function fitScale(kind, width, height) {
+        const b = baseOf(kind);
+        return Math.min(width / b.width, height / b.height);
     }
 
     // Each kind's own settings, for edit mode's Widget card:
-    //   { key, label, type: "choice" | "switch" | "file", choices: [{ value, label }], default }
+    //   { key, label, type: "choice" | "switch" | "file" | "slider", choices: [{ value, label }], default }
+    //   a slider also has { from, to, step, unit, icon }
     readonly property var optionSpecs: ({
             clock: [
                 { key: "face", label: "Face", type: "choice", default: "analog", choices: [{ value: "analog", label: "Analog" }, { value: "digital", label: "Digital" }] }
@@ -113,6 +165,12 @@ Singleton {
             ],
             apps: [
                 { key: "source", label: "Apps", type: "choice", default: "dock", choices: [{ value: "dock", label: "Dock" }, { value: "recent", label: "Recent" }] }
+            ],
+            visualizer: [
+                { key: "style", label: "Style", type: "choice", default: "bars", choices: [{ value: "bars", label: "Bars" }, { value: "mirror", label: "Mirror" }, { value: "wave", label: "Wave" }] },
+                { key: "color", label: "Color", type: "choice", default: "primary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }] },
+                { key: "opacity", label: "Look", type: "choice", default: "clear", choices: [{ value: "clear", label: "Clear" }, { value: "soft", label: "Soft" }] },
+                { key: "angle", label: "Rotation", type: "slider", icon: "rotate_right", from: -180, to: 180, step: 5, unit: "°", default: 0 }
             ]
         })
 
@@ -124,13 +182,11 @@ Singleton {
         return Object.assign(out, entry?.options ?? {});
     }
 
-    // About how big each kind is at medium (to center a dropped widget on the pointer).
-    function sizeOf(kind) {
+    // The size each kind's drawing is designed at (its scale 1).
+    function baseOf(kind) {
         switch (kind) {
         case "clock": return { width: Tokens.widgetClockSize, height: Tokens.widgetClockSize };
         case "weather": return { width: Tokens.widgetWeatherSize, height: Tokens.widgetWeatherSize };
-        case "media":
-        case "lyrics": return { width: Tokens.widgetMusicLarge, height: Tokens.widgetMusicSmall };
         case "system": return { width: Tokens.widgetSystemWidth, height: Tokens.widgetSystemWidth * 2 / 3 };
         case "date": return { width: Tokens.widgetDateSize, height: Tokens.widgetDateSize };
         case "battery": return { width: Tokens.widgetBatterySize, height: Tokens.widgetBatterySize };
@@ -141,13 +197,25 @@ Singleton {
         return { width: Tokens.widgetCalendarWidth, height: Tokens.widgetCalendarWidth };
     }
 
+    // A kind's Medium footprint (to center a dropped widget on the pointer).
+    function sizeOf(kind) {
+        return footprint(kind, "medium");
+    }
+
+    // The default layout, on whole cells from the top-left inset: a Large clock, the
+    // weather and system beside it, music under them.
+    function cellX(c) {
+        return (Math.round(Tokens.widgetInset / Tokens.widgetCell) + c) * Tokens.widgetCell;
+    }
+    function cellY(r) {
+        return (Math.round(Tokens.widgetInsetTop / Tokens.widgetCell) + r) * Tokens.widgetCell;
+    }
     function defaultLayout() {
-        const col2 = Tokens.widgetInset + Tokens.widgetClockSize + Tokens.space6;
         return [
-            { id: "clock", kind: "clock", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.space2, size: "medium" },
-            { id: "weather", kind: "weather", x: col2, y: Tokens.widgetInsetTop, size: "medium" },
-            { id: "system", kind: "system", x: col2, y: Tokens.widgetInsetTop + Tokens.widgetWeatherSize + Tokens.space6, size: "medium" },
-            { id: "media", kind: "media", x: Tokens.widgetInset, y: Tokens.widgetInsetTop + Tokens.widgetClockSize + Tokens.space12 * 2 + Tokens.space6, size: "medium" }
+            { id: "clock", kind: "clock", x: cellX(0), y: cellY(0), size: "large" },
+            { id: "weather", kind: "weather", x: cellX(4), y: cellY(0), size: "medium" },
+            { id: "system", kind: "system", x: cellX(4), y: cellY(3), size: "medium" },
+            { id: "media", kind: "media", x: cellX(0), y: cellY(6), size: "medium" }
         ];
     }
 
@@ -171,7 +239,7 @@ Singleton {
     // top-left, stepping down and right past the widgets already there.
     function place(screen, kind) {
         const n = layout(screen).length;
-        return add(screen, kind, Tokens.widgetInset + n * Tokens.space6, Tokens.widgetInsetTop + n * Tokens.space6);
+        return add(screen, kind, cellX(n), cellY(n));
     }
 
     function _update(screen, id, change) {
@@ -182,9 +250,25 @@ Singleton {
         _update(screen, id, () => ({ x: Math.round(x), y: Math.round(y) }));
     }
 
+    // A size category drops any free size.
     function setSize(screen, id, size) {
-        if (sizes.includes(size))
-            _update(screen, id, () => ({ size: size }));
+        if (!sizes.includes(size))
+            return;
+        Config.setWidgets(screen, layout(screen).map(w => {
+            if (w.id !== id)
+                return w;
+            const out = Object.assign(w, { size: size });
+            delete out.width;
+            delete out.height;
+            return out;
+        }));
+    }
+
+    // A free size (freeKinds), whole home-grid steps, at least minFree a side.
+    function resize(screen, id, width, height) {
+        const g = Tokens.homeGrid;
+        const snap = v => Math.max(minFree, Math.round(v / g) * g);
+        _update(screen, id, () => ({ width: snap(width), height: snap(height) }));
     }
 
     function setOption(screen, id, key, value) {
@@ -203,7 +287,7 @@ Singleton {
     }
 
     // A click on a widget (not while editing): the clock, date and calendar open the
-    // calendar, the weather its forecast, the system widget a system monitor, the battery
+    // calendar, the weather its forecast, the system widget Task Manager's Performance, the battery
     // Power settings, the photo its picture. Media, notes and apps handle their own clicks.
     // Opens a monitor's home menu at its middle: the desktop's, or a widget's by id
     // (`ipc call home menu ""`; Desktop.qml listens).
@@ -221,7 +305,7 @@ Singleton {
             Weather.open("");
             break;
         case "system":
-            Quickshell.execDetached(["sh", "-c", 'command -v xdg-terminal-exec >/dev/null && exec xdg-terminal-exec btop; exec "${TERMINAL:-kitty}" btop']);
+            TaskManager.open("performance");
             break;
         case "battery":
             Actions.openSettings("power");
@@ -250,8 +334,8 @@ Singleton {
     property string carryId: ""
     property point carryStart: Qt.point(0, 0)
     function addCarried(screen, kind, size, at) {
-        const s = sizeOf(kind), f = scaleOf(size, kind);
-        const id = add(screen, kind, at.x - s.width * f / 2, at.y - s.height * f / 2, size);
+        const s = footprint(kind, size);
+        const id = add(screen, kind, at.x - s.width / 2, at.y - s.height / 2, size);
         carryStart = at;
         carryScreen = screen;
         carryId = id;

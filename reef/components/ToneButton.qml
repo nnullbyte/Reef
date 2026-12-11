@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A tonal pill button (Dive's bar, cards and drawer; the apps' header tools and actions):
 // a rounded fill with an icon and an optional label, side by side or, with `stacked`, the
@@ -92,6 +93,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
     }
 }

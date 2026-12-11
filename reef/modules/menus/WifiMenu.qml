@@ -91,6 +91,7 @@ Column {
                     border.color: password.activeFocus ? Colors.primary : Colors.outlineVariant
 
                     TextInput {
+                        TypingSounds {}
                         id: password
                         anchors.fill: parent
                         anchors.leftMargin: Tokens.space4

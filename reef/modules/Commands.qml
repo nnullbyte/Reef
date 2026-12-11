@@ -105,6 +105,33 @@ Scope {
             return "ok";
         }
 
+        // A context menu at the focused screen's center: system, island, home, bar:<id>,
+        // cay:<id> (the cay on its bar there, e.g. cay:clock).
+        function menu(name: string): string {
+            const sc = Quickshell.screens.find(x => x.name === Monitors.focused);
+            if (!sc)
+                return "no screen";
+            const [kind, arg] = name.split(":");
+            let model = null, opts = {};
+            if (kind === "system")
+                model = Menus.system();
+            else if (kind === "island")
+                model = Menus.island(sc.name);
+            else if (kind === "bar" && arg)
+                model = Menus.bar(arg, sc.name);
+            else if (kind === "cay" && arg) {
+                model = Menus.cay(arg, BarLayout.holder(sc.name, arg), sc.name);
+                opts = { header: Menus.cayHeader(arg) };
+            } else if (kind === "home") {
+                Home.menuRequested(sc.name, arg ?? "");
+                return "ok";
+            }
+            if (!model)
+                return "unknown menu; try system, island, home, bar:<id> or cay:<id>";
+            ContextMenus.showOn(sc.name, sc.width / 2, sc.height / 2, model, opts);
+            return "ok";
+        }
+
         // Open the Settings app, optionally on a page (look, displays, bar, sound, network,
         // bluetooth, coral, keyboard, power, accessibility, about).
         function settings(page: string): void {
@@ -305,6 +332,15 @@ Scope {
                 ringing: Clock.ringing, cities: Clock.cities.map(c => c.name)
             });
         }
+    }
+
+    // Task Manager: reef taskmanager [open [page]|close|toggle]
+    IpcHandler {
+        target: "taskmanager"
+
+        function open(page: string): void { TaskManager.open(page); }
+        function close(): void { TaskManager.close(); }
+        function toggle(): void { TaskManager.toggle(); }
     }
 
     // Weather: reef weather [city|close|refresh|scene <scene> [hh:mm] [wind]|scene off|status]

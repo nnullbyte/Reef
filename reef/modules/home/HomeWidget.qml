@@ -10,9 +10,10 @@ import qs.components
 // drag it anywhere: it follows the pointer, a tinted outline shows the home-grid cell it
 // will land in, and when let go it springs there (spatial-default) and is saved. A click
 // (or Enter) selects it: its outline turns solid and edit mode's Widget card sets its size
-// and options. Its size scales the whole widget (Home.scaleOf; music and lyrics lay out per
-// size instead) and springs between sizes;
-// widgets also read `size` to show more or less.
+// and options. Its size is a footprint of whole widget cells (Home.footprint), the same for
+// every kind of its shape: the drawing is scaled to fit it and given the rest of the room
+// (Home.scaleOf; music, lyrics and the visualizer lay out per size instead), and it springs
+// between sizes; widgets also read `size` to show more or less.
 Item {
     id: root
 
@@ -31,12 +32,27 @@ Item {
     readonly property string size: entry?.size ?? "medium"
     readonly property var options: Home.optionsOf(entry)
     readonly property bool selected: editing && Home.selectedScreen === screenName && Home.selectedId === widgetId
+    readonly property string kind: entry?.kind ?? ""
+    readonly property bool layoutKind: Home.layoutKinds.includes(kind)
+    readonly property bool fillKind: Home.fillKinds.includes(kind)
+    readonly property bool freeKind: Home.freeKinds.includes(kind)
+    // While the corner handle is dragged, the size under the pointer (home-grid steps).
+    readonly property bool resizing: resizeDrag.active
+    property real _rw: 0
+    property real _rh: 0
+    readonly property var footprint: resizing ? { width: _rw, height: _rh } : Home.footprintOf(entry)
+    // The footprint springs between sizes; the drawing's scale follows it.
     Spring {
-        id: zoom
+        id: fw
         spec: Motion.spatialDefault
-        target: Home.scaleOf(root.size, root.entry?.kind ?? "")
+        target: root.footprint.width
     }
-    readonly property real factor: zoom.value
+    Spring {
+        id: fh
+        spec: Motion.spatialDefault
+        target: root.footprint.height
+    }
+    readonly property real factor: layoutKind || fillKind ? 1 : Home.fitScale(kind, fw.value, fh.value)
     readonly property real outlineRadius: (content?.outlineRadius ?? Tokens.radiusXl) * factor
     readonly property bool dragging: drag.active
     // Just added from the edit island: it rides on the pointer (centered on it) until a click
@@ -51,8 +67,8 @@ Item {
         Home.move(screenName, widgetId, snapX(fx), snapY(fy));
     }
 
-    implicitWidth: (content?.implicitWidth ?? 0) * factor
-    implicitHeight: (content?.implicitHeight ?? 0) * factor
+    implicitWidth: layoutKind ? (content?.implicitWidth ?? 0) : resizing ? _rw : fw.value
+    implicitHeight: layoutKind ? (content?.implicitHeight ?? 0) : resizing ? _rh : fh.value
     width: implicitWidth
     height: implicitHeight
 
@@ -62,9 +78,21 @@ Item {
     Keys.onReturnPressed: if (editing) Home.select(screenName, widgetId)
     Keys.onSpacePressed: if (editing) Home.select(screenName, widgetId)
     Keys.onDeletePressed: if (editing) Home.remove(screenName, widgetId)
+    // Shift+arrows resize a free widget a home-grid step at a time.
+    Keys.onPressed: event => {
+        if (!editing || !freeKind || !(event.modifiers & Qt.ShiftModifier))
+            return;
+        const g = Tokens.homeGrid, dw = event.key === Qt.Key_Right ? g : event.key === Qt.Key_Left ? -g : 0, dh = event.key === Qt.Key_Down ? g : event.key === Qt.Key_Up ? -g : 0;
+        if (dw === 0 && dh === 0)
+            return;
+        Home.resize(screenName, widgetId, Math.min(boundsWidth - x, width + dw), Math.min(boundsHeight - y, height + dh));
+        Sounds.tick();
+        event.accepted = true;
+    }
 
-    // Kept inside the free desktop; snapped to home-grid (the last cell may be short so a
-    // widget can still reach the edge).
+    // Kept inside the free desktop; every widget snaps to the same home-grid, and since every
+    // footprint is whole home-grid steps, all their edges land on it (the last cell may be
+    // short so a widget can still reach the edge).
     function clampX(v) { return Math.max(0, Math.min(boundsWidth - width, v)); }
     function clampY(v) { return Math.max(0, Math.min(boundsHeight - height, v)); }
     function snapX(v) { return clampX(Math.round(v / Tokens.homeGrid) * Tokens.homeGrid); }
@@ -80,8 +108,9 @@ Item {
     readonly property real landX: snapX(freeX)
     readonly property real landY: snapY(freeY)
 
-    Spring { id: px; spec: Motion.spatialDefault; target: root.clampX(root.entry?.x ?? 0) }
-    Spring { id: py; spec: Motion.spatialDefault; target: root.clampY(root.entry?.y ?? 0) }
+    // Saved places snap to the grid too (layouts saved before the widget grid land on it).
+    Spring { id: px; spec: Motion.spatialDefault; target: root.snapX(root.entry?.x ?? 0) }
+    Spring { id: py; spec: Motion.spatialDefault; target: root.snapY(root.entry?.y ?? 0) }
     // Carried, it follows the pointer with the spatial spring so it swings in from where it
     // was added; dragged, it sticks to the pointer.
     Spring { id: cx; spec: Motion.spatialDefault; target: root.freeX }
@@ -98,6 +127,19 @@ Item {
         transformOrigin: Item.TopLeft
         scale: root.factor
         source: Home.files[root.entry?.kind] ?? ""
+    }
+    // Fills the footprint: the drawing gets the footprint over its scale.
+    Binding {
+        when: !root.layoutKind
+        target: loader
+        property: "width"
+        value: fw.value / root.factor
+    }
+    Binding {
+        when: !root.layoutKind
+        target: loader
+        property: "height"
+        value: fh.value / root.factor
     }
     // Widgets don't take clicks while they're being arranged.
     Binding {
@@ -180,6 +222,64 @@ Item {
         }
     }
 
+    // Resizing (freeKinds): a handle on the outline's bottom-right corner. It snaps the size to
+    // home-grid steps under the pointer and saves it when let go.
+    Rectangle {
+        id: resizeHandle
+        visible: root.freeKind && root.editing
+        opacity: chrome.value
+        z: 2
+        x: root.width + root._gap - width / 2
+        y: root.height + root._gap - height / 2
+        width: Tokens.editBadge
+        height: width
+        radius: width / 2
+        color: Colors.primary
+        Accessible.role: Accessible.Button
+        Accessible.name: "Resize " + (Home.labels[root.kind] ?? "widget")
+        Icon {
+            anchors.centerIn: parent
+            name: "open_in_full"
+            size: Tokens.iconSm
+            color: Colors.on.primary
+            rotation: 90
+        }
+        HoverHandler {
+            cursorShape: Qt.SizeFDiagCursor
+        }
+        DragHandler {
+            id: resizeDrag
+            target: null
+            property real w0: 0
+            property real h0: 0
+            onActiveChanged: {
+                if (active) {
+                    w0 = root.width;
+                    h0 = root.height;
+                    root._rw = w0;
+                    root._rh = h0;
+                    return;
+                }
+                fw.restartFrom(root._rw);
+                fh.restartFrom(root._rh);
+                Home.resize(root.screenName, root.widgetId, root._rw, root._rh);
+            }
+            onActiveTranslationChanged: {
+                if (!active || !root.parent)
+                    return;
+                const now = root.parent.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y);
+                const start = root.parent.mapFromItem(null, centroid.scenePressPosition.x, centroid.scenePressPosition.y);
+                const g = Tokens.homeGrid;
+                const w = Math.max(Home.minFree, Math.min(root.boundsWidth - root.x, Math.round((w0 + now.x - start.x) / g) * g));
+                const h = Math.max(Home.minFree, Math.min(root.boundsHeight - root.y, Math.round((h0 + now.y - start.y) / g) * g));
+                if (w !== root._rw || h !== root._rh)
+                    Sounds.tick();
+                root._rw = w;
+                root._rh = h;
+            }
+        }
+    }
+
     // Moving: the whole widget is the handle while editing.
     DragHandler {
         id: drag
@@ -221,7 +321,7 @@ Item {
         onTapped: Home.select(root.screenName, root.widgetId)
     }
     // Out of edit mode a click opens what the widget is about (Home.activate), and a
-    // right-click (or the Menu key) its menu: size, Customize, Remove (HomeMenu).
+    // right-click (or the Menu key) its menu: size, Customize, Remove (Desktop.widgetMenu, ContextMenus).
     readonly property bool activatable: !editing && Home.activatable.includes(entry?.kind ?? "")
     signal menuRequested(point at)
     TapHandler {

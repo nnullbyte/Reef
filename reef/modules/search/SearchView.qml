@@ -8,7 +8,7 @@ import qs.modules
 // The inside of the search panel (screens/Search): grouped results above, the field at
 // the bottom where the Navigator cay was. The Navigator cay grows around it.
 // Up/Down move the selection, Enter opens it, Escape closes. Results come from Search.
-// Right-click an app, or press the Menu key (Shift+F10), for its app menu (AppMenu, in
+// Right-click an app, or press the Menu key (Shift+F10), for its app menu (Menus.app, in
 // the bar's surface).
 Item {
     id: root
@@ -139,6 +139,7 @@ Item {
         }
 
         TextInput {
+            TypingSounds {}
             id: input
             anchors.verticalCenter: parent.verticalCenter
             x: glass.x + glass.width + Tokens.space2_5

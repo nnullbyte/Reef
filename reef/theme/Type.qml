@@ -1,18 +1,36 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.services
 
 // Type styles from tokens.json, scaled by Settings → Scale → Text size.
-// Fonts load from assets/fonts (Google Sans Flex, Google Sans Code, Material Symbols Rounded),
-// so nothing needs to be installed system-wide.
+// Fonts load from assets/fonts (Google Sans Flex, Google Sans Code, Material Symbols Rounded,
+// and Space Grotesk and Space Mono when chosen), so nothing needs to be installed system-wide.
+// Settings → Look → Font picks the shell's font (look.font): Google Sans (the design's),
+// Space Grotesk, Space Mono (which also sets the numbers), or any installed family by name
+// (look.fontFamily). Each style keeps its size, weight and spacing; axes a font doesn't have
+// (Google Sans Flex's roundness and width) are left out.
 //
 //   StyledText { style: "titleMdEmphasized"; text: "Coral" }
 //   font: Type.font("bodyMd")
 Singleton {
     id: root
 
-    readonly property string sans: _family(sansLoader, Tokens.fontFamilies.sans)
-    readonly property string mono: _family(monoLoader, Tokens.fontFamilies.mono)
+    // google-sans | space-grotesk | space-mono | custom
+    readonly property string choice: Config.options.look.font
+    readonly property string customFamily: Config.options.look.fontFamily
+    readonly property var choices: [
+        { value: "google-sans", label: "Google Sans" },
+        { value: "space-grotesk", label: "Space Grotesk" },
+        { value: "space-mono", label: "Space Mono" },
+        { value: "custom", label: "Other" }
+    ]
+    readonly property bool _custom: choice === "custom" && customFamily.trim() !== ""
+    readonly property string sans: choice === "space-grotesk" ? _family(groteskLoader, "Space Grotesk")
+        : choice === "space-mono" ? _family(spaceMonoLoader, "Space Mono")
+        : _custom ? customFamily.trim()
+        : _family(sansLoader, Tokens.fontFamilies.sans)
+    readonly property string mono: choice === "space-mono" ? sans : _family(monoLoader, Tokens.fontFamilies.mono)
     readonly property string icons: _family(iconLoader, "Material Symbols Rounded")
 
     // Style names, in tokens.json order (for previews).
@@ -61,8 +79,12 @@ Singleton {
     // same look the same way: an axis at the font's default is left out (the font draws
     // its default anyway), and an axis the font doesn't have is never passed.
     // Defaults are the fonts' own (their fvar tables), not design values.
-    readonly property var _sansDefaults: ({ wght: 400, ROND: 0, wdth: 100 })
-    readonly property var _monoDefaults: ({ wght: 400 })
+    // Only the chosen font's own axes: Google Sans Flex has weight, roundness and width; Space
+    // Grotesk weight; Space Mono (two static weights) and other fonts none (font.weight picks).
+    readonly property var _sansDefaults: choice === "space-grotesk" ? ({ wght: 400 })
+        : choice === "space-mono" || _custom ? ({})
+        : ({ wght: 400, ROND: 0, wdth: 100 })
+    readonly property var _monoDefaults: choice === "space-mono" ? ({}) : ({ wght: 400 })
     readonly property var _iconDefaults: ({ FILL: 0, wght: 400, GRAD: 0, opsz: 24 })
     // Material Symbols' optical sizes (Material guidance: 20, 24, 40 and 48 dp). opsz
     // follows the icon's size, snapped to the nearest of these (ties go to the smaller),
@@ -154,6 +176,18 @@ Singleton {
     property FontLoader _mono: FontLoader {
         id: monoLoader
         source: Quickshell.shellPath("assets/fonts/GoogleSansCode-latin-wght.woff2")
+    }
+    // The other bundled fonts, loaded only once chosen.
+    property FontLoader _grotesk: FontLoader {
+        id: groteskLoader
+        source: root.choice === "space-grotesk" ? Quickshell.shellPath("assets/fonts/SpaceGrotesk-wght.ttf") : ""
+    }
+    property FontLoader _spaceMono: FontLoader {
+        id: spaceMonoLoader
+        source: root.choice === "space-mono" ? Quickshell.shellPath("assets/fonts/SpaceMono-Regular.ttf") : ""
+    }
+    property FontLoader _spaceMonoBold: FontLoader {
+        source: root.choice === "space-mono" ? Quickshell.shellPath("assets/fonts/SpaceMono-Bold.ttf") : ""
     }
     // The variable icon font, only once an icon needs axes the static fonts don't have.
     property bool _variableIcons: false

@@ -39,7 +39,7 @@ Rectangle {
     Grid {
         id: grid
         x: Tokens.tilePadding
-        y: Tokens.tilePadding
+        y: Math.max(Tokens.tilePadding, (root.height - height) / 2)
         columns: root.columns
         readonly property real cell: (root.width - Tokens.tilePadding * 2 - spacing * (columns - 1)) / columns
         spacing: Tokens.space2

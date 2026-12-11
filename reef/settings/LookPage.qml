@@ -375,6 +375,34 @@ Column {
 
     SettingsSection {
         width: parent.width
+        title: "Font"
+        SegmentedButtons {
+            width: parent.width
+            label: "Font"
+            options: Type.choices
+            current: Config.options.look.font
+            onSelected: v => Config.options.look.font = v
+        }
+        TextFieldRow {
+            width: parent.width
+            visible: Config.options.look.font === "custom"
+            text: "Font family"
+            placeholder: "Inter"
+            value: Config.options.look.fontFamily
+            onCommitted: v => Config.options.look.fontFamily = v.trim()
+        }
+        // A line in the chosen font, so the choice shows before anything else changes.
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyLg"
+            color: Colors.on.surfaceVariant
+            text: "The tide carries pearls past the reef · 0123456789"
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
         title: "Apps"
         SwitchRow {
             width: parent.width
@@ -431,6 +459,24 @@ Column {
             description: "Drawn only in these colors: the dock, search, the switcher, the overview and the apps widget."
             checked: Config.options.look.tintIcons
             onToggled: Config.options.look.tintIcons = !Config.options.look.tintIcons
+        }
+    }
+
+    // Right-click menus everywhere (SURFACES.md → Context menus).
+    SettingsSection {
+        width: parent.width
+        title: "Menus"
+        SwitchRow {
+            width: parent.width
+            text: "Icons in menus"
+            checked: Config.options.menus.icons
+            onToggled: Config.options.menus.icons = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Compact menus"
+            checked: Config.options.menus.compact
+            onToggled: Config.options.menus.compact = !checked
         }
     }
 }

@@ -48,7 +48,7 @@ AppWindow {
     }
     Component.onDestruction: Coral.watching(false)
 
-    property bool menuOpen: false
+    readonly property bool menuOpen: modelMenu.open
 
     // Conversations by when they were last used, filtered by the search.
     readonly property var groups: {
@@ -81,7 +81,7 @@ AppWindow {
         sequence: "Escape"
         onActivated: {
             if (root.menuOpen)
-                root.menuOpen = false;
+                modelMenu.hide();
             else if (root.searchText !== "")
                 root.searchText = "";
             else if (Coral.busy)
@@ -188,6 +188,7 @@ AppWindow {
 
                         // Renaming: a field where the title was.
                         TextInput {
+                            TypingSounds {}
                             id: nameField
                             parent: rowItem
                             visible: rowItem.renaming
@@ -425,64 +426,38 @@ AppWindow {
             }
         }
 
-        // The model menu
-        MouseArea {
+        // The model menu: a context menu in choice mode under its button (the chosen model
+        // checked), kept live while the list of models loads.
+        ContextMenuPopup {
+            id: modelMenu
             anchors.fill: parent
-            visible: root.menuOpen
-            onClicked: root.menuOpen = false
-        }
-        Rectangle {
-            id: menu
-            visible: root.menuOpen
-            anchors.right: parent.right
-            anchors.rightMargin: Tokens.settingsClose + Tokens.space3 * 2
-            y: header.height - Tokens.space2
-            width: Tokens.coralMenuWidth
-            height: Math.min(menuColumn.implicitHeight + Tokens.space2 * 2, main.height - y - Tokens.space6)
-            radius: Tokens.radiusLg
-            color: Colors.surfaceContainerHigh
-            Accessible.role: Accessible.PopupMenu
+            z: 100
             Accessible.name: "Models"
-
-            Flickable {
-                anchors.fill: parent
-                anchors.margins: Tokens.space2
-                contentHeight: menuColumn.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                Column {
-                    id: menuColumn
-                    width: parent.width
-                    spacing: Tokens.spaceHalf
-                    Repeater {
-                        model: [""].concat(Coral.models)
-                        ListRow {
-                            required property var modelData
-                            width: menuColumn.width
-                            icon: (Coral.chatModel || "") === modelData ? "check" : ""
-                            title: modelData === "" ? "Default" : modelData
-                            subtitle: modelData === "" ? (Coral.target?.model || "The endpoint's first model") : ""
-                            onClicked: {
-                                Coral.setModel(modelData);
-                                root.menuOpen = false;
-                            }
-                        }
-                    }
-                    StyledText {
-                        visible: Coral.models.length === 0
-                        leftPadding: Tokens.space3
-                        style: "bodySm"
-                        color: Colors.on.surfaceVariant
-                        text: "Looking for models…"
-                    }
-                }
+            onDismissed: modelButton.forceActiveFocus()
+        }
+        Connections {
+            target: Coral
+            function onModelsChanged() {
+                if (modelMenu.open)
+                    modelMenu.model = root.modelChoices();
             }
         }
     }
 
+    function modelChoices() {
+        const chosen = Coral.chatModel || "";
+        const rows = [{ text: "Default · " + (Coral.target?.model || "the endpoint's first model"), checked: chosen === "" ? true : undefined, run: () => Coral.setModel("") }]
+            .concat(Coral.models.map(m => ({ text: m, checked: chosen === m ? true : undefined, run: () => Coral.setModel(m) })));
+        if (Coral.models.length === 0)
+            rows.push({ text: "Looking for models…", enabled: false });
+        return [rows];
+    }
     function toggleMenu() {
-        menuOpen = !menuOpen;
-        if (menuOpen)
-            Coral.refreshModels();
+        if (modelMenu.open) {
+            modelMenu.hide();
+            return;
+        }
+        Coral.refreshModels();
+        modelMenu.show(modelChoices(), { beside: modelButton, side: "below" });
     }
 }

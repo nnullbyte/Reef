@@ -87,7 +87,8 @@ Rectangle {
     Column {
         id: stats
         x: Tokens.tilePadding
-        y: Tokens.tilePadding
+        // Centered in the footprint (the widget grid may give it more height than it needs).
+        y: Math.max(Tokens.tilePadding, (root.height - height) / 2)
         width: parent.width - Tokens.tilePadding * 2
         spacing: Tokens.space3
 

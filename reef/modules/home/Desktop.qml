@@ -148,10 +148,51 @@ PanelWindow {
         anchors.fill: parent
     }
 
-    // ── the right-click menu ────────────────────────────────────
-    HomeMenu {
-        id: menu
-        modelData: root.modelData
+    // ── the right-click menu (ContextMenus) ─────────────────────
+    // On the desktop: Edit home, Change wallpaper, Wallpaper & style · Widget settings, Display
+    // settings · Open terminal. On a widget: its icon and name, then Size ▸, (Open Clock),
+    // Customize · Remove.
+    function desktopMenu() {
+        const s = root.screenName;
+        return [
+            [
+                { icon: "widgets", text: "Edit home", run: () => PanelState.open("editMode", s) },
+                { icon: "wallpaper", text: "Change wallpaper", run: () => PanelState.edit("wallpaper", s) },
+                { icon: "palette", text: "Wallpaper & style", run: () => Actions.openSettings("look") }
+            ],
+            [
+                { icon: "dashboard_customize", text: "Widget settings", run: () => Actions.openSettings("widgets") },
+                { icon: "desktop_windows", text: "Display settings", run: () => Actions.openSettings("displays") }
+            ],
+            [
+                { icon: "terminal", text: "Open terminal", run: () => Quickshell.execDetached(["sh", "-c",
+                        'cd "$HOME"; command -v xdg-terminal-exec >/dev/null && exec xdg-terminal-exec; exec "${TERMINAL:-kitty}"']) }
+            ]
+        ];
+    }
+    function widgetMenu(entry) {
+        const s = root.screenName, id = entry.id;
+        return [
+            [
+                { icon: "aspect_ratio", text: "Size", submenu: () => [Home.sizes.map(z => ({
+                            text: Home.sizeLabels[z], checked: (root.layout.find(w => w.id === id)?.size ?? "medium") === z,
+                            run: () => Home.setSize(s, id, z) }))] }
+            ].concat(entry.kind === "clock" ? [{ icon: "alarm", text: "Open Clock", run: () => Clock.open("") }] : []).concat([
+                { icon: "tune", text: "Customize", run: () => {
+                        Home.select(s, id);
+                        PanelState.open("editMode", s);
+                    } }
+            ]),
+            [
+                { icon: "delete", text: "Remove", danger: true, run: () => Home.remove(s, id) }
+            ]
+        ];
+    }
+    function showMenu(entry, at) {
+        if (entry)
+            ContextMenus.showAt(root.contentItem, at.x, at.y, widgetMenu(entry), { header: { icon: Home.icons[entry.kind] ?? "widgets", title: Home.labels[entry.kind] ?? "Widget" } });
+        else
+            ContextMenus.showAt(root.contentItem, at.x, at.y, desktopMenu(), { name: "Home menu" });
     }
     Connections {
         target: Home
@@ -159,7 +200,7 @@ PanelWindow {
             if (screen !== root.screenName || root.editing)
                 return;
             const entry = id !== "" ? root.layout.find(w => w.id === id) : null;
-            entry ? menu.showWidget(entry, root.width / 2, root.height / 2) : menu.showDesktop(root.width / 2, root.height / 2);
+            root.showMenu(entry, Qt.point(root.width / 2, root.height / 2));
         }
     }
     MouseArea {
@@ -170,7 +211,7 @@ PanelWindow {
         onClicked: mouse => {
             const p = mapToItem(placed, mouse.x, mouse.y);
             if (!placed.childAt(p.x, p.y))
-                menu.showDesktop(mouse.x, mouse.y);
+                root.showMenu(null, mapToItem(root.contentItem, mouse.x, mouse.y));
         }
     }
 
@@ -244,6 +285,7 @@ PanelWindow {
                     const ctx = getContext("2d");
                     ctx.reset();
                     ctx.fillStyle = Colors.on.surface;
+                    // Every home-grid point: the one grid every widget snaps to.
                     const g = Tokens.homeGrid, d = Tokens.homeGridDot;
                     for (let x = 0; x <= width; x += g)
                         for (let y = 0; y <= height; y += g)
@@ -276,7 +318,7 @@ PanelWindow {
                     boundsWidth: root.width
                     boundsHeight: root.height
                     onDraggingChanged: root._dragging += dragging ? 1 : -1
-                    onMenuRequested: at => menu.showWidget(entry, at.x, at.y)
+                    onMenuRequested: at => root.showMenu(entry, at)
                     carried: root.carrying && Home.carryId === modelData
                     carryAt: root.carryAt
                     Connections {

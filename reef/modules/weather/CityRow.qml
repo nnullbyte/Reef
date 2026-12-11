@@ -144,7 +144,10 @@ FocusScope {
         cursorShape: Qt.PointingHandCursor
     }
     TapHandler {
-        onTapped: root.selected()
+        onTapped: {
+            Sounds.click();
+            root.selected();
+        }
     }
 
     Rectangle {

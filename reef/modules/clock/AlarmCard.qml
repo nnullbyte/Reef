@@ -210,6 +210,7 @@ Item {
             border.width: labelInput.activeFocus ? 2 : 0
             border.color: Colors.primary
             TextInput {
+                TypingSounds {}
                 id: labelInput
                 anchors.fill: parent
                 anchors.leftMargin: Tokens.space4

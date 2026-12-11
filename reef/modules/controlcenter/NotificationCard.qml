@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // One notification in the control center (screens/ControlCenter): app icon tile,
 // app · time, summary, body, and its actions as chips. Notification cards are plain
@@ -143,9 +144,11 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         z: -1
-        acceptedButtons: Qt.MiddleButton | Qt.LeftButton
+        acceptedButtons: Qt.MiddleButton | Qt.LeftButton | Qt.RightButton
         onClicked: event => {
-            if (event.button === Qt.MiddleButton)
+            if (event.button === Qt.RightButton)
+                ContextMenus.showAt(root, event.x, event.y, Menus.notification(root.notification), { header: Menus.notificationHeader(root.notification) });
+            else if (event.button === Qt.MiddleButton)
                 Notifications.dismiss(root.notification);
             else {
                 // The default action, if the app gave one.

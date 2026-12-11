@@ -92,6 +92,7 @@ Item {
 
         // Name
         TextInput {
+            TypingSounds {}
             id: name
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - Tokens.space5 * 2

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
+import qs.services
 
 // A row of an app's sidebar (SURFACES.md → Apps (shared window)): Pixel-style groups are
 // columns of these, the first and last rows of a group taking the card's radius-xl corners
@@ -95,7 +96,10 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: row.clicked()
+        onClicked: {
+            Sounds.click();
+            row.clicked();
+        }
         onDoubleClicked: row.doubleClicked()
     }
 

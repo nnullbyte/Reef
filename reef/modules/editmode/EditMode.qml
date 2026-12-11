@@ -943,7 +943,8 @@ PanelWindow {
                     width: parent.width
                     label: "Size"
                     options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
-                    current: selectedCard.shown?.size ?? "medium"
+                    // A freely resized widget (its corner handle) is none of the three.
+                    current: selectedCard.shown?.width > 0 ? "" : selectedCard.shown?.size ?? "medium"
                     onSelected: v => Home.setSize(root.screenName, selectedCard.shown.id, v)
                 }
 
@@ -957,7 +958,7 @@ PanelWindow {
                         spacing: Tokens.space1
 
                         StyledText {
-                            visible: option.modelData.type !== "switch"
+                            visible: option.modelData.type !== "switch" && option.modelData.type !== "slider"
                             style: "tileSublabel"
                             color: Colors.on.surfaceVariant
                             text: option.modelData.label
@@ -969,6 +970,19 @@ PanelWindow {
                             options: option.modelData.choices ?? []
                             current: String(selectedCard.opts[option.modelData.key] ?? "")
                             onSelected: v => Home.setOption(root.screenName, selectedCard.shown.id, option.modelData.key, v)
+                        }
+                        // { type: "slider", from, to, step, unit }
+                        SliderRow {
+                            visible: option.modelData.type === "slider"
+                            width: parent.width
+                            text: option.modelData.label
+                            icon: option.modelData.icon ?? ""
+                            from: option.modelData.from ?? 0
+                            to: option.modelData.to ?? 100
+                            stepSize: option.modelData.step ?? 1
+                            value: Number(selectedCard.opts[option.modelData.key] ?? option.modelData.default ?? 0)
+                            format: v => `${v}${option.modelData.unit ?? ""}`
+                            onMoved: v => Home.setOption(root.screenName, selectedCard.shown.id, option.modelData.key, v)
                         }
                         SwitchRow {
                             visible: option.modelData.type === "switch"

@@ -182,6 +182,7 @@ FloatingWindow {
                             size: Tokens.iconSm
                         }
                         TextInput {
+                            TypingSounds {}
                             id: search
                             visible: !root.folded
                             anchors.left: searchIcon.right

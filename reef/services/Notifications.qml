@@ -53,6 +53,24 @@ Singleton {
         return `${Math.floor(s / 86400)} d`;
     }
 
+    // Muted apps (a notification's menu → Mute this app): no popup and no sound, still listed.
+    function isMuted(app) {
+        const until = Config.options.notifications.muted?.[app];
+        return until !== undefined && (until === 0 || Date.now() < until);
+    }
+    // Until tomorrow (the next midnight) or always.
+    function mute(app, always) {
+        const t = new Date();
+        t.setHours(24, 0, 0, 0);
+        Config.options.notifications.muted = Object.assign({}, Config.options.notifications.muted, { [app]: always ? 0 : t.getTime() });
+    }
+    function unmute(app) {
+        const m = Object.assign({}, Config.options.notifications.muted);
+        delete m[app];
+        Config.options.notifications.muted = m;
+    }
+    readonly property var mutedApps: Object.keys(Config.options.notifications.muted ?? {}).filter(a => isMuted(a))
+
     function dismiss(n) {
         if (popup === n)
             closePopup();
@@ -132,6 +150,8 @@ Singleton {
             if (root.dnd && n.urgency !== NotificationUrgency.Critical)
                 return;
             if (n.transient && root.dnd)
+                return;
+            if (root.isMuted(n.appName) && n.urgency !== NotificationUrgency.Critical)
                 return;
             if (!root.dnd)
                 Sounds.play("notification");

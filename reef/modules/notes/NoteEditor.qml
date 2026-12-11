@@ -23,8 +23,10 @@ Item {
     property string plain: ""
     readonly property bool dirty: file.ready && plain !== file.text
     property string conflict: ""        // the outside version, while the bar asks
-    property bool menuOpen: false
-    property bool formatOpen: false
+    // The ⋮ menu or the format menu is open (one ContextMenuPopup over the window).
+    readonly property bool menuOpen: popup.open && popupKind === "more"
+    readonly property bool formatOpen: popup.open && popupKind === "format"
+    property string popupKind: ""
     readonly property alias edit: edit
     property bool renaming: false
 
@@ -136,15 +138,65 @@ Item {
     function fence() {
         format(MD.codeBlock(plain, edit.selectionStart, edit.selectionEnd));
     }
-    // Opens the format menu at `at` (in this pane), showing what's set where the cursor is.
+    // Opens the format menu at `at` (in this pane), showing what's set where the cursor is:
+    // the inline marks as icon buttons (the current ones selected), the line's style as a
+    // segmented row, the list and block styles (the current one checked), then Cut, Copy,
+    // Paste and Select all. Everything changes the Markdown as typed (markdown.js).
     function openFormat(at) {
-        formatMenu.marks = MD.marksAt(plain, edit.selectionStart, edit.selectionEnd);
-        formatMenu.block = MD.blockAt(plain, edit.selectionStart);
-        formatMenu.x = Math.max(Tokens.space2, Math.min(at.x, width - formatMenu.width - Tokens.space2));
-        formatMenu.y = Math.max(Tokens.space2, Math.min(at.y, height - formatMenu.height - Tokens.space2));
-        menuOpen = false;
-        formatOpen = true;
-        formatMenu.focusFirst();
+        const marks = MD.marksAt(plain, edit.selectionStart, edit.selectionEnd);
+        const block = MD.blockAt(plain, edit.selectionStart);
+        const sel = edit.selectionStart !== edit.selectionEnd;
+        const clip = f => () => {
+            edit[f]();
+            edit.forceActiveFocus();
+        };
+        const model = [
+            [
+                { label: "Text style", buttons: [
+                        { icon: "format_bold", label: "Bold", selected: !!marks["**"], run: () => mark("**") },
+                        { icon: "format_italic", label: "Italic", selected: !!marks["*"], run: () => mark("*") },
+                        { icon: "format_strikethrough", label: "Strikethrough", selected: !!marks["~~"], run: () => mark("~~") },
+                        { icon: "code", label: "Code", selected: !!marks["`"], run: () => mark("`") },
+                        { icon: "link", label: "Link", run: () => linkIt() }
+                    ] },
+                { segmented: { label: "Line style", current: ["p", "h1", "h2", "h3"].includes(block) ? block : "", closes: true,
+                        options: [{ value: "p", label: "Text" }, { value: "h1", label: "H1" }, { value: "h2", label: "H2" }, { value: "h3", label: "H3" }],
+                        select: v => root.block(v) } }
+            ],
+            [
+                { icon: "format_list_bulleted", text: "Bulleted list", checked: block === "bullet" ? true : undefined, run: () => root.block("bullet") },
+                { icon: "format_list_numbered", text: "Numbered list", checked: block === "number" ? true : undefined, run: () => root.block("number") },
+                { icon: "checklist", text: "Checklist", checked: block === "task" ? true : undefined, run: () => root.block("task") },
+                { icon: "format_quote", text: "Quote", checked: block === "quote" ? true : undefined, run: () => root.block("quote") },
+                { icon: "code_blocks", text: "Code block", run: () => fence() }
+            ],
+            [
+                { icon: "content_cut", text: "Cut", enabled: sel, run: clip("cut") },
+                { icon: "content_copy", text: "Copy", enabled: sel, run: clip("copy") },
+                { icon: "content_paste", text: "Paste", enabled: edit.canPaste, run: clip("paste") },
+                { icon: "select_all", text: "Select all", run: clip("selectAll") }
+            ]
+        ];
+        popupKind = "format";
+        const p = root.mapToItem(popup, at.x, at.y);
+        popup.show(model, { at: p });
+    }
+    // The ⋮ menu under its button: Rename, Show in Files, Copy as text · Move to trash.
+    function openMore() {
+        popupKind = "more";
+        popup.show([
+            [
+                { icon: "edit", text: "Rename", run: () => root.startRename() },
+                { icon: "folder_open", text: "Show in Files", run: () => Notes.showInFiles(root.path) },
+                { icon: "content_copy", text: "Copy as text", run: () => Notes.copyText(root.plain) }
+            ],
+            [
+                { icon: "delete", text: "Move to trash", danger: true, run: () => {
+                        file.flush(root.plain);
+                        Notes.trash(root.path);
+                    } }
+            ]
+        ], { beside: menuButton, side: "below" });
     }
 
     // ── undo ──
@@ -235,6 +287,7 @@ Item {
                 }
             }
             TextInput {
+                TypingSounds {}
                 id: renameInput
                 visible: root.renaming
                 anchors.verticalCenter: parent.verticalCenter
@@ -312,7 +365,7 @@ Item {
                 icon: "more_vert"
                 label: "More for " + root.name
                 selected: root.menuOpen
-                onClicked: root.menuOpen = !root.menuOpen
+                onClicked: root.menuOpen ? popup.hide() : root.openMore()
             }
         }
     }
@@ -400,6 +453,7 @@ Item {
             }
 
             TextEdit {
+                TypingSounds {}
                 id: edit
                 width: parent.width
                 textFormat: TextEdit.RichText
@@ -503,97 +557,12 @@ Item {
     }
 
     // ── menus ──
-    MouseArea {
+    ContextMenuPopup {
+        id: popup
+        parent: root.QsWindow.window?.contentItem ?? root
         anchors.fill: parent
-        visible: root.menuOpen || root.formatOpen
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: {
-            root.menuOpen = false;
-            if (root.formatOpen) {
-                root.formatOpen = false;
-                edit.forceActiveFocus();
-            }
-        }
-    }
-    FormatMenu {
-        id: formatMenu
-        visible: root.formatOpen
-        editor: root
-        onCloseRequested: {
-            root.formatOpen = false;
-            edit.forceActiveFocus();
-        }
-    }
-    Rectangle {
-        id: menu
-        visible: root.menuOpen
-        anchors.right: header.right
-        y: header.y + header.height + Tokens.space1
-        width: Tokens.appMenuWidth
-        height: menuColumn.implicitHeight + Tokens.space2 * 2
-        radius: Tokens.radiusLg
-        color: Colors.surfaceContainerHigh
-        Column {
-            id: menuColumn
-            x: Tokens.space2
-            y: Tokens.space2
-            width: parent.width - Tokens.space2 * 2
-            Repeater {
-                model: [
-                    { icon: "edit", text: "Rename", run: () => root.startRename() },
-                    { icon: "folder_open", text: "Show in Files", run: () => Notes.showInFiles(root.path) },
-                    { icon: "content_copy", text: "Copy as text", run: () => Notes.copyText(root.plain) },
-                    { icon: "delete", text: "Move to trash", danger: true, run: () => {
-                            file.flush(root.plain);
-                            Notes.trash(root.path);
-                        } }
-                ]
-                Item {
-                    id: row
-                    required property var modelData
-                    width: menuColumn.width
-                    height: Tokens.appMenuRow
-                    activeFocusOnTab: root.menuOpen
-                    Accessible.role: Accessible.MenuItem
-                    Accessible.name: modelData.text
-                    function run() {
-                        root.menuOpen = false;
-                        modelData.run();
-                    }
-                    Keys.onReturnPressed: run()
-                    Keys.onSpacePressed: run()
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Tokens.radiusMd
-                        color: Colors.on.surface
-                        opacity: rowMouse.containsMouse || row.activeFocus ? Tokens.stateHoverOpacity : 0
-                    }
-                    Row {
-                        x: Tokens.space3
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Tokens.space3
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: row.modelData.icon
-                            size: Tokens.appMenuIcon
-                            color: row.modelData.danger ? Colors.error : Colors.on.surfaceVariant
-                        }
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            style: "bodyLg"
-                            color: row.modelData.danger ? Colors.error : Colors.on.surface
-                            text: row.modelData.text
-                        }
-                    }
-                    MouseArea {
-                        id: rowMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: row.run()
-                    }
-                }
-            }
-        }
+        z: 100
+        Accessible.name: root.popupKind === "format" ? "Format" : "More for " + root.name
+        onDismissed: if (root.popupKind === "format") edit.forceActiveFocus()
     }
 }

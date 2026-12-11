@@ -34,6 +34,8 @@ Singleton {
             showIsland: m.showIsland ?? true,
             showCorners: m.showCorners ?? true,
             showWidgets: m.showWidgets ?? true,
+            // the visualizer strip under the main bar (visualizer.underBar unless set here)
+            barVisualizer: m.barVisualizer ?? adapter.visualizer.underBar,
             // bottom | top | left | right
             barPosition: ["bottom", "top", "left", "right"].includes(m.barPosition) ? m.barPosition : "bottom",
             // island | notch (Settings → Bar & Island; a monitor may override it)
@@ -198,6 +200,8 @@ Singleton {
                 property string staticColor: ""          // a hex seed; empty = from the wallpaper
                 property string wallpaper: ""            // image path the scheme is generated from
                 property string wallpaperFolder: ""      // the wallpaper switcher's pictures; "" = the wallpaper's own folder
+                property string font: "google-sans"      // google-sans | space-grotesk | space-mono | custom (Type.qml)
+                property string fontFamily: ""           // custom: any installed font family's name
                 property string homeLogo: "reef"         // reef | distro | custom
                 property string homeLogoPath: ""
                 property bool drawWallpaper: true        // Reef draws the wallpaper itself (off: another program does)
@@ -207,6 +211,12 @@ Singleton {
             }
 
             // Settings → Scale (multipliers on the tokens)
+            // Settings → Look → Menus: right-click menus everywhere (components/ContextMenu).
+            property JsonObject menus: JsonObject {
+                property bool icons: true                // an icon before each row's label
+                property bool compact: false             // context-menu-row-compact rows
+            }
+
             property JsonObject scale: JsonObject {
                 property real zoom: 1                    // the whole shell: sizes, spacing, corners and text
                 property real text: 1
@@ -239,6 +249,14 @@ Singleton {
             }
 
             // Settings → Sound → Sounds (DESIGN.md § 8): short, soft UI sounds. Never on hover.
+            // The visualizer (the Visualizer home widget and the strip under the bar).
+            property JsonObject visualizer: JsonObject {
+                property bool underBar: false            // a strip along the inner side of the main bar (per monitor: Displays)
+                property string layer: "desktop"         // desktop (behind windows) | above (over windows)
+                property string style: "bars"            // bars | mirror | wave
+                property string color: "primary"         // primary | secondary | tertiary | surface
+                property real opacity: 0.85              // 0.2–1: how see-through the bars are
+            }
             property JsonObject sounds: JsonObject {
                 property bool enabled: true              // the master toggle
                 property real volume: 0.6                // 0–1, on top of the output's volume
@@ -249,7 +267,8 @@ Singleton {
                 property bool coralListen: true          // Coral starts listening
                 property bool coralReply: true           // Coral finishes a reply
                 property bool notification: true        // a notification arrives (never with Do not disturb)
-                property bool typing: true               // a soft tick per character typed into the lock screen's password
+                property bool typing: true               // a mechanical key per character typed into the shell's text fields
+                property bool clicks: true               // a mechanical switch click on every press (buttons, cays, rows, tiles, switches)
             }
 
             // Settings → Bar & Island
@@ -273,7 +292,7 @@ Singleton {
                 property int flotsamVisible: 3           // background apps shown in the Flotsam cay; the rest fold into +N
                 property bool helmSecondary: true        // the Helm cay shows the window's title after the app's name
                 property list<string> sonarMetrics: ["cpu", "memory", "gpu"]   // cpu | memory | gpu | temperature
-                property string sonarApp: ""   // desktop entry id opened on click; "" picks a system monitor
+                property string sonarApp: ""   // desktop entry id opened on click; "" opens Task Manager → Performance
                 // The control center's tiles pinned in the Lagoon cay (3 to 5).
                 property list<string> lagoonTiles: ["wifi", "bluetooth", "dnd", "nightLight", "micMute"]
                 property bool specialWorkspaces: true    // a special workspace shown: the numbers blur behind a list of them
@@ -457,6 +476,9 @@ Singleton {
             // Settings → Notifications
             property JsonObject notifications: JsonObject {
                 property bool dnd: false                 // Do not disturb
+                // Apps whose notifications don't pop up or sound (they still reach the control
+                // center): { "<app name>": until (ms since epoch; 0 = always) }.
+                property var muted: ({})
             }
 
             property JsonObject focus: JsonObject {

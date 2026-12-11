@@ -7,7 +7,7 @@ import qs.components
 
 // Dock cay: pinned and running apps (SURFACES.md → Bar).
 // Click launches or focuses (and cycles windows); middle-click opens a new window;
-// right-click (or the Menu key, Shift+F10) asks the bar for the app menu (AppMenu).
+// right-click (or the Menu key, Shift+F10) asks the bar for the app menu (Menus.app).
 // On a side edge (`vertical`) the tiles stack; the running dot always sits on the edge side.
 // Magnify on hover (bar.dockMagnify; not with Reduce motion): the tile under the pointer grows
 // to dock-magnify, its neighbours less the further they are (to 1 at dock-magnify-reach), each
@@ -158,6 +158,8 @@ Cay {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: event => {
+                        if (event.button !== Qt.RightButton)
+                            Sounds.click();
                         if (event.button === Qt.RightButton)
                             root.menuRequested(tile.modelData, tile);
                         else if (event.button === Qt.MiddleButton) {

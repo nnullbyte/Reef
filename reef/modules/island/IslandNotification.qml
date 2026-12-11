@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // A new notification in the Island (screens/Notifications): app icon, app · time,
 // summary and body, then an inline reply field (when the app supports it) or the
@@ -20,6 +21,12 @@ Item {
 
     readonly property string appIcon: notification?.appIcon ? Quickshell.iconPath(notification.appIcon, true) : ""
     readonly property string image: notification?.image ?? ""
+
+    // Right-click: the notification's context menu (Menus.notification).
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: eventPoint => ContextMenus.showAt(root, eventPoint.position.x, eventPoint.position.y, Menus.notification(root.notification), { header: Menus.notificationHeader(root.notification) })
+    }
 
     Column {
         id: column
@@ -119,6 +126,7 @@ Item {
             border.color: Colors.islandAccent
 
             TextInput {
+                TypingSounds {}
                 id: reply
                 anchors.left: parent.left
                 anchors.leftMargin: Tokens.space4

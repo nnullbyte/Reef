@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A round button inside a cay (Navigator home/search/workspaces, Spotlight play).
 //
@@ -74,7 +75,10 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: {
+            Sounds.click();
+            root.clicked();
+        }
         onWheel: event => root.wheel(event)
     }
 }

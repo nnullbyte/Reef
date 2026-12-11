@@ -101,6 +101,7 @@ Column {
         { key: "coralListen", label: "Coral listening", sample: "listen" },
         { key: "coralReply", label: "Coral replied", sample: "reply" },
         { key: "notification", label: "Notifications", sample: "notification" },
-        { key: "typing", label: "Typing a password", sample: "keystroke-1" }
+        { key: "clicks", label: "Clicks", sample: "click-1" },
+        { key: "typing", label: "Typing", sample: "keystroke-1" }
     ]
 }

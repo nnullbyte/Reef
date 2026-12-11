@@ -170,7 +170,7 @@ PanelWindow {
     readonly property bool cayMenuOpen: status.menuOpen || (flotsamSlot.item?.menuOpen ?? false) || menuSlots.some(c => c.item?.menuOpen ?? false)
     // The cays that grow into a quick menu (MenuCay).
     readonly property var menuSlots: [clockSlot, menuSlot, wifiSlot, bluetoothSlot, soundSlot, batterySlot, notificationsSlot, keyboardSlot, powerSlot]
-    WlrLayershell.keyboardFocus: keyboardActive || searching || power || appMenu.open ? WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: keyboardActive || searching || power ? WlrKeyboardFocus.Exclusive
         : cayMenuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onSearchingChanged: {
@@ -230,7 +230,7 @@ PanelWindow {
     }
 
     // Typing in a menu (a Wi-Fi password) holds it open until a click elsewhere.
-    readonly property bool wantsGrab: keyboardActive || searching || power || status.holdOpen || appMenu.open || (flotsamSlot.item?.menuOpen ?? false)
+    readonly property bool wantsGrab: keyboardActive || searching || power || status.holdOpen || menuOut !== "" || (flotsamSlot.item?.menuOpen ?? false)
     onWantsGrabChanged: wantsGrab ? armGrab.restart() : (grab.armed = false)
 
     Item {
@@ -242,11 +242,9 @@ PanelWindow {
     // Escape closes search or a cay's menu first, then leaves the bar.
     Shortcut {
         sequence: "Escape"
-        enabled: root.keyboardActive || root.searching || root.power || root.cayMenuOpen || appMenu.open
+        enabled: root.keyboardActive || root.searching || root.power || root.cayMenuOpen
         onActivated: {
-            if (appMenu.open)
-                appMenu.hide();
-            else if (flotsamSlot.item?.menuOpen)
+            if (flotsamSlot.item?.menuOpen)
                 flotsamSlot.item.closeMenu();
             else if (root.searching || root.power || root.cayMenuOpen)
                 PanelState.closeAll();
@@ -258,12 +256,14 @@ PanelWindow {
     // Clicking anywhere outside the bar gives the keyboard back and closes a menu.
     HyprlandFocusGrab {
         id: grab
-        windows: [root]
+        // A click in a context menu it opened (the menu host) is inside.
+        windows: [root].concat(ContextMenus.hosts[root.screenName] ? [ContextMenus.hosts[root.screenName]] : [])
         active: root.wantsGrab && armed
         property bool armed: false
         onCleared: {
             root.keyboardActive = false;
-            appMenu.hide();
+            if (root.menuOut !== "")
+                ContextMenus.hide();
             flotsamSlot.item?.closeMenu();
             if (root.cayMenuOpen || root.searching || root.power)
                 PanelState.closeAll();
@@ -298,7 +298,7 @@ PanelWindow {
     readonly property bool canHide: comp.visibility === "auto" || comp.visibility === "windows"
     readonly property bool windowsHere: Workspaces.windowCount(Workspaces.activeOn(screenName)) > 0
     property bool revealed: false
-    readonly property bool inUse: keyboardActive || searching || power || cayMenuOpen || appMenu.open
+    readonly property bool inUse: keyboardActive || searching || power || cayMenuOpen || menuOut !== ""
         || (PanelState.panel === "editMode" && PanelState.screenName === screenName)
     readonly property bool hidesNow: canHide && (comp.visibility === "auto" || windowsHere) && !revealed && !inUse
     readonly property bool pointerIn: barHover.hovered
@@ -737,18 +737,6 @@ PanelWindow {
             corner: searchFilletRight.corner
             size: searchFilletRight.size
         }
-        FrostRegion {
-            bounds: root.bounds
-            shown: appMenu.open
-            area: Qt.rect(appMenu.x, appMenu.y, appMenu.width, appMenu.height)
-            cornerRadius: Tokens.radiusXl
-        }
-        FrostRegion {
-            bounds: root.bounds
-            shown: (flotsamSlot.item?.menuShown ?? false)
-            area: flotsamSlot.item ? flotsamSlot.item.menuRect(root.contentItem) : Qt.rect(0, 0, 0, 0)
-            cornerRadius: Tokens.radiusXl * root.cayScale
-        }
     }
     // A fillet of the unified backdrop, mapped out of the canonical frame.
     component BackdropFillet: FilletRegion {
@@ -875,11 +863,8 @@ PanelWindow {
 
     mask: Region {
         Region { item: powerInput }
-        Region { item: menuCatcher }
         Region { item: revealStrip }
-        // Closed, the app menu keeps its size at the top-left (hidden by opacity only): a
-        // Region follows an item's geometry, not its visibility.
-        Region { item: appMenu.visible ? appMenu : null }
+        Region { item: root.unified && !root.hidesNow ? backdropInput : null }
         Region { item: dock.visible && root.fits("dock") ? dockMask : null }
         Region { item: navigator.visible ? navigator : null }
         Region { item: floatingSearch }
@@ -888,7 +873,6 @@ PanelWindow {
         Region { item: status.visible ? status : null }
         Region { item: root.fits("clock") ? clockSlot : null }
         Region { item: root.fits("flotsam") ? flotsamSlot : null }
-        Region { item: flotsamMenuMask }
         Region { item: root.fits("helm") ? helmSlot : null }
         Region { item: root.fits("sonar") ? sonarSlot : null }
         Region { item: root.fits("lagoon") ? lagoonSlot : null }
@@ -1239,6 +1223,32 @@ PanelWindow {
         scale: root.cayScale
         transformOrigin: Item.TopLeft
     }
+    // A unified bar's backdrop takes right-clicks on its empty part (the bar's menu): its rect
+    // in the layers' units, both corners mapped (the backdrop is drawn mirrored per edge).
+    Item {
+        id: backdropInput
+        parent: backLayer
+        readonly property rect r: {
+            backdrop.x;
+            backdrop.y;
+            backdrop.width;
+            backdrop.height;
+            root.lw;
+            root.lh;
+            const p = backdrop.mapToItem(backLayer, 0, 0), q = backdrop.mapToItem(backLayer, backdrop.width, backdrop.height);
+            return Qt.rect(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.abs(q.x - p.x), Math.abs(q.y - p.y));
+        }
+        x: r.x
+        y: r.y
+        width: root.unified ? r.width : 0
+        height: root.unified ? r.height : 0
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            enabled: PanelState.panel !== "editMode"
+            onClicked: mouse => root.barMenu(backdropInput, Qt.point(mouse.x, mouse.y))
+        }
+    }
     Item {
         id: cayLayer
         width: root.lw
@@ -1276,6 +1286,11 @@ PanelWindow {
     Navigator {
         id: navigator
         parent: cayLayer
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            enabled: PanelState.panel !== "editMode" && !root.searching
+            onTapped: eventPoint => root.cayMenu("navigator", navigator, eventPoint.position)
+        }
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
@@ -1344,6 +1359,12 @@ PanelWindow {
         opacity: slotFade.value * (root.hideForLock ? 0 : 1)
         visible: item !== null && opacity > 0.01
         enabled: !root.power && !empty
+        // Right-click (outside edit mode): the cay's context menu.
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            enabled: PanelState.panel !== "editMode"
+            onTapped: eventPoint => root.cayMenu(slot.cayId, slot, eventPoint.position)
+        }
         // A new cay appears in place, not flying in from the bar's start.
         onLoaded: {
             const t = root.layout[cayId];
@@ -1372,11 +1393,8 @@ PanelWindow {
         sourceComponent: SystemMenuCay {
             id: systemCay
             owner: "menu@" + root.compId
-            listOpen: appMenu.open && appMenu.source === "list"
-            onActivated: {
-                appMenu.returnTo = systemCay;
-                appMenu.showList(items, label, systemCay);
-            }
+            listOpen: root.menuOut === "system"
+            onActivated: root.openMenu("system", systemCay, null, Menus.system(), { name: label, returnTo: systemCay })
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1484,15 +1502,6 @@ PanelWindow {
             shadow: !root.unified
             solid: root.unified
         }
-    }
-    // While the Flotsam's menu is open it takes clicks (it's drawn outside the cay).
-    Item {
-        id: flotsamMenuMask
-        readonly property rect r: flotsamSlot.item?.menuShown ? flotsamSlot.item.menuRect(root.contentItem) : Qt.rect(0, 0, 0, 0)
-        x: r.x
-        y: r.y
-        width: r.width
-        height: r.height
     }
     CaySlot {
         id: helmSlot
@@ -1675,47 +1684,51 @@ PanelWindow {
                 y: floatHeight.value - Tokens.space2 - height
                 width: parent.width - Tokens.space2 * 2
                 height: implicitHeight
-                onMenuRequested: (app, row, at) => appMenu.show(app, "search", row, at)
+                onMenuRequested: (app, row, at) => root.showAppMenu(app, "search", row, at)
             }
         }
     }
 
-    // ── the app menu ────────────────────────────────────────────
-    // While it's open a click anywhere else on this screen closes it (and goes no further).
-    MouseArea {
-        id: menuCatcher
-        width: appMenu.open ? root.width : 0
-        height: appMenu.open ? root.height : 0
-        z: 1
-        acceptedButtons: Qt.AllButtons
-        onPressed: appMenu.hide()
-    }
-    AppMenu {
-        id: appMenu
-        z: 2
-        edge: root.edge
-        // The keyboard goes back where it was.
-        property Item returnTo: null
-        onDismissed: {
+    // ── context menus (ContextMenus) ────────────────────────────
+    // The menu this bar opened, while it's open ("" none, "app", "system", "cay", "bar"): the
+    // bar stays shown and its focus grab holds meanwhile. Closed, the keyboard goes back where
+    // it was (search's field, or the tile under the keyboard).
+    property string menuOut: ""
+    function openMenu(kind, item, at, model, opts) {
+        opts = Object.assign({}, opts ?? {});
+        const returnTo = opts.returnTo ?? null;
+        opts.side = opts.side ?? Menus.inward(root.edge);
+        opts.onClosed = () => {
+            if (root.menuOut === kind)
+                root.menuOut = "";
             if (root.searching)
                 root.floatSearch ? floatingSearchView.refocus() : navigator.refocusSearch();
             else if (returnTo && root.keyboardActive)
                 returnTo.forceActiveFocus();
-            returnTo = null;
-        }
+        };
+        if (at)
+            ContextMenus.showAt(item, at.x, at.y, model, opts);
+        else
+            ContextMenus.showBeside(item, model, opts);
+        menuOut = kind;
+    }
+    function cayMenu(cayId, item, at) {
+        const sonar = cayId === "sonar" ? [[{ icon: "monitoring", text: "Open system monitor", run: () => item.item?.open?.() }]] : [];
+        openMenu("cay", item, at, sonar.concat(Menus.cay(cayId, compId, screenName)), { header: Menus.cayHeader(cayId) });
+    }
+    function barMenu(item, at) {
+        openMenu("bar", item, at, Menus.bar(compId, screenName), { header: { icon: BarLayout.iconOf(compId), title: BarLayout.nameOf(compId) } });
+    }
+    function showAppMenu(app, source, item, at) {
+        openMenu("app", item, at, Menus.app(app, source), { header: Menus.appHeader(app), returnTo: source === "dock" ? item : null });
     }
     Connections {
         target: dock
-        function onMenuRequested(app, tile) {
-            appMenu.returnTo = tile;
-            appMenu.show(app, "dock", tile, null);
-        }
+        function onMenuRequested(app, tile) { root.showAppMenu(app, "dock", tile, null); }
     }
     Connections {
         target: navigator
-        function onAppMenuRequested(app, row, at) {
-            appMenu.show(app, "search", row, at);
-        }
+        function onAppMenuRequested(app, row, at) { root.showAppMenu(app, "search", row, at); }
     }
     // The System menu shortcut: this bar's System Menu cay toggles its list.
     Connections {
@@ -1724,8 +1737,8 @@ PanelWindow {
             const cay = menuSlot.item;
             if (screen !== root.screenName || BarLayout.holder(screen, "menu") !== root.compId || !cay)
                 return;
-            if (appMenu.open && appMenu.source === "list")
-                appMenu.hide();
+            if (root.menuOut === "system")
+                ContextMenus.hide();
             else
                 cay.activated();
         }
@@ -1734,8 +1747,6 @@ PanelWindow {
     Connections {
         target: PanelState
         function onPanelChanged() {
-            if (PanelState.panel !== "search")
-                appMenu.hide();
             if (PanelState.panel !== "")
                 flotsamSlot.item?.closeMenu();
         }
@@ -1743,6 +1754,11 @@ PanelWindow {
 
     Status {
         id: status
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            enabled: PanelState.panel !== "editMode"
+            onTapped: eventPoint => root.cayMenu("status", status, eventPoint.position)
+        }
         parent: cayLayer
         edge: root.edge
         shadow: !root.unified

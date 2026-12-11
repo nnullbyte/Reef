@@ -124,6 +124,8 @@ Item {
         id: cayPoint
         enabled: root.hoverLayer
         acceptedButtons: Qt.LeftButton
+        // A press let go over the cay clicks (its buttons' own clicks are the same press).
+        onActiveChanged: if (!active && cayHover.hovered) Sounds.click()
     }
 
     Item {

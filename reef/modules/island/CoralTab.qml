@@ -293,6 +293,7 @@ Column {
         }
 
         TextInput {
+            TypingSounds {}
             id: input
             anchors.left: parent.left
             anchors.right: micButton.visible ? micButton.left : sendButton.left

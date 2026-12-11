@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // M3 switch (screens/QuickMenus): primary track with a check in the thumb when on;
 // outlined track with a small thumb when off. The thumb grows and slides with spatial-fast.
@@ -58,6 +59,9 @@ Item {
         id: mouse
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggled()
+        onClicked: {
+            Sounds.toggle(!root.checked);
+            root.toggled();
+        }
     }
 }

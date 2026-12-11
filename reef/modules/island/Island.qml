@@ -631,6 +631,12 @@ PanelWindow {
             enabled: !root.expanded && root.form !== "notification" && root.form !== "editing"
             onTapped: IslandState.open("now", (root.modelData?.name ?? ""))
         }
+        // Right-click at rest: the Island's context menu (open a tab, style, position).
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            enabled: !root.expanded && root.form !== "notification" && root.form !== "editing"
+            onTapped: eventPoint => ContextMenus.showAt(body, eventPoint.position.x, eventPoint.position.y, Menus.island(root.screenName), { name: "Island menu" })
+        }
 
         // A notification stays while the pointer is on it or a reply is being typed.
         Binding {
@@ -917,7 +923,8 @@ PanelWindow {
     HyprlandFocusGrab {
         id: grab
         property bool armed: false
-        windows: [root]
+        // A click in a context menu (the menu host) is inside.
+        windows: [root].concat(ContextMenus.hosts[root.screenName] ? [ContextMenus.hosts[root.screenName]] : [])
         active: root.wantsKeys && armed
         onCleared: root.expanded ? IslandState.close() : (root.typing = false)
     }

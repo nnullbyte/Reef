@@ -117,6 +117,7 @@ Rectangle {
         interactive: root.interactive
 
         TextEdit {
+            TypingSounds {}
             id: edit
             width: flick.width
             enabled: root.interactive && (!root.fromNotes || (root.notePath !== "" && file.ready))
