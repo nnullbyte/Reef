@@ -130,7 +130,14 @@ Rectangle {
             Accessible.role: Accessible.EditableText
             Accessible.name: "Note"
             onTextChanged: if (activeFocus) saveTimer.restart()
-            onActiveFocusChanged: if (!activeFocus) root.save()
+            onActiveFocusChanged: {
+                Home.typingNote = activeFocus;
+                if (!activeFocus)
+                    root.save();
+            }
+            // Escape stops typing; the desktop then gives the keyboard back to the windows.
+            Keys.onEscapePressed: edit.focus = false
+            Component.onDestruction: if (activeFocus) Home.typingNote = false
             onCursorRectangleChanged: {
                 if (cursorRectangle.y < flick.contentY)
                     flick.contentY = cursorRectangle.y;

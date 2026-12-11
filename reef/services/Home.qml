@@ -55,6 +55,9 @@ Singleton {
             photo: "PhotoWidget.qml",
             apps: "AppsWidget.qml"
         })
+    // A note widget's text has the keyboard (the desktop gives it back otherwise: Desktop.qml).
+    property bool typingNote: false
+
     readonly property var sizes: ["small", "medium", "large"]
     readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
 

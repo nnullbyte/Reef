@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import qs.theme
 import qs.services
 import qs.components
@@ -35,8 +36,59 @@ PanelWindow {
     readonly property string screenName: (modelData?.name ?? "")
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property var layout: Home.layout(screenName)
-    // A note on the desktop takes typing when clicked.
-    WlrLayershell.keyboardFocus: layout.some(w => w.kind === "notes") && !editing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // A note on the desktop takes typing when clicked. The desktop is the whole screen, so a
+    // click anywhere on it gets the keyboard too, and Hyprland leaves it there even after a
+    // window is focused from the keyboard (typing goes nowhere until another surface takes
+    // and drops it). So it holds the keyboard only while a note is being typed in: holding
+    // it otherwise, or when a window is focused or the workspace changes, it lets go for a
+    // moment (None), which hands the keyboard back to the focused window.
+    readonly property bool hasNote: layout.some(w => w.kind === "notes")
+    property bool _lettingGo: false
+    WlrLayershell.keyboardFocus: hasNote && !editing && !_lettingGo ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    function letGo() {
+        if (!hasNote || editing)
+            return;
+        _lettingGo = true;
+        letGoTimer.restart();
+    }
+    Timer {
+        id: letGoTimer
+        interval: 100
+        onTriggered: root._lettingGo = false
+    }
+    // Got the keyboard: kept only if a note takes it (a click on a note focuses its text
+    // just after the surface gets the keyboard).
+    Item {
+        id: keyboardWatch
+        readonly property bool active: Window.active
+        onActiveChanged: if (active) keepCheck.restart()
+    }
+    Timer {
+        id: keepCheck
+        interval: 250
+        onTriggered: if (keyboardWatch.active && !Home.typingNote) root.letGo()
+    }
+    Connections {
+        target: Home
+        function onTypingNoteChanged() {
+            if (!Home.typingNote)
+                keepCheck.restart();
+        }
+    }
+    Connections {
+        target: ActiveWindow
+        function onToplevelChanged() {
+            if (ActiveWindow.toplevel)
+                root.letGo();
+        }
+    }
+    Connections {
+        target: Hyprland
+        function onFocusedWorkspaceChanged() {
+            if (keyboardWatch.active)
+                root.letGo();
+        }
+    }
 
     onEditingChanged: {
         editing ? Workspaces.goHome(screenName) : Workspaces.leaveHome(screenName);

@@ -4,6 +4,9 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+### Fixed
+- **Typing**: after a click on the desktop with a Note widget on it, the keyboard no longer stays stuck on the desktop (typing went nowhere until search was opened and closed).
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
