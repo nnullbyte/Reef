@@ -226,6 +226,40 @@ Scope {
         }
     }
 
+    // Photos: reef photos [folder|file] | close | refresh | undo | status
+    IpcHandler {
+        target: "photos"
+        function open(target: string): void { Photos.open(target); }
+        function close(): void { Photos.close(); }
+        function toggle(): void { Photos.appOpen ? Photos.close() : Photos.open(""); }
+        function refresh(): void { Photos.refresh(); }
+        function undo(): void { Photos.undo(); }
+        function status(): string {
+            return JSON.stringify({
+                open: Photos.appOpen, view: Photos.view, album: Photos.album, loaded: Photos.loaded,
+                files: Photos.files.length, shown: Photos.shown.length, albums: Photos.albums.map(a => a.path),
+                roots: Photos.roots, selected: Photos.selected.length, undo: Photos.undoStack.length
+            });
+        }
+    }
+
+    // Calendar: reef calendar [month|week|agenda] [YYYY-MM-DD|today|tomorrow] | close | refresh | status
+    IpcHandler {
+        target: "calendar"
+        function open(view: string, day: string): void { Calendar.open(view, day); }
+        function close(): void { Calendar.close(); }
+        function toggle(): void { Calendar.appOpen ? Calendar.close() : Calendar.open("", ""); }
+        function refresh(): void { Calendar.refresh(); }
+        function status(): string {
+            return JSON.stringify({
+                open: Calendar.appOpen, view: Calendar.view, date: Qt.formatDate(Calendar.focusDate, "yyyy-MM-dd"),
+                calendars: Calendar.calendars.map(c => ({ id: c.id, name: c.name, readOnly: c.readOnly, hidden: Calendar.isHidden(c.id), color: c.color, error: c.error ?? "" })),
+                events: Calendar.events.length, personal: Calendar.personal.events.length,
+                next: Calendar.next ? { title: Calendar.next.title, start: Calendar.next.start.toISOString() } : null
+            });
+        }
+    }
+
     // Clock: reef clock [alarms|timers|stopwatch|world|close|alarm <HH:MM> [label]|ring|stop|snooze|status]
     IpcHandler {
         target: "clock"

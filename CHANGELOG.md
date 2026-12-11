@@ -4,14 +4,38 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- **Clock**: alarms, several timers, the stopwatch and world clocks, with alarms ringing on the Island (Stop, Snooze) even with the app closed. Opens from search, the calendar menu, the clock widget and `reef clock`.
+- **Weather**: forecasts for your saved cities under a living sky that follows the real sun, moon, clouds, rain and snow. The widgets, the lock screen and the login screen use the same forecast (Open-Meteo). `reef weather`.
+- **Notes**: Markdown notes in a folder you choose (an Obsidian vault works), saved as you type, with pins, search and Summarize with Coral; the home screen's note can show a pinned note. `reef notes`.
+- **Photos**: pictures, screenshots and recordings by date, albums that are your real folders (new, rename, move, with Undo), a viewer with zoom, a filmstrip and a slideshow, and crop, straighten, rotate and flip saved as a copy. Set as wallpaper, Add to Shelf, Copy and Trash. Opens from search, the Dock, the photo widget, Settings → Look and `reef photos`.
+- **Calendar**: month, week and agenda views; events in your own Personal calendar (an `.ics` file) with repeats and reminders; linked `.ics` files, folders and links, read-only, each in its own color. Opens from search, the Dock, the calendar quick menu, the clock and date widgets, and `reef calendar`.
+- A soft typing tick for each character of the lock screen's password (and a lower one for erasing), with its own switch in Settings → Sound; the login screen ticks too when SDDM's greeter has QtMultimedia.
+- Settings → Lock screen → Windows: the windowed password edited in place, a scaled copy of the real windows where you click to align your window, select, drag and resize widgets, and add new ones.
+- **Dive**, the game overlay (`Super + G`): capture, audio, clips, a crosshair, a pinned window, tasks, game mode with profiles, and a library of your Steam and Heroic games that a controller can drive. Window grouping moved to `Super + Alt + G`.
+- **New cays**: Clock, Tray (background apps), Window (the focused window, with pin, float, fullscreen and close), System Monitor (live graphs), Toggles (up to five control-center toggles), Lyrics and Space. Cays that don't fit fold away instead of overlapping.
+- **The bar on any edge**: top and right as well as bottom and left, per monitor.
+- **Island style → Notch**: the Island hanging from the top edge, sitting in a top bar's line.
+- **Special workspaces** in the bar: while one is shown, the workspace numbers blur behind a list of them with their apps.
+- **Music** (`Super + M`) and **Messaging** (`Super + D`) special workspaces.
+- Edit mode's **wallpaper switcher**, and adding widgets from tiles that follow the pointer to where they go.
+
+### Changed
+- Cays have plain names and no descriptions: Apps, Home, Now Playing, Tray, Window, System Monitor, Toggles, Lyrics and Space (with Workspaces, Clock and Status as before).
+- **Edit mode** is a row of small islands (Home widgets, Control center, Bar, Wallpaper, Settings, Done) in place of the bar.
+- Home is `Super + H` and the Island `Super + I` only (`Super + D` and `Super + M` open Messaging and Music).
+
 ### Fixed
 - **Installer**: `reef install` no longer stops silently after printing the version when no other display manager is enabled, so the session, the shell and the login screen are set up again. It shows its plan and asks once, asks for the password once up front and keeps sudo fresh (no more "permission denied" halfway), says which step failed and why, hands back files an earlier `sudo ./install.sh` left owned by root, carries on as your user when started with sudo, offers to install SDDM if it's missing, and accepts every install option straight from `./install.sh` (`--greeter`, `--no-packages`, …).
 - **Bar on the left**: the Status cay's quick menus open to the right of the column instead of above it.
 - **Unified bar**: the cays on it are solid; with Frosted only the backdrop is glass, at a lighter frost.
-
-### Added
-- A soft typing tick for each character of the lock screen's password (and a lower one for erasing), with its own switch in Settings → Sound; the login screen ticks too when SDDM's greeter has QtMultimedia.
-- Settings → Lock screen → Windows: the windowed password edited in place, a scaled copy of the real windows where you click to align your window, select, drag and resize widgets, and add new ones.
+- **Top-left corner**: clicks there reach the desktop and windows again (the bar's closed app menu was still catching them).
+- **OSD**: sliding away it no longer leaves a blurred rectangle behind with Frosted transparency; nor do toasts, the control center, the home menu or the switcher.
+- **Panels push the bar**: the middle cays move aside too instead of being covered, opening the control center no longer folds cays away, and a bar too full to make room isn't pushed (the setting says "Not enough room on the bar").
+- Bluetooth devices connecting and reconnecting reliably.
+- Login screen (SDDM) errors.
 
 ## [1.0.0]
 
@@ -46,4 +70,6 @@ The first release: a complete desktop shell for Hyprland 0.57+ and Quickshell 0.
 - `reef` drives every part of the shell from the terminal.
 - PKGBUILDs for `reef` and `reef-git`.
 
+[Unreleased]: https://github.com/ccorchooo/Reef/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ccorchooo/Reef/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ccorchooo/Reef/releases/tag/v1.0.0

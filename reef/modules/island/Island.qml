@@ -99,9 +99,10 @@ PanelWindow {
     mask: Region {
         Region { item: body }
         Region { item: revealStrip }
-        Region { item: secondaryCircle }
-        Region { item: tabs }
-        Region { item: activitiesPill }
+        // Hidden parts keep their size (a Region follows geometry, not visibility).
+        Region { item: secondaryCircle.visible ? secondaryCircle : null }
+        Region { item: tabs.visible ? tabs : null }
+        Region { item: activitiesPill.visible ? activitiesPill : null }
     }
 
     // ── style ───────────────────────────────────────────────────

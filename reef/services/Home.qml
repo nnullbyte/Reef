@@ -212,7 +212,7 @@ Singleton {
         case "clock":
         case "date":
         case "calendar":
-            Actions.run("calendar");
+            Calendar.open("", "");
             break;
         case "weather":
             Weather.open("");
@@ -224,8 +224,7 @@ Singleton {
             Actions.openSettings("power");
             break;
         case "photo":
-            if (entry.options?.path)
-                Qt.openUrlExternally("file://" + entry.options.path);
+            Photos.open(entry.options?.path ?? "");
             break;
         }
     }

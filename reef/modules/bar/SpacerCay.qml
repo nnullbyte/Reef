@@ -24,7 +24,7 @@ Cay {
     targetRadius: Tokens.radiusMd
 
     Accessible.role: Accessible.Separator
-    Accessible.name: "Spacer"
+    Accessible.name: "Space"
 
     Spring {
         id: outline

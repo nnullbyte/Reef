@@ -14,7 +14,7 @@ LockTile {
     readonly property color ink: size === "large" ? Colors.on.surface : Colors.on.primaryContainer
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Qt.formatDate(today, "dddd d MMMM") + (Calendar.next ? ", next " + Calendar.next.summary : "")
+    Accessible.name: Qt.formatDate(today, "dddd d MMMM") + (Calendar.next ? ", next " + Calendar.next.title : "")
 
     // Small and wide: the day.
     Column {
@@ -67,7 +67,7 @@ LockTile {
                 lineHeightMode: Text.ProportionalHeight
                 lineHeight: 1
                 style: "labelLg"
-                text: Calendar.next ? Calendar.next.summary : "No events"
+                text: Calendar.next ? Calendar.next.title : "No events"
             }
             StyledText {
                 width: parent.width

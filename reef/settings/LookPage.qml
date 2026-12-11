@@ -149,6 +149,13 @@ Column {
                         text: "Change wallpaper"
                         onClicked: root.chooseWallpaper()
                     }
+                    // Photos' viewer has Set as wallpaper.
+                    PillButton {
+                        height: Tokens.settingsButtonHeight
+                        neutralColor: Colors.surfaceContainerHighest
+                        text: "Choose from Photos"
+                        onClicked: Photos.open("")
+                    }
                     PillButton {
                         height: Tokens.settingsButtonHeight
                         neutralColor: Colors.surfaceContainerHighest

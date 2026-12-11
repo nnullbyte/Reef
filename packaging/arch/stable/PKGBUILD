@@ -3,7 +3,7 @@
 # Then, as yourself:  reef install --no-packages
 # For the latest commit instead, use ../PKGBUILD (reef-git). Keep depends in step with it.
 pkgname=reef
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="Reef: a Quickshell desktop shell for Hyprland, with M3 Expressive motion"
 arch=('any')

@@ -422,6 +422,293 @@ Column {
 
     SettingsSection {
         width: parent.width
+        title: "Photos"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "Albums are the folders inside these. Moving pictures between albums moves the files."
+        }
+        Row {
+            spacing: Tokens.space2
+            ToneButton {
+                icon: "photo_library"
+                text: "Open Photos"
+                onClicked: Photos.open("")
+            }
+            ToneButton {
+                icon: "create_new_folder"
+                text: "Add a folder"
+                onClicked: FilePicker.open({ title: "Choose a folder of pictures", directory: true, folder: Photos.home }, paths => {
+                    const have = Array.from(Config.options.photos.roots);
+                    const add = paths.map(p => p.replace(new RegExp("^" + Photos.home + "(?=/|$)"), "~")).filter(p => !have.includes(p));
+                    Config.options.photos.roots = have.concat(add);
+                })
+            }
+        }
+        Flow {
+            width: parent.width
+            spacing: Tokens.space2
+            Repeater {
+                model: Array.from(Config.options.photos.roots)
+                Chip {
+                    required property string modelData
+                    text: modelData + "  ✕"
+                    Accessible.name: "Remove " + modelData + " from Photos"
+                    onClicked: Config.options.photos.roots = Array.from(Config.options.photos.roots).filter(r => r !== modelData)
+                }
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Include videos"
+            description: "Recordings and other videos, opened in your video player"
+            checked: Config.options.photos.videos
+            onToggled: Config.options.photos.videos = !Config.options.photos.videos
+        }
+        SliderRow {
+            width: parent.width
+            text: "Thumbnail size"
+            icon: "photo_size_select_large"
+            from: Tokens.photosRowMin / Tokens.zoom
+            to: Tokens.photosRowMax / Tokens.zoom
+            stepSize: Tokens.photosRowStep / Tokens.zoom
+            value: Config.options.photos.row
+            format: v => Math.round(v) + " px"
+            onMoved: v => Config.options.photos.row = Math.round(v)
+        }
+        SliderRow {
+            width: parent.width
+            text: "Slideshow"
+            icon: "slideshow"
+            from: 2
+            to: 30
+            stepSize: 1
+            value: Config.options.photos.slideSeconds
+            format: v => Math.round(v) + " s a picture"
+            onMoved: v => Config.options.photos.slideSeconds = Math.round(v)
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Save edits as a copy"
+            description: "Off: Save over is the default (the original goes to the trash)"
+            checked: Config.options.photos.editCopy
+            onToggled: Config.options.photos.editCopy = !Config.options.photos.editCopy
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: "Calendar"
+
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "Your events are kept in " + Calendar.personalPath.replace(Calendar.home, "~") + ". Linked calendars are read-only and aren't synced online."
+        }
+        Row {
+            spacing: Tokens.space2
+            ToneButton {
+                icon: "calendar_month"
+                text: "Open Calendar"
+                onClicked: Calendar.open("", "")
+            }
+            ToneButton {
+                icon: "add"
+                text: "Add a calendar file"
+                onClicked: FilePicker.open({ title: "Choose a calendar file (.ics) or a folder of them", folder: Calendar.home }, paths => {
+                    for (const p of paths)
+                        Calendar.addSource(p);
+                })
+            }
+        }
+        TextFieldRow {
+            width: parent.width
+            text: "Link a calendar address"
+            placeholder: "https://…/basic.ics"
+            value: ""
+            onCommitted: v => {
+                if (/^https?:\/\/\S+$/.test(v.trim()))
+                    Calendar.addSource(v.trim());
+            }
+        }
+        Repeater {
+            model: Calendar.calendars
+            Item {
+                id: calRow
+                required property var modelData
+                width: parent.width
+                height: Math.max(Tokens.settingsRowHeight, calText.implicitHeight)
+                Rectangle {
+                    id: calDot
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Tokens.settingsNavIcon
+                    height: width
+                    radius: width / 2
+                    color: (Calendar.palette[calRow.modelData.color] ?? Calendar.palette[0]).fill
+                    Icon {
+                        anchors.centerIn: parent
+                        name: calRow.modelData.icon
+                        filled: true
+                        color: (Calendar.palette[calRow.modelData.color] ?? Calendar.palette[0]).ink
+                    }
+                }
+                Column {
+                    id: calText
+                    anchors.left: calDot.right
+                    anchors.leftMargin: Tokens.space3
+                    anchors.right: calTools.left
+                    anchors.rightMargin: Tokens.space2
+                    anchors.verticalCenter: parent.verticalCenter
+                    StyledText {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        style: "rowLabel"
+                        text: calRow.modelData.name + (calRow.modelData.readOnly ? " · read-only" : "")
+                    }
+                    StyledText {
+                        width: parent.width
+                        elide: Text.ElideMiddle
+                        style: "bodySm"
+                        color: calRow.modelData.error ? Colors.error : Colors.on.surfaceVariant
+                        text: calRow.modelData.error || calRow.modelData.source.replace(Calendar.home, "~")
+                    }
+                }
+                Row {
+                    id: calTools
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Tokens.space1
+                    Repeater {
+                        model: Calendar.palette
+                        Rectangle {
+                            id: swatch
+                            required property var modelData
+                            required property int index
+                            readonly property bool chosen: calRow.modelData.color === index
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Tokens.iconMd + Tokens.space1
+                            height: width
+                            radius: width / 2
+                            color: modelData.fill
+                            border.width: activeFocus || chosen ? 2 : 0
+                            border.color: activeFocus ? Colors.primary : Colors.on.surface
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: calRow.modelData.name + ", color " + (index + 1)
+                            Accessible.checked: chosen
+                            Keys.onReturnPressed: Calendar.setColor(calRow.modelData.id, index)
+                            Keys.onSpacePressed: Calendar.setColor(calRow.modelData.id, index)
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Calendar.setColor(calRow.modelData.id, swatch.index)
+                            }
+                        }
+                    }
+                    CayButton {
+                        visible: calRow.modelData.readOnly
+                        icon: "close"
+                        label: "Remove " + calRow.modelData.name + " from Reef"
+                        onClicked: Calendar.removeSource(calRow.modelData.id)
+                    }
+                }
+            }
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Opens on"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Opens on"
+            options: [{ value: "month", label: "Month" }, { value: "week", label: "Week" }, { value: "agenda", label: "Agenda" }]
+            current: Config.options.calendar.view
+            onSelected: v => Config.options.calendar.view = v
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "First day of the week"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "First day of the week"
+            options: [{ value: "locale", label: "Automatic" }, { value: "monday", label: "Monday" }, { value: "sunday", label: "Sunday" }, { value: "saturday", label: "Saturday" }]
+            current: Config.options.calendar.firstDay
+            onSelected: v => Config.options.calendar.firstDay = v
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "New events remind you"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "New events remind you"
+            options: [{ value: "-1", label: "Never" }, { value: "0", label: "At start" }, { value: "5", label: "5 min" }, { value: "15", label: "15 min" },
+                { value: "30", label: "30 min" }, { value: "60", label: "1 h" }]
+            current: String(Config.options.calendar.reminder)
+            onSelected: v => Config.options.calendar.reminder = Number(v)
+        }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "New events last"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "New events last"
+            options: [{ value: "15", label: "15 min" }, { value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "120", label: "2 h" }]
+            current: String(Config.options.calendar.length)
+            onSelected: v => Config.options.calendar.length = Number(v)
+        }
+        SliderRow {
+            width: parent.width
+            text: "Week view from"
+            icon: "wb_twilight"
+            from: 0
+            to: 23
+            stepSize: 1
+            value: Config.options.calendar.weekFrom
+            format: v => ("0" + Math.round(v)).slice(-2) + ":00"
+            onMoved: v => {
+                Config.options.calendar.weekFrom = Math.round(v);
+                if (Config.options.calendar.weekTo <= Math.round(v))
+                    Config.options.calendar.weekTo = Math.round(v) + 1;
+            }
+        }
+        SliderRow {
+            width: parent.width
+            text: "Week view until"
+            icon: "bedtime"
+            from: 1
+            to: 24
+            stepSize: 1
+            value: Config.options.calendar.weekTo
+            format: v => ("0" + Math.round(v)).slice(-2) + ":00"
+            onMoved: v => {
+                Config.options.calendar.weekTo = Math.round(v);
+                if (Config.options.calendar.weekFrom >= Math.round(v))
+                    Config.options.calendar.weekFrom = Math.round(v) - 1;
+            }
+        }
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodyMd"
+            color: Colors.on.surfaceVariant
+            text: "Reminders come while the computer is on; ones missed while it was off are sent when Reef starts."
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
         title: "Clock"
 
         StyledText {

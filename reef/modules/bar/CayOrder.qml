@@ -5,8 +5,7 @@ import qs.components
 
 // The bar's cays as chips, in bar order, grouped in three trays: the bar's zones (Left /
 // Middle / Right along the bottom or top, Top / Middle / Bottom on a side): edit mode's Bar
-// section and Settings → Bar & Island. Each chip shows the cay's icon, its name and what it
-// is in plain words ("Helm · Current window"). Drag a chip to a new place, into another tray
+// section and Settings → Bar & Island. Each chip shows the cay's icon and name. Drag a chip to a new place, into another tray
 // to change its zone (the others make room as it moves; an empty tray takes it too), or move
 // the focused one with the arrow keys; Delete (or its remove badge) takes it off the bar.
 // A cay the bar has folded away for lack of room is dimmed with a warning. Changes apply live.
@@ -176,7 +175,7 @@ Item {
             property real startX: 0
             property real dx: 0
 
-            width: Math.ceil(Tokens.space3 + Tokens.iconSm + Tokens.space2 + Math.max(name.implicitWidth, role.implicitWidth) + Tokens.space4)
+            width: Math.ceil(Tokens.space3 + Tokens.iconSm + Tokens.space2 + Math.max(name.implicitWidth, role.visible ? role.implicitWidth : 0) + Tokens.space4)
             height: root.cell
             y: root.captionHeight + root.pad
             z: held ? 2 : 0
@@ -198,7 +197,7 @@ Item {
                     root.focused = "";
             }
             Accessible.role: Accessible.ListItem
-            Accessible.name: `${BarCays.labels[kind]}, ${BarCays.plain[kind]}, ${root.zoneName(modelData)} of the bar${folded ? ", folded away: not enough room" : ""}`
+            Accessible.name: `${BarCays.labels[kind]}, ${root.zoneName(modelData)} of the bar${folded ? ", folded away: not enough room" : ""}`
             Keys.onLeftPressed: root.moveBy(modelData, -1)
             Keys.onRightPressed: root.moveBy(modelData, 1)
             Keys.onDeletePressed: BarCays.remove(modelData)
@@ -287,7 +286,9 @@ Item {
                     id: role
                     style: "labelSm"
                     color: chip.folded ? Colors.error : chip.held ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
-                    text: chip.folded ? "Doesn't fit" : BarCays.plain[chip.kind] ?? ""
+                    // Only a folded cay gets a second line.
+                    visible: chip.folded
+                    text: "Doesn't fit"
                 }
             }
             // The remove badge.

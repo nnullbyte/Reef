@@ -4,8 +4,7 @@ import qs.services
 import qs.components
 
 // Add cays (edit mode's Bar section, Settings → Bar & Island): a pill with a plus for every
-// cay that isn't on the bar, with its name and what it is ("Sonar · System graphs"), as the
-// control center's "Add tiles" does. Clicking one puts it at the end of the bar's left (top)
+// cay that isn't on the bar, with its icon and name, as the control center's "Add tiles" does. Clicking one puts it at the end of the bar's left (top)
 // zone (the clock docks before Status); a Spacer can be added up to BarCays.maxSpacers times.
 // A cay that wouldn't fit on every bar (BarCays.fits) can't be added: its pill reads
 // "No room" until something else comes off.
@@ -46,7 +45,7 @@ Flow {
                     root.focused = "";
             }
             Accessible.role: Accessible.Button
-            Accessible.name: room ? `Add ${BarCays.labels[modelData]}: ${BarCays.descriptions[modelData]}` : `${BarCays.labels[modelData]}: no room on the bar`
+            Accessible.name: room ? `Add ${BarCays.labels[modelData]}` : `${BarCays.labels[modelData]}: no room on the bar`
             Keys.onReturnPressed: add()
             Keys.onSpacePressed: add()
 
@@ -83,7 +82,8 @@ Flow {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "labelSm"
                     color: Colors.on.surfaceVariant
-                    text: pill.room ? BarCays.plain[pill.modelData] ?? "" : "No room"
+                    visible: !pill.room
+                    text: "No room"
                 }
             }
             MouseArea {

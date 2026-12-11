@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+GenericName=Calendar
+Comment=Your events by month, week and agenda
+Exec=reef calendar
+Icon=x-office-calendar
+Categories=Office;Calendar;
+Keywords=reef;calendar;events;agenda;schedule;ics;
+StartupNotify=false

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import qs.theme
 
 // A row of an app's sidebar (SURFACES.md → Apps (shared window)): Pixel-style groups are
@@ -18,10 +19,18 @@ Item {
     property string icon: ""
     property string text: ""
     property string tint: "primary"
+    // The icon circle's colors: the tint's container, or a color of the app's own (a calendar's).
+    property color tintFill: tint === "tertiary" ? Colors.tertiaryContainer
+        : tint === "secondary" ? Colors.secondaryContainer : Colors.primaryContainer
+    property color tintInk: tint === "tertiary" ? Colors.on.tertiaryContainer
+        : tint === "secondary" ? Colors.on.secondaryContainer : Colors.on.primaryContainer
     property bool current: false
     property bool first: false
     property bool last: false
     property bool dimmed: false
+    // A picture instead of the icon circle (Photos' album covers), and nesting (an album's subfolders).
+    property string image: ""
+    property int depth: 0
     // Hide the label (the rail, or an app showing its own field in its place).
     property bool showLabel: !(QsWindow.window?.compact ?? false)
     readonly property bool hovered: mouse.containsMouse
@@ -92,24 +101,39 @@ Item {
 
     Row {
         id: lead
-        x: (row.height - Tokens.settingsNavIcon) / 2
+        x: (row.height - Tokens.settingsNavIcon) / 2 + (row.showLabel ? row.depth * Tokens.space4 : 0)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Tokens.space3
+        ClippingRectangle {
+            visible: row.image !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            width: Tokens.settingsNavIcon
+            height: Tokens.settingsNavIcon
+            radius: Tokens.radiusSm
+            color: row.tintFill
+            Image {
+                anchors.fill: parent
+                source: row.image !== "" ? "file://" + row.image : ""
+                sourceSize: Qt.size(width * 2, height * 2)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+            }
+        }
         // The icon on a circle in the group's tint.
         Rectangle {
+            visible: row.image === ""
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.settingsNavIcon
             height: Tokens.settingsNavIcon
             radius: width / 2
-            color: row.tint === "tertiary" ? Colors.tertiaryContainer
-                : row.tint === "secondary" ? Colors.secondaryContainer : Colors.primaryContainer
+            color: row.tintFill
             Icon {
                 anchors.centerIn: parent
                 name: row.icon
                 filled: row.current
                 size: Tokens.iconMd
-                color: row.tint === "tertiary" ? Colors.on.tertiaryContainer
-                    : row.tint === "secondary" ? Colors.on.secondaryContainer : Colors.on.primaryContainer
+                color: row.tintInk
             }
         }
         StyledText {

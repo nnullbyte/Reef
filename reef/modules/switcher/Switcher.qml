@@ -48,6 +48,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         Region { item: noBlur }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: card.opacity > 0.5
             area: Qt.rect(card.x, card.y, card.width, card.height)
             cornerRadius: card.radius

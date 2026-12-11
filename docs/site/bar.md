@@ -6,7 +6,7 @@ Reef's bar isn't one strip. It's four separate pills, called **cays**, that sit 
 
 ## The four cays
 
-### Dock
+### Apps
 
 Your pinned and running apps, with icons from your icon theme. A running app has a small dot under it, and the focused app sits on a tinted background.
 
@@ -16,22 +16,22 @@ Your pinned and running apps, with icons from your icon theme. A running app has
 
 Until you change your pins, Reef pins your terminal, file manager, browser, editor and music app. Settings → Apps → Dock reorders and removes pins.
 
-### Navigator
+### Home
 
-Home, search and workspaces. The Navigator changes shape for what you're doing:
+Home, search and workspaces. The Home cay changes shape for what you're doing:
 
 - **Home**: the Reef logo (home screen), search, and the grid button (workspace overview).
-- **Search**: tap Super and the Navigator grows up into the search panel. See [Search](search-and-windows.md).
+- **Search**: tap Super and the Home cay grows up into the search panel. See [Search](search-and-windows.md).
 - **Workspaces**: hold Super, or scroll over it, and it shows your workspaces, with the current one in a sliding pill.
 - **Power**: in the power actions, it holds Lock, Log out, Sleep, Restart, Power off and Cancel.
 
 The home button takes you to the home screen: the first empty workspace.
 
-### Spotlight
+### Now Playing
 
 Whatever is live right now, in this order: **music**, a **timer**, the **stopwatch**, or **today's next calendar event**. Click it to open the Island or the calendar.
 
-When nothing is live it shows its default widget: the **weather**, the **system** (CPU, memory and GPU use or temperature), or nothing at all. Choose the sources and the default in Settings → Bar & Island → Spotlight.
+When nothing is live it shows its default widget: the **weather**, the **system** (CPU, memory and GPU use or temperature), or nothing at all. Choose the sources and the default in Settings → Bar & Island → Now Playing.
 
 ### Status
 
@@ -47,7 +47,7 @@ Turn off "Status menus on hover" in Settings → Bar & Island to open menus with
 
 ![Quick menus](../../design/mockups/screens/QuickMenus.png)
 
-- **Calendar**: the month, with today marked and dots on days with events, then your next event. Add calendars (`.ics` files or links) in Settings → Bar & Island.
+- **Calendar**: the month, with today marked and dots on days with events, then your next event, and buttons for the [Calendar](calendar.md) and [Clock](clock.md) apps. Link calendars (`.ics` files, folders or links) in Settings → Apps → Calendar.
 - **Wi-Fi**: a switch, the networks around you, and Network settings.
 - **Bluetooth**: a switch and your paired devices. Pair new devices in Settings → Bluetooth.
 - **Audio output**: your outputs and the volume slider.
@@ -62,7 +62,7 @@ Drag the cays into the order you want in Settings → Bar & Island or in edit mo
 
 ### Workspaces in their own cay
 
-Settings → Bar & Island → "Workspaces in their own cay" gives the workspace numbers a cay of their own that's always visible. The Navigator then stays in its home form.
+Settings → Bar & Island → "Workspaces in their own cay" gives the workspace numbers a cay of their own that's always visible. The Home cay then stays in its home form.
 
 ### Unified bar
 
@@ -73,6 +73,10 @@ Settings → Bar & Island → "Workspaces in their own cay" gives the workspace 
 ### Bar on the left
 
 Per monitor, in Settings → Displays or edit mode's "Move bar to left". The cays stack down the left edge, the clock stacks its hours over its minutes, and search and quick menus grow out to the right.
+
+### Panels push the bar
+
+When the control center opens, the cays slide aside to make room: the right group moves first, and the middle group follows only as far as it has to. If the bar is too full for everything to fit beside the panel, it doesn't push: the panel covers that end of the bar, and Settings and edit mode show "Not enough room on the bar" until there's room again.
 
 ### Per monitor
 

@@ -20,7 +20,7 @@ Cay {
     signal menuRequested(var app, Item tile)
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Dock"
+    Accessible.name: "Apps"
 
     Grid {
         // Centered across the cay by position, not anchors: an anchor released when the bar

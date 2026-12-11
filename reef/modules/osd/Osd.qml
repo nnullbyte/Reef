@@ -41,7 +41,10 @@ PanelWindow {
     Item { id: noBlur }
     BackgroundEffect.blurRegion: Region {
         Region { item: noBlur }
+        // Kept inside the surface: sliding past the screen edge, an unbounded region makes
+        // Hyprland blur the whole surface (a rectangle left behind as the OSD goes).
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             area: Qt.rect(panel.x, panel.y, panel.width, panel.height)
             cornerRadius: Tokens.radiusXl
         }

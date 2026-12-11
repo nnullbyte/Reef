@@ -102,6 +102,8 @@ Singleton {
         { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() },
         { id: "reef-notes", name: "Notes", keys: "notes markdown write journal obsidian reef", icon: "edit_note", run: () => Notes.open("") },
         { id: "reef-weather", name: "Weather", keys: "weather forecast temperature rain snow wind sky city cities reef", icon: "partly_cloudy_day", run: () => Weather.open("") },
+        { id: "reef-photos", name: "Photos", keys: "photos pictures images gallery albums screenshots recordings videos viewer reef", icon: "photo_library", run: () => Photos.open("") },
+        { id: "reef-calendar", name: "Calendar", keys: "calendar events agenda month week day schedule appointment ics reef", icon: "calendar_month", run: () => Calendar.open("", "") },
         { id: "reef-clock", name: "Clock", keys: "alarm alarms timer timers stopwatch world clock time zone reef", icon: "alarm", run: () => Clock.open("") },
         { id: "reef-dive", name: "Dive", keys: "game overlay gaming capture performance fps reef", icon: "sports_esports", run: () => Dive.show() }
     ]

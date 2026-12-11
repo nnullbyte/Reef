@@ -4,12 +4,13 @@ import qs.theme
 // A label with a switch at the end (edit mode's Bar card, Settings). Clicking the label
 // toggles it too. An optional second line describes the setting.
 //
-//   SwitchRow { text: "Show Spotlight cay"; checked: …; onToggled: … }
+//   SwitchRow { text: "Window title in the Window cay"; checked: …; onToggled: … }
 Item {
     id: root
 
     property string text: ""
     property string description: ""
+    property color descriptionColor: Colors.on.surfaceVariant
     property bool checked: false
     signal toggled
 
@@ -31,7 +32,7 @@ Item {
             width: parent.width
             visible: text !== ""
             style: "bodySm"
-            color: Colors.on.surfaceVariant
+            color: root.descriptionColor
             wrapMode: Text.Wrap
             text: root.description
         }

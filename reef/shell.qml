@@ -6,6 +6,8 @@ import qs.modules.coral
 import qs.modules.clock
 import qs.modules.notes
 import qs.modules.weather
+import qs.modules.calendar
+import qs.modules.photos
 import qs.modules.polkit
 import qs.services
 import qs.settings
@@ -69,6 +71,19 @@ ShellRoot {
     LazyLoader {
         active: Weather.appOpen
         WeatherApp {}
+    }
+
+    // The Calendar app (M17): its own window, built only while open. Calendar's service runs
+    // from the start (the quick menu, widgets, Island and reminders use it).
+    LazyLoader {
+        active: Calendar.appOpen
+        CalendarApp {}
+    }
+
+    // The Photos app (M18): its own window, built only while open (and nothing indexed before).
+    LazyLoader {
+        active: Photos.appOpen
+        PhotosApp {}
     }
 
     // The Settings app (M7): its own window, built only while open.

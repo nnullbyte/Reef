@@ -40,6 +40,16 @@ Singleton {
         return added.length;
     }
 
+    // Files by path (Photos' Add to Shelf).
+    function addPaths(paths) {
+        const added = paths.filter(p => !items.some(i => i.path === p)).map(p => _file(p));
+        if (added.length > 0) {
+            store.items = items.concat(added);
+            Sounds.play("shelf");
+        }
+        return added.length;
+    }
+
     function addText(text) {
         if (text.trim() !== "") {
             store.items = items.concat([{ kind: "text", path: "", name: "", text: text }]);

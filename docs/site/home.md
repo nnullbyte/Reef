@@ -8,16 +8,16 @@ The home screen is your wallpaper with widgets on it, under your windows. The Na
 
 | Widget | What it shows | Click |
 | --- | --- | --- |
-| **Clock** | An analog clock in an M3 shape, or a digital face with the weather and date | The calendar |
+| **Clock** | An analog clock in an M3 shape, or a digital face with the weather and date | The [Calendar](calendar.md) app |
 | **Weather** | The condition, the temperature and a description for your first city (from Open-Meteo) | The [Weather](weather.md) app |
 | **Music** | The artwork, title, artist, a wavy seek bar and controls; Large adds lyrics. Tinted from the album art by default | Its own controls |
 | **Lyrics** | The current song's lyrics, synced when available | |
 | **System** | CPU, memory and GPU temperature | A system monitor (btop) |
-| **Calendar** | The month and your next event | The calendar |
-| **Date** | The weekday, the day and the month | The calendar |
+| **Calendar** | The month and your next event | The [Calendar](calendar.md) app |
+| **Date** | The weekday, the day and the month | The [Calendar](calendar.md) app |
 | **Battery** | A ring that fills with the charge | Power settings |
 | **Note** | A sticky note you type straight into; it saves itself. It can show a pinned note from [Notes](notes.md) instead, and typing edits that file | |
-| **Photo** | A picture in a square, cookie or circle | The picture |
+| **Photo** | A picture in a square, cookie or circle | The picture in [Photos](photos.md) |
 | **Apps** | Up to eight app icons, from your Dock or recent apps | Opens the app |
 
 Every widget is **Small**, **Medium** or **Large** and has its own options: the clock's shape, numbers and face color, the weather's unit, the music card's background, and so on.

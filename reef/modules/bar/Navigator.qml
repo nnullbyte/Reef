@@ -50,7 +50,7 @@ Cay {
     readonly property real restHeight: form === "search" ? homeRow.implicitHeight + Tokens.space1 * 2 : targetHeight
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: form === "power" ? "Power actions" : form === "search" ? "Search" : form === "workspaces" ? "Navigator, workspaces" : "Navigator"
+    Accessible.name: form === "power" ? "Power actions" : form === "search" ? "Search" : form === "workspaces" ? "Home, workspaces" : "Home"
 
     onFormChanged: {
         if (Motion.reduceMotion) {

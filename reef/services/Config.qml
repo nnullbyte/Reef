@@ -383,9 +383,19 @@ Singleton {
                 property int temperature: 4000           // kelvin; lower is warmer
             }
 
-            // Settings → Calendar: .ics files or https links
+            // Settings → Apps → Calendar (services/Calendar). Personal's events are in
+            // $XDG_DATA_HOME/reef/calendars/personal.ics, not here.
             property JsonObject calendar: JsonObject {
-                property list<string> sources: []
+                property list<string> sources: []        // linked calendars (read-only): .ics files, folders of them, https links
+                property var names: ({})                 // { "<source>": "Work" }, else the file's own name
+                property var colors: ({})                // { "<calendar id>": 0..5 }, one of the six scheme colors
+                property list<string> hidden: []         // calendar ids switched off ("personal" or a source)
+                property string view: "month"            // the app opens on: month | week | agenda
+                property string firstDay: "locale"       // locale | monday | sunday | saturday
+                property int reminder: 15                // a new event's reminder, minutes before (-1: none)
+                property int length: 60                  // a new event's length, minutes
+                property int weekFrom: 0                 // the week view's hours: from…
+                property int weekTo: 24                  // …to (it opens scrolled to 07:00 when that's shown)
             }
 
             // Settings → Bar & Island → Clipboard
@@ -484,6 +494,15 @@ Singleton {
                 property bool firstLine: true            // the list shows each note's first line
                 property string font: "sans"             // the editor's font: sans | mono
                 property string size: "medium"           // the editor's text: small | medium | large
+            }
+
+            // Settings → Apps → Photos (services/Photos). The library is these folders; albums are their subfolders.
+            property JsonObject photos: JsonObject {
+                property list<string> roots: ["~/Pictures", "~/Videos"]
+                property bool videos: true               // recordings and other videos in the library
+                property int row: 160                    // thumbnails' row height (photos-row-min…max), at zoom 1
+                property int slideSeconds: 5             // the slideshow's interval
+                property bool editCopy: true             // Edit saves a copy by default (else over the picture)
             }
 
             // Settings → Apps → Clock (services/Clock; alarms, timers and cities are state, in clock.json)

@@ -430,11 +430,26 @@ Singleton {
     readonly property real calendarHueStep: 60
     readonly property real calendarHour: 56 * zoom
     readonly property real calendarEvent: 24 * zoom
+    readonly property real calendarGutter: 56 * zoom
+    readonly property real calendarAllDay: 28 * zoom
+    readonly property real calendarDialogWidth: 480 * zoom
+    readonly property real calendarFieldLabel: 96 * zoom
     readonly property real notesListWidth: 300 * zoom
     readonly property real notesColumn: 720 * zoom
     readonly property real notesLargeScale: 1.2
     readonly property real photosAppWidth: 1240 * zoom
     readonly property real photosRow: 160 * zoom
+    readonly property real photosRowMin: 96 * zoom
+    readonly property real photosRowMax: 280 * zoom
+    readonly property real photosRowStep: 32 * zoom
+    readonly property real photosPick: 26 * zoom
+    readonly property real photosCover: 36 * zoom
+    readonly property real photosBadge: 24 * zoom
+    readonly property real photosViewerButton: 48 * zoom
+    readonly property real photosFilm: 56 * zoom
+    readonly property real photosInfoWidth: 320 * zoom
+    readonly property real photosCropHandle: 20 * zoom
+    readonly property real photosDialogWidth: 400 * zoom
     readonly property real diveBarHeight: 56 * zoom
     readonly property real diveGrid: 8 * zoom
     readonly property real diveCardWidth: 320 * zoom

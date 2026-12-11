@@ -80,14 +80,17 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         Region { item: noBlur }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             area: Qt.rect(panel.x + body.x, body.y, body.width, body.height)
         }
         FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             at: Qt.point(panel.x + topFillet.x, topFillet.y)
             corner: topFillet.corner
             size: topFillet.size
         }
         FilletRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             at: Qt.point(panel.x + bottomFillet.x, bottomFillet.y)
             corner: bottomFillet.corner
             size: bottomFillet.size

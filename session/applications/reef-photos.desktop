@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Photos
+GenericName=Photo Viewer
+Comment=Your pictures, screenshots and recordings by date
+Exec=reef photos %f
+Icon=multimedia-photo-viewer
+Categories=Graphics;Viewer;Photography;
+MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;image/avif;image/heic;image/tiff;image/jxl;
+Keywords=reef;photos;pictures;images;gallery;albums;screenshots;
+StartupNotify=false

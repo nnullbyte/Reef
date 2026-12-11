@@ -15,19 +15,20 @@ Singleton {
     // Every cay, in the order the Add cays row offers them.
     readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
     readonly property int maxSpacers: 3
+    // What each one is called, in plain words (the ids stay as they were saved).
     readonly property var labels: ({
-            dock: "Dock",
-            navigator: "Navigator",
+            dock: "Apps",
+            navigator: "Home",
             workspaces: "Workspaces",
-            spotlight: "Spotlight",
+            spotlight: "Now Playing",
             clock: "Clock",
             status: "Status",
-            flotsam: "Flotsam",
-            helm: "Helm",
-            sonar: "Sonar",
-            lagoon: "Lagoon",
-            shanty: "Shanty",
-            spacer: "Spacer",
+            flotsam: "Tray",
+            helm: "Window",
+            sonar: "System Monitor",
+            lagoon: "Toggles",
+            shanty: "Lyrics",
+            spacer: "Space",
             "|": "Zone"
         })
     readonly property var icons: ({
@@ -45,37 +46,6 @@ Singleton {
             spacer: "space_bar",
             "|": "more_vert"
         })
-    // What each one is, in plain words, under its name in the editor ("Helm · Window").
-    readonly property var plain: ({
-            dock: "Apps",
-            navigator: "Home and search",
-            workspaces: "Workspaces",
-            spotlight: "Now playing",
-            clock: "Time and date",
-            status: "Network, sound, alerts",
-            flotsam: "Tray apps",
-            helm: "Current window",
-            sonar: "System graphs",
-            lagoon: "Quick toggles",
-            shanty: "Lyrics",
-            spacer: "Empty gap"
-        })
-    // What each one holds, for the editor's caption line and screen readers.
-    readonly property var descriptions: ({
-            dock: "Your pinned apps and the ones running, with a dot under open ones",
-            navigator: "Home, search and the workspace overview; it also holds the power actions",
-            workspaces: "Numbered workspaces, the current one highlighted",
-            spotlight: "Whatever is live: music, a timer, the next event, else the weather",
-            clock: "The time, with the date if you like; rest on it for the calendar",
-            status: "Keyboard layout, notifications, network, Bluetooth, volume and battery",
-            flotsam: "Apps running in the background, with their menus",
-            helm: "The focused window's app and title, with pin, float, fullscreen and close",
-            sonar: "Live CPU, memory and GPU graphs; opens your system monitor",
-            lagoon: "Up to five control-center toggles, one click each",
-            shanty: "The line of the song playing now, with the next one",
-            spacer: "An empty gap to push cays apart"
-        })
-
     // A cay id without its Spacer number: "spacer2" → "spacer".
     function kind(id) {
         return id.startsWith("spacer") ? "spacer" : id;
@@ -130,7 +100,16 @@ Singleton {
     property var room: ({})
     property var lengths: ({})
     property var folded: ({})
-    function report(screen, free, vertical, sizes, out) {
+    // Screens whose bar has no room to move aside for the control center: there the panel
+    // covers the bar, and the editor's "Panels push the bar" says so.
+    property var noPushRoom: []
+    readonly property bool pushBlocked: noPushRoom.length > 0
+    function report(screen, free, vertical, sizes, out, pushRoom) {
+        const blocked = noPushRoom.includes(screen);
+        if (pushRoom === false && !blocked)
+            noPushRoom = noPushRoom.concat([screen]);
+        else if (pushRoom !== false && blocked)
+            noPushRoom = noPushRoom.filter(s => s !== screen);
         const r = Object.assign({}, room);
         r[screen] = { free: free, vertical: vertical };
         room = r;
@@ -155,6 +134,8 @@ Singleton {
         delete f[screen];
         room = r;
         folded = f;
+        if (noPushRoom.includes(screen))
+            noPushRoom = noPushRoom.filter(s => s !== screen);
     }
     // Folded away somewhere for lack of room.
     function isFolded(id) {

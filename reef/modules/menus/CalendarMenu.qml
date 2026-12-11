@@ -33,11 +33,17 @@ Column {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - prev.width - next.width - clockButton.width - parent.spacing * 3
+            width: parent.width - prev.width - next.width - clockButton.width - calendarButton.width - parent.spacing * 4
             style: "cardTitle"
             text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
         }
-        // The bar's clock opens this menu: the Clock app is a click away.
+        // The bar's clock opens this menu: the Calendar and Clock apps are a click away.
+        CayButton {
+            id: calendarButton
+            icon: "calendar_month"
+            label: "Open Calendar"
+            onClicked: Calendar.open("month", Qt.formatDate(new Date(root.year, root.month, 1), "yyyy-MM-dd"))
+        }
         CayButton {
             id: clockButton
             icon: "alarm"
@@ -65,12 +71,13 @@ Column {
         columns: 7
         rowSpacing: Tokens.spaceHalf
         readonly property real cell: width / 7
-        // Monday first.
-        readonly property int offset: (new Date(root.year, root.month, 1).getDay() + 6) % 7
+        // The week's first day (Settings → Apps → Calendar, or the locale's).
+        readonly property int offset: (new Date(root.year, root.month, 1).getDay() - Calendar.firstDay + 7) % 7
         readonly property int days: new Date(root.year, root.month + 1, 0).getDate()
 
         Repeater {
-            model: ["M", "T", "W", "T", "F", "S", "S"]
+            // 2023-01-01 was a Sunday.
+            model: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.formatDate(new Date(2023, 0, 1 + (Calendar.firstDay + i) % 7), "ddd").slice(0, 1))
             StyledText {
                 required property string modelData
                 width: grid.cell

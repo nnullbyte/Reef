@@ -129,6 +129,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         Region { item: noBlur }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: root.open
             area: Qt.rect(menu.x, menu.y, menu.width, menu.height)
             cornerRadius: Tokens.radiusXl

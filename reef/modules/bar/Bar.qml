@@ -198,7 +198,9 @@ PanelWindow {
     // ── Tide panels push the bar ───────────────────────────────
     // The control center opens from the right, or from the left beside a right-edge bar; it
     // only meets (and pushes) a bar along the top or bottom.
-    readonly property bool pushable: Config.options.bar.panelsPushBar && PanelState.screenName === screenName && !vertical
+    // It pushes only when every cay still fits beside it (pushRoom); otherwise the panel covers
+    // the bar as with the setting off, and the editor says why (BarCays.noPushRoom).
+    readonly property bool pushable: Config.options.bar.panelsPushBar && PanelState.screenName === screenName && !vertical && pushRoom
     Spring {
         id: endInset
         spec: Motion.spatialDefault
@@ -678,7 +680,9 @@ PanelWindow {
     mask: Region {
         Region { item: powerInput }
         Region { item: menuCatcher }
-        Region { item: appMenu }
+        // Closed, the app menu keeps its size at the top-left (hidden by opacity only): a
+        // Region follows an item's geometry, not its visibility.
+        Region { item: appMenu.visible ? appMenu : null }
         Region { item: dock.visible && root.fits("dock") ? dock : null }
         Region { item: navigator.visible ? navigator : null }
         Region { item: floatingSearch }
@@ -761,7 +765,8 @@ PanelWindow {
         const sizes = {};
         for (const id of ids)
             sizes[id] = sizeOf(id);
-        const avail = length - pad * 2 - endInset.value - centerGap;
+        // Measured without the control center's push: opening it never folds cays away.
+        const avail = length - pad * 2 - centerGap;
         const used = l => l.reduce((t, id) => t + sizes[id] + pad, 0);
         const out = [];
         let shown = ids.slice();
@@ -778,6 +783,26 @@ PanelWindow {
     function fits(id) {
         return !fit.folded.includes(id);
     }
+    // Whether the cays (as they fit at rest) still fit with the control center beside them:
+    // the start zone stays, the center zone may slide toward it, the end zone packs from the
+    // panel's edge. A notch keeps the center zone where it is.
+    readonly property bool pushRoom: {
+        if (vertical)
+            return true;
+        const pad = Tokens.space2;
+        const zones = BarCays.zones;
+        const shown = id => fit.shown.includes(id) && fit.sizes[id] !== undefined;
+        const span = l => l.reduce((t, id, i) => t + fit.sizes[id] + (i > 0 ? pad : 0), 0);
+        const start = zones.start.filter(shown), center = zones.center.filter(shown), end = zones.end.filter(shown);
+        const startEnd = start.length > 0 ? pad + span(start) + pad : pad;
+        const endStart = length - pad - Tokens.panelWidth - (end.length > 0 ? span(end) + pad : 0);
+        if (centerGap > 0) {
+            const right = center.slice(Math.ceil(center.length / 2));
+            return length / 2 + centerGap / 2 + (right.length > 0 ? span(right) + pad : 0) <= endStart + 0.5;
+        }
+        return startEnd + span(center) <= endStart + 0.5;
+    }
+    onPushRoomChanged: reportRoom.restart()
     onFitChanged: reportRoom.restart()
     // Reported a moment later, so a burst of springs settles into one report.
     Timer {
@@ -787,7 +812,7 @@ PanelWindow {
             const sizes = {};
             for (const id in root.fit.sizes)
                 sizes[id] = Math.round(root.fit.sizes[id]);
-            BarCays.report(root.screenName, root.fit.free, root.vertical, sizes, root.fit.folded);
+            BarCays.report(root.screenName, root.fit.free, root.vertical, sizes, root.fit.folded, root.pushRoom);
         }
     }
     Component.onDestruction: BarCays.forget(screenName)
@@ -827,8 +852,10 @@ PanelWindow {
                 x += sizeOf(id) + pad;
             }
         } else {
+            // Centered, but never over the start or end zone: pushed by the control center,
+            // the center zone slides aside just far enough to clear the end zone.
             const total = center.reduce((s, id, i) => s + sizeOf(id) + (i > 0 ? pad : 0), 0);
-            let x = (length - total) / 2;
+            let x = Math.max(a, Math.min((length - total) / 2, b - total));
             for (const id of center) {
                 out[id] = x;
                 x += sizeOf(id) + pad;

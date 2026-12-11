@@ -965,7 +965,9 @@ PanelWindow {
             run: () => Config.options.island.style = monitor.islandStyle === "notch" ? "island" : "notch" },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
             run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
-        { icon: "width", label: "Panels push the bar", on: Config.options.bar.panelsPushBar,
+        // Off, with a warning, while a bar has no room to move aside (the setting is kept).
+        { icon: "width", label: "Panels push the bar", on: Config.options.bar.panelsPushBar && !BarCays.pushBlocked,
+            warning: BarCays.pushBlocked ? "Not enough room on the bar" : "",
             run: () => Config.options.bar.panelsPushBar = !Config.options.bar.panelsPushBar }
     ].concat(otherScreens.length > 0 ? [
         { icon: "desktop_windows", label: "Bar on other monitors", on: otherScreens.every(n => Config.monitor(n).showBar),
@@ -1003,6 +1005,7 @@ PanelWindow {
                         icon: modelData.icon
                         label: modelData.label
                         on: modelData.on
+                        warning: modelData.warning ?? ""
                         onActivated: root.barToggles[index].run()
                     }
                 }
@@ -1048,15 +1051,6 @@ PanelWindow {
                     id: cayPicker
                     width: Math.max(orderRow.implicitWidth, Tokens.searchWidth)
                 }
-                // What the cay pointed at (on the bar or to add) is.
-                StyledText {
-                    readonly property string cay: cayOrder.hot !== "" ? BarCays.kind(cayOrder.hot) : cayPicker.hot
-                    width: cayPicker.width
-                    style: "bodySm"
-                    color: Colors.on.surfaceVariant
-                    elide: Text.ElideRight
-                    text: cay !== "" ? `${BarCays.labels[cay]}: ${BarCays.descriptions[cay]}` : " "
-                }
             }
 
             Timer {
@@ -1082,6 +1076,10 @@ PanelWindow {
         property string label
         property bool on: false
         property bool toggle: true
+        // Set while the setting can't apply: shown in `error` in place of the name, and the
+        // tile can't be toggled.
+        property string warning: ""
+        readonly property bool blocked: warning !== ""
         signal activated
 
         readonly property bool hot: settingMouse.containsMouse || activeFocus
@@ -1098,10 +1096,11 @@ PanelWindow {
         activeFocusOnTab: true
         Accessible.role: toggle ? Accessible.CheckBox : Accessible.Button
         Accessible.name: label
+        Accessible.description: warning
         Accessible.checkable: toggle
         Accessible.checked: on
-        Keys.onReturnPressed: activated()
-        Keys.onSpacePressed: activated()
+        Keys.onReturnPressed: if (!blocked) activated()
+        Keys.onSpacePressed: if (!blocked) activated()
 
         ColorSpring {
             id: settingColor
@@ -1127,18 +1126,18 @@ PanelWindow {
             Icon {
                 x: (Tokens.editIslandButton - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
-                name: setting.icon
+                name: setting.blocked ? "warning" : setting.icon
                 filled: setting.on
                 size: Tokens.iconMd
-                color: setting.toggle && setting.on ? Colors.on.primaryContainer : Colors.on.surfaceVariant
+                color: setting.blocked ? Colors.error : setting.toggle && setting.on ? Colors.on.primaryContainer : Colors.on.surfaceVariant
             }
             StyledText {
                 id: settingText
                 x: Tokens.editIslandButton - Tokens.spaceHalf
                 anchors.verticalCenter: parent.verticalCenter
                 style: "tileLabel"
-                color: setting.toggle && setting.on ? Colors.on.primaryContainer : Colors.on.surface
-                text: setting.label
+                color: setting.blocked ? Colors.error : setting.toggle && setting.on ? Colors.on.primaryContainer : Colors.on.surface
+                text: setting.blocked ? setting.warning : setting.label
                 opacity: settingFade.value
                 Spring {
                     id: settingFade
@@ -1160,8 +1159,8 @@ PanelWindow {
             id: settingMouse
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: setting.activated()
+            cursorShape: setting.blocked ? Qt.ArrowCursor : Qt.PointingHandCursor
+            onClicked: if (!setting.blocked) setting.activated()
         }
     }
 

@@ -38,6 +38,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region {
         Region { item: noBlur }
         FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             shown: fade.value > 0.5
             area: Qt.rect(pill.x, pill.y, pill.width, pill.height)
             cornerRadius: pill.radius

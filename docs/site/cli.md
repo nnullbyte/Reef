@@ -70,6 +70,10 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef notes [new\|open <file>]` | Open Notes (or close it), start a new note, or open a note |
 | `reef weather [city]` | Open Weather (on a saved city), or close it |
 | `reef weather scene <scene> [hh:mm] [wind]` | Force a sky to review it (`clear`, `partly-cloudy`, `rain`, `thunderstorm`, `heavy-snow`…; `off` goes back) |
+| `reef photos [folder\|file]` | Open Photos (on an album, or a picture in the viewer), or close it |
+| `reef photos undo\|refresh\|status` | Undo the last move or rename; read the folders again; the library as JSON |
+| `reef calendar [month\|week\|agenda] [YYYY-MM-DD\|today\|tomorrow]` | Open Calendar (on a view and a day), or close it |
+| `reef calendar refresh\|status` | Read the linked calendars again; calendars and the next event as JSON |
 | `reef clock [alarms\|timers\|stopwatch\|world]` | Open Clock (on a page), or close it |
 | `reef clock alarm <HH:MM> [label]` | Add an alarm that rings once |
 | `reef clock ring\|stop\|snooze` | Ring a test alarm; stop or snooze what's ringing |

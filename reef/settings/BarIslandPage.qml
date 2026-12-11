@@ -124,14 +124,6 @@ Column {
                 width: parent.width
                 pillColor: Colors.surfaceContainerHighest
             }
-            StyledText {
-                readonly property string cay: order.hot !== "" ? BarCays.kind(order.hot) : picker.hot
-                width: parent.width
-                style: "bodySm"
-                color: Colors.on.surfaceVariant
-                wrapMode: Text.WordWrap
-                text: cay !== "" ? `${BarCays.labels[cay]}: ${BarCays.descriptions[cay]}` : " "
-            }
         }
         SwitchRow {
             width: parent.width
@@ -163,8 +155,12 @@ Column {
         SwitchRow {
             width: parent.width
             text: "Panels push the bar"
-            checked: root.bar.panelsPushBar
-            onToggled: Config.options.bar.panelsPushBar = !checked
+            // Kept as set, but off while a bar has no room to move aside (not dimmed, so the
+            // warning keeps its contrast; toggling waits until there's room).
+            description: BarCays.pushBlocked ? "Not enough room on the bar." : ""
+            descriptionColor: Colors.error
+            checked: root.bar.panelsPushBar && !BarCays.pushBlocked
+            onToggled: if (!BarCays.pushBlocked) Config.options.bar.panelsPushBar = !checked
         }
         SliderRow {
             width: parent.width
@@ -205,14 +201,14 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Window title in Helm"
+            text: "Window title in the Window cay"
             description: "Off: only the app's name."
             checked: root.bar.helmSecondary
             onToggled: Config.options.bar.helmSecondary = !checked
         }
         SliderRow {
             width: parent.width
-            text: "Background apps shown in Flotsam"
+            text: "Apps shown in the Tray"
             icon: "apps"
             from: 1
             to: 8
@@ -225,7 +221,7 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Sonar shows"
+                text: "System Monitor shows"
             }
             Flow {
                 width: parent.width
@@ -252,7 +248,7 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Lagoon toggles (up to five)"
+                text: "Toggles (up to five)"
             }
             Flow {
                 width: parent.width
@@ -278,7 +274,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Spotlight"
+        title: "Now Playing"
         SwitchRow {
             width: parent.width
             text: "Media"
@@ -537,13 +533,6 @@ Column {
             value: Config.options.focus.breakMinutes
             format: v => `${v} min`
             onMoved: v => Config.options.focus.breakMinutes = v
-        }
-        TextFieldRow {
-            width: parent.width
-            text: "Calendars"
-            placeholder: ".ics files or links, separated by commas"
-            value: Array.from(Config.options.calendar.sources).join(", ")
-            onCommitted: v => Config.options.calendar.sources = v.split(",").map(s => s.trim()).filter(s => s !== "")
         }
     }
 }
