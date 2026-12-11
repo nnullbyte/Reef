@@ -36,10 +36,38 @@ Scope {
     // Home widgets on the desktop (bottom layer, under windows).
     Desktop { modelData: root.modelData }
 
-    LazyLoader {
-        id: bar
-        active: root.settings.showBar
-        Bar { modelData: root.modelData }
+    // The bar's components (BarLayout): one window each, keyed by id so changing one's options
+    // keeps its window. Each side they take is reserved once (EdgeReserve).
+    Variants {
+        id: bars
+        model: root.settings.showBar ? BarLayout.ids : []
+        Scope {
+            id: barScope
+            required property string modelData
+            readonly property alias window: barWindow
+            Bar {
+                id: barWindow
+                modelData: root.modelData
+                compId: barScope.modelData
+            }
+        }
+    }
+    // The window with the screen-wide parts (the control center and the overview work with it).
+    readonly property var primaryBar: bars.instances.find(s => s.window?.primary)?.window ?? null
+    readonly property var barWindows: bars.instances.map(s => s.window).filter(w => !!w)
+    Variants {
+        model: BarLayout.edges
+        Scope {
+            id: reserveScope
+            required property string modelData
+            LazyLoader {
+                active: BarLayout.reserve(root.modelData?.name ?? "", reserveScope.modelData) > 0
+                EdgeReserve {
+                    modelData: root.modelData
+                    side: reserveScope.modelData
+                }
+            }
+        }
     }
 
     LazyLoader {
@@ -52,7 +80,8 @@ Scope {
     ControlCenter {
         modelData: root.modelData
         // The bar stays clickable while the panel is open (it moves aside, not under it).
-        barWindow: bar.item
+        barWindow: root.primaryBar
+        barWindows: root.barWindows
     }
 
     EditMode { modelData: root.modelData }
@@ -62,7 +91,7 @@ Scope {
 
     Overview {
         modelData: root.modelData
-        barWindow: bar.item
+        barWindow: root.primaryBar
     }
     Switcher { modelData: root.modelData }
 

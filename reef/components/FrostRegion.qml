@@ -15,6 +15,8 @@ Region {
     property rect area
     property real cornerRadius: 0
     property bool shown: true
+    // Frosted: Look → Transparency, or a bar component's own surface (Bar.qml).
+    property bool frost: Colors.frosted
     // The window's own rect: the region is kept inside it. A region reaching past the surface
     // (a surface sliding off the screen edge) makes Hyprland blur the whole surface.
     property rect bounds: Qt.rect(0, 0, 0, 0)
@@ -25,7 +27,7 @@ Region {
         const x1 = Math.min(area.x + area.width, bounds.x + bounds.width), y1 = Math.min(area.y + area.height, bounds.y + bounds.height);
         return Qt.rect(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
     }
-    readonly property bool on: Colors.frosted && shown && inside.width >= 1 && inside.height >= 1
+    readonly property bool on: frost && shown && inside.width >= 1 && inside.height >= 1
 
     x: on ? Math.round(inside.x) : 0
     y: on ? Math.round(inside.y) : 0

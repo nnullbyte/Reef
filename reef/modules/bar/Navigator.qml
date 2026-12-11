@@ -28,9 +28,9 @@ Cay {
     readonly property bool superHeld: PanelState.superHeld && PanelState.superScreen === screenName
     readonly property bool power: PanelState.panel === "power" && PanelState.screenName === screenName
     // With the separate Workspaces cay the Navigator stays in its home form.
-    readonly property bool ownCay: BarCays.has("workspaces")
+    readonly property bool ownCay: BarLayout.hasOn(screenName, "workspaces")
     // Off the bottom edge search floats instead (Bar.qml) and the cay stays.
-    readonly property string form: power ? "power" : searching && edge === "bottom" && BarCays.has("navigator") ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
+    readonly property string form: power ? "power" : searching && edge === "bottom" && BarLayout.hasOn(screenName, "navigator") ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
     property string shownForm: form
 
     leftPadding: form === "search" ? Tokens.space2 : form === "power" ? Tokens.cayPaddingTight : Tokens.space1

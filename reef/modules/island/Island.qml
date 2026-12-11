@@ -118,7 +118,7 @@ PanelWindow {
     // The resting notch: as deep as the cays in a top bar (to the backdrop's edge when it's
     // unified), else the collapsed Island's height.
     readonly property real notchRestHeight: !notchInBar ? Tokens.islandCollapsedHeight
-        : Config.options.bar.unified ? PanelState.barZone : PanelState.barEdgeGap + Tokens.cayHeight
+        : BarLayout.notchDepth(screenName)
     readonly property real restHeight: notch ? notchRestHeight : Tokens.islandCollapsedHeight
     // Where the body rests: the top edge (Notch), else space-2 under the edge or a top bar.
     // While edit mode has slid the bar away, it takes the bar's old place.

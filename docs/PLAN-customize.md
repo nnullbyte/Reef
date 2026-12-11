@@ -194,6 +194,12 @@ The key problem is that Hyprland **stacks** exclusive zones from layer surfaces 
 - **Fit + Attached** components draw as a tab hanging off the edge with concave fillets on both sides, like the Notch. That reuses `EdgeFillet` and the notch math.
 - **Visibility:** hide over windows reuses `Workspaces.windowCount()` the way the Island does. Auto-hide uses a thin reveal strip in the mask, `spatial-default` in and out, and gives back its reserve while hidden.
 
+### 3.7 As built (differs from 3.4–3.5)
+- **One window per component, not an EdgeHost.** Each component is its own full-screen `Bar.qml` window that ignores exclusive zones; a tiny invisible `EdgeReserve` surface per side holds the reservation (the thickest reserving component's). This avoids Hyprland stacking zones with much less restructuring, and the main bar's code path is unchanged.
+- **Screen-wide parts** stay in `Bar.qml`, active only in the **primary** component (the one with Home, else the main one).
+- **One shared layout** for now (`bar.components`); the main component's edge stays per monitor (`barPosition`). Per-monitor layouts ("Same on all monitors") move to Phase 4.
+- **Not yet:** a thinner menu-bar height (cays are `cay-height` everywhere; needs a cay size token), wallpaper-aware text for Clear (3.6), and keeping two fit components on one edge apart (Phase 4's slots).
+
 ### 3.6 Clear surface and contrast
 
 A Clear component draws text straight on the wallpaper, so 4.5:1 can't be assumed. **Plan:** sample the wallpaper's average luminance under the component (once per wallpaper change, from the `Scheme`/wallpaper pipeline that already exists). Pick `on-surface` from the light or dark scheme to suit, and give text and icons a soft `shadow-text` halo (new token) as a floor. If a window is under it (hide-over-windows off), it falls back to Solid while windows are there.
@@ -386,7 +392,7 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 |---|---|---|---|
 | 1. Bug fixes | S | low | ✅ shipped (1.1.0) |
 | 2. New cays + `MenuCay` | M | low–med (ClockCay refactor) | ✅ built on `customize-ii` |
-| 3. Components: model + migration + split `Bar.qml` | **L** | **high** (Bar.qml is 1,261 lines of geometry) | yes: v3 default reproduces today's bar pixel for pixel before any new option is turned on |
+| 3. Components: model + migration + split `Bar.qml` | **L** | **high** (Bar.qml is 1,261 lines of geometry) | ✅ built on `customize-ii` (see 3.7) |
 | 4. Edit mode Bars + Settings parity | L | medium | yes |
 | 5. Island placement | M | medium (notch/top-bar interplay) | yes |
 | 6. Right-click menus | M–L | low–medium (porting three menus; many small owners) | yes |

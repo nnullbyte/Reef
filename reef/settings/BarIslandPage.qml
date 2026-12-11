@@ -80,21 +80,36 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Bar"
+        title: "Bars"
+        // The components (BarLayout): pick one to edit it and its cays; add more from a preset.
         Column {
             width: parent.width
             spacing: Tokens.space2
-            StyledText {
-                style: "rowLabel"
-                text: "Position on this screen"
-            }
             SegmentedButtons {
                 width: parent.width
-                label: "Bar position"
-                options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
-                current: Config.monitor(Monitors.focused).barPosition
-                onSelected: v => Config.setMonitor(Monitors.focused, "barPosition", v)
+                label: "Bar to edit"
+                options: BarLayout.ids.map(id => ({ value: id, label: BarLayout.nameOf(id) }))
+                current: BarCays.targetId
+                onSelected: v => BarCays.target = v
             }
+            Flow {
+                width: parent.width
+                spacing: Tokens.space2
+                Repeater {
+                    model: BarLayout.presetOrder
+                    PickChip {
+                        required property string modelData
+                        text: "Add " + BarLayout.presets[modelData].name
+                        icon: "add"
+                        onToggled: BarCays.target = BarLayout.add(modelData)
+                    }
+                }
+            }
+        }
+        BarComponentCard {
+            width: parent.width
+            compId: BarCays.targetId
+            screen: Monitors.focused
         }
         Column {
             width: parent.width
@@ -116,7 +131,7 @@ Column {
                     y: Tokens.spaceHalf
                     chipColor: Colors.surfaceContainerHighest
                     trayColor: Colors.surfaceContainerHigh
-                    vertical: ["left", "right"].includes(Config.monitor(Monitors.focused).barPosition)
+                    vertical: ["left", "right"].includes(BarLayout.component(Monitors.focused, BarCays.targetId)?.edge ?? "bottom")
                 }
             }
             CayPicker {
@@ -124,13 +139,6 @@ Column {
                 width: parent.width
                 pillColor: Colors.surfaceContainerHighest
             }
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Unified bar"
-            description: "One backdrop along the screen edge behind the cays."
-            checked: root.bar.unified
-            onToggled: Config.options.bar.unified = !checked
         }
         SwitchRow {
             width: parent.width

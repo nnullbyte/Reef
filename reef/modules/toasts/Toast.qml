@@ -25,7 +25,7 @@ PanelWindow {
 
     // Above the bar when this monitor has one along the bottom.
     readonly property var monitorSettings: Config.monitor((modelData?.name ?? ""))
-    readonly property real barSpace: monitorSettings.showBar && monitorSettings.barPosition === "bottom" ? PanelState.barZone + Tokens.space2 : 0
+    readonly property real barSpace: PanelState.barReserve(modelData?.name ?? "", "bottom") > 0 ? PanelState.barReserve(modelData?.name ?? "", "bottom") + Tokens.space2 : 0
     readonly property real shadowRoom: Colors.shadowToast.blur + Colors.shadowToast.y
     implicitWidth: Math.max(1, pill.implicitWidth + shadowRoom * 2)
     implicitHeight: barSpace + Tokens.space4 + Tokens.toastHeight + shadowRoom

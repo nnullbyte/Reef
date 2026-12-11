@@ -57,8 +57,8 @@ PanelWindow {
     // The control center opens from the left beside a right-edge bar (ControlCenter.qml).
     readonly property bool ccFromLeft: monitor.showBar && barEdge === "right"
     // Where the desktop starts on the screen (beside a left bar): Home's coordinates.
-    readonly property real desktopX: barEdge === "left" ? barZone : 0
-    readonly property real desktopY: barEdge === "top" ? barZone : 0
+    readonly property real desktopX: PanelState.barReserve(screenName, "left")
+    readonly property real desktopY: PanelState.barReserve(screenName, "top")
 
     // Bar section: its island is the cay order.
     property bool ordering: false
@@ -959,8 +959,8 @@ PanelWindow {
             label: ({ bottom: "Bar along the bottom", right: "Bar on the right", top: "Bar along the top", left: "Bar on the left" })[barEdge],
             on: false,
             run: () => Config.setMonitor(screenName, "barPosition", ({ bottom: "left", left: "top", top: "right", right: "bottom" })[barEdge]) },
-        { icon: "view_day", label: "Unified bar", on: Config.options.bar.unified,
-            run: () => Config.options.bar.unified = !Config.options.bar.unified },
+        { icon: "view_day", label: "Unified bar", on: BarLayout.main.style === "unified",
+            run: () => BarLayout.setUnified(BarLayout.main.id, BarLayout.main.style !== "unified") },
         { icon: "call_to_action", label: "Island as a notch", on: monitor.islandStyle === "notch",
             run: () => Config.options.island.style = monitor.islandStyle === "notch" ? "island" : "notch" },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,

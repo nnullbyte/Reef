@@ -11,9 +11,11 @@ import qs.modules.island
 import qs.modules
 import qs.modules.search
 
-// The bar (SURFACES.md → Bar): separate cays along one screen edge (per monitor: bottom,
-// top, left or right), space-2 apart and space-2 from the edge. Only the cays take input;
-// the gaps between them click through to the desktop. Reserves cay-height + space-2.
+// One bar component (SURFACES.md → Bar, Components; BarLayout): separate cays along one screen
+// edge (the main bar's is per monitor: bottom, top, left or right), space-2 apart and space-2
+// from the edge. Only the cays take input; the gaps between them click through to the desktop.
+// Its strip is reserved by EdgeReserve, not here. One window per component; the screen-wide
+// parts (power actions, search, the overview's backdrop) run only in the `primary` one.
 // The cays sit in three zones (BarCays): start packs from the bar's start (left, or top on a
 // side edge), end from its far end, center is centered on the bar. Positions come from each
 // cay's target size and spring there (spatial-default), so a cay that grows pushes its
@@ -37,12 +39,47 @@ PanelWindow {
     id: root
 
     required property ShellScreen modelData
+    // The component this window draws (BarLayout): its edge, look and cays.
+    required property string compId
     screen: modelData
     readonly property string screenName: modelData?.name ?? ""
+    readonly property var comp: BarLayout.component(screenName, compId) ?? BarLayout.normalize({}, 0)
+    // The component with the screen-wide parts (the power actions and the Pearl, search, the
+    // overview's backdrop, keep-awake, Super+B): the one holding Home, else the main bar.
+    readonly property bool primary: BarLayout.primary(screenName) === compId
 
     // bottom | top | left | right
-    readonly property string edge: Config.monitor(screenName).barPosition
+    readonly property string edge: comp.edge
     readonly property bool vertical: edge === "left" || edge === "right"
+    // full: the whole edge, three zones; fit: as long as its cays, one group at `align`.
+    readonly property bool fitWidth: comp.width === "fit"
+    // floating: space-2 off the edge, rounded all round; attached: flush, joined by fillets.
+    readonly property bool floating: comp.attach === "floating"
+    // Its cays: three zones split by "|" (BarCays.clean).
+    readonly property var cayList: BarCays.clean(comp.cays)
+    readonly property var zones: BarCays.zonesOf(cayList)
+    readonly property var present: cayList.filter(id => id !== "|")
+    function has(id) {
+        return present.includes(id);
+    }
+    function zoneOf(id) {
+        if (fitWidth)
+            return present.includes(id) ? ({ start: "start", center: "center", end: "end" })[comp.align] : "";
+        return zones.start.includes(id) ? "start" : zones.center.includes(id) ? "center" : zones.end.includes(id) ? "end" : "";
+    }
+    readonly property bool clockDocked: BarCays.dockedIn(cayList)
+    // Its surface: theme (Look → Transparency), solid, frosted or clear. Read by the cays
+    // (Cay.qml, through the window) and the backdrop.
+    readonly property string cayStyle: comp.surface
+    readonly property bool frostOn: comp.surface === "frosted" ? Performance.blur : comp.surface === "theme" ? Colors.frosted : false
+    function backdropFill(c) {
+        const q = Qt.color(c);
+        if (comp.surface === "clear")
+            return Qt.rgba(q.r, q.g, q.b, 0);
+        if (comp.surface === "solid" || !frostOn)
+            return comp.surface === "theme" ? Colors.chromeBackdrop(c) : c;
+        return Qt.rgba(q.r, q.g, q.b, q.a * Tokens.frostedBackdropOpacity);
+    }
 
     anchors {
         top: root.edge !== "bottom"
@@ -56,17 +93,17 @@ PanelWindow {
     // cays take input, and the exclusive zone stays the bar's thickness.
     implicitHeight: (modelData?.height ?? 0)
     implicitWidth: (modelData?.width ?? 0)
-    readonly property bool unified: Config.options.bar.unified
-    // The strip the bar reserves (whole pixels) and the cays' distance from the screen edge.
-    readonly property real thickness: PanelState.barZone
-    readonly property real edgeGap: PanelState.barEdgeGap
+    readonly property bool unified: comp.style === "unified"
+    // The strip the component takes (whole pixels) and the cays' distance from the screen edge.
+    readonly property real thickness: BarLayout.thickness(comp)
+    readonly property real edgeGap: BarLayout.edgeGap(comp)
     readonly property real length: vertical ? height : width
     // How far the cays reach across the bar from the screen edge (their springs as drawn): the
     // power actions' taller cay, and on a side edge a Status menu growing the cay out. The
     // unified backdrop bulges out around such a cay (Bulge below); edit mode slides it away.
     readonly property real backdropReach: {
         let r = 0;
-        for (const id of BarCays.present) {
+        for (const id of root.present) {
             const c = itemOf(id);
             if (!c || !c.visible || c.opacity < 0.01)
                 continue;
@@ -78,7 +115,9 @@ PanelWindow {
         }
         return Math.max(thickness, r + edgeGap * 2);
     }
-    exclusiveZone: thickness
+    // It reserves nothing itself: EdgeReserve does, once per edge (two surfaces reserving the
+    // same edge would stack), and this full-screen surface ignores every reservation.
+    exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "reef-bar"
@@ -87,10 +126,23 @@ PanelWindow {
     // Escape, Super+B again or a click elsewhere to leave.
     property bool keyboardActive: false
     // Search (the Navigator cay grown into the search panel) takes the keyboard.
-    readonly property bool searching: navigator.searching
+    readonly property bool searching: primary && navigator.searching
     // Power actions (Ctrl+Alt+Delete): the Navigator re-forms into them over a heavy
     // scrim with the Pearl; the other cays step aside. They take the keyboard.
-    readonly property bool power: navigator.power
+    readonly property bool power: primary && navigator.power
+    // The power actions are open on this monitor: another component steps away under them.
+    readonly property bool screenPower: PanelState.panel === "power" && PanelState.screenName === screenName
+    Spring {
+        id: awayFade
+        spec: Motion.effectsDefault
+        target: !root.primary && root.screenPower ? 0 : 1
+    }
+    Binding {
+        target: root.contentItem
+        property: "opacity"
+        value: awayFade.value
+        when: !root.primary
+    }
     // A quick menu opened by hovering takes the keyboard only when clicked (OnDemand),
     // so it never steals typing from the focused app.
     // The app menu (right-click a Dock tile or an app in search) takes it while open.
@@ -131,7 +183,7 @@ PanelWindow {
     Connections {
         target: Actions
         function onFocusBarRequested() {
-            if (Monitors.showing("bar") !== root.screenName)
+            if (!root.primary || Monitors.showing("bar") !== root.screenName)
                 return;
             root.keyboardActive = !root.keyboardActive;
             if (root.keyboardActive)
@@ -164,6 +216,10 @@ PanelWindow {
         id: keys
         anchors.fill: parent
         focus: true
+        // Over any part that takes input (the cays, the reveal strip).
+        HoverHandler {
+            id: barHover
+        }
     }
 
     // Escape closes search or a cay's menu first, then leaves the bar.
@@ -214,13 +270,58 @@ PanelWindow {
     Spring {
         id: editHide
         spec: Motion.spatialDefault
-        target: root.editHidden ? root.backdropReach + Tokens.radiusXl + Tokens.space4 : 0
+        target: root.editHidden || root.hidesNow ? root.backdropReach + Tokens.radiusXl + Tokens.space4 : 0
+    }
+
+    // ── visibility ──────────────────────────────────────────────
+    // windows: slides off its edge while this monitor's workspace has windows; auto: always
+    // off until pointed at. Pointing at its edge (the reveal strip) for island-reveal-delay
+    // brings it back; it leaves island-hide-delay after the pointer does. It stays while it's
+    // being used (a menu, search, the keyboard) and while the bar is being edited.
+    readonly property bool canHide: comp.visibility === "auto" || comp.visibility === "windows"
+    readonly property bool windowsHere: Workspaces.windowCount(Workspaces.activeOn(screenName)) > 0
+    property bool revealed: false
+    readonly property bool inUse: keyboardActive || searching || power || cayMenuOpen || appMenu.open
+        || (PanelState.panel === "editMode" && PanelState.screenName === screenName)
+    readonly property bool hidesNow: canHide && (comp.visibility === "auto" || windowsHere) && !revealed && !inUse
+    readonly property bool pointerIn: barHover.hovered
+    onPointerInChanged: {
+        if (pointerIn) {
+            hideTimer.stop();
+            if (!revealed)
+                revealTimer.restart();
+        } else {
+            revealTimer.stop();
+            if (revealed)
+                hideTimer.restart();
+        }
+    }
+    Timer {
+        id: revealTimer
+        interval: Tokens.islandRevealDelay
+        onTriggered: root.revealed = root.pointerIn
+    }
+    Timer {
+        id: hideTimer
+        interval: Tokens.islandHideDelay
+        onTriggered: if (!root.pointerIn) root.revealed = false
+    }
+    // Along the edge where it lives, while it can hide.
+    Item {
+        id: revealStrip
+        readonly property rect r: !root.canHide ? Qt.rect(0, 0, 0, 0)
+            : root.canonRect(root.vertical ? 0 : root.segStart, root.vertical ? root.segStart : root.height - Tokens.islandRevealStrip,
+                root.vertical ? Tokens.islandRevealStrip : root.segEnd - root.segStart, root.vertical ? root.segEnd - root.segStart : Tokens.islandRevealStrip)
+        x: r.x
+        y: r.y
+        width: r.width
+        height: r.height
     }
 
     // Keep awake also holds on monitors without an Island.
     IdleInhibitor {
         window: root
-        enabled: KeepAwake.active
+        enabled: root.primary && KeepAwake.active
     }
 
     // A light scrim dims the desktop behind search (it takes no input: a click on it
@@ -260,6 +361,31 @@ PanelWindow {
     }
 
     // ── unified: one backdrop along the edge ────────────────────
+    readonly property bool attachedFull: !floating && !fitWidth
+    // A fit backdrop wraps its group (the cays' rest places, plus the backdrop's padding).
+    readonly property var groupSpan: {
+        if (!fitWidth)
+            return [0, 0];
+        let a = Infinity, b = -Infinity;
+        for (const id in layout) {
+            a = Math.min(a, layout[id]);
+            b = Math.max(b, layout[id] + sizeOf(id));
+        }
+        return a === Infinity ? [length / 2, length / 2] : [a - Tokens.barUnifiedPadding, b + Tokens.barUnifiedPadding];
+    }
+    Spring {
+        id: segA
+        spec: Motion.spatialDefault
+        target: root.groupSpan[0]
+    }
+    Spring {
+        id: segB
+        spec: Motion.spatialDefault
+        target: root.groupSpan[1]
+    }
+    readonly property real segStart: fitWidth ? segA.value : floating ? Tokens.space2 : 0
+    readonly property real segEnd: fitWidth ? segB.value : length - endInset.value - (floating ? Tokens.space2 : 0)
+    readonly property real backdropRadius: floating ? (thickness - Tokens.space2) / 2 : Math.min(Tokens.radiusXl, (thickness) / 2)
     Spring {
         id: unifiedFade
         spec: Motion.effectsDefault
@@ -279,46 +405,69 @@ PanelWindow {
 
         Item {
             id: backdrop
-            readonly property real thickness: root.thickness
+            // Across the edge: the thickness, less the floating gap. Along it: the whole edge
+            // (less the gaps at its ends, floating), or the fit group plus its padding.
+            readonly property real inset: root.floating ? Tokens.space2 : 0
+            readonly property real thickness: root.thickness - inset
             readonly property real length: root.vertical ? height : width
-            x: root.vertical ? -editHide.value : 0
-            y: root.vertical ? 0 : root.height - thickness + editHide.value
-            width: root.vertical ? thickness : root.width - endInset.value
-            height: root.vertical ? root.height : thickness
+            x: root.vertical ? inset - editHide.value : root.segStart
+            y: root.vertical ? root.segStart : root.height - root.thickness + editHide.value
+            width: root.vertical ? thickness : root.segEnd - root.segStart
+            height: root.vertical ? root.segEnd - root.segStart : thickness
 
+            RectangularShadow {
+                anchors.fill: parent
+                radius: root.backdropRadius
+                offset.x: Colors.shadowFloat.x
+                offset.y: Colors.shadowFloat.y
+                blur: Colors.shadowFloat.blur
+                color: Colors.shadowFloat.color
+                cached: true
+                visible: root.floating && !root.frostOn && root.comp.surface !== "clear"
+            }
+            // Floating: a pill. Attached and fit: square on the screen edge, rounded on its
+            // inner side. Attached along the whole edge: square (the screen's corners round it).
             Rectangle {
                 anchors.fill: parent
-                color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
+                readonly property real inner: root.fitWidth && !root.floating ? root.backdropRadius : 0
+                radius: root.floating ? root.backdropRadius : 0
+                topLeftRadius: root.floating ? root.backdropRadius : root.vertical ? 0 : inner
+                topRightRadius: root.floating ? root.backdropRadius : inner
+                bottomRightRadius: root.floating ? root.backdropRadius : root.vertical ? inner : 0
+                bottomLeftRadius: root.floating ? root.backdropRadius : 0
+                color: root.backdropFill(Colors.surfaceContainerLow)
             }
             // Where it meets the desktop, at both ends.
             // (A bulge that reaches an end takes that end's fillet out to its own edge.)
+            // A fit one is joined to the screen edge beside its ends instead (like the Notch).
             EdgeFillet {
                 id: startFillet
-                x: root.vertical ? parent.width : 0
-                y: root.vertical ? 0 : -height
-                corner: root.vertical ? "topLeft" : "bottomLeft"
-                color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
-                visible: !statusBulge.atStart && !navigatorBulge.atStart
+                x: root.fitWidth ? (root.vertical ? 0 : -width) : root.vertical ? parent.width : 0
+                y: root.fitWidth ? (root.vertical ? -height : parent.height - height) : root.vertical ? 0 : -height
+                corner: root.fitWidth ? (root.vertical ? "bottomLeft" : "bottomRight") : root.vertical ? "topLeft" : "bottomLeft"
+                color: root.backdropFill(Colors.surfaceContainerLow)
+                visible: !root.floating && !statusBulge.atStart && !navigatorBulge.atStart
             }
             EdgeFillet {
                 id: endFillet
-                x: root.vertical ? parent.width : parent.width - width
-                y: root.vertical ? parent.height - height : -height
-                corner: root.vertical ? "bottomLeft" : "bottomRight"
-                color: Colors.chromeBackdrop(Colors.surfaceContainerLow)
-                visible: !statusBulge.atEnd && !navigatorBulge.atEnd
+                x: root.fitWidth ? (root.vertical ? 0 : parent.width) : root.vertical ? parent.width : parent.width - width
+                y: root.fitWidth ? (root.vertical ? parent.height : parent.height - height) : root.vertical ? parent.height - height : -height
+                corner: root.fitWidth ? (root.vertical ? "topLeft" : "bottomLeft") : root.vertical ? "bottomLeft" : "bottomRight"
+                color: root.backdropFill(Colors.surfaceContainerLow)
+                visible: !root.floating && !statusBulge.atEnd && !navigatorBulge.atEnd
             }
 
             // Only the part of the backdrop around a cay that reaches further out grows with it.
+            // (Only on a backdrop attached along the whole edge.)
             Bulge {
                 id: statusBulge
                 cay: status
-                active: root.vertical
+                active: root.vertical && root.attachedFull
             }
             Bulge {
                 id: navigatorBulge
                 cay: navigator
-                active: !(navigator.searching && !root.floatSearch)
+                active: !(navigator.searching && !root.floatSearch) && root.attachedFull
             }
         }
     }
@@ -334,7 +483,7 @@ PanelWindow {
         id: bulge
         property Item cay
         property bool active: true
-        readonly property color fill: Colors.chromeBackdrop(Colors.surfaceContainerLow)
+        readonly property color fill: root.backdropFill(Colors.surfaceContainerLow)
         readonly property real thickness: backdrop.thickness
         readonly property rect cr: cay ? root.itemCanon(cay) : Qt.rect(0, 0, 0, 0)
         readonly property real outer: !cay ? 0 : root.vertical ? cr.x - backdrop.x + cr.width + root.edgeGap
@@ -435,10 +584,12 @@ PanelWindow {
         opacity: root.overviewDim * Tokens.scrimLightOpacity
         visible: opacity > 0.001
     }
+    // (Drawn by the component that reserves this edge, across what's reserved.)
     Rectangle {
         id: editStrip
-        readonly property rect r: root.canonRect(0, root.vertical ? 0 : root.height - root.thickness,
-            root.vertical ? root.thickness : root.width, root.vertical ? root.height : root.thickness)
+        readonly property real depth: BarLayout.reserve(root.screenName, root.edge)
+        readonly property rect r: BarLayout.reserver(root.screenName, root.edge) !== root.compId ? Qt.rect(0, 0, 0, 0)
+            : root.canonRect(0, root.vertical ? 0 : root.height - depth, root.vertical ? depth : root.width, root.vertical ? root.height : depth)
         x: r.x
         y: r.y
         width: r.width
@@ -489,8 +640,10 @@ PanelWindow {
         Region { item: overviewBlur }
         FrostRegion {
             bounds: root.bounds
+            frost: root.frostOn
             shown: canon.visible && canon.opacity > 0.5
             area: root.backdropRect(0, 0, backdrop.width, backdrop.height)
+            cornerRadius: root.floating || root.fitWidth ? root.backdropRadius : 0
         }
         FrostRegion {
             bounds: root.bounds
@@ -576,6 +729,7 @@ PanelWindow {
         property Item fillet
         property bool on: true
         bounds: root.bounds
+        frost: root.frostOn
         shown: on && canon.visible && canon.opacity > 0.5 && fillet.visible
         at: root.filletAt(fillet)
         corner: root.canonCorner(fillet.corner)
@@ -585,6 +739,7 @@ PanelWindow {
     component CayFrost: FrostRegion {
         property Item cay
         bounds: root.bounds
+        frost: root.frostOn
         shown: !root.unified && cay.visible && cay.opacity > 0.5 && cay.width > 0.5
         area: Qt.rect(cay.x, cay.y, cay.width, cay.height)
         cornerRadius: cay.shapeRadius
@@ -657,9 +812,13 @@ PanelWindow {
             // covers the monitor).
             const r = c => c.visible && c.width > 0.5 ? { x: c.x, y: c.y, w: c.width, h: c.height } : null;
             const from = Object.assign({}, Lock.barFrom);
-            from[root.screenName] = { dock: r(dock), navigator: r(navigator), status: r(status) };
+            const mine = {};
+            for (const [id, c] of [["dock", dock], ["navigator", navigator], ["status", status]])
+                if (root.has(id))
+                    mine[id] = r(c);
+            from[root.screenName] = Object.assign({}, from[root.screenName] ?? {}, mine);
             Lock.barFrom = from;
-            if (!powerPearl.visible)
+            if (!root.primary || !powerPearl.visible)
                 return;
             Lock.handoff = { screen: root.screenName, x: powerPearl.x, y: powerPearl.y, w: powerPearl.width, h: powerPearl.height };
             root.pearlHandedOff = true;
@@ -691,6 +850,7 @@ PanelWindow {
     mask: Region {
         Region { item: powerInput }
         Region { item: menuCatcher }
+        Region { item: revealStrip }
         // Closed, the app menu keeps its size at the top-left (hidden by opacity only): a
         // Region follows an item's geometry, not its visibility.
         Region { item: appMenu.visible ? appMenu : null }
@@ -738,11 +898,11 @@ PanelWindow {
         const c = itemOf(id);
         if (id === "navigator" && power)
             return true;
-        if (!c || !BarCays.has(id))
+        if (!c || !root.has(id))
             return false;
         if (power && id !== "navigator" && id !== "status")
             return false;
-        if (id === "clock" && BarCays.clockDocked)
+        if (id === "clock" && root.clockDocked)
             return false;
         if (id === "dock")
             return Apps.dock.length > 0;
@@ -782,14 +942,17 @@ PanelWindow {
         when: !root.cayMenuOpen && !root.power && !root.searching
         restoreMode: Binding.RestoreNone
     }
+    // How far the first and last cay keep from the ends of the edge: space-2, and inside a
+    // floating (or fit) unified backdrop its padding too.
+    readonly property real endPad: unified && (floating || fitWidth) ? Tokens.space2 + Tokens.barUnifiedPadding : Tokens.space2
     readonly property var fitNow: {
         const pad = Tokens.space2;
-        const ids = BarCays.present.filter(inLayout);
+        const ids = root.present.filter(inLayout);
         const sizes = {};
         for (const id of ids)
             sizes[id] = sizeOf(id);
         // Measured without the control center's push: opening it never folds cays away.
-        const avail = length - pad * 2 - centerGap;
+        const avail = length - endPad * 2 - (fitWidth ? 0 : centerGap);
         const used = l => l.reduce((t, id) => t + sizes[id] + pad, 0);
         const out = [];
         let shown = ids.slice();
@@ -812,8 +975,10 @@ PanelWindow {
     readonly property bool pushRoom: {
         if (vertical)
             return true;
+        if (fitWidth)
+            return fit.free >= Tokens.panelWidth;
         const pad = Tokens.space2;
-        const zones = BarCays.zones;
+        const zones = root.zones;
         const shown = id => fit.shown.includes(id) && fit.sizes[id] !== undefined;
         const span = l => l.reduce((t, id, i) => t + fit.sizes[id] + (i > 0 ? pad : 0), 0);
         const start = zones.start.filter(shown), center = zones.center.filter(shown), end = zones.end.filter(shown);
@@ -835,26 +1000,40 @@ PanelWindow {
             const sizes = {};
             for (const id in root.fit.sizes)
                 sizes[id] = Math.round(root.fit.sizes[id]);
-            BarCays.report(root.screenName, root.fit.free, root.vertical, sizes, root.fit.folded, root.pushRoom);
+            BarCays.report(root.roomKey, root.fit.free, root.vertical, sizes, root.fit.folded, root.pushRoom);
         }
     }
-    Component.onDestruction: BarCays.forget(screenName)
+    readonly property string roomKey: screenName + "/" + compId
+    Component.onDestruction: BarCays.forget(roomKey)
     // Where each cay starts along the bar (x along the top or bottom, y down a side).
     readonly property var layout: {
         const out = {};
         const pad = Tokens.space2;
-        const zones = BarCays.zones;
+        const zones = root.zones;
         const keep = id => inLayout(id) && fits(id);
         const start = zones.start.filter(keep), center = zones.center.filter(keep), end = zones.end.filter(keep);
         // The power actions come out of the Navigator; off the bar, it holds them at the center.
-        if (power && !BarCays.has("navigator"))
+        if (power && !root.has("navigator"))
             center.push("navigator");
-        let a = pad;
+        // Fit: one group at its alignment, kept between the ends (pushed, it slides along).
+        if (fitWidth) {
+            const ids = start.concat(center, end);
+            const total = ids.reduce((t, id, i) => t + sizeOf(id) + (i > 0 ? pad : 0), 0);
+            const lo = endPad, hi = length - endPad - endInset.value - total;
+            const want = comp.align === "start" ? lo : comp.align === "end" ? hi : (length - total) / 2;
+            let x = Math.max(lo, Math.min(want, hi));
+            for (const id of ids) {
+                out[id] = x;
+                x += sizeOf(id) + pad;
+            }
+            return out;
+        }
+        let a = endPad;
         for (const id of start) {
             out[id] = a;
             a += sizeOf(id) + pad;
         }
-        let b = length - pad - endInset.value;
+        let b = length - endPad - endInset.value;
         for (const id of end.slice().reverse()) {
             b -= sizeOf(id);
             out[id] = b;
@@ -907,7 +1086,7 @@ PanelWindow {
             return edgeGap - editHide.value;
         if (edge === "right")
             return width - edgeGap - c.width + editHide.value;
-        const zone = BarCays.zoneOf(id);
+        const zone = root.zoneOf(id);
         const slack = c.targetWidth - c.width;
         return along + (zone === "end" ? slack : zone === "center" ? slack / 2 : 0);
     }
@@ -918,7 +1097,7 @@ PanelWindow {
         if (edge === "top")
             return edgeGap - editHide.value;
         const rest = sizeOf(id);
-        const zone = BarCays.zoneOf(id);
+        const zone = root.zoneOf(id);
         const y = zone === "end" ? along + rest - c.height
             : zone === "center" ? along - (c.height - rest) / 2
             : along - Math.max(0, c.height - rest);
@@ -932,7 +1111,7 @@ PanelWindow {
         spec: Motion.spatialDefault
         target: root.layout[cayId] ?? 0
         // Put back on the bar, it appears in place.
-        readonly property bool listed: BarCays.has(cayId)
+        readonly property bool listed: root.has(cayId)
         onListedChanged: if (listed && root.layout[cayId] !== undefined) jump(root.layout[cayId])
     }
     Along { id: dockAlong; cayId: "dock" }
@@ -958,7 +1137,7 @@ PanelWindow {
         solid: root.unified
         x: root.xFor("dock", dock, dockAlong.value)
         y: root.yFor("dock", dock, dockAlong.value)
-        visible: BarCays.has("dock") && Apps.dock.length > 0
+        visible: root.has("dock") && Apps.dock.length > 0
         opacity: asideFade.value * dockFit.value
         enabled: !root.power && root.fits("dock")
     }
@@ -968,7 +1147,7 @@ PanelWindow {
         shadow: !root.unified
         solid: root.unified
         // Off the bar it still holds the power actions (search then floats).
-        visible: BarCays.has("navigator") || root.power
+        visible: root.has("navigator") || root.power
         opacity: root.hideForLock ? 0 : 1
         // Grown into search or the power actions, it's drawn over its neighbours.
         z: searching || power ? 1 : 0
@@ -984,7 +1163,7 @@ PanelWindow {
         x: root.xFor("workspaces", workspaces, workspacesAlong.value)
         y: root.yFor("workspaces", workspaces, workspacesAlong.value)
         screenName: root.screenName
-        visible: BarCays.has("workspaces") && opacity > 0.01
+        visible: root.has("workspaces") && opacity > 0.01
         opacity: asideFade.value * workspacesFit.value
         enabled: !root.power && root.fits("workspaces")
     }
@@ -995,7 +1174,7 @@ PanelWindow {
         solid: root.unified
         x: root.xFor("spotlight", spotlight, spotlightAlong.value)
         y: root.yFor("spotlight", spotlight, spotlightAlong.value)
-        visible: BarCays.has("spotlight") && width > 0.5
+        visible: root.has("spotlight") && width > 0.5
         opacity: asideFade.value * spotlightFit.value
         enabled: !root.power && root.fits("spotlight")
     }
@@ -1007,7 +1186,7 @@ PanelWindow {
     component CaySlot: Loader {
         id: slot
         required property string cayId
-        readonly property bool listed: BarCays.has(cayId) && !(cayId === "clock" && BarCays.clockDocked)
+        readonly property bool listed: root.has(cayId) && !(cayId === "clock" && root.clockDocked)
         active: listed
         readonly property real targetWidth: item ? (empty ? 0 : item.targetWidth) : 0
         readonly property real targetHeight: item ? (empty ? 0 : item.targetHeight) : 0
@@ -1253,7 +1432,7 @@ PanelWindow {
     // It grows out of its edge (spatial-bouncy: it reaches a little past its height, its
     // content riding along with its free side, then settles) and sinks back on spatial-fast;
     // while it shows its length follows the results on spatial-default.
-    readonly property bool floatSearch: edge !== "bottom" || !BarCays.has("navigator")
+    readonly property bool floatSearch: edge !== "bottom" || !root.has("navigator")
     readonly property bool floatOpen: floatSearch && searching
     Spring {
         id: floatPop
@@ -1409,8 +1588,9 @@ PanelWindow {
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
-        visible: BarCays.has("status")
-        showClock: BarCays.clockDocked
+        visible: root.has("status")
+        showClock: root.clockDocked
+        siblings: root.present
         z: menuOpen ? 1 : 0
         x: root.xFor("status", status, statusAlong.value)
         y: root.yFor("status", status, statusAlong.value)

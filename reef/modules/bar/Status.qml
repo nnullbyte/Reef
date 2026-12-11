@@ -36,8 +36,10 @@ Cay {
     required property string screenName
     // The bar is in keyboard mode (Super+B): menus then stay until Escape.
     property bool keyboardActive: false
-    // The clock is docked here (BarCays.clockDocked).
+    // The clock is docked here (BarCays.dockedIn).
     property bool showClock: true
+    // The other cays on its component: a control with its own cay there is left out here.
+    property var siblings: []
     readonly property bool fromTop: edge === "top"
     readonly property bool fromRight: edge === "right"
 
@@ -267,7 +269,7 @@ Cay {
             screenName: root.screenName
             key: "keyboard"
             label: "Keyboard layout " + Keyboard.layout
-            visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== "" && !BarCays.has("keyboard")
+            visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== "" && !root.siblings.includes("keyboard")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -282,7 +284,7 @@ Cay {
             id: bell
             screenName: root.screenName
             key: "bell"
-            visible: !BarCays.has("notifications")
+            visible: !root.siblings.includes("notifications")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -298,7 +300,7 @@ Cay {
             id: net
             screenName: root.screenName
             menu: "wifi"
-            visible: !BarCays.has("wifi")
+            visible: !root.siblings.includes("wifi")
             label: Network.label
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -316,7 +318,7 @@ Cay {
             screenName: root.screenName
             menu: "bluetooth"
             label: `Bluetooth, ${BluetoothState.label}`
-            visible: BluetoothState.available && Config.options.bar.statusBluetooth && !BarCays.has("bluetooth")
+            visible: BluetoothState.available && Config.options.bar.statusBluetooth && !root.siblings.includes("bluetooth")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -332,7 +334,7 @@ Cay {
             id: vol
             screenName: root.screenName
             menu: "audio"
-            visible: !BarCays.has("sound")
+            visible: !root.siblings.includes("sound")
             label: Audio.label
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -349,7 +351,7 @@ Cay {
             id: battery
             screenName: root.screenName
             key: "battery"
-            visible: Battery.present && !BarCays.has("battery")
+            visible: Battery.present && !root.siblings.includes("battery")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical

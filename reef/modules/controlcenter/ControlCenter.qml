@@ -29,6 +29,8 @@ PanelWindow {
     required property ShellScreen modelData
     // Part of the focus grab, so clicking the (pushed-aside) Status cay toggles the panel.
     property var barWindow: null
+    // Every bar component's window on this monitor (a cay on any of them toggles the panel).
+    property var barWindows: []
     screen: modelData
 
     readonly property bool fromLeft: Config.monitor(modelData?.name ?? "").showBar && Config.monitor(modelData?.name ?? "").barPosition === "right"
@@ -132,7 +134,7 @@ PanelWindow {
     HyprlandFocusGrab {
         id: grab
         property bool armed: false
-        windows: root.barWindow ? [root, root.barWindow] : [root]
+        windows: [root].concat(root.barWindows.length > 0 ? root.barWindows : root.barWindow ? [root.barWindow] : [])
         active: root.open && armed
         onCleared: if (PanelState.panel === "controlCenter") PanelState.closeAll()
     }

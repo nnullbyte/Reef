@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import qs.theme
+import qs.services
 
 // One pill of the bar (DESIGN.md §1, SURFACES.md → Bar).
 // cay-height tall, radius-full, surface-container, shadow-float (frosted: the color at
@@ -39,7 +41,12 @@ Item {
     property bool shadow: true
     // Never frosted: on the unified bar the backdrop is the glass and the cays sit on it solid.
     property bool solid: false
-    readonly property bool frostedLook: Colors.frosted && !solid
+    // The surface of the bar component it sits on (Bar.cayStyle; theme outside a bar): theme
+    // follows Look → Transparency; solid; frosted; clear has no fill at rest (a grown cay is
+    // solid, so its menu reads).
+    readonly property string surface: QsWindow.window?.cayStyle ?? "theme"
+    readonly property bool clear: surface === "clear" && !solid && !grown
+    readonly property bool frostedLook: !solid && (surface === "frosted" ? Performance.blur : surface === "theme" ? Colors.frosted : false)
     // True while the cay is bigger than the bar (grown or still shrinking back).
     // Its corner radius as drawn (the bar's blur region follows it).
     readonly property real shapeRadius: bg.radius
@@ -72,14 +79,17 @@ Item {
         blur: Colors.shadowFloat.blur
         color: Colors.shadowFloat.color
         cached: true
-        visible: root.shadow && !root.frostedLook
+        visible: root.shadow && !root.frostedLook && !root.clear
     }
 
     Rectangle {
         id: bg
         anchors.fill: parent
         radius: Math.min(radiusSpring.value, height / 2, width / 2)
-        color: root.solid ? root.color : Colors.chrome(root.color)
+        color: root.solid || root.surface === "solid" ? root.color
+            : root.clear ? Qt.alpha(root.color, 0)
+            : root.surface === "frosted" ? Qt.alpha(root.color, root.frostedLook ? Tokens.frostedOpacity : 1)
+            : Colors.chrome(root.color)
         border.width: root.frostedLook ? 1 : 0
         border.color: Colors.frostEdge
     }

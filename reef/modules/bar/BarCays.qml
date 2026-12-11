@@ -75,11 +75,11 @@ Singleton {
         return id === "|" || all.includes(kind(id));
     }
 
-    // The list as saved, cleaned up: unknown ids and duplicates dropped, exactly two "|".
-    readonly property var list: {
+    // A component's list cleaned up: unknown ids and duplicates dropped, exactly two "|".
+    function clean(raw) {
         const out = [];
         let gaps = 0;
-        for (const id of Array.from(Config.options.bar.cays)) {
+        for (const id of Array.from(raw ?? [])) {
             if (!valid(id))
                 continue;
             if (id === "|") {
@@ -94,30 +94,45 @@ Singleton {
             out.push("|");
         return out;
     }
-    readonly property var zones: {
-        const a = list.indexOf("|"), b = list.indexOf("|", a + 1);
-        return { start: list.slice(0, a), center: list.slice(a + 1, b), end: list.slice(b + 1) };
+    function zonesOf(l) {
+        const a = l.indexOf("|"), b = l.indexOf("|", a + 1);
+        return { start: l.slice(0, a), center: l.slice(a + 1, b), end: l.slice(b + 1) };
     }
-    readonly property var present: list.filter(id => id !== "|")
-    function has(id) {
-        return present.includes(id);
+    // The clock sits right before Status in the same zone: drawn inside it.
+    function dockedIn(l) {
+        const i = l.indexOf("clock");
+        return i >= 0 && l[i + 1] === "status";
     }
+
+    // The component the editor works on (CayOrder, CayPicker): "" = the main bar.
+    property string target: ""
+    readonly property string targetId: BarLayout.ids.includes(target) ? target : (BarLayout.main?.id ?? "")
+    readonly property var list: clean(BarLayout.all.find(c => c.id === targetId)?.cays ?? [])
+    readonly property var zones: zonesOf(list)
     function zoneOf(id) {
         return zones.start.includes(id) ? "start" : zones.center.includes(id) ? "center" : zones.end.includes(id) ? "end" : "";
     }
-    // The clock sits right before Status in the same zone: drawn inside it.
-    readonly property bool clockDocked: {
-        const i = list.indexOf("clock");
-        return i >= 0 && list[i + 1] === "status";
+    readonly property bool clockDocked: dockedIn(list)
+    // Every cay on any component (a cay is on one component at most).
+    readonly property var present: {
+        const out = [];
+        for (const c of Array.from(BarLayout.all))
+            for (const id of clean(c.cays))
+                if (id !== "|")
+                    out.push(id);
+        return out;
+    }
+    function has(id) {
+        return present.includes(id);
     }
     // Cays the Add cays row offers: the ones not on the bar, and a Spacer while there's room.
     readonly property var absent: all.filter(id => id === "spacer" ? present.filter(p => kind(p) === "spacer").length < maxSpacers : !has(id))
 
     // ── room on the bar ─────────────────────────────────────────
-    // Each bar reports the length it has left, and how long each of its cays is, so the
-    // editor can tell whether one more fits ({ screen: { free, vertical } }, { id: length }).
-    // A bar never lets cays overlap: what doesn't fit is folded away (Bar.qml), last added
-    // first; `folded` lists them per screen.
+    // Each component on each monitor reports the length it has left, and how long each of its
+    // cays is, so the editor can tell whether one more fits ({ "<screen>/<component>": { free,
+    // vertical } }, { id: length }). A bar never lets cays overlap: what doesn't fit is folded
+    // away (Bar.qml), last added first; `folded` lists them per screen and component.
     property var room: ({})
     property var lengths: ({})
     property var folded: ({})
@@ -167,16 +182,19 @@ Singleton {
         return lengths[(vertical ? "v:" : "h:") + kind(id)] ?? lengths[(vertical ? "v:" : "h:") + id]
             ?? (kind(id) === "spacer" ? Tokens.barSpacer : Tokens.cayHeight * (vertical ? 2 : 3));
     }
-    // Whether one more of this cay fits on every bar.
+    // Whether one more of this cay fits on the target component, on every monitor.
     function fits(id) {
-        return Object.values(room).every(r => r.free >= estimate(id, r.vertical) + Tokens.space2);
+        return Object.keys(room).filter(k => k.endsWith("/" + targetId)).every(k => room[k].free >= estimate(id, room[k].vertical) + Tokens.space2);
     }
 
     function save(l) {
-        Config.options.bar.cays = l;
+        BarLayout.setCays(targetId, l);
     }
+    // Takes a cay off whichever component holds it.
     function remove(id) {
-        save(list.filter(x => x !== id));
+        const c = BarLayout.all.find(c => c.cays.includes(id));
+        if (c)
+            BarLayout.setCays(c.id, clean(c.cays).filter(x => x !== id));
     }
     // Adds a cay at the end of a zone (default: the start zone; the clock docks before Status).
     function add(id, zone) {

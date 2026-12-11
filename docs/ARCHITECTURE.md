@@ -67,8 +67,11 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     ScreenScope.qml           ✓ one per monitor; surfaces get added here
     Commands.qml              ✓ IpcHandler "reef" (run, dev, scheme, status) + GlobalShortcut "reef:<action>"
     frame/ScreenCorners.qml   ✓ rounded-screen overlay (no input, no reserved space)
-    bar/                      ✓ Bar (PanelWindow on any edge, input mask = the cays; lays the cays out by zone
-                                from BarCays: start / center / end, the center split around a Notch), Dock,
+    bar/                      ✓ Bar (one full-screen PanelWindow per bar component, ignoring exclusive zones;
+                                input mask = the cays; lays its cays out by zone: start / center / end, the
+                                center split around a Notch, or one aligned group for a fit component),
+                                EdgeReserve (an invisible 1px surface per side holding the exclusive zone, so
+                                components never stack their zones), Dock,
                                 Navigator, Spotlight, Status (grows into a quick menu), StatusItem
                                 (M7) WorkspacesCay + WorkspaceNumbers (shared with the Navigator), BarCays
                                 (singleton: the cays on the bar, their zones, add / remove / save), CayOrder
@@ -108,6 +111,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     menus/                    ✓ MenuContent (one menu by name) + CalendarMenu, WifiMenu, BluetoothMenu,
                                 AudioMenu, BatteryMenu, SystemMenu; hosted by the Status cay, the
                                 MenuCays and the control center
+    (services) BarLayout       ✓ the bar's components: normalize, presets, thickness / edge gap / reserve,
+                                the primary component per monitor, add / update / remove
     PanelState.qml            ✓ which panel/menu is open, on which monitor, and the menu's home
     osd/                      ✓ floating OSD
     toasts/                   ✓ Toast window

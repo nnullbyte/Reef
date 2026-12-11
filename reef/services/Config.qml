@@ -67,9 +67,24 @@ Singleton {
     property bool _migrating: false
     function _migrate() {
         const bar = adapter.bar;
-        if (bar.layoutVersion >= 2)
+        if (bar.layoutVersion >= 3)
             return;
         _migrating = true;
+        if (bar.layoutVersion < 2)
+            _migrateZones(bar);
+        // layoutVersion 3: the bar is the first of the bar's components (BarLayout), holding
+        // its cays and its unified look. Its edge stays per monitor (barPosition).
+        if (Array.from(bar.components ?? []).length === 0)
+            bar.components = [{
+                    id: "main", preset: "bar", width: "full", align: "center",
+                    attach: bar.unified ? "attached" : "floating", style: bar.unified ? "unified" : "separate",
+                    surface: "theme", visibility: "always", reserve: true, cays: Array.from(bar.cays)
+                }];
+        bar.layoutVersion = 3;
+        _migrating = false;
+        file.writeAdapter();
+    }
+    function _migrateZones(bar) {
         let list = Array.from(bar.cays);
         if (!bar.workspacesCay)
             list = list.filter(id => id !== "workspaces");
@@ -84,8 +99,6 @@ Singleton {
             list.splice(list.indexOf("status"), 0, "clock");
         bar.cays = list;
         bar.layoutVersion = 2;
-        _migrating = false;
-        file.writeAdapter();
     }
 
     FileView {
@@ -185,8 +198,13 @@ Singleton {
                 // start zone packs from the bar's start, the end zone from its far end, the
                 // center zone is centered on the bar. A cay that isn't listed isn't shown.
                 // "clock" right before "status" in the same zone is drawn inside the Status cay.
+                // The bar's components (BarLayout): [{ id, preset, edge, width, align, attach, style,
+                // surface, visibility, reserve, cays }]. The first is the main bar; its edge is
+                // per monitor (monitors.<output>.barPosition). Empty until migrated (layoutVersion 3).
+                property var components: []
+                // Before layoutVersion 3 (migrated into the main component, then unused):
                 property list<string> cays: ["dock", "navigator", "spotlight", "|", "|", "clock", "status"]
-                property int layoutVersion: 0            // migrations of `cays` already done (Config._migrate)
+                property int layoutVersion: 0            // migrations already done (Config._migrate)
                 // Before layoutVersion 2 (migrated into `cays`, then unused):
                 property bool showSpotlight: true
                 property bool workspacesCay: false
@@ -215,7 +233,7 @@ Singleton {
                 property bool panelsPushBar: true        // Tide panels move the cays aside instead of covering them
                 // One backdrop along the screen edge behind the cays, hugging the screen with
                 // concave fillets where it meets the desktop (the cays stay separate on it).
-                property bool unified: false
+                property bool unified: false             // before layoutVersion 3 (now the main component's style)
                 property bool statusKeyboard: true       // the keyboard layout in the Status cay (with more than one)
                 property bool batteryPercent: true       // the Battery cay shows the charge beside its icon
                 property string dateFormat: "ddd d MMM"  // the Date cay (Qt date format)

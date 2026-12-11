@@ -157,8 +157,8 @@ PanelWindow {
     readonly property bool hasBar: monitorSettings.showBar
     readonly property real barZone: hasBar ? PanelState.barZone : 0
     // Where this surface starts on the screen (it's beside a left bar, under a top one).
-    readonly property real originX: monitorSettings.barPosition === "left" ? barZone : 0
-    readonly property real originY: monitorSettings.barPosition === "top" ? barZone : 0
+    readonly property real originX: PanelState.barReserve(modelData?.name ?? "", "left")
+    readonly property real originY: PanelState.barReserve(modelData?.name ?? "", "top")
 
     // ── motion ──────────────────────────────────────────────────
     Spring {
