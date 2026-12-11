@@ -300,6 +300,7 @@ Cay {
         opacity: searchOpacity.value
         visible: opacity > 0.01
         enabled: root.searching
+        live: root.form === "search" || visible
         onMenuRequested: (app, row, at) => root.appMenuRequested(app, row, at)
 
         Spring {

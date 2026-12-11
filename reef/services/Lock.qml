@@ -24,7 +24,8 @@ import qs.theme
 // logind is watched with `gdbus monitor` (glib, systemd). Both helpers end with the shell.
 //
 // Background (lock.background "blur"): just before locking, grim takes a picture of every
-// monitor (Config.cacheDir/lock-<output>.png) and the lock screen shows it blurred, so the
+// monitor ($XDG_RUNTIME_DIR/reef/lock-<output>.ppm: in memory, never on disk, and a PPM
+// needs no compressing or inflating) and the lock screen shows it blurred, so the
 // desktop seems to stay behind it. The lock waits for the pictures at most lock-capture-wait;
 // a lock already waiting counts as locked for the sleep inhibitor.
 Singleton {
@@ -119,6 +120,7 @@ Singleton {
         settle.interval = Math.max(Tokens.lockCaptureSettle, captureHold);
         settle.restart();
     }
+    readonly property string _shotDir: (Quickshell.env("XDG_RUNTIME_DIR") || Config.cacheDir) + "/reef"
     // How long the shell needs before the picture (set while `capturing` turns on).
     property real captureHold: 0
     Timer {
@@ -126,10 +128,12 @@ Singleton {
         onTriggered: {
             if (!root.capturing)
                 return;
-            const dir = Config.cacheDir;
+            const dir = root._shotDir;
             const names = Quickshell.screens.map(s => s.name);
             capture.names = names;
-            capture.command = ["sh", "-c", 'dir="$1"; shift; mkdir -p "$dir"; for o in "$@"; do grim -l 0 -o "$o" "$dir/lock-$o.png" & done; wait', "reef-lock", dir].concat(names);
+            // (Older Reefs kept these as PNGs in the cache folder: they're removed.)
+            capture.command = ["sh", "-c", 'dir="$1"; old="$2"; shift 2; mkdir -p "$dir"; rm -f "$old"/lock-*.png; for o in "$@"; do grim -t ppm -o "$o" "$dir/lock-$o.ppm" & done; wait',
+                "reef-lock", dir, Config.cacheDir].concat(names);
             capture.running = true;
             captureTimeout.restart();
         }
@@ -140,7 +144,7 @@ Singleton {
             const shots = {};
             const stamp = Date.now();
             for (const n of capture.names)
-                shots[n] = "file://" + Config.cacheDir + "/lock-" + n + ".png?" + stamp;
+                shots[n] = "file://" + root._shotDir + "/lock-" + n + ".ppm?" + stamp;
             snapshots = shots;
         }
         capturing = false;

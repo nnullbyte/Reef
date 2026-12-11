@@ -69,24 +69,38 @@ notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-record
         onTriggered: if (!probe.running) probe.running = true
     }
 
-    // comm names are cut to 15 characters, hence "gpu-screen-reco".
+    // comm names are cut to 15 characters, hence "gpu-screen-reco". One pgrep per probe; the
+    // recorder's age is asked (ps) only when a new one turns up.
     Process {
         id: probe
-        command: ["sh", "-c", "p=$(pgrep -nx 'gpu-screen-reco|wf-recorder|wl-screenrec') && ps -o pid=,etimes= -p \"$p\""]
+        command: ["pgrep", "-nx", "gpu-screen-reco|wf-recorder|wl-screenrec"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.trim().split(/\s+/);
-                if (parts.length >= 2 && Number(parts[0]) > 0) {
-                    const pid = Number(parts[0]);
-                    if (!root.active || pid !== root.pid) {
-                        root.pid = pid;
-                        root.startedAt = Date.now() - Number(parts[1]) * 1000;
-                    }
-                    root.active = true;
-                } else {
+                const pid = Number(text.trim()) || 0;
+                if (pid <= 0) {
                     root.active = false;
                     root.pid = 0;
+                    return;
                 }
+                if (root.active && pid === root.pid)
+                    return;
+                age.forPid = pid;
+                age.command = ["ps", "-o", "etimes=", "-p", String(pid)];
+                age.running = true;
+            }
+        }
+    }
+    Process {
+        id: age
+        property int forPid: 0
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const secs = Number(text.trim());
+                if (!isFinite(secs) || text.trim() === "")
+                    return;
+                root.pid = age.forPid;
+                root.startedAt = Date.now() - secs * 1000;
+                root.active = true;
             }
         }
     }

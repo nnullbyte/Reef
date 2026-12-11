@@ -15,7 +15,9 @@ A complete desktop shell for [Hyprland](https://hypr.land), built with [Quickshe
 
 [Install](#install) · [Documentation](docs/site/index.md) · [Keybinds](docs/site/keybinds.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-<img src="design/mockups/Showcase.png" alt="The Reef home screen: widgets on the wallpaper, the black Island at the top and the four cays of the bar along the bottom">
+<img src="docs/screenshots/reef-1.5-desktop.jpg" alt="A real Reef 1.5 desktop: a city at dusk as the wallpaper, a clock, music and photo widgets, a menu bar along the top with the black Island at its center, and the Dock, weather, search and workspaces cays along the bottom">
+
+<sub>Reef 1.5 on a real desktop.</sub>
 
 </div>
 

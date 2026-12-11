@@ -334,7 +334,7 @@ PanelWindow {
                     Image {
                         anchors.fill: parent
                         visible: root.wallpaper !== ""
-                        source: root.wallpaper !== "" ? "file://" + root.wallpaper : ""
+                        source: root.wallpaper !== "" ? WallpaperPreview.url : ""
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.width: root.cardWidth

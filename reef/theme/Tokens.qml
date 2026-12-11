@@ -846,7 +846,8 @@ Singleton {
     readonly property real menuHoverDelay: 150
     readonly property real wallpaperApplyDelay: 350
     readonly property real menuCloseDelay: 350
-    readonly property real searchFileDelay: 200
+    readonly property real searchNotesRescan: 30000
+    readonly property real searchFileDelay: 80
     readonly property real focusHandoffDelay: 80
     readonly property real overviewCaptureWait: 150
     readonly property real superHoldDelay: 300

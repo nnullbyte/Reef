@@ -116,6 +116,8 @@ PanelWindow {
         id: fade
         spec: Motion.effectsDefault
         target: root.open ? 1 : 0
+        // Built as it opens (ScreenScope), so it fades in from nothing.
+        from: 0
     }
     Spring {
         id: toTop
@@ -140,6 +142,13 @@ PanelWindow {
         } else {
             hoverKind = "";
         }
+    }
+    // Edit mode is built when it opens (ScreenScope), already open: start as an opening does.
+    Component.onCompleted: {
+        if (open)
+            openChanged();
+        if (section !== "")
+            sectionChanged();
     }
     // The keyboard starts on the window itself (nothing lit); Tab goes to the first island.
     Timer {
@@ -361,6 +370,7 @@ PanelWindow {
         label: "Bars"
         // Open, its name is the tray tile pointed at.
         openLabel: root.trayHot !== "" ? root.trayHot : "Bars"
+        openNameWidth: barNames.implicitWidth
         body: barBody
         // Bars to add and the settings for every bar, beside its name.
         stacked: false
@@ -408,6 +418,9 @@ PanelWindow {
         property string icon: ""
         property string label: ""
         property string openLabel: label
+        // Open, the name takes this width whatever it says (0: its own). The Bars island
+        // names the tile pointed at, and a name that changed width moved every tile.
+        property real openNameWidth: 0
         property Component body: null
         property bool stacked: false
         property bool accent: false
@@ -419,7 +432,8 @@ PanelWindow {
         readonly property Item content: bodyLoader.item
         readonly property real radius: Math.min(cornerSpring.value, height / 2)
 
-        readonly property real headerWidth: Tokens.editIslandButton + (named ? nameText.implicitWidth + Tokens.space3 : 0)
+        readonly property real headerWidth: Tokens.editIslandButton + (!named ? 0
+            : (active && openNameWidth > 0 ? openNameWidth : nameText.implicitWidth) + Tokens.space3)
         readonly property real bodyWidth: !active || !content ? 0
             : stacked ? content.implicitWidth
             : Tokens.space2 + Tokens.editOutline + Tokens.space2 + content.implicitWidth + Tokens.spaceHalf
@@ -1020,6 +1034,23 @@ PanelWindow {
     }
 
     // ── Bar ─────────────────────────────────────────────────────
+    // Every name the Bars island can show, measured (never drawn): its widest is the width
+    // the name keeps while the island is open.
+    Column {
+        id: barNames
+        opacity: 0
+        enabled: false
+        Accessible.ignored: true
+        Repeater {
+            model: root.section === "bar" ? ["Bars"].concat(BarLayout.presetOrder.map(p => "Add " + BarLayout.presets[p].name)) : []
+            StyledText {
+                required property string modelData
+                style: "tileLabel"
+                text: modelData
+            }
+        }
+    }
+
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
     // The settings for every bar (each bar's own are in its card).
     readonly property var barToggles: [

@@ -40,7 +40,7 @@ Column {
                 width: root.previewSize
                 height: width
                 shape: "squircle"
-                source: "file://" + Config.wallpaper
+                source: WallpaperPreview.url
                 color: Colors.surfaceContainerHighest
                 clip: true
                 Pearl {

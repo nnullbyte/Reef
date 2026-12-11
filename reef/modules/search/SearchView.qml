@@ -16,6 +16,10 @@ Item {
     property int selected: 0
     // Tallest it grows (the field and the results); longer results scroll.
     property real maxHeight: Tokens.searchMaxHeight
+    // Rows are built only while this field is the one in use (open, or still closing):
+    // every bar on every monitor has a search field, and only one shows at a time.
+    property bool live: true
+    readonly property var results: live ? Search.results : []
 
     // An app result's menu: { id, entry }, the row, and the pointer in it (null: the row).
     signal menuRequested(var app, Item row, var at)
@@ -34,7 +38,7 @@ Item {
         input.forceActiveFocus();
     }
 
-    readonly property bool hasResults: Search.results.length > 0
+    readonly property bool hasResults: results.length > 0
     readonly property real resultsHeight: Math.min(list.contentHeight, maxHeight - Tokens.searchFieldHeight - Tokens.space2 * 3)
     implicitHeight: (hasResults ? resultsHeight + Tokens.space2 : 0) + Tokens.searchFieldHeight
 
@@ -83,7 +87,11 @@ Item {
         spacing: Tokens.spaceHalf
         boundsBehavior: Flickable.StopAtBounds
         reuseItems: true
-        model: Search.results
+        // Keyed, so a row that stays from one key to the next is kept, not rebuilt.
+        model: ScriptModel {
+            values: root.results
+            objectProp: "key"
+        }
         currentIndex: root.selected
         highlightFollowsCurrentItem: false
         onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
@@ -92,20 +100,23 @@ Item {
             id: entry
             required property var modelData
             required property int index
-            readonly property bool firstOfSection: index === 0 || Search.results[index - 1]?.section !== modelData.section
+            readonly property bool firstOfSection: index === 0 || root.results[index - 1]?.section !== modelData.section
             width: list.width
             spacing: Tokens.spaceHalf
 
-            StyledText {
-                visible: entry.firstOfSection
-                style: "searchSection"
-                font.capitalization: Font.AllUppercase
-                color: Colors.on.surfaceVariant
-                leftPadding: Tokens.space3
-                topPadding: Tokens.space2
-                bottomPadding: Tokens.spaceHalf
-                text: entry.modelData.section
-                Accessible.role: Accessible.Heading
+            Loader {
+                active: entry.firstOfSection
+                visible: active
+                sourceComponent: StyledText {
+                    style: "searchSection"
+                    font.capitalization: Font.AllUppercase
+                    color: Colors.on.surfaceVariant
+                    leftPadding: Tokens.space3
+                    topPadding: Tokens.space2
+                    bottomPadding: Tokens.spaceHalf
+                    text: entry.modelData.section
+                    Accessible.role: Accessible.Heading
+                }
             }
 
             SearchRow {

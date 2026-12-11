@@ -60,7 +60,7 @@ Column {
                 width: Tokens.settingsPreviewWidth
                 height: Tokens.settingsPreviewHeight
                 shape: "squircle"
-                source: root.wallpaper !== "" ? "file://" + root.wallpaper : ""
+                source: root.wallpaper !== "" ? WallpaperPreview.url : ""
                 color: Colors.surfaceContainerHighest
                 icon: "wallpaper"
                 iconSize: Tokens.settingsOptionGlyph

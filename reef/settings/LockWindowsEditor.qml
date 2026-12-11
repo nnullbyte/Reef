@@ -81,7 +81,7 @@ Rectangle {
             ShapeImage {
                 anchors.fill: parent
                 shape: "squircle"
-                source: Config.wallpaper !== "" ? "file://" + Config.wallpaper : ""
+                source: WallpaperPreview.url
                 color: Colors.surfaceContainerHighest
                 // The lock screen's background: blurred, unless it shows the wallpaper as is.
                 layer.enabled: root.lock.background === "blur" && Performance.blur

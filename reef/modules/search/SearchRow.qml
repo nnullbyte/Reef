@@ -1,5 +1,5 @@
 import QtQuick
-import Quickshell.Widgets
+import Quickshell
 import qs.theme
 import qs.components
 
@@ -15,6 +15,8 @@ Item {
     signal menuRequested(point at)
 
     implicitHeight: Tokens.searchRowHeight
+    // Apps carry an icon name (`iconName`), resolved only while the row exists.
+    readonly property string iconSource: result.iconSource || (result.iconName !== undefined ? Quickshell.iconPath(result.iconName, "application-x-executable") : "")
 
     Accessible.role: Accessible.ListItem
     Accessible.name: result.title + (result.subtitle ? ", " + result.subtitle : "")
@@ -44,27 +46,34 @@ Item {
             width: Tokens.searchRowIcon
             height: Tokens.searchRowIcon
 
-            AppIcon {
+            // Only the one this row needs is built: an app icon (looked up here, so only
+            // rows in view ask the icon theme), a glyph, or Coral's mark.
+            Loader {
                 anchors.centerIn: parent
-                visible: root.result.iconSource !== ""
-                implicitSize: Tokens.searchRowIcon
-                source: root.result.iconSource
+                active: root.iconSource !== ""
+                sourceComponent: AppIcon {
+                    implicitSize: Tokens.searchRowIcon
+                    source: root.iconSource
+                }
             }
-            Icon {
+            Loader {
                 anchors.centerIn: parent
-                visible: root.result.icon !== ""
-                name: root.result.icon
-                size: Tokens.iconLg
-                color: root.selected ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
+                active: root.iconSource === "" && root.result.icon !== ""
+                sourceComponent: Icon {
+                    name: root.result.icon
+                    size: Tokens.iconLg
+                    color: root.selected ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
+                }
             }
-            // Coral's mark.
-            ShapeItem {
+            Loader {
                 anchors.centerIn: parent
-                visible: root.result.kind === "coral"
-                width: Tokens.iconLg
-                height: Tokens.iconLg
-                radii: Shapes.sample("clover4", width, height)
-                color: Colors.primary
+                active: root.result.kind === "coral"
+                sourceComponent: ShapeItem {
+                    width: Tokens.iconLg
+                    height: Tokens.iconLg
+                    radii: Shapes.sample("clover4", width, height)
+                    color: Colors.primary
+                }
             }
         }
 

@@ -90,7 +90,9 @@ Singleton {
             title: entry.name,
             subtitle: last ? `App · last opened ${ago(last)}` : (entry.genericName || "App"),
             icon: "",
-            iconSource: Quickshell.iconPath(entry.icon, "application-x-executable"),
+            // Resolved by the row (SearchRow), so only rows in view look the icon up.
+            iconName: entry.icon ?? "",
+            iconSource: "",
             run: () => Apps.launch(entry)
         };
     }
@@ -121,29 +123,47 @@ Singleton {
         };
     }
 
+    // The apps search can list, with their names lowercased once: rebuilt only when the
+    // installed apps or the hidden list change, not on every key.
+    readonly property var appIndex: {
+        if (!active)
+            return [];
+        const hidden = Config.options.apps.hidden;
+        const lower = v => String(v ?? "").toLowerCase();
+        return DesktopEntries.applications.values
+            .filter(e => !e.noDisplay && !hidden.includes(e.id) && !e.id.startsWith("reef-"))
+            .map(e => ({
+                e: e,
+                name: lower(e.name),
+                generic: lower(e.genericName),
+                keywords: (e.keywords ?? []).map(lower),
+                id: lower(e.id)
+            }));
+    }
+
     // Nothing is computed while the panel is closed.
     readonly property var apps: {
         if (!active || special)
             return [];
-        const hidden = Config.options.apps.hidden;
-        const entries = DesktopEntries.applications.values.filter(e => !e.noDisplay && !hidden.includes(e.id) && !e.id.startsWith("reef-"));
+        const index = appIndex;
         const own = reefApps.filter(a => q === "" || score(a.name, q, true) > 0 || wordScore(a.keys, q) > 0).map(reefAppResult);
         const last = Apps.lastOpened;
         if (q === "") {
             // Every app: recently opened first, then the rest A–Z (the panel scrolls).
-            const recent = entries.filter(e => last[e.id]).sort((a, b) => last[b.id] - last[a.id]);
-            const seen = new Set(recent.map(e => e.id));
-            const rest = entries.filter(e => !seen.has(e.id) && (seen.add(e.id), true)).map(appResult)
-                .concat(own).sort((a, b) => a.title.localeCompare(b.title));
-            return recent.map(appResult).concat(rest);
+            const recent = index.filter(x => last[x.e.id]).sort((a, b) => last[b.e.id] - last[a.e.id]);
+            const rest = index.filter(x => !last[x.e.id]).map(x => appResult(x.e)).concat(own).sort((a, b) => a.title.localeCompare(b.title));
+            return recent.map(x => appResult(x.e)).concat(rest);
         }
         const scored = [];
-        for (const e of entries) {
-            const s = Math.max(score(e.name, q, true), score(e.genericName, q) * 0.7,
-                (e.keywords ?? []).reduce((m, k) => Math.max(m, score(k, q) * 0.6), 0),
-                score(e.id, q) * 0.5);
+        for (const x of index) {
+            let s = score(x.name, q, true);
+            if (s < 100) {
+                s = Math.max(s, score(x.generic, q) * 0.7, score(x.id, q) * 0.5);
+                for (const k of x.keywords)
+                    s = Math.max(s, score(k, q) * 0.6);
+            }
             if (s > 0)
-                scored.push({ e: e, s: s + (last[e.id] ? 5 : 0) });
+                scored.push({ e: x.e, s: s + (last[x.e.id] ? 5 : 0) });
         }
         scored.sort((a, b) => b.s - a.s || (last[b.e.id] ?? 0) - (last[a.e.id] ?? 0));
         return own.concat(scored.slice(0, maxApps - own.length).map(x => appResult(x.e)));
@@ -337,10 +357,14 @@ Singleton {
     onQChanged: refreshFiles()
     onActiveChanged: {
         refreshFiles();
-        // Note titles: the notes folder's list, read when search opens.
-        if (active && Notes.hasFolder)
+        // Note titles: the notes folder's list, read when search opens (at most every
+        // notesRescan: each read starts Python, and search is opened often).
+        if (active && Notes.hasFolder && Date.now() - _notesReadAt > Tokens.searchNotesRescan) {
+            _notesReadAt = Date.now();
             Notes.refresh();
+        }
     }
+    property real _notesReadAt: 0
 
     // ── notes ───────────────────────────────────────────────────
     readonly property var notes: !active || special || q.length < 2 ? [] : Notes.notes
@@ -356,7 +380,8 @@ Singleton {
         }))
 
     function refreshFiles() {
-        files = [];
+        if (files.length > 0)
+            files = [];
         if (active && Config.options.search.files && !special && q.length >= 2 && localResult === null)
             fileDelay.restart();
         else {
@@ -446,7 +471,11 @@ Singleton {
 
     // Every result in order, for keyboard selection.
     // Every result in order, each tagged with its section's title (for the headers).
-    readonly property var results: sections.reduce((all, s) => all.concat(s.items.map(i => Object.assign({ section: s.title }, i))), [])
+    // `key` names a result across searches, so the list keeps the rows that stay (SearchView).
+    readonly property var results: sections.reduce((all, s) => all.concat(s.items.map(i => Object.assign({
+            section: s.title,
+            key: s.title + "\u0001" + i.kind + "\u0001" + (i.entryId || i.subtitle) + "\u0001" + i.title
+        }, i))), [])
 
     function activate(result) {
         result?.run();

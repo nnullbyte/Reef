@@ -91,7 +91,19 @@ Scope {
         barWindows: root.barWindows
     }
 
-    EditMode { modelData: root.modelData }
+    // Edit mode is built only while it's open on this monitor (or still fading away).
+    Scope {
+        id: editScope
+        property bool showing: false
+        LazyLoader {
+            active: (PanelState.panel === "editMode" && PanelState.screenName === (root.modelData?.name ?? "")) || editScope.showing
+            EditMode {
+                modelData: root.modelData
+                onVisibleChanged: editScope.showing = visible
+                Component.onCompleted: editScope.showing = visible
+            }
+        }
+    }
 
     // Coral's voice mode (the Pearl at the top center, on the monitor it started on).
     VoiceWindow { modelData: root.modelData }

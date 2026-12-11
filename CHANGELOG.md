@@ -4,6 +4,8 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
 ### Added
 - **Task Manager**: a Reef app like Windows' Task Manager. **Processes** (apps and background processes with live CPU, memory, PID and user; sortable; End task and End now), **Performance** (CPU, memory, disk, network and GPU graphs with details), **Startup apps** (turn XDG autostart entries on or off) and **Services** (start, stop and restart user or system services). Ctrl+Shift+Escape, search, the System widget and `reef taskmanager` open it.
 - **Visualizer** home widget: see-through cava bars, a mirror or a soft wave on the wallpaper, in four colors, at any rotation, and resizable to any size in edit mode (its corner handle or Shift+arrows). **Under the bar** (Settings → Widgets → Visualizer, per monitor in Displays) runs a strip of it along the main bar.
@@ -32,6 +34,15 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - Bars along the top and bottom run between side bars instead of under them.
 - Cays can repeat across bars (all but Home). In edit mode the cays to add are a palette with names on the left and the selected bar's card on the right.
 - **Edit mode → Bars**: drag bars from the tray onto free places on any edge, drag cays onto, between and off the bars, select a bar to open its card with every option, and move a selected cay with the arrow keys. The old cay chip editor stays in Settings.
+
+### Performance
+- **Search opens about 6× lighter** (CPU to open it, measured): result rows build only the icon they show, only the search field in use builds rows, rows that stay while you type are kept instead of rebuilt, app icons are looked up only for rows in view, and app names are prepared once per app list. File results start 80 ms after a key instead of 200 ms, and the notes folder is re-read at most every 30 s.
+- **Shapes are worked out once** and shared (search rows, password dots, clock faces).
+- **The overview opens about 2.5× lighter**: its cards and Settings' previews use a small copy of the wallpaper made once per wallpaper, instead of decoding the full picture every time.
+- **Edit mode is built only while it's open** on a monitor, instead of always.
+- **The lock screen comes up faster**: the picture of the desktop is an uncompressed PPM in `$XDG_RUNTIME_DIR` (in memory, never on disk; old ones in the cache folder are removed), and the wallpaper is decoded only when there's no picture. The bar's Sonar and the System widget stop reading stats while locked.
+- Detecting other screen recorders runs one `pgrep` every 2 s instead of three programs.
+- Edit mode → Bars: the island's name keeps the width of its longest label, so pointing at the bars to add no longer moves the tiles.
 
 ### Fixed
 - **Notifications drawn by dunst** (plain grey boxes) instead of Reef: D-Bus could start dunst, mako or swaync at login before Reef was up, and they kept the notifications. `reef install` now masks them and `reef doctor` warns when they can still start.
@@ -110,6 +121,7 @@ The first release: a complete desktop shell for Hyprland 0.57+ and Quickshell 0.
 - `reef` drives every part of the shell from the terminal.
 - PKGBUILDs for `reef` and `reef-git`.
 
-[Unreleased]: https://github.com/ccorchooo/Reef/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ccorchooo/Reef/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ccorchooo/Reef/compare/v1.1.0...v1.5.0
 [1.1.0]: https://github.com/ccorchooo/Reef/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ccorchooo/Reef/releases/tag/v1.0.0

@@ -234,8 +234,10 @@ FocusScope {
         id: wall
         anchors.fill: parent
         visible: false
-        // Not before it has a size: a sourceSize of 0 decodes the picture at full size.
-        source: root.wallpaper !== "" && width > 0 && shot.status !== Image.Ready ? "file://" + root.wallpaper : ""
+        // Not before it has a size: a sourceSize of 0 decodes the picture at full size. Only
+        // without a picture of the desktop (or when it can't be read): decoding a big
+        // wallpaper the lock won't show held up the lock coming up.
+        source: root.wallpaper !== "" && width > 0 && (root.snapshot === "" || shot.status === Image.Error) ? "file://" + root.wallpaper : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.width: root.width

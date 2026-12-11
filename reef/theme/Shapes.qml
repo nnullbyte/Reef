@@ -56,8 +56,29 @@ Singleton {
     readonly property var passwordSequence: ["circle", "cookie4", "clover4", "sunny", "flower", "pentagon", "gem", "cookie6", "cookie9", "verySunny"]
 
     // Radii in pixels for `name` drawn in a w×h box, at angles starting from the top, clockwise.
+    // The same name and box always give the same radii, so each is worked out once and
+    // shared (callers never change the array they get; mix() and _smooth() make new ones).
+    // A plain object, not a Map or WeakMap: Qt 6.12's engine crashes on Map lookups here
+    // (the login screen shares this file and crashed with it).
+    // A search row, a password dot or a clock face asks again on every build.
     function sample(name, w, h, n) {
         n = n ?? samples;
+        const key = name + "|" + w + "|" + h + "|" + n + (defs[name]?.kind === "rrect" ? "|" + Tokens.radiusLg : "");
+        const c = _cache;
+        const hit = c.samples[key];
+        if (hit)
+            return hit;
+        if (++c.count > 512) {
+            c.samples = {};
+            c.count = 1;
+        }
+        return c.samples[key] = _sample(name, w, h, n);
+    }
+    // Changed in place, never reassigned: bindings that call sample() read this property,
+    // and a change notification would make them all run again.
+    readonly property var _cache: ({ samples: {}, count: 0 })
+
+    function _sample(name, w, h, n) {
         const d = defs[name] ?? defs.circle;
         const out = new Array(n);
         const fit = Math.min(w, h) / 2;

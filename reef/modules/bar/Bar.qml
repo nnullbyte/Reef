@@ -1684,6 +1684,7 @@ PanelWindow {
                 y: floatHeight.value - Tokens.space2 - height
                 width: parent.width - Tokens.space2 * 2
                 height: implicitHeight
+                live: root.floatOpen || floatFade.value > 0.001
                 onMenuRequested: (app, row, at) => root.showAppMenu(app, "search", row, at)
             }
         }

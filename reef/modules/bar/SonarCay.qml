@@ -34,8 +34,18 @@ Cay {
     rightPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
     hoverLayer: true
 
-    Component.onCompleted: SystemStats.hold()
-    Component.onDestruction: SystemStats.release()
+    // Reads only while it can be seen: not behind the lock (its own tiles read there).
+    readonly property bool _reading: !Lock.locked
+    property bool _holds: false
+    function _syncHold() {
+        if (_reading === _holds)
+            return;
+        _reading ? SystemStats.hold() : SystemStats.release();
+        _holds = _reading;
+    }
+    on_ReadingChanged: _syncHold()
+    Component.onCompleted: _syncHold()
+    Component.onDestruction: if (_holds) SystemStats.release()
 
 
     Grid {
