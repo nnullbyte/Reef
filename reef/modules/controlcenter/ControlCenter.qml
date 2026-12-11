@@ -49,6 +49,9 @@ PanelWindow {
     // Also open in edit mode's Control center section, in its edit state.
     readonly property bool open: (PanelState.panel === "controlCenter" || PanelState.controlCenterEditing) && PanelState.screenName === (modelData?.name ?? "")
     readonly property bool editing: open && PanelState.controlCenterEditing
+    // Open, its side of the screen is taken (the Island keeps clear: ScreenOccupancy).
+    readonly property var occupied: !open ? [] : [{ x: fromLeft ? 0 : (modelData?.width ?? 0) - Tokens.panelWidth, y: 0, w: Tokens.panelWidth, h: modelData?.height ?? 0 }]
+    onOccupiedChanged: ScreenOccupancy.set(modelData?.name ?? "", "controlCenter", occupied)
     onEditingChanged: if (open) focusFirst.restart()
     readonly property string menu: open ? PanelState.menu : ""
     readonly property bool menuOpen: menu !== ""

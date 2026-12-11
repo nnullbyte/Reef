@@ -35,24 +35,17 @@ PanelWindow {
     required property ShellScreen modelData
     screen: modelData
 
-    // Anchored to the top only, so it's centered and just as wide as it needs to be:
-    // the Island's animations then only redraw that part of the screen.
+    // Anchored to the top only (centered), or to its corner at Left or Right, and just as wide
+    // as it needs to be: the Island's animations then only redraw that part of the screen.
+    // It spans the screen only while it moves between places (spatial-slow).
     anchors.top: true
-    // Edit mode's islands at the top (editing the bar or the wallpaper with the bar along the
-    // bottom): the Island steps aside to the top-left corner (spatial-slow) to give them the
-    // room. The surface spans the screen only while it's aside or on its way.
-    readonly property bool aside: PanelState.editAtTop(modelData?.name ?? "")
-    Spring {
-        id: asideSpring
-        spec: Motion.spatialSlow
-        target: root.aside ? 1 : 0
-    }
-    readonly property bool wide: aside || asideSpring.value > 0.001
-    anchors.left: wide
-    anchors.right: wide
-    // Where the body sits: centered, or space-4 from the left edge.
-    readonly property real bodyX: (width - body.width) / 2 * (1 - asideSpring.value) + Tokens.space4 * asideSpring.value
-    implicitWidth: Math.max(Tokens.islandNotificationWidth, Tokens.islandPeekWidth + (Tokens.space2 + Tokens.islandCollapsedHeight) * 2,
+    readonly property bool wide: moveSpring.value < 0.999
+    anchors.left: wide || (placed.place === "left")
+    anchors.right: wide || (placed.place === "right")
+    // Where the window starts on the screen, and the body in it.
+    readonly property real windowX: anchors.left ? 0 : anchors.right ? screenW - width : (screenW - width) / 2
+    readonly property real bodyX: bodyScreenX - windowX
+    implicitWidth: (placed.place === "center" ? 0 : Tokens.islandCornerGap + Tokens.space2 + Tokens.islandTab) + Math.max(Tokens.islandNotificationWidth, Tokens.islandPeekWidth + (Tokens.space2 + Tokens.islandCollapsedHeight) * 2,
         Tokens.islandExpandedWidth + (Tokens.space2 + Tokens.islandTab) * 2, Tokens.notchExpandedWidth + Tokens.notchFillet * 2) + shadowRoom * 2
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -93,7 +86,7 @@ PanelWindow {
         value: root.away ? 0 : 1
     }
     readonly property var _bodyRect: () => ({
-            x: ((root.modelData?.width ?? 0) - root.width) / 2 + body.x,
+            x: root.windowX + body.x,
             y: body.y,
             w: body.width,
             h: body.height
@@ -104,9 +97,10 @@ PanelWindow {
     Component.onCompleted: {
         // The bars are made around the same time: come out on top of them.
         remapLater.start();
+        takePlace(true);
         _registeredAs = modelData?.name ?? "";
         IslandState.registerBody(_registeredAs, _bodyRect);
-        IslandState.setNotchSlot(_registeredAs, notchSlot);
+        IslandState.setNotchSlot(_registeredAs, notchSlot, placed.place, notchSpan);
     }
     Component.onDestruction: {
         IslandState.unregisterBody(_registeredAs, _bodyRect);
@@ -133,7 +127,9 @@ PanelWindow {
 
     // ── style ───────────────────────────────────────────────────
     readonly property string screenName: modelData?.name ?? ""
-    readonly property bool notch: Config.monitor(screenName).islandStyle === "notch"
+    readonly property bool cfgNotch: Config.monitor(screenName).islandStyle === "notch"
+    // A notch with no room anywhere is the Island (below) until there is.
+    readonly property bool notch: cfgNotch && !placed.fallback
     readonly property bool notchInBar: notch && PanelState.barCovers(screenName, "top") > 0
     // 0 = Island, 1 = Notch: the corners, the fillets and the resting place morph between them.
     Spring {
@@ -154,21 +150,125 @@ PanelWindow {
     // slid the bars away.)
     readonly property real topBar: PanelState.barEditHidden(screenName) ? 0 : BarLayout.shownCoverOn(screenName, "top")
     readonly property var topComp: BarLayout.component(screenName, BarLayout.shownCover(screenName, "top").id)
-    readonly property real footHalf: (activityWidth(activity === "" ? "rest" : activity) + (secondary !== "" ? Tokens.space2 + Tokens.islandCollapsedHeight : 0)) / 2 + Tokens.space4
-    readonly property bool barLineFree: {
-        const c = (modelData?.width ?? 0) / 2;
-        return IslandState.topSpansOn(screenName).every(s => s[1] < c - footHalf || s[0] > c + footHalf);
-    }
-    readonly property bool inBarLine: !notch && topBar > 0 && barLineFree && !aside
+    readonly property bool inBarLine: !notch && topBar > 0 && placed.line
     onInBarLineChanged: if (inBarLine) remap()
     readonly property real restY: notch ? 0
         : inBarLine ? BarLayout.edgeGap(topComp) * BarLayout.scaleOf(topComp) + (Tokens.cayHeight * BarLayout.scaleOf(topComp) - Tokens.islandCollapsedHeight) / 2
-        : Tokens.space2 + topBar
+        : Math.max(Tokens.space2 + topBar, placed.below)
+
+    // ── placement: Left, Center or Right ("Move out of the way") ─
+    // It rests at its position (island.position, per monitor). With Move out of the way on,
+    // when something is where it would rest (or peek) there (a top bar's cays, home widgets,
+    // the open control center, edit mode's islands: ScreenOccupancy) it takes another of the
+    // three, nearest first, and as a last resort goes below its position, under whatever is
+    // there. A notch in a top bar stays at its position: the bar makes room for it. A notch
+    // with all three taken is the Island (below) until there's room.
+    readonly property real screenW: modelData?.width ?? 0
+    readonly property string defaultPlace: Config.monitor(screenName).islandPosition
+    readonly property bool avoid: Config.options.island.avoid
+    readonly property real sideL: BarLayout.shownCoverOn(screenName, "left")
+    readonly property real sideR: BarLayout.shownCoverOn(screenName, "right")
+    // From the screen side (or a side bar) to the Island's outermost part.
+    readonly property real gapL: sideL > 0 ? sideL + Tokens.space2 : Tokens.islandCornerGap
+    readonly property real gapR: sideR > 0 ? sideR + Tokens.space2 : Tokens.islandCornerGap
+    // Beside the body: the tab circles on its left (opened), the secondary circle on its right;
+    // a notch's fillets.
+    readonly property real roomLeft: cfgNotch ? Tokens.notchFillet : Tokens.space2 + Tokens.islandTab
+    readonly property real roomRight: cfgNotch ? Tokens.notchFillet : Tokens.space2 + Tokens.islandCollapsedHeight
+    // The body's left edge on the screen at place `p`, for a body `w` wide.
+    function leftFor(p, w) {
+        return p === "left" ? gapL + roomLeft : p === "right" ? screenW - gapR - roomRight - w : (screenW - w) / 2;
+    }
+    // What it needs at rest, peeking or editing, and the secondary circle beside it.
+    readonly property real footWidth: Math.max(Tokens.islandPeekWidth, activityWidth(activity === "" ? "rest" : activity), editing ? Tokens.islandEditingWidth : 0)
+    function footAt(p) {
+        const x = leftFor(p, footWidth);
+        return [x - Tokens.space2, x + footWidth + (secondary !== "" || cfgNotch ? roomRight : 0) + Tokens.space2];
+    }
+    readonly property var plan: {
+        const def = defaultPlace;
+        const lineMode = !cfgNotch && topBar > 0;
+        if (cfgNotch && PanelState.barCovers(screenName, "top") > 0)
+            return { place: def, line: false, below: 0, fallback: false };
+        const y0 = lineMode ? 0 : cfgNotch ? 0 : Tokens.space2;
+        const y1 = lineMode ? topBar : y0 + Math.max(Tokens.islandPeekHeight, editing ? Tokens.islandBannerHeight : 0);
+        // Obstacles across the band: [x0, x1, bottom].
+        const obs = ScreenOccupancy.on(screenName).filter(r => r.y < y1 && r.y + r.h > y0).map(r => [r.x, r.x + r.w, r.y + r.h]);
+        if (lineMode)
+            for (const sp of IslandState.topSpansOn(screenName))
+                obs.push([sp[0], sp[1], 0]);
+        const hits = p => {
+            const f = footAt(p);
+            return obs.filter(o => o[1] > f[0] && o[0] < f[1]);
+        };
+        // How far the nearest obstacle is (for choosing a side from Center).
+        const room = p => {
+            const f = footAt(p);
+            return obs.reduce((m, o) => Math.min(m, o[1] <= f[0] ? f[0] - o[1] : o[0] - f[1]), Infinity);
+        };
+        let order = def === "left" ? ["left", "center", "right"] : def === "right" ? ["right", "center", "left"] : ["center", "left", "right"];
+        if (def === "center" && room("right") > room("left"))
+            order = ["center", "right", "left"];
+        if (!avoid)
+            order = [def];
+        const free = order.find(p => hits(p).length === 0);
+        if (free !== undefined)
+            return { place: free, line: lineMode, below: 0, fallback: false };
+        if (lineMode || !avoid)
+            return { place: def, line: false, below: 0, fallback: false };
+        // All three taken: under what's in the way at its position.
+        const bottom = hits(def).reduce((m, o) => Math.max(m, o[2]), 0);
+        return { place: def, line: false, below: bottom + Tokens.space2, fallback: cfgNotch };
+    }
+    // The place it's in: the plan, taken up only at rest (nothing open from it or a bar, not
+    // pointed at) and after island-place-delay of things staying put, so it never jumps
+    // from under the pointer.
+    property var placed: ({ place: "center", line: false, below: 0, fallback: false })
+    property string fromPlace: "center"
+    onPlacedChanged: IslandState.setPlace(screenName, placed)
+    readonly property bool placeHeld: expanded || showsPopup || hovered || PanelState.menu !== "" || PanelState.panel === "search" || PanelState.panel === "power"
+    onPlanChanged: placeTimer.restart()
+    onPlaceHeldChanged: if (!placeHeld) placeTimer.restart()
+    Timer {
+        id: placeTimer
+        interval: Tokens.islandPlaceDelay
+        onTriggered: root.takePlace(false)
+    }
+    function takePlace(now) {
+        if (placeHeld && !now)
+            return;
+        const p = plan;
+        if (JSON.stringify(p) === JSON.stringify(placed))
+            return;
+        if (p.place !== placed.place && !now) {
+            fromPlace = placed.place;
+            moveSpring.restartFrom(0);
+        }
+        placed = p;
+    }
+    Spring {
+        id: moveSpring
+        spec: Motion.spatialSlow
+        target: 1
+    }
+    readonly property real bodyScreenX: {
+        const w = body.width;
+        const to = leftFor(placed.place, w);
+        return moveSpring.value >= 0.999 ? to : leftFor(fromPlace, w) + (to - leftFor(fromPlace, w)) * moveSpring.value;
+    }
 
     // In a top bar, the notch tells the bar how much of its line it takes at rest.
     readonly property real notchSlot: !notchInBar || away ? 0
         : activityWidth(activity === "" ? "rest" : activity) + (secondary !== "" ? Tokens.space2 + Tokens.islandCollapsedHeight : 0) + Tokens.notchFillet * 2
-    onNotchSlotChanged: IslandState.setNotchSlot(screenName, notchSlot)
+    // Where it is in the bar's line: Center splits the center zone; Left/Right take the start or
+    // end of the line ([x0, x1] on the screen, fillets included).
+    readonly property var notchSpan: {
+        const w = notchSlot - Tokens.notchFillet * 2;
+        const x = leftFor(placed.place, w) - Tokens.notchFillet;
+        return [x, x + notchSlot];
+    }
+    onNotchSlotChanged: IslandState.setNotchSlot(screenName, notchSlot, placed.place, notchSpan)
+    onNotchSpanChanged: IslandState.setNotchSlot(screenName, notchSlot, placed.place, notchSpan)
 
     // ── state ───────────────────────────────────────────────────
     readonly property bool expanded: IslandState.expanded && IslandState.screenName === (modelData?.name ?? "")
@@ -581,6 +681,17 @@ PanelWindow {
                 target: root.shownForm === "editing" ? 1 : 0
             }
 
+            // Editing the bars, the rest of the banner opens the Island's card in edit mode.
+            MouseArea {
+                anchors.fill: parent
+                enabled: PanelState.editSection === "bar"
+                cursorShape: Qt.PointingHandCursor
+                onClicked: PanelState.islandCardRequested(root.screenName)
+                Accessible.role: Accessible.Button
+                Accessible.name: "Island settings"
+                activeFocusOnTab: enabled
+                Keys.onReturnPressed: PanelState.islandCardRequested(root.screenName)
+            }
             StyledText {
                 x: Tokens.space4
                 anchors.verticalCenter: parent.verticalCenter

@@ -133,7 +133,8 @@ Scope {
                 pinned: Apps.pinnedIds,
                 calendar: { sources: Calendar.sources, events: Calendar.events.length, next: Calendar.next?.title ?? null, soon: Calendar.soon?.title ?? null },
                 notifications: { count: Notifications.count, dnd: Notifications.dnd, popup: Notifications.popup?.summary ?? null },
-                activities: IslandState.activities
+                activities: IslandState.activities,
+                island: { places: IslandState.places, notchSides: IslandState.notchSides, topSpans: IslandState.topSpans, occupied: ScreenOccupancy.rects }
             }, null, 1);
         }
 

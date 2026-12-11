@@ -84,6 +84,22 @@ Column {
                     onSelected: v => Config.setMonitor(screenSection.name, "islandStyle", v)
                 }
             }
+            Column {
+                width: parent.width
+                spacing: Tokens.space2
+                visible: screenSection.inUse && screenSection.m.showIsland
+                StyledText {
+                    style: "rowLabel"
+                    text: "Island position"
+                }
+                SegmentedButtons {
+                    width: parent.width
+                    label: "Island position"
+                    options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+                    current: screenSection.m.islandPosition
+                    onSelected: v => Config.setMonitor(screenSection.name, "islandPosition", v)
+                }
+            }
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse

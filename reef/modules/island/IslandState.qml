@@ -309,16 +309,38 @@ Singleton {
     }
 
     property var notchSlots: ({})
-    function setNotchSlot(screen, w) {
-        if ((notchSlots[screen] ?? 0) === w)
-            return;
-        const s = Object.assign({}, notchSlots);
-        if (w > 0)
-            s[screen] = w;
-        else
-            delete s[screen];
-        notchSlots = s;
+    function setNotchSlot(screen, w, place, span) {
+        const side = w > 0 && (place === "left" || place === "right") ? { place: place, x0: Math.round(span[0]), x1: Math.round(span[1]) } : null;
+        const sw = side ? 0 : w;
+        if ((notchSlots[screen] ?? 0) !== sw) {
+            const s = Object.assign({}, notchSlots);
+            if (sw > 0)
+                s[screen] = sw;
+            else
+                delete s[screen];
+            notchSlots = s;
+        }
+        if (JSON.stringify(notchSides[screen] ?? null) !== JSON.stringify(side)) {
+            const s = Object.assign({}, notchSides);
+            if (side)
+                s[screen] = side;
+            else
+                delete s[screen];
+            notchSides = s;
+        }
     }
+    // Where each monitor's Island rests (Island placement): { screen: { place, line, below, fallback } }.
+    property var places: ({})
+    function setPlace(screen, p) {
+        if (!screen || JSON.stringify(places[screen] ?? null) === JSON.stringify(p))
+            return;
+        const s = Object.assign({}, places);
+        s[screen] = p;
+        places = s;
+    }
+    // A notch at Left or Right in a top bar: { screen: { place, x0, x1 } } (screen coordinates):
+    // that end of the bar's line is its (Bar.qml).
+    property var notchSides: ({})
 
     // The one the user put on the main Island by swapping; forgotten when it ends.
     property string preferred: ""

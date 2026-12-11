@@ -38,6 +38,8 @@ Singleton {
             barPosition: ["bottom", "top", "left", "right"].includes(m.barPosition) ? m.barPosition : "bottom",
             // island | notch (Settings → Bar & Island; a monitor may override it)
             islandStyle: m.islandStyle === "island" || m.islandStyle === "notch" ? m.islandStyle : adapter.island.style,
+            // left | center | right: where the Island rests when nothing's in its way (island.position)
+            islandPosition: ["left", "center", "right"].includes(m.islandPosition) ? m.islandPosition : adapter.island.position,
             disabled: m.disabled ?? false       // turned off (services/Displays)
         };
     }
@@ -339,6 +341,10 @@ Singleton {
                 // island: a floating pill at the top center; notch: hangs from the top edge of the
                 // screen (or sits in a top bar), opening into one wide panel with its tabs on top.
                 property string style: "island"
+                // Where it rests: left | center | right (a monitor may override it). With avoid on it
+                // moves to another of them when something's in the way there, and below as a last resort.
+                property string position: "center"
+                property bool avoid: true                // "Move out of the way"
                 // The opened Notch's Now tab: two shortcut pills (Actions names).
                 property list<string> notchShortcuts: ["screenshot", "colorPicker"]
                 property string color: "black"           // black | graphite | tinted | light (Tokens.islandTones; for visibility)

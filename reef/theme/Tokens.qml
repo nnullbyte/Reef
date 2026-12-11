@@ -325,6 +325,7 @@ Singleton {
     readonly property real wallpaperEdgeWidth: 40 * zoom
     readonly property real wallpaperEdgeBlur: 32 * zoom
     readonly property real islandEditingWidth: 240 * zoom
+    readonly property real islandCornerGap: 44 * zoom
     readonly property real islandBannerHeight: 40 * zoom
     readonly property real islandBannerButton: 28 * zoom
     readonly property real settingsWidth: 1240 * zoom
@@ -822,6 +823,7 @@ Singleton {
     readonly property real reducedFade: 150
     readonly property real settleEpsilon: 0.001
     readonly property real islandRevealDelay: 150
+    readonly property real islandPlaceDelay: 300
     readonly property real islandHideDelay: 400
     readonly property real menuHoverDelay: 150
     readonly property real wallpaperApplyDelay: 350

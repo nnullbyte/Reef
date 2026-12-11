@@ -258,7 +258,7 @@ Settings → Bar & Island gets a **Bars** group: one row per component (preset i
 
 ---
 
-## Phase 5: The Island moves out of the way
+## Phase 5: The Island moves out of the way ✓
 
 ### 5.1 Settings
 - `island.position`: `left | center | right` (default **center**). `monitors.<name>.islandPosition` overrides it per monitor.
@@ -290,6 +290,13 @@ The Island's footprint is tested at each place using its **peek** size (`island-
 
 ### 5.6 Rendering
 The Island surface stays narrow at rest. It's anchored left or right with a margin for corner places, which keeps redraws small as today. During a move it spans the screen, like the current aside animation. `IslandState.bodyRect` and `_bodyRect` learn the offset, so the Pearl, voice mode and the peek still fly from the right place.
+
+### 5.7 As built
+- Per monitor: Settings → Displays → Island position (`monitors.<name>.islandPosition`).
+- `services/ScreenOccupancy.qml` holds the rects; home widgets (Desktop, once settled), the open control center and edit mode's island row report them. Top bars keep reporting their cays' spans to `IslandState.topSpans`. **Not reported yet:** pinned Dive cards.
+- Edit mode's islands no longer shift right for the Island: they stay centered and the Island moves aside like for anything else.
+- A notch in a top bar never avoids: it keeps its position and the bar makes room (center split, or `IslandState.notchSides` for Left/Right). The island card (4.4) is in the Bars section, opened from the Island's banner; "Island as a notch" left the toggle row.
+- `reef status` → `island` shows each monitor's place, the notch sides, the top spans and the occupancy rects.
 
 ---
 

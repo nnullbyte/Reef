@@ -105,6 +105,33 @@ PanelWindow {
     }
 
     property int _dragging: 0
+
+    // Move out of the way: where the widgets rest, in screen coordinates, so the Island keeps
+    // clear of them (ScreenOccupancy). Measured once they've settled, never mid-drag.
+    function reportWidgets() {
+        if (anyDragging)
+            return;
+        const ox = PanelState.barReserve(screenName, "left"), oy = PanelState.barReserve(screenName, "top");
+        const out = [];
+        for (const w of placed.children) {
+            if (w.widgetId === undefined || !w.visible)
+                continue;
+            const p = w.mapToItem(null, 0, 0), q = w.mapToItem(null, w.width, w.height);
+            out.push({ x: ox + Math.min(p.x, q.x), y: oy + Math.min(p.y, q.y), w: Math.abs(q.x - p.x), h: Math.abs(q.y - p.y) });
+        }
+        ScreenOccupancy.set(screenName, "widgets", out);
+    }
+    Timer {
+        id: widgetsReport
+        interval: Tokens.islandPlaceDelay * 2
+        onTriggered: root.reportWidgets()
+    }
+    onLayoutChanged: widgetsReport.restart()
+    onWidthChanged: widgetsReport.restart()
+    onHeightChanged: widgetsReport.restart()
+    onAnyDraggingChanged: widgetsReport.restart()
+    Component.onCompleted: widgetsReport.restart()
+    Component.onDestruction: ScreenOccupancy.clear(screenName, "widgets")
     // A widget just added from the edit island rides on the pointer (Home.addCarried).
     readonly property bool carrying: editing && Home.carryScreen === screenName && Home.carryId !== ""
     property point carryAt: Qt.point(0, 0)

@@ -76,6 +76,8 @@ Singleton {
         ["bar", "Panels push the bar", "tide control center"],
         ["bar", "Workspaces", "navigator count"],
         ["bar", "Clock format", "24-hour 12-hour time"],
+        ["island", "Island position", "left center right corner place where move"],
+        ["island", "Move out of the way", "avoid obstruct covering widgets move below"],
         ["island", "Island color", "black graphite tinted light visibility contrast"],
         ["island", "Island peek", "hover"],
         ["island", "Hide the Island over apps", "reveal"],

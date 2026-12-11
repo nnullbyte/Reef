@@ -103,6 +103,28 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
+                text: "Position"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Island position"
+                options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+                current: root.island.position
+                onSelected: v => Config.options.island.position = v
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Move out of the way"
+            description: "When something is where it rests, it moves to another place, or below as a last resort."
+            checked: root.island.avoid
+            onToggled: Config.options.island.avoid = !checked
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
                 text: "Island color"
             }
             SegmentedButtons {

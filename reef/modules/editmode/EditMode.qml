@@ -29,7 +29,7 @@ import qs.modules.island
 //     with the selected one's name; arrows and the wheel step through them. Pictures run
 //     under the island's sides and blur out there while there's more strip beyond.
 // Editing the bar or the wallpaper with the bar along the bottom, the islands fly to the top
-// and the Island steps aside to the top-left (PanelState.editAtTop). Escape steps back (a
+// and the Island moves out of their way (Island placement). Escape steps back (a
 // carried widget, a widget's card, the cay order, the section), then leaves; so do Done,
 // the Island's Done and Super+Shift+E. Left/Right go through the islands and what's open
 // in them, Up into what's above (the strip, a widget's card) and Down back.
@@ -66,6 +66,8 @@ PanelWindow {
     property string trayHot: ""
     onSectionChanged: {
         trayHot = "";
+        if (section !== "bar")
+            islandCard = false;
         hoverKind = "";
         if (section === "wallpaper") {
             syncWallpaper();
@@ -86,8 +88,15 @@ PanelWindow {
     // in what a side bar leaves; clear of the Island at the top-left.
     readonly property bool besideBar: (section === "bar" || section === "wallpaper") && (barEdge === "left" || barEdge === "right")
     readonly property real centerX: section === "controlCenter" ? (ccFromLeft ? width - Tokens.space4 - totalWidth / 2 : Tokens.space4 + totalWidth / 2)
-        : atTop ? Math.max(width / 2, islandAside + totalWidth / 2)
+        : atTop ? width / 2
         : besideBar ? (barEdge === "left" ? (barZone + width) / 2 : (width - barZone) / 2) : width / 2
+    // The islands' row, for the Island to keep clear of (ScreenOccupancy): it moves aside
+    // (Island placement) rather than the islands making room for it.
+    readonly property var occupied: !open ? [] : [{ x: centerX - totalWidth / 2, y: islandY(rowHeight, 0), w: totalWidth, h: rowHeight }]
+    readonly property real rowHeight: Math.max(homeIsland.height, controlCenterIsland.height, barIsland.height, wallpaperIsland.height, settingsIsland.height, doneIsland.height)
+    onOccupiedChanged: ScreenOccupancy.set(screenName, "editMode", occupied)
+    Component.onDestruction: ScreenOccupancy.clear(screenName, "editMode")
+
     function islandX(index) {
         let x = centerSpring.value - totalWidth / 2;
         for (let i = 0; i < index; i++)
@@ -1000,8 +1009,6 @@ PanelWindow {
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
     // The settings for every bar (each bar's own are in its card).
     readonly property var barToggles: [
-        { icon: "call_to_action", label: "Island as a notch", on: monitor.islandStyle === "notch",
-            run: () => Config.options.island.style = monitor.islandStyle === "notch" ? "island" : "notch" },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
             run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
         // Off, with a warning, while a bar has no room to move aside (the setting is kept).
@@ -1251,11 +1258,26 @@ PanelWindow {
         }
     }
 
+    // The Island's card instead (a click on the Island in the Bars section): IslandCard.
+    property bool islandCard: false
+    Connections {
+        target: barEditor
+        function onSelectedChanged() { root.islandCard = false; }
+    }
+    Connections {
+        target: PanelState
+        function onIslandCardRequested(screen) {
+            if (screen === root.screenName && root.section === "bar")
+                root.islandCard = !root.islandCard;
+        }
+    }
+
     // The selected bar's card, on the right beside the islands: its icon and name, Close,
-    // then all its options (BarComponentCard).
+    // then all its options (BarComponentCard); or the Island's (IslandCard).
     Item {
         id: barCard
-        readonly property string compId: root.section === "bar" && !barEditor.dragging ? barEditor.selected : ""
+        readonly property string compId: root.section !== "bar" || barEditor.dragging ? "" : root.islandCard ? "__island" : barEditor.selected
+        readonly property bool isIsland: shown === "__island"
         property string shown: ""
         onCompIdChanged: if (compId !== "") shown = compId
         readonly property bool showing: compId !== ""
@@ -1288,7 +1310,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: BarLayout.nameOf(shown) + " settings"
+        Accessible.name: (isIsland ? "Island" : BarLayout.nameOf(shown)) + " settings"
 
         RectangularShadow {
             anchors.fill: parent
@@ -1325,7 +1347,7 @@ PanelWindow {
                     Icon {
                         id: barCardIcon
                         anchors.verticalCenter: parent.verticalCenter
-                        name: BarLayout.iconOf(barCard.shown)
+                        name: barCard.isIsland ? "call_to_action" : BarLayout.iconOf(barCard.shown)
                         filled: true
                         size: Tokens.iconMd
                         color: Colors.primary
@@ -1334,19 +1356,29 @@ PanelWindow {
                         x: barCardIcon.width + Tokens.space2
                         anchors.verticalCenter: parent.verticalCenter
                         style: "cardTitle"
-                        text: BarLayout.nameOf(barCard.shown)
+                        text: barCard.isIsland ? "Island" : BarLayout.nameOf(barCard.shown)
                     }
                     Chip {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         tone: "accent"
                         text: "Close"
-                        onClicked: barEditor.selected = ""
+                        onClicked: {
+                            if (root.islandCard)
+                                root.islandCard = false;
+                            else
+                                barEditor.selected = "";
+                        }
                     }
                 }
-                BarComponentCard {
+                IslandCard {
+                    visible: barCard.isIsland
                     width: parent.width
-                    compId: barCard.shown
+                }
+                BarComponentCard {
+                    visible: !barCard.isIsland
+                    width: parent.width
+                    compId: barCard.isIsland ? "" : barCard.shown
                     screen: root.screenName
                 }
             }

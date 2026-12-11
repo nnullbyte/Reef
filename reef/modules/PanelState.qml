@@ -96,6 +96,8 @@ Singleton {
     signal overviewGoRequested(int id)
     // The System menu shortcut: the bar holding the System Menu cay on `screen` toggles its list.
     signal systemMenuRequested(string screen)
+    // A click on the Island while edit mode edits the bars: its card opens (or closes).
+    signal islandCardRequested(string screen)
 
     // ── holding Super ──
     // Holding Super for super-hold-delay shows the workspaces in the Navigator cay

@@ -10,7 +10,7 @@ These are M3 Expressive's spring tokens. Spatial springs bounce; effects springs
 | --- | --- | --- | --- |
 | `spatial-fast` | 800 | 0.7 | Toggle thumb, pressed-button squash, cay hover grow, wrong-password shake |
 | `spatial-default` | 380 | 0.85 | The Island expanding and collapsing, Tide panels sliding in, search popping up from the Navigator cay |
-| `spatial-slow` | 200 | 0.85 | Island to Pearl morph (power actions, voice), workspace overview zoom, the edit islands flying to the top for the Bar and Wallpaper sections (and the Island stepping aside to the top-left) |
+| `spatial-slow` | 200 | 0.85 | Island to Pearl morph (power actions, voice), workspace overview zoom, the edit islands flying to the top for the Bar and Wallpaper sections and the Island moving to another place (Move out of the way) |
 | `spatial-bouncy` | 320 | 0.5 | Reef's own, beyond M3E: playful hops. The Pearl dropping into the lock screen and hopping, password shapes landing, the search growing up out of the bottom edge (bar on the left) |
 | `effects-fast` | 3800 | 1 | Icon FILL, label weight on press, hover tint |
 | `effects-default` | 1600 | 1 | Fades of panel content, color changes when a toggle turns on |

@@ -5,6 +5,8 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
+- **Island position**: Left, Center or Right (Settings → Island, edit mode's Island card: click the Island while editing the bars). With **Move out of the way** on, it moves to another place when widgets, a top bar's cays, the control center or edit mode's islands are where it rests, and below its position as a last resort. A Notch in a top bar keeps its place and the bar makes room at either end.
+- `reef status` shows where each Island rests and what it keeps clear of.
 - **Reset** (Settings → About): put everything, or just the look, the bars and Control Center, the widgets, the Island, the lock screen, notifications or sounds, back to their defaults. Your name and accounts survive a full reset. Also `reef config reset all|<group> …`.
 - **New cays**: System Menu, Date, Wi-Fi, Bluetooth, Sound, Battery, Notifications, Keyboard and Power, each one thing from the Status cay as its own cay. Wi-Fi, Bluetooth, Sound, Battery and Date grow into their quick menu like the Clock; System Menu opens its list on a click. The Status cay leaves out anything that has its own cay.
 - **Battery menu**: the charge, time left and the power mode. **System menu**: a list apart from the logo, opened with a click: About, Settings, Edit home, Lock, Sleep, Restart, Log out, Power off.

@@ -949,6 +949,12 @@ PanelWindow {
         const w = IslandState.notchSlots[screenName] ?? 0;
         return w > 0 ? (w + Tokens.space2 * 2) / cayScale : 0;
     }
+    // On top, a notch at Left or Right: that end of the line is its, up to its far fillet and
+    // space-2 (layer units; the whole length when there's none).
+    readonly property var notchSide: edge === "top" ? (IslandState.notchSides[screenName] ?? null) : null
+    readonly property real notchStart: notchSide?.place === "left" ? notchSide.x1 / cayScale + Tokens.space2 : 0
+    readonly property real notchEnd: notchSide?.place === "right" ? notchSide.x0 / cayScale - Tokens.space2 : length
+    readonly property real notchSideRoom: Math.max(0, notchStart - sideA - endPad) + Math.max(0, length - endPad - sideB - notchEnd)
     // Which cays fit: the bar's length less its ends, the control center's push and the notch,
     // shared by the cays and the space-2 between them. When they don't all fit, cays fold away
     // until the rest do, most optional first: Spacers, Shanty, Sonar, Helm, Lagoon, Flotsam,
@@ -977,7 +983,7 @@ PanelWindow {
         for (const id of ids)
             sizes[id] = sizeOf(id);
         // Measured without the control center's push: opening it never folds cays away.
-        const avail = length - endPad * 2 - sideA - sideB - (fitWidth ? 0 : centerGap);
+        const avail = length - endPad * 2 - sideA - sideB - (fitWidth ? 0 : centerGap) - notchSideRoom;
         const used = l => l.reduce((t, id) => t + sizes[id] + pad, 0);
         const out = [];
         let shown = ids.slice();
@@ -1007,7 +1013,7 @@ PanelWindow {
         const shown = id => fit.shown.includes(id) && fit.sizes[id] !== undefined;
         const span = l => l.reduce((t, id, i) => t + fit.sizes[id] + (i > 0 ? pad : 0), 0);
         const start = zones.start.filter(shown), center = zones.center.filter(shown), end = zones.end.filter(shown);
-        const startEnd = sideA + (start.length > 0 ? pad + span(start) + pad : pad);
+        const startEnd = Math.max(sideA, notchStart - pad) + (start.length > 0 ? pad + span(start) + pad : pad);
         const endStart = length - sideB - pad - Tokens.panelWidth / cayScale - (end.length > 0 ? span(end) + pad : 0);
         if (centerGap > 0) {
             const right = center.slice(Math.ceil(center.length / 2));
@@ -1105,7 +1111,7 @@ PanelWindow {
         if (fitWidth) {
             const ids = start.concat(center, end);
             const total = ids.reduce((t, id, i) => t + sizeOf(id) + (i > 0 ? pad : 0), 0);
-            const lo = sideA + endPad, hi = length - endPad - endInset.value - sideB - total;
+            const lo = Math.max(sideA + endPad, notchStart), hi = Math.min(length - endPad - endInset.value - sideB, notchEnd) - total;
             const want = comp.align === "start" ? lo : comp.align === "end" ? hi : sideA + (length - sideA - sideB - total) / 2;
             let x = Math.max(lo, Math.min(want, hi));
             for (const id of ids) {
@@ -1114,12 +1120,12 @@ PanelWindow {
             }
             return out;
         }
-        let a = sideA + endPad;
+        let a = Math.max(sideA + endPad, notchStart);
         for (const id of start) {
             out[id] = a;
             a += sizeOf(id) + pad;
         }
-        let b = length - endPad - endInset.value - sideB;
+        let b = Math.min(length - endPad - endInset.value - sideB, notchEnd);
         for (const id of end.slice().reverse()) {
             b -= sizeOf(id);
             out[id] = b;
