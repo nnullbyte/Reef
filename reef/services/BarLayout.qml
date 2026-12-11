@@ -306,11 +306,12 @@ Singleton {
     }
     // Adds a preset; cays already on another component are left out. Returns the new id.
     // `place` is "full" or a fit "start" / "center" / "end"; without one it goes to the preset's
-    // own place if that's free on the focused monitor, else the first free place.
-    function add(preset, edge, place) {
+    // own place if that's free on `screen` (the caller's monitor; else the first one), else the
+    // first free place. (No Monitors here: the login screen's build has no Hyprland.)
+    function add(preset, edge, place, screen) {
         const p = presets[preset] ?? presets.empty;
         if (!edge) {
-            const s = Monitors.focused;
+            const s = screen || (Quickshell.screens[0]?.name ?? "");
             const want = p.width === "full" ? "full" : (p.align ?? "center");
             const order = [p.edge].concat(edges.filter(e => e !== p.edge));
             for (const e of order) {

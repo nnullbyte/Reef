@@ -121,6 +121,17 @@ Built and running; checked on a temporary second shell (the control center and i
 
 - [ ] Library by date, albums as folders with undo, viewer, crop and rotate, wallpaper, Shelf, trash. Built: `scripts/photos.py` (the index with sizes, EXIF dates and cameras and a metadata cache; freedesktop thumbnails made with ffmpeg in a small pool; an inotify watch; moves, renames and new albums that never write over a file; edits through ffmpeg), `services/Photos` (nothing runs while closed), `modules/photos` (the app on AppWindow: Library and nested Albums with covers, justified rows by date with zoom, selecting with the action bar, Move to album… and drag onto an album, Undo and Ctrl+Z; the Viewer grown from its thumbnail with zoom to 800%, panning, filmstrip, fading island-container toolbar, Info and a full-screen slideshow; the Editor with crop shapes, handles and thirds grid, straighten, rotate, flip, Save a copy or Save over), `reef photos`, the Photos desktop entry and search result, the photo widget and Settings → Look's "Choose from Photos" opening it, `Shelf.addPaths`, Settings → Apps → Photos. Checked on a test shell (indexing, thumbnails, the albums tree, selecting, a move and its undo, the viewer and Info, an edit saved as a copy matching its preview); the grid's and filmstrip's thumbnails (ClippingRectangle doesn't draw offscreen), dragging, pinch, the slideshow's full screen and the real window size not yet by hand. Videos open in the video player (playing them in Photos waits for QtMultimedia).
 
+## M19 — Customize II (`customize-ii`; plan in `docs/PLAN-customize.md`)
+
+- [x] Phase 1: bug fixes (shipped in 1.1.0).
+- [x] Phase 2: single-purpose cays and their quick menus (MenuCay), the Battery and System menus.
+- [x] Phase 3: bars as components (`BarLayout`) with presets, per-bar edge, width, align, attach, style, surface, visibility and reserve; side bars push the others.
+- [x] Phase 4: edit mode's Bars section (drag cays between bars, the bar card, presets), Settings parity, Height, the Dock style, presets and resets.
+- [x] Phase 5: the Island's position and Move out of the way (`ScreenOccupancy`), the Notch at either end of a top bar, the Island card.
+- [x] Phase 6: one context menu everywhere (`ContextMenu`, `ContextMenus`, `ContextMenuHost`, `Menus`).
+- [x] Phase 7: docs, tokens and mockups (`screens/EditBars.png`, `screens/MenuBar.png`, `parts/ContextMenu.png`).
+- [ ] Checked by hand: drags, hover menus, right-clicks and the Island moving, on a real pointer. Still to build: per-monitor layouts and the menus listed in the plan's 6.6.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

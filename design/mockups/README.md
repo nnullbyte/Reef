@@ -5,7 +5,7 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 - `screens/`: full 1280×800 desktop screens, as PNG.
 - `parts/`: close-ups of the Island tabs and Pearl states, as PNG.
 - `apps/`: Reef's apps and Dive (proposed, awaiting approval), as PNG rendered from `html/apps-*.html` and `html/dive-Overlay.html`, which share `apps.css`, `apps.js` (M3E cookie shapes) and `weather.js` (the sky's still frames).
-- `html/`: the same mockups as static HTML. Open one in a browser to inspect exact sizes, colors and layout in the CSS. They use the fonts in `../fonts` and the logo in `../logo`.
+- `html/`: the same mockups as static HTML (the Customize II ones share `customize.css`). Open one in a browser to inspect exact sizes, colors and layout in the CSS. They use the fonts in `../fonts` and the logo in `../logo`.
 - The original hand-drawn flow is in `../../mockup/` (Excalidraw file and images).
 
 | Screen | File | Spec |
@@ -27,6 +27,9 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Greeter | screens/Greeter.png | Login greeter (retired: the login screen is now the lock screen; SURFACES.md → Login screen) |
 | Coral voice | screens/CoralVoice.png | Coral |
 | Bar component | screens/Bar.png | Bar |
+| Edit mode: Bars (cays palette, a bar's card, a cay picked up, the Island moved aside) | screens/EditBars.png | Edit mode → Bars |
+| Menu Bar and Dock presets (the Island in the bar's line) | screens/MenuBar.png | Bar (components, presets) |
+| Context menus (groups, header, submenu, rich rows, compact light, frosted) | parts/ContextMenu.png | Context menus |
 | Island at rest & live activities | parts/Island-Rest.png | Island |
 | Island tabs | parts/Island-Now/Shelf/Clipboard/Tools/Coral.png | Island |
 | Pearl states | parts/Pearl-States.png | Pearl |

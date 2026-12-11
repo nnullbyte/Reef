@@ -1,0 +1,56 @@
+/* Shared by the Customize II mockups (desktop-EditBars, desktop-MenuBar, parts-ContextMenu):
+   the reference coral scheme (dark tinted), with a light set for the context menu part.
+   Sizes follow design/tokens.json (the names are in the comments). */
+@font-face{font-family:'Google Sans Flex';src:url('../../fonts/GoogleSansFlex-latin-full.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+@font-face{font-family:'Material Symbols Rounded';src:url('../../fonts/material-symbols-rounded.woff2') format('woff2');font-weight:100 700}
+html,body{margin:0;background:transparent}
+:root{
+  --bg:#130d0b; --blob:#3c2520; --blob2:#2a1a17;
+  --surface-container:#221715; --surface-container-high:#291d1a; --surface-container-highest:#302220;
+  --on-surface:#f9e0db; --on-surface-variant:#bca6a2; --outline:#7a6662;
+  --primary:#f9b7a8; --on-primary:#61342a; --primary-container:#76453b; --on-primary-container:#ffdbd4;
+  --secondary-container:#51342e; --on-secondary-container:#ffdbd4;
+  --tertiary:#fdd494; --error:#ffb4ab; --error-container:#871c34; --on-error-container:#ffdad6;
+  --island:#000; --on-island:#fff; --island-accent:#f9b7a8;
+  --frost:rgba(41,29,26,.72); --frost-edge:rgba(249,224,219,.14);
+  --shadow-menu:0 8px 28px rgba(0,0,0,.45);
+}
+.light{
+  --bg:#fff8f6; --surface-container:#fceae6; --surface-container-high:#f6e4df; --surface-container-highest:#f1dfda;
+  --on-surface:#231918; --on-surface-variant:#534341; --primary:#904a3d; --secondary-container:#ffdad3; --on-secondary-container:#3b0905;
+  --error:#ba1a1a; --shadow-menu:0 6px 20px rgba(60,20,10,.18);
+}
+.screen{position:relative;overflow:hidden;background:var(--bg);color:var(--on-surface);font-family:'Google Sans Flex',system-ui,sans-serif;border-radius:28px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;font-variation-settings:'FILL' 0,'opsz' 24;font-size:20px}
+.ms.fill{font-variation-settings:'FILL' 1,'opsz' 24}
+
+/* Context menus (context-menu-*): groups are separate cards space-1 (4px) apart. */
+.cmenu{display:flex;flex-direction:column;gap:4px;min-width:200px;max-width:320px}
+.cmenu .card{background:var(--surface-container-high);border-radius:20px;box-shadow:var(--shadow-menu);padding:4px 0}
+.cmenu.frosted .card{background:var(--frost);box-shadow:none;outline:1px solid var(--frost-edge);backdrop-filter:blur(18px)}
+.cmenu .row{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:16px;position:relative}
+.cmenu.compact .row{height:40px}
+.cmenu .row .ms{color:var(--on-surface-variant)}
+.cmenu .row .label{flex:1;white-space:nowrap}
+.cmenu .row.hot::before{content:"";position:absolute;left:4px;right:4px;top:0;bottom:0;border-radius:12px;background:rgba(249,224,219,.08)}
+.light .cmenu .row.hot::before{background:rgba(35,25,24,.08)}
+.cmenu .row.focus::before{content:"";position:absolute;left:4px;right:4px;top:0;bottom:0;border-radius:12px;background:rgba(249,224,219,.08);box-shadow:inset 0 0 0 2px var(--primary)}
+.cmenu .row.danger,.cmenu .row.danger .ms{color:var(--error)}
+.cmenu .row .end{color:var(--primary)}
+.cmenu .row .chev{color:var(--on-surface-variant)}
+.cmenu .head{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;font-weight:600}
+.cmenu .head .disc{width:28px;height:28px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container);display:flex;align-items:center;justify-content:center}
+.cmenu .head .disc .ms{font-size:18px;color:inherit}
+.cmenu .seg{display:flex;gap:2px;padding:8px 12px}
+.cmenu .seg span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;background:var(--surface-container-highest);font-size:13px;font-weight:600}
+.cmenu .seg span:first-child{border-radius:18px 6px 6px 18px}.cmenu .seg span:last-child{border-radius:6px 18px 18px 6px}
+.cmenu .seg span.on{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:18px}
+.cmenu .btns{display:flex;justify-content:center;gap:2px;padding:8px 12px}
+.cmenu .btns span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant)}
+.cmenu .btns span.on{background:var(--primary-container);color:var(--on-primary-container)}
+
+/* Cays and bars */
+.cay{position:absolute;height:40px;border-radius:20px;background:var(--surface-container);display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font-size:13px;font-weight:600}
+.cay .ms{font-size:18px;color:var(--on-surface-variant)}
+.island{position:absolute;height:32px;border-radius:16px;background:var(--island);color:var(--on-island);display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;box-sizing:border-box;font-size:13px;font-weight:600}
+.caption{position:absolute;font-size:11px;letter-spacing:.4px;color:var(--on-surface-variant)}

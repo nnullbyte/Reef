@@ -101,7 +101,7 @@ Column {
                         required property string modelData
                         text: "Add " + BarLayout.presets[modelData].name
                         icon: "add"
-                        onToggled: BarCays.target = BarLayout.add(modelData)
+                        onToggled: BarCays.target = BarLayout.add(modelData, "", "", Monitors.focused)
                     }
                 }
             }

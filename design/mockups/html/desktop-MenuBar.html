@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Menu Bar and Dock</title>
+<link rel="stylesheet" href="customize.css">
+<style>
+.mbar{position:absolute;left:0;right:0;top:0;height:48px;background:var(--surface-container)}
+.mbar .ms{font-size:18px;color:var(--on-surface)}
+.dockline{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);height:60px;border-radius:22px;background:var(--frost);outline:1px solid var(--frost-edge);display:flex;align-items:flex-end;gap:6px;padding:0 6px 6px;box-sizing:border-box}
+.tile{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.tile .ms{font-size:28px;color:#3b0905}
+.tile .dot{position:absolute;bottom:-5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:var(--on-surface)}
+</style></head><body>
+<!-- SURFACES.md → Bar (components, presets): the Menu Bar preset along the top (attached,
+     unified, Regular): System Menu and Window cays at the start, Flotsam, Wi-Fi, Bluetooth,
+     Sound, Battery and Clock at the end. The Island rests in the bar's line where none of its
+     cays is (Center). Along the bottom the Dock preset in Dock style (fit, frosted, shown over
+     windows): taller squircle tiles (dock-tile-large in a bar-dock-line), the one under the
+     pointer magnified (dock-magnify) and its neighbours less. -->
+<div class="screen" style="width:1280px;height:800px">
+  <svg width="1280" height="800" style="position:absolute;inset:0" aria-hidden="true">
+    <circle cx="1060" cy="200" r="380" fill="#3c2520"/><circle cx="180" cy="760" r="260" fill="#2a1a17"/>
+    <circle cx="560" cy="420" r="120" fill="#644815" opacity=".55"/>
+  </svg>
+
+  <!-- an app window -->
+  <div style="position:absolute;left:150px;top:96px;width:900px;height:560px;border-radius:16px;background:#1d1412;box-shadow:0 12px 40px rgba(0,0,0,.5);outline:2px solid #f9b7a8">
+    <div style="height:44px;border-bottom:1px solid #302220;display:flex;align-items:center;padding:0 18px;gap:10px;color:var(--on-surface-variant);font-size:13px"><span class="ms">arrow_back</span><span class="ms">arrow_forward</span><span style="flex:1;margin-left:16px;height:28px;border-radius:14px;background:#291d1a;display:flex;align-items:center;padding:0 14px">[A web page]</span></div>
+  </div>
+
+  <!-- the Menu Bar -->
+  <div class="mbar" aria-label="Menu Bar"></div>
+  <div style="position:absolute;left:12px;top:4px;height:40px;display:flex;align-items:center;gap:14px;font-size:13px">
+    <span class="ms fill" style="color:var(--primary);font-size:22px">waves</span>
+    <span style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:6px;background:#ffb59f"></span><b>[Browser]</b><span style="color:var(--on-surface-variant)">[A web page]</span></span>
+  </div>
+  <div class="island" style="left:580px;top:8px;width:120px" aria-label="The Island, in the bar's line"></div>
+  <div style="position:absolute;right:16px;top:4px;height:40px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600">
+    <span style="width:18px;height:18px;border-radius:5px;background:#7f9c6b"></span>
+    <span style="width:18px;height:18px;border-radius:5px;background:#6b8fb8"></span>
+    <span class="ms">wifi</span><span class="ms">bluetooth</span><span class="ms">volume_up</span><span class="ms">battery_5_bar</span>
+    <span>Fri 11 Dec · 09:41</span>
+  </div>
+
+  <!-- the Dock -->
+  <div class="dockline" aria-label="Dock">
+    <div class="tile" style="background:#f9b7a8"><span class="ms">terminal</span><span class="dot"></span></div>
+    <div class="tile" style="background:#fdd494"><span class="ms">folder</span></div>
+    <div class="tile" style="background:#ffb59f;width:64px;height:64px;border-radius:18px;margin-top:-16px"><span class="ms" style="font-size:36px">language</span><span class="dot"></span></div>
+    <div class="tile" style="background:#a9caef;width:56px;height:56px;border-radius:16px"><span class="ms" style="font-size:32px">code</span></div>
+    <div class="tile" style="background:#c7e0a8"><span class="ms">music_note</span><span class="dot"></span></div>
+    <div class="tile" style="background:#dfb6ad"><span class="ms">photo_library</span></div>
+  </div>
+</div>
+</body></html>

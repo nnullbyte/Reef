@@ -1053,7 +1053,7 @@ PanelWindow {
                     icon: BarLayout.presets[modelData].icon
                     label: "Add " + BarLayout.presets[modelData].name
                     dragData: ({ kind: "preset", id: modelData, icon: BarLayout.presets[modelData].icon, label: BarLayout.presets[modelData].name })
-                    onUsed: barEditor.selected = BarLayout.add(modelData)
+                    onUsed: barEditor.selected = BarLayout.add(modelData, "", "", root.screenName)
                 }
             }
             Rectangle {

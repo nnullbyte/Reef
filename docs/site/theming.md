@@ -36,7 +36,7 @@ Frosted needs blur, so it stays solid while Blur is off in Settings → Power & 
 
 ## Island color
 
-The Island is black by default. If that disappears into a dark wallpaper, Settings → Bar & Island → Island color offers **Graphite**, **Tinted** or **Light**.
+The Island is black by default. If that disappears into a dark wallpaper, Settings → Island → Island color offers **Graphite**, **Tinted** or **Light**.
 
 ## Apps that follow along
 

@@ -32,7 +32,7 @@ Alarms, timers (with when they end), the stopwatch and its laps, and your cities
 
 ## Settings
 
-Settings → Apps → Clock: the alarm sound and volume, how long Snooze waits for new alarms, how long an alarm rings, whether timers show in the Island, and keeping the computer awake while an alarm is on. Settings → Bar & Island → Activities can turn off the alarm and timer activities.
+Settings → Apps → Clock: the alarm sound and volume, how long Snooze waits for new alarms, how long an alarm rings, whether timers show in the Island, and keeping the computer awake while an alarm is on. Settings → Island → Activities can turn off the alarm and timer activities.
 
 ## From the command line
 

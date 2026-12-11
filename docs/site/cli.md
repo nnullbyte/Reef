@@ -99,6 +99,7 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | --- | --- |
 | `reef config get [key]` | Print a setting, or all of them |
 | `reef config set <key> <value>` | Change a setting, e.g. `reef config set bar.unified true` |
+| `reef config reset all\|<group> …` | Put settings back to their defaults and reload the shell (`all` keeps you and your accounts), e.g. `reef config reset lock` |
 | `reef config edit` | Open `config.json` in `$EDITOR` |
 | `reef config path` | Where `config.json` is |
 | `reef actions` | List every action |

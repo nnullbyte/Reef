@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Context menus</title>
+<link rel="stylesheet" href="customize.css"></head><body>
+<!-- SURFACES.md → Context menus. Top: the desktop's menu (pointed at), a widget's with its Size
+     submenu open, a cay's (Sound) with checks and a submenu row. Bottom: Notes' format menu (a
+     button row and a segmented row), Compact menus in the light theme (an app's, with its
+     header), and Frosted over the wallpaper (each card blurred, the gaps clear). -->
+<div class="screen" style="width:1280px;height:760px">
+  <svg width="1280" height="760" style="position:absolute;inset:0" aria-hidden="true">
+    <circle cx="1120" cy="620" r="300" fill="#3c2520"/><circle cx="140" cy="40" r="180" fill="#2a1a17"/>
+  </svg>
+
+  <!-- 1. Bare desktop -->
+  <div class="cmenu" style="position:absolute;left:56px;top:48px;width:248px">
+    <div class="card">
+      <div class="row hot"><span class="ms">widgets</span><span class="label">Edit home</span></div>
+      <div class="row"><span class="ms">wallpaper</span><span class="label">Change wallpaper</span></div>
+      <div class="row"><span class="ms">palette</span><span class="label">Wallpaper &amp; style</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="ms">dashboard_customize</span><span class="label">Widget settings</span></div>
+      <div class="row"><span class="ms">desktop_windows</span><span class="label">Display settings</span></div>
+    </div>
+    <div class="card"><div class="row"><span class="ms">terminal</span><span class="label">Open terminal</span></div></div>
+  </div>
+  <div class="caption" style="left:56px;top:400px">Bare desktop · pointed at</div>
+
+  <!-- 2. A widget, Size submenu -->
+  <div class="cmenu" style="position:absolute;left:400px;top:48px;width:220px">
+    <div class="card">
+      <div class="row focus"><span class="ms">arrow_back</span><span class="label">Size</span></div>
+      <div class="row"><span class="label">Small</span></div>
+      <div class="row"><span class="label">Medium</span><span class="ms end">check</span></div>
+      <div class="row"><span class="label">Large</span></div>
+    </div>
+  </div>
+  <div class="caption" style="left:400px;top:262px">A widget → Size ▸ (from the keyboard: the focus ring)</div>
+
+  <!-- 3. A cay -->
+  <div class="cmenu" style="position:absolute;left:760px;top:48px;width:236px">
+    <div class="card">
+      <div class="head"><span class="disc"><span class="ms fill">volume_up</span></span>Sound</div>
+      <div class="row"><span class="ms">volume_off</span><span class="label">Mute</span></div>
+      <div class="row hot"><span class="ms">speaker</span><span class="label">Output</span><span class="ms chev">chevron_right</span></div>
+      <div class="row"><span class="ms">settings</span><span class="label">Sound settings</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="ms">edit</span><span class="label">Edit bar</span></div>
+      <div class="row danger"><span class="ms">remove_circle</span><span class="label">Remove from bar</span></div>
+    </div>
+    <div class="card"><div class="row"><span class="ms">settings</span><span class="label">Bar settings</span></div></div>
+  </div>
+  <div class="caption" style="left:760px;top:420px">A cay: header, its own actions, then the bar's</div>
+
+  <!-- 4. Notes format -->
+  <div class="cmenu" style="position:absolute;left:56px;top:456px;width:252px">
+    <div class="card">
+      <div class="btns"><span class="on"><span class="ms">format_bold</span></span><span><span class="ms">format_italic</span></span><span><span class="ms">format_strikethrough</span></span><span><span class="ms">code</span></span><span><span class="ms">link</span></span></div>
+      <div class="seg"><span class="on">Text</span><span>H1</span><span>H2</span><span>H3</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="ms">format_list_bulleted</span><span class="label">Bulleted list</span><span class="ms end">check</span></div>
+      <div class="row"><span class="ms">checklist</span><span class="label">Checklist</span></div>
+      <div class="row"><span class="ms">code_blocks</span><span class="label">Code block</span></div>
+    </div>
+  </div>
+  <div class="caption" style="left:56px;top:736px">Notes' format menu (button and segmented rows)</div>
+
+  <!-- 5. Compact, light -->
+  <div class="light" style="position:absolute;left:400px;top:456px;width:300px;height:250px;border-radius:24px;background:var(--bg);padding:16px;box-sizing:border-box">
+    <div class="cmenu compact" style="width:236px;color:var(--on-surface)">
+      <div class="card">
+        <div class="head"><span class="disc" style="background:#ffb59f;color:#3b0905"><span class="ms fill">language</span></span>[Browser]</div>
+        <div class="row"><span class="ms">add</span><span class="label">New window</span></div>
+        <div class="row hot"><span class="ms">keep_off</span><span class="label">Unpin from Dock</span></div>
+      </div>
+      <div class="card"><div class="row danger"><span class="ms">close</span><span class="label">Close window</span></div></div>
+    </div>
+  </div>
+
+  <!-- 6. Frosted -->
+  <div class="cmenu frosted" style="position:absolute;left:820px;top:470px;width:236px">
+    <div class="card">
+      <div class="row"><span class="ms">open_in_full</span><span class="label">Open</span><span class="ms chev">chevron_right</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="ms">call_to_action</span><span class="label">Style</span><span class="ms chev">chevron_right</span></div>
+      <div class="row"><span class="ms">swap_horiz</span><span class="label">Position</span><span class="ms chev">chevron_right</span></div>
+    </div>
+    <div class="card"><div class="row"><span class="ms">settings</span><span class="label">Island settings</span></div></div>
+  </div>
+  <div class="caption" style="left:820px;top:736px">The Island, Frosted: each card blurred, the gaps clear</div>
+  <div class="caption" style="left:400px;top:736px">Compact menus, light theme: an app</div>
+</div>
+</body></html>

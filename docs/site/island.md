@@ -11,6 +11,14 @@ The Island is the black pill at the top center of the screen. It shows what's ha
 
 Press `Super + I` or click it to open it. Escape, the same keys or a click elsewhere close it.
 
+## Where it rests
+
+At the top **center** by default; Settings → Island → **Position** (or per monitor in Displays, or right-click the Island) puts it at the **left** or **right** corner instead. With a bar along the top it sits in the bar's line where none of its cays is, else under the bar.
+
+**Move out of the way** (on by default): if widgets, a bar's cays, the control center or edit mode's islands are where it would rest, it moves to another of its three places, and as a last resort just below whatever is there. It only moves while you aren't using it.
+
+Right-click it for a menu to open a tab, change its style or position, or open its settings.
+
 ## Live activities
 
 The Island shows the most important thing happening:
@@ -31,7 +39,7 @@ It also shows progress from notifications (downloads, copies, installs), your ne
 
 **A second activity** appears as a small black circle beside the Island. Click it, or press `Super + Shift + I`, to swap it onto the Island. When the Island is open, every other activity sits in its own row below it.
 
-Each activity can be turned off in Settings → Bar & Island → Activities.
+Each activity can be turned off in Settings → Island → Activities.
 
 ## Notifications
 
@@ -61,7 +69,7 @@ A temporary place for files, images and text. Drop anything onto the Island to k
 
 ![Clipboard](../../design/mockups/parts/Island-Clipboard.png)
 
-Your clipboard history, with search and pinned items. `Super + V` opens it. Settings → Bar & Island sets how many entries it keeps.
+Your clipboard history, with search and pinned items. `Super + V` opens it. Settings → Search & tools sets how many entries it keeps.
 
 ### Tools
 
@@ -77,7 +85,7 @@ A chat with Coral, the assistant. See [Coral](coral.md).
 
 ## Island color
 
-The Island is black, so it looks like part of the screen's edge. If it disappears into a dark wallpaper or bar, Settings → Bar & Island → Island color offers **Graphite**, **Tinted** (from the wallpaper) or **Light**.
+The Island is black, so it looks like part of the screen's edge. If it disappears into a dark wallpaper or bar, Settings → Island → Island color offers **Graphite**, **Tinted** (from the wallpaper) or **Light**.
 
 ## Per monitor
 

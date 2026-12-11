@@ -28,13 +28,14 @@ It isn't a bar plus a few widgets. Reef is the whole desktop: the bar, the notif
 | | |
 | --- | --- |
 | **The Island** | A black pill at the top of the screen for live activities: media, timers, recordings, the microphone in use, downloads, the next meeting. It opens into tabs: **Now**, **Shelf** (drag files in and out), **Clipboard**, **Tools** (calculator, emoji, color picker, screenshots, screen recording) and **Coral**. |
-| **The cays** | The bar is four separate pills: the **Dock**, the **Navigator** (home, search, workspaces), the **Spotlight** (whatever is live right now) and **Status** (clock, network, sound, battery, quick menus). Put it on the bottom or the left, or join it into one backdrop. |
+| **Bars and cays** | Bars made of separate pills, the cays: the **Dock**, the **Navigator** (home, search, workspaces), the **Spotlight** (whatever is live right now), **Status** and single-purpose ones (Wi-Fi, Battery, a System Menu…). Add as many bars as you like from presets (Bar, Menu Bar, Dock, Panel) on any edge, each with its own height, width, style and surface, and drag cays between them in edit mode. |
 | **The Pearl** | The round form of the Island. It holds the clock on the lock screen, sits behind the power actions and pulses while Coral speaks. |
 | **Tide panels** | Full-height panels that grow out of the screen edge: the control and notification center (sixteen tiles you can arrange) and edit mode for the home screen. |
 | **Home widgets** | Clock, weather, music, lyrics, system, calendar, date, battery, note, photo and apps, each Small, Medium or Large, snapping to a grid. |
 | **Lock and login** | A lock screen with tucked-together Pixel-style clocks or the Pearl, password dots that bloom into shapes, and side windows of lock widgets. The SDDM login screen is the same surface. |
 | **Coral** | An assistant for any OpenAI-compatible service, including local models (Ollama, llama.cpp). Chat in the Island, a full app with saved conversations and attachments, voice mode with an optional wake word, and actions that drive the shell. |
 | **Color** | Material 3 colors from the wallpaper in five levels of colorfulness, or a classic palette (Gruvbox, Catppuccin, Nord, Tokyo Night, Rosé Pine, Everforest, Solarized, Dracula). Light, dark or automatic. kitty, GTK apps and Hyprland's borders follow along live. |
+| **Make it yours** | Right-click anything for a Pixel-style menu, move the Island left, center or right (it steps out of the way of whatever's there), save the whole setup as a preset with its wallpaper, or reset any part of it. |
 | **Everything else** | Search with a calculator and command runner, a GNOME-style workspace overview, an Alt+Tab switcher, OSDs, toasts, a polkit dialog, power actions, idle and sleep, keyboard layouts, multi-monitor, and a `reef` command for all of it. |
 
 <table>

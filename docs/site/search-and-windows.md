@@ -20,7 +20,7 @@ With an empty field it lists every app, recently opened first. Type to narrow it
 
 Up and Down (or Tab) move, Enter opens, Escape closes.
 
-Hide an app from search with its app menu or Settings → Apps. The calculator, run, commands and file search can each be turned off in Settings → Bar & Island.
+Hide an app from search with its app menu or Settings → Apps. The calculator, run, commands and file search can each be turned off in Settings → Search & tools.
 
 ## Workspace overview
 
@@ -42,4 +42,4 @@ Hold `Alt` and press `Tab`. The switcher opens on the previous window, with thum
 
 ## Workspaces in the bar
 
-Hold Super to see your workspaces in the Navigator, with the current one in a sliding pill. Scroll over the Navigator to move between them. To keep them visible all the time, turn on "Workspaces in their own cay" in Settings → Bar & Island.
+Hold Super to see your workspaces in the Navigator, with the current one in a sliding pill. Scroll over the Navigator to move between them. To keep them visible all the time, turn on "Workspaces in their own cay" in Settings → Bars.

@@ -156,7 +156,7 @@ Singleton {
             [
                 { icon: "tune", text: "Customize this bar", run: () => PanelState.edit("bar", screen) },
                 { icon: "add", text: "Add a bar", submenu: () => [Object.keys(BarLayout.presets).map(p => ({
-                            icon: BarLayout.presets[p].icon, text: BarLayout.presets[p].name, run: () => BarLayout.add(p) }))] }
+                            icon: BarLayout.presets[p].icon, text: BarLayout.presets[p].name, run: () => BarLayout.add(p, "", "", screen) }))] }
             ],
             [
                 { icon: "delete", text: "Remove this bar", danger: true, run: () => BarLayout.remove(compId) }

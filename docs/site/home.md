@@ -22,7 +22,7 @@ The home screen is your wallpaper with widgets on it, under your windows. The Na
 
 Every widget is **Small**, **Medium** or **Large** and has its own options: the clock's shape, numbers and face color, the weather's unit, the music card's background, and so on.
 
-Lyrics come from an `.lrc` file next to a local track, the player itself, or lrclib.net (Settings → Widgets → "Find lyrics online"). Set the weather location and unit in Settings → Bar & Island; leave the location empty to guess it from your connection.
+Lyrics come from an `.lrc` file next to a local track, the player itself, or lrclib.net (Settings → Widgets → "Find lyrics online"). Set the weather location and unit in Settings → Widgets; leave the location empty to guess it from your connection.
 
 ## Edit mode
 

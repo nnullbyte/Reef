@@ -395,7 +395,7 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 
 ---
 
-## Phase 7: Docs, tokens and mockups (alongside each phase)
+## Phase 7: Docs, tokens and mockups (alongside each phase) ✓
 
 - **tokens.json** (then regenerate): `island-corner-gap`, `island-place-delay`, `menubar-height`, `dock-tile-large`, `shadow-text`, an `edit-slot-target` outline style, and the context menu's `context-menu-radius`, `context-menu-row`, `context-menu-row-compact`, `context-menu-icon`, `context-menu-min-width` and `context-menu-max-width`. Nothing is inlined.
 - **Mockups:** before Phase 4, add `design/mockups/html/desktop-EditBars.html` (the Bars section, a component card, slot targets) `desktop-MenuBar.html` (Menu Bar + Dock + Island at the right corner) and `parts-ContextMenu.html` (a single-group menu, a grouped one with a header, a submenu, the compact density, light and dark), and render their PNGs. CLAUDE.md says the mockup is the reference, and these screens don't have one yet.
@@ -407,6 +407,11 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 
 ---
 
+### 7.1 As built
+- Mockups: `html/desktop-EditBars.html`, `html/desktop-MenuBar.html` and `html/parts-ContextMenu.html` (sharing `html/customize.css`), rendered to `screens/EditBars.png`, `screens/MenuBar.png` and `parts/ContextMenu.png` (headless Firefox).
+- Tokens added along the way: `island-corner-gap`, `island-place-delay`, `dock-tile-large`, `dock-icon-large`, `dock-magnify(-reach)`, `bar-dock-*`, `bar-scale-*`, `edit-*`, and the `context-menu-*` set. **Not needed:** `menubar-height` (the Menu Bar is a bar at Compact or Regular height), `shadow-text` and an `edit-slot-target` style (the Clear surface uses the scheme's contrast, and slots use `primary` outlines).
+- Docs: DESIGN's vocabulary (bars/components, presets, context menu, the plain cay names), the README's feature table, ROADMAP's M19, SURFACES (Context menus, the Island's placement, Bars), ARCHITECTURE, the CHANGELOG and the user guide.
+
 ## Order of work and risk
 
 | Phase | Size | Risk | Runnable after? |
@@ -415,9 +420,9 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 | 2. New cays + `MenuCay` | M | low–med (ClockCay refactor) | ✅ built on `customize-ii` |
 | 3. Components: model + migration + split `Bar.qml` | **L** | **high** (Bar.qml is 1,261 lines of geometry) | ✅ built on `customize-ii` (see 3.7) |
 | 4. Edit mode Bars + Settings parity | L | medium | ✅ built on `customize-ii` (see 4.6) |
-| 5. Island placement | M | medium (notch/top-bar interplay) | yes |
-| 6. Right-click menus | M–L | low–medium (porting three menus; many small owners) | yes |
-| 7. Docs/mockups | M | none | — |
+| 5. Island placement | M | medium (notch/top-bar interplay) | ✅ built on `customize-ii` (see 5.7) |
+| 6. Right-click menus | M–L | low–medium (porting three menus; many small owners) | ✅ built on `customize-ii` (see 6.6) |
+| 7. Docs/mockups | M | none | ✅ (see 7.1) |
 
 For Phase 3 the split comes first with **no behavior change**: one component, same look, checked against the Bar/BarLeft mockups on all four edges and with unified on and off. New options are added after that.
 

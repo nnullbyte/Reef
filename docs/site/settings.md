@@ -19,20 +19,24 @@ Everything in Settings is also in `~/.config/reef/config.json`; see [Configurati
 - **Home logo**: Reef, your distro's logo, or your own picture, on the home button and the lock screen.
 - **Apps**: Frosted apps, the terminal logo, tinted app icons, and whether kitty, GTK and Hyprland's borders follow Reef's colors.
 - **Draw the wallpaper** (on by default; turn it off if another program draws it).
+- **Menus**: Icons in menus and Compact menus, for every right-click menu.
 
 See [Colors and themes](theming.md).
 
 ### Widgets
-The widgets on the home screen with their sizes, buttons to add each kind, Edit home and Reset widgets, and the clock's options. See [Home screen](home.md).
+The widgets on the home screen with their sizes, buttons to add each kind, Edit home and Reset widgets, the clock's options, wiggle while editing, and the weather's places and unit. See [Home screen](home.md).
 
-### Bar & Island
-The bar's switches, cay order, Spotlight sources, clock format and workspace count; the Island's peek, color and activities; home (weather location and unit, wiggle while editing); notifications, the OSD and toasts; search (calculator, run, commands, files); clipboard size, focus lengths and calendars.
+### Bars
+Your bars, each with every option (edge, height, width, style, surface, visibility, reserve space) and its cays; Add bar from a preset; the cays' own options (clock format, Spotlight sources, workspace count, the Dock's magnify); Now Playing. See [The bar](bar.md).
+
+### Island
+Its style (Island or Notch), **Position** (Left, Center, Right), **Move out of the way**, color, peek, hiding over apps, and which live activities it shows. See [The Island](island.md).
 
 ### Lock screen
 A live preview; the Locked and Password looks; the clock's style and color or the Pearl's face, shape and color; the side windows' widgets; the background; the login screen; and when to lock. See [Lock and login](lock-and-login.md).
 
-### You
-Your picture, its shape, your name, and whether your login shows under it.
+### Presets
+Save your whole setup (bars, widgets, colors, wallpaper and the rest of the look) as a preset under a name, then load, export or delete it, or import one from a file. A preset is one `.reefpreset` file with the wallpaper inside, so it loads the same on another computer. Your name, accounts, links, folders and places never go into a preset.
 
 ## Connections
 
@@ -45,7 +49,7 @@ Paired devices first (click to connect or disconnect), then **Pair new device**,
 ## Device
 
 ### Displays
-Every monitor, with **Use this display**, then per monitor: the bar and its position, the Island, home widgets and rounded corners. Also Night light and its warmth.
+Every monitor, with **Use this display**, then per monitor: the bar and its position, the Island with its style and position, home widgets and rounded corners. Also Night light and its warmth.
 
 ### Sound
 Outputs, volume, the microphone, and **Sounds**: Reef's interface sounds, their volume, and a switch for each.
@@ -63,13 +67,25 @@ Your keyboard layouts (add, reorder, remove; `Super + Space` cycles them), wheth
 ### Apps
 **Default apps** for each kind of file, the **Dock**'s pins and their order, and **Apps in search**, where you can hide apps.
 
+### Reef apps
+Notes, Weather, Photos, Calendar, Clock and Dive.
+
+### Notifications
+Do not disturb, the volume and brightness popup, toasts, and **Muted apps** (muted from a notification's right-click menu) with Unmute.
+
+### Search & tools
+The clipboard's size, search (calculator, run, commands, files) and focus sessions.
+
 ### Coral
 Where chat, listening and speaking run; the local server; the cloud endpoint, key and models; actions; voice and the wake word. See [Coral](coral.md).
 
 ## System
 
+### You
+Your picture, its shape, your name, and whether your login shows under it.
+
 ### Accessibility
 **Reduce motion**, **animation speed**, **Zoom** (75–150%: the whole shell at once), and separate text size, spacing and corner roundness.
 
 ### About
-Reef's version, your system, the Quickshell and Hyprland versions, and where the settings file lives.
+Reef's version, your system, the Quickshell and Hyprland versions, and where the settings file lives. **Reset** puts everything (your name and accounts stay), or just the look, the bars and control center, the widgets, the Island, the lock screen, notifications or sounds, back to their defaults; each button asks for a second press, then the shell reloads.

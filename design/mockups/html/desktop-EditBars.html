@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Edit mode: Bars</title>
+<link rel="stylesheet" href="customize.css">
+<style>
+.isl{position:absolute;top:8px;height:48px;border-radius:24px;background:var(--surface-container-high);box-shadow:var(--shadow-menu);display:flex;align-items:center;gap:6px;padding:0 6px;box-sizing:border-box}
+.ib{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-container-highest)}
+.ib .ms{font-size:20px;color:var(--on-surface-variant)}
+.ib.sq{border-radius:10px}
+.ib.on{background:var(--primary-container)}.ib.on .ms{color:var(--on-primary-container)}
+.panel{position:absolute;border-radius:28px;background:var(--surface-container);box-shadow:var(--shadow-menu);padding:16px;box-sizing:border-box}
+.panel h3{margin:0 0 12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tray span{height:36px;border-radius:12px;background:var(--surface-container-highest);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:600}
+.tray .ms{font-size:18px;color:var(--on-surface-variant)}
+.lab{font-size:13px;font-weight:600;margin:12px 0 6px}
+.seg2{display:flex;gap:2px}
+.seg2 span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;background:var(--surface-container-highest);font-size:12px;font-weight:600}
+.seg2 span:first-child{border-radius:18px 6px 6px 18px}.seg2 span:last-child{border-radius:6px 18px 18px 6px}
+.seg2 span.on{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:18px}
+.dash{position:absolute;border:2px dashed var(--primary);border-radius:26px}
+.handle{outline:2px solid var(--primary);outline-offset:2px}
+</style></head><body>
+<!-- SURFACES.md → Edit mode → Bars, with the bar along the bottom: the islands fly to the top
+     (Bars open: a tile per preset, then the bar-wide toggles), the Island moves out of their
+     way to the right corner ("Editing the bar · Done"; a click on it opens its card). The Cays
+     palette sits on the left, the selected bar's card (every option) on the right. Each bar is
+     outlined in dashes; a cay picked up follows the pointer and the slot it would land in shows. -->
+<div class="screen" style="width:1280px;height:800px">
+  <svg width="1280" height="800" style="position:absolute;inset:0" aria-hidden="true">
+    <circle cx="1060" cy="200" r="380" fill="#3c2520"/><circle cx="180" cy="760" r="260" fill="#2a1a17"/>
+  </svg>
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.35)"></div>
+
+  <!-- the edit islands -->
+  <div class="isl" style="left:322px"><span class="ib"><span class="ms">widgets</span></span></div>
+  <div class="isl" style="left:376px"><span class="ib"><span class="ms">tune</span></span></div>
+  <div class="isl" style="left:430px;gap:6px">
+    <span class="ib on"><span class="ms">bottom_panel_open</span></span><b style="font-size:13px;padding:0 6px">Bars</b>
+    <span style="width:1px;height:24px;background:var(--outline)"></span>
+    <span class="ib sq"><span class="ms">bottom_panel_open</span></span><span class="ib sq"><span class="ms">top_panel_open</span></span><span class="ib sq"><span class="ms">dock_to_bottom</span></span><span class="ib sq"><span class="ms">call_to_action</span></span><span class="ib sq"><span class="ms">check_box_outline_blank</span></span>
+    <span style="width:1px;height:24px;background:var(--outline)"></span>
+    <span class="ib on"><span class="ms">ads_click</span></span><span class="ib on"><span class="ms">width</span></span>
+  </div>
+  <div class="isl" style="left:898px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+  <div class="isl" style="left:952px"><span class="ib"><span class="ms">settings</span></span></div>
+  <div class="isl" style="left:1006px"><span class="ib" style="background:var(--primary)"><span class="ms" style="color:var(--on-primary)">check</span></span></div>
+
+  <!-- the Island, moved out of the way -->
+  <div class="island" style="right:44px;top:16px;width:180px;padding-right:4px;justify-content:space-between">Editing the bar<span style="height:24px;border-radius:12px;background:var(--island-accent);color:#61342a;padding:0 10px;display:flex;align-items:center;font-size:12px">Done</span></div>
+
+  <!-- Cays palette -->
+  <div class="panel" style="left:16px;top:72px;width:280px;height:300px">
+    <h3>Cays</h3>
+    <div class="tray">
+      <span><span class="ms">menu</span>System Menu</span><span><span class="ms">wifi</span>Wi-Fi</span>
+      <span><span class="ms">bluetooth</span>Bluetooth</span><span><span class="ms">volume_up</span>Sound</span>
+      <span><span class="ms">battery_5_bar</span>Battery</span><span><span class="ms">notifications</span>Notifications</span>
+      <span><span class="ms">web_asset</span>Window</span><span><span class="ms">monitoring</span>System Monitor</span>
+      <span><span class="ms">apps</span>Tray</span><span><span class="ms">space_bar</span>Spacer</span>
+    </div>
+  </div>
+
+  <!-- the selected bar's card -->
+  <div class="panel" style="right:16px;top:72px;width:420px;height:420px">
+    <h3><span class="ms fill" style="color:var(--primary);font-size:24px">bottom_panel_open</span>Bar<span style="flex:1"></span><span style="font-size:12px;height:28px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;padding:0 12px">Close</span></h3>
+    <div class="lab">Edge</div><div class="seg2"><span class="on">Bottom</span><span>Top</span><span>Left</span><span>Right</span></div>
+    <div class="lab">Height</div><div class="seg2"><span>Compact</span><span class="on">Regular</span><span>Large</span></div>
+    <div class="lab">Width</div><div class="seg2"><span class="on">Full</span><span>Fit</span></div>
+    <div class="lab">Style</div><div class="seg2"><span>Separate</span><span class="on">Unified</span><span>Dock</span></div>
+    <div class="lab">Surface</div><div class="seg2"><span class="on">Theme</span><span>Solid</span><span>Frosted</span><span>Clear</span></div>
+  </div>
+
+  <!-- the bar, outlined, a cay picked up -->
+  <div class="dash" style="left:4px;right:4px;bottom:4px;height:52px"></div>
+  <div style="position:absolute;left:8px;right:8px;bottom:8px;height:44px;border-radius:22px;background:var(--surface-container)"></div>
+  <div class="cay handle" style="left:14px;bottom:10px;background:var(--surface-container-high)"><span class="ms" style="color:var(--primary)">waves</span></div>
+  <div class="cay handle" style="left:70px;bottom:10px;background:var(--surface-container-high);gap:6px"><span style="width:24px;height:24px;border-radius:7px;background:#f9b7a8"></span><span style="width:24px;height:24px;border-radius:7px;background:#fdd494"></span><span style="width:24px;height:24px;border-radius:7px;background:#ffb59f"></span><span style="width:24px;height:24px;border-radius:7px;background:#a9caef"></span></div>
+  <div style="position:absolute;left:220px;bottom:10px;width:120px;height:40px;border-radius:20px;border:2px dashed var(--primary);background:rgba(249,183,168,.12);box-sizing:border-box" aria-label="Where the cay would land"></div>
+  <div class="cay handle" style="left:260px;bottom:70px;background:var(--primary-container);color:var(--on-primary-container);transform:rotate(-2deg);box-shadow:var(--shadow-menu)"><span class="ms" style="color:inherit">wifi</span>Wi-Fi</div>
+  <div class="cay handle" style="right:14px;bottom:10px;background:var(--surface-container-high)"><span class="ms">volume_up</span><span class="ms">battery_5_bar</span>09:41</div>
+</div>
+</body></html>
