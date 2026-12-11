@@ -9,6 +9,7 @@ import qs.services
 import qs.components
 import qs.modules
 import qs.modules.bar
+import qs.modules.island
 
 // Edit mode (SURFACES.md → Edit mode). A row of separate islands in the bar's place, one
 // per section (Home widgets, Control center, Bar, Wallpaper) plus Settings and Done. The bar
@@ -21,8 +22,9 @@ import qs.modules.bar
 //     widget selected on the desktop shows its settings in a card above the island.
 //   - Control center: the control center opens in its edit state and the islands move to
 //     the bottom-left, out of its way.
-//   - Bar: a toggle per bar setting (hovering one shows its name and a check when on) and
-//     Reorder, which turns the whole Bar island into the cay order.
+//   - Bars: a tray of bars to add, the settings for every bar and the cays not on a bar;
+//     the bars on screen get outlines and their cays handles (BarEditor) to select, drag and
+//     drop; the selected bar's card (every option) sits above the island.
 //   - Wallpaper: the wallpaper switcher, a strip of pictures from the wallpaper's folder
 //     with the selected one's name; arrows and the wheel step through them. Pictures run
 //     under the island's sides and blur out there while there's more strip beyond.
@@ -52,7 +54,7 @@ PanelWindow {
     readonly property bool open: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property string section: open ? PanelState.editSection : ""
     readonly property var monitor: Config.monitor(screenName)
-    readonly property string barEdge: monitor.barPosition
+    readonly property string barEdge: BarLayout.firstEdge(screenName) || "bottom"
     readonly property real barZone: monitor.showBar ? PanelState.barZone : 0
     // The control center opens from the left beside a right-edge bar (ControlCenter.qml).
     readonly property bool ccFromLeft: monitor.showBar && barEdge === "right"
@@ -60,11 +62,10 @@ PanelWindow {
     readonly property real desktopX: PanelState.barReserve(screenName, "left")
     readonly property real desktopY: PanelState.barReserve(screenName, "top")
 
-    // Bar section: its island is the cay order.
-    property bool ordering: false
+    // Bars section: the tray's tile pointed at (its name shows as the island's).
+    property string trayHot: ""
     onSectionChanged: {
-        if (section !== "bar")
-            ordering = false;
+        trayHot = "";
         hoverKind = "";
         if (section === "wallpaper") {
             syncWallpaper();
@@ -93,9 +94,13 @@ PanelWindow {
             x += islands[i].width + gap;
         return x;
     }
+    // While the bars show (Bars, Wallpaper) the islands keep clear of every bar on their edge.
+    readonly property bool barsShown: section === "bar" || section === "wallpaper"
+    readonly property real topClear: Tokens.space2 + (barsShown ? BarLayout.coverOn(screenName, "top") : PanelState.barReserve(screenName, "top"))
+    readonly property real bottomClear: Tokens.space2 + (barsShown ? BarLayout.coverOn(screenName, "bottom") : 0)
     function islandY(h, hidden) {
-        const bottom = height - Tokens.space2 - h;
-        return bottom + (Tokens.space2 - bottom) * toTop.value + (atTop ? -hidden : hidden);
+        const bottom = height - bottomClear - h;
+        return bottom + (topClear - bottom) * toTop.value + (atTop ? -hidden : hidden);
     }
 
     Spring {
@@ -205,8 +210,10 @@ PanelWindow {
             Home.cancelCarry();
         else if (hoverKind !== "")
             hoverKind = "";
-        else if (ordering)
-            ordering = false;
+        else if (barEditor.dragging)
+            barEditor.cancelDrag();
+        else if (barEditor.selectedCay !== "")
+            barEditor.selectedCay = "";
         else if (PanelState.editSection !== "")
             PanelState.editSection = "";
         else
@@ -227,6 +234,17 @@ PanelWindow {
         Region { item: homeIsland }
         Region { item: controlCenterIsland }
         Region { item: barIsland }
+        // Editing the bars: the whole screen (the outlines and handles sit over the bars),
+        // less the Island, whose Done must stay clickable under this overlay.
+        Region {
+            item: root.section === "bar" ? barEditor : null
+            Region {
+                item: root.section === "bar" && !barEditor.dragging ? islandHole : null
+                intersection: Intersection.Subtract
+            }
+        }
+        Region { item: barCardMask }
+        Region { item: paletteMask }
         Region { item: wallpaperIsland }
         Region { item: settingsIsland }
         Region { item: doneIsland }
@@ -285,6 +303,32 @@ PanelWindow {
     // ── the islands ─────────────────────────────────────────────
     readonly property string settingsPage: ({ home: "widgets", bar: "bar", wallpaper: "look" })[section] ?? ""
 
+    // Where the Island is (it moves aside and back): cut out of the Bars section's input.
+    Item {
+        id: islandHole
+        Timer {
+            interval: 100
+            repeat: true
+            running: root.section === "bar"
+            triggeredOnStart: true
+            onTriggered: {
+                const r = IslandState.bodyRect(root.screenName, root.width);
+                islandHole.x = r.x;
+                islandHole.y = r.y;
+                islandHole.width = r.w;
+                islandHole.height = r.h;
+            }
+        }
+    }
+    // The bars' outlines, handles, drop marks and slots (under the islands and cards).
+    BarEditor {
+        id: barEditor
+        screenName: root.screenName
+        active: root.section === "bar"
+        opacity: fade.value
+        visible: active
+    }
+
     EditIsland {
         id: homeIsland
         index: 0
@@ -305,10 +349,12 @@ PanelWindow {
         index: 2
         key: "bar"
         icon: ({ bottom: "bottom_panel_open", top: "top_panel_open", left: "left_panel_open", right: "right_panel_open" })[root.barEdge] ?? "bottom_panel_open"
-        label: "Bar"
+        label: "Bars"
+        // Open, its name is the tray tile pointed at.
+        openLabel: root.trayHot !== "" ? root.trayHot : "Bars"
         body: barBody
-        // Editing the cays: the zones and the cays to add stack above the island's name.
-        stacked: root.ordering
+        // Bars to add and the settings for every bar, beside its name.
+        stacked: false
     }
     EditIsland {
         id: wallpaperIsland
@@ -952,15 +998,8 @@ PanelWindow {
 
     // ── Bar ─────────────────────────────────────────────────────
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
+    // The settings for every bar (each bar's own are in its card).
     readonly property var barToggles: [
-        // The edge, on this monitor: one button that moves the bar on round the screen
-        // (clockwise), showing where it is now.
-        { icon: ({ bottom: "bottom_panel_open", right: "right_panel_open", top: "top_panel_open", left: "left_panel_open" })[barEdge],
-            label: ({ bottom: "Bar along the bottom", right: "Bar on the right", top: "Bar along the top", left: "Bar on the left" })[barEdge],
-            on: false,
-            run: () => Config.setMonitor(screenName, "barPosition", ({ bottom: "left", left: "top", top: "right", right: "bottom" })[barEdge]) },
-        { icon: "view_day", label: "Unified bar", on: BarLayout.main.style === "unified",
-            run: () => BarLayout.setUnified(BarLayout.main.id, BarLayout.main.style !== "unified") },
         { icon: "call_to_action", label: "Island as a notch", on: monitor.islandStyle === "notch",
             run: () => Config.options.island.style = monitor.islandStyle === "notch" ? "island" : "notch" },
         { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
@@ -978,94 +1017,347 @@ PanelWindow {
             } }
     ] : [])
 
-    // The toggles, or (Reorder) the cay order in their place: the island morphs between them.
+    // The Bars island: bars to add (drag one to a free place, or click to put it in its own
+    // place), then the settings for every bar. A tile pointed at names itself in the island's
+    // name. The cays to add sit in their palette on one side, the selected bar's card on the
+    // other (below).
     Component {
         id: barBody
-        Item {
-            id: barContent
-            implicitWidth: root.ordering ? editor.implicitWidth : toggles.implicitWidth
-            implicitHeight: root.ordering ? editor.implicitHeight : Tokens.editIslandButton
-
-            Row {
-                id: toggles
-                spacing: Tokens.space1
-                opacity: togglesFade.value
-                visible: opacity > 0.01
-                enabled: !root.ordering
-                Spring {
-                    id: togglesFade
-                    spec: Motion.effectsFast
-                    target: root.ordering ? 0 : 1
+        Row {
+            spacing: Tokens.space1
+            Repeater {
+                model: BarLayout.presetOrder
+                TrayTile {
+                    required property string modelData
+                    icon: BarLayout.presets[modelData].icon
+                    label: "Add " + BarLayout.presets[modelData].name
+                    dragData: ({ kind: "preset", id: modelData, icon: BarLayout.presets[modelData].icon, label: BarLayout.presets[modelData].name })
+                    onUsed: barEditor.selected = BarLayout.add(modelData)
                 }
-                Repeater {
-                    model: root.barToggles
-                    SettingTile {
-                        required property var modelData
-                        required property int index
-                        icon: modelData.icon
-                        label: modelData.label
-                        on: modelData.on
-                        warning: modelData.warning ?? ""
-                        onActivated: root.barToggles[index].run()
-                    }
-                }
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Tokens.editOutline
+                height: Tokens.iconSm
+                radius: width / 2
+                color: Colors.outlineVariant
+            }
+            Repeater {
+                model: root.barToggles
                 SettingTile {
-                    icon: "edit"
-                    label: "Edit cays"
-                    toggle: false
-                    onActivated: root.ordering = true
-                }
-            }
-
-            // Editing the cays: the bar's zones (drag, arrows, remove badges) with Done, and
-            // the cays that can be added under them.
-            Column {
-                id: editor
-                spacing: Tokens.space3
-                opacity: orderFade.value
-                visible: opacity > 0.01
-                enabled: root.ordering
-                Spring {
-                    id: orderFade
-                    spec: Motion.effectsFast
-                    target: root.ordering ? 1 : 0
-                }
-                Row {
-                    id: orderRow
-                    spacing: Tokens.space3
-                    CayOrder {
-                        id: cayOrder
-                        anchors.verticalCenter: parent.verticalCenter
-                        vertical: root.barEdge === "left" || root.barEdge === "right"
-                    }
-                    CayButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: Tokens.editIslandButton
-                        icon: "check"
-                        label: "Done editing cays"
-                        selected: true
-                        onClicked: root.ordering = false
-                    }
-                }
-                CayPicker {
-                    id: cayPicker
-                    width: Math.max(orderRow.implicitWidth, Tokens.searchWidth)
-                }
-            }
-
-            Timer {
-                id: focusOrder
-                interval: 1
-                onTriggered: cayOrder.nextItemInFocusChain(true)?.forceActiveFocus()
-            }
-            Connections {
-                target: root
-                function onOrderingChanged() {
-                    if (root.ordering)
-                        focusOrder.restart();
+                    required property var modelData
+                    required property int index
+                    icon: modelData.icon
+                    label: modelData.label
+                    on: modelData.on
+                    warning: modelData.warning ?? ""
+                    onActivated: root.barToggles[index].run()
                 }
             }
         }
+    }
+
+    // Beside the islands, between them and the bars across the screen: the cays palette on
+    // the left, the selected bar's card on the right (each clear of a bar on that side).
+    readonly property real sideTop: atTop ? barIsland.y + barIsland.height + gap : topClear
+    readonly property real sideBottom: atTop ? height - bottomClear : barIsland.y - gap
+    readonly property real sideRoom: Math.max(Tokens.editIslandHeight * 2, sideBottom - sideTop)
+
+    // The cays palette: every cay the selected bar doesn't have, each with its name; drag one
+    // onto any bar, or click it to add it to the selected bar. Cays repeat across bars.
+    Item {
+        id: cayPalette
+        readonly property bool showing: root.section === "bar"
+        Spring {
+            id: paletteFade
+            spec: Motion.effectsDefault
+            target: cayPalette.showing ? 1 : 0
+        }
+        width: Tokens.editHoverWidth
+        height: Math.min(paletteColumn.implicitHeight + Tokens.space4 * 2, root.sideRoom)
+        x: Tokens.space4 + (BarLayout.coverOn(root.screenName, "left") > 0 ? BarLayout.coverOn(root.screenName, "left") + Tokens.space2 : 0)
+            - (1 - paletteFade.value) * Tokens.space6
+        y: root.atTop ? root.sideTop : root.sideBottom - height
+        opacity: paletteFade.value * fade.value
+        visible: opacity > 0.01
+        enabled: showing
+
+        Accessible.role: Accessible.Pane
+        Accessible.name: "Cays to add to " + BarLayout.nameOf(BarCays.targetId)
+
+        RectangularShadow {
+            anchors.fill: parent
+            radius: Tokens.radiusXl
+            offset.x: Colors.shadowMenu.x
+            offset.y: Colors.shadowMenu.y
+            blur: Colors.shadowMenu.blur
+            color: Colors.shadowMenu.color
+            cached: true
+            visible: !Colors.frosted
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: Tokens.radiusXl
+            color: Colors.chrome(Colors.surfaceContainer)
+            border.width: Colors.frosted ? 1 : 0
+            border.color: Colors.frostEdge
+        }
+        Flickable {
+            anchors.fill: parent
+            clip: true
+            contentHeight: paletteColumn.implicitHeight + Tokens.space4 * 2
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+            Column {
+                id: paletteColumn
+                x: Tokens.space4
+                y: Tokens.space4
+                width: cayPalette.width - Tokens.space4 * 2
+                spacing: Tokens.space2_5
+                StyledText {
+                    style: "cardTitle"
+                    text: "Cays"
+                }
+                Grid {
+                    id: paletteGrid
+                    width: parent.width
+                    columns: 2
+                    columnSpacing: Tokens.space1
+                    rowSpacing: Tokens.space1
+                    Repeater {
+                        model: BarCays.absent
+                        TrayTile {
+                            required property string modelData
+                            readonly property bool room: BarCays.fits(modelData)
+                            labelled: true
+                            width: (paletteGrid.width - paletteGrid.columnSpacing) / 2
+                            icon: BarCays.icons[modelData] ?? ""
+                            label: (BarCays.labels[modelData] ?? modelData) + (room ? "" : " · No room")
+                            blocked: !room
+                            dragData: ({ kind: "cay", id: modelData, icon: BarCays.icons[modelData] ?? "", label: BarCays.labels[modelData] ?? "" })
+                            onUsed: BarCays.add(modelData)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Item {
+        id: paletteMask
+        x: cayPalette.x
+        y: cayPalette.y
+        width: cayPalette.visible ? cayPalette.width : 0
+        height: cayPalette.visible ? cayPalette.height : 0
+    }
+
+    // A tray tile: a radius-md square that rounds to a circle on primary-container when
+    // pointed at. A click uses it; dragging it past a few pixels carries it (BarEditor).
+    component TrayTile: Item {
+        id: tile
+        property string icon
+        property string label
+        property var dragData
+        property bool blocked: false
+        // In the palette: the square, then the name, as one row (it's that wide).
+        property bool labelled: false
+        signal used
+        readonly property bool hot: tileMouse.containsMouse || activeFocus
+        width: Tokens.editIslandButton
+        height: Tokens.editIslandButton
+        opacity: blocked ? Tokens.disabledOpacity : 1
+        onHotChanged: {
+            if (hot)
+                root.trayHot = label;
+            else if (root.trayHot === label)
+                root.trayHot = "";
+        }
+
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Keys.onReturnPressed: if (!blocked) used()
+        Keys.onSpacePressed: if (!blocked) used()
+
+        ColorSpring {
+            id: trayColor
+            spec: Motion.effectsFast
+            target: tile.hot && !tile.blocked ? Colors.primaryContainer : Colors.surfaceContainerHighest
+        }
+        Spring {
+            id: trayCorner
+            spec: Motion.spatialFast
+            target: tileMouse.pressed ? Tokens.radiusSm : tile.hot ? tile.height / 2 : Tokens.radiusMd
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: trayCorner.value
+            color: trayColor.value
+            border.width: tile.activeFocus ? 2 : 0
+            border.color: Colors.primary
+        }
+        Icon {
+            x: (Tokens.editIslandButton - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
+            name: tile.icon
+            size: Tokens.iconMd
+            color: tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surfaceVariant
+        }
+        StyledText {
+            visible: tile.labelled
+            x: Tokens.editIslandButton - Tokens.spaceHalf
+            width: tile.width - x - Tokens.space2
+            anchors.verticalCenter: parent.verticalCenter
+            style: "tileLabel"
+            elide: Text.ElideRight
+            color: tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surface
+            text: tile.label
+        }
+        MouseArea {
+            id: tileMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            preventStealing: true
+            enabled: !tile.blocked
+            cursorShape: Qt.PointingHandCursor
+            property point pressAt
+            property bool carrying: false
+            onPressed: mouse => {
+                pressAt = Qt.point(mouse.x, mouse.y);
+                carrying = false;
+            }
+            onPositionChanged: mouse => {
+                if (!pressed)
+                    return;
+                const p = mapToItem(null, mouse.x, mouse.y);
+                if (!carrying && Math.hypot(mouse.x - pressAt.x, mouse.y - pressAt.y) > Tokens.space2) {
+                    carrying = true;
+                    barEditor.startDrag(tile.dragData, p);
+                } else if (carrying) {
+                    barEditor.moveDrag(p);
+                }
+            }
+            onReleased: mouse => {
+                if (carrying) {
+                    carrying = false;
+                    barEditor.endDrag(mapToItem(null, mouse.x, mouse.y));
+                } else {
+                    tile.used();
+                }
+            }
+            onCanceled: {
+                carrying = false;
+                barEditor.cancelDrag();
+            }
+        }
+    }
+
+    // The selected bar's card, on the right beside the islands: its icon and name, Close,
+    // then all its options (BarComponentCard).
+    Item {
+        id: barCard
+        readonly property string compId: root.section === "bar" && !barEditor.dragging ? barEditor.selected : ""
+        property string shown: ""
+        onCompIdChanged: if (compId !== "") shown = compId
+        readonly property bool showing: compId !== ""
+        Keys.onDownPressed: barIsland.forceActiveFocus()
+
+        Spring {
+            id: barCardOpen
+            spec: Motion.spatialDefault
+            target: barCard.showing ? 1 : 0
+        }
+        Spring {
+            id: barCardFade
+            spec: Motion.effectsDefault
+            target: barCard.showing ? 1 : 0
+        }
+        // Never over a bar: at most the room beside the islands; past that its options scroll.
+        Spring {
+            id: barCardHeight
+            spec: Motion.spatialDefault
+            target: Math.min(barCardColumn.implicitHeight + Tokens.space4 * 2, root.sideRoom)
+        }
+        width: Tokens.editBarCardWidth
+        height: barCardHeight.value
+        x: root.width - width - Tokens.space4 - (BarLayout.coverOn(root.screenName, "right") > 0 ? BarLayout.coverOn(root.screenName, "right") + Tokens.space2 : 0)
+        y: root.atTop ? root.sideTop : root.sideBottom - height
+        scale: Motion.reduceMotion ? 1 : 0.9 + 0.1 * barCardOpen.value
+        transformOrigin: root.atTop ? Item.TopRight : Item.BottomRight
+        opacity: barCardFade.value * fade.value
+        visible: opacity > 0.01 && shown !== ""
+        enabled: showing
+
+        Accessible.role: Accessible.Pane
+        Accessible.name: BarLayout.nameOf(shown) + " settings"
+
+        RectangularShadow {
+            anchors.fill: parent
+            radius: Tokens.radiusXl
+            offset.x: Colors.shadowMenu.x
+            offset.y: Colors.shadowMenu.y
+            blur: Colors.shadowMenu.blur
+            color: Colors.shadowMenu.color
+            cached: true
+            visible: !Colors.frosted
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: Tokens.radiusXl
+            color: Colors.chrome(Colors.surfaceContainer)
+            border.width: Colors.frosted ? 1 : 0
+            border.color: Colors.frostEdge
+        }
+        Flickable {
+            anchors.fill: parent
+            clip: true
+            contentHeight: barCardColumn.implicitHeight + Tokens.space4 * 2
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+            Column {
+                id: barCardColumn
+                x: Tokens.space4
+                y: Tokens.space4
+                width: parent.width - Tokens.space4 * 2
+                spacing: Tokens.space2_5
+                Item {
+                    width: parent.width
+                    height: Tokens.chipHeight
+                    Icon {
+                        id: barCardIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: BarLayout.iconOf(barCard.shown)
+                        filled: true
+                        size: Tokens.iconMd
+                        color: Colors.primary
+                    }
+                    StyledText {
+                        x: barCardIcon.width + Tokens.space2
+                        anchors.verticalCenter: parent.verticalCenter
+                        style: "cardTitle"
+                        text: BarLayout.nameOf(barCard.shown)
+                    }
+                    Chip {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        tone: "accent"
+                        text: "Close"
+                        onClicked: barEditor.selected = ""
+                    }
+                }
+                BarComponentCard {
+                    width: parent.width
+                    compId: barCard.shown
+                    screen: root.screenName
+                }
+            }
+        }
+    }
+    Item {
+        id: barCardMask
+        x: barCard.x
+        y: barCard.y
+        width: barCard.visible ? barCard.width : 0
+        height: barCard.visible ? barCard.height : 0
     }
 
     // A bar setting: round, filled when on. Hovered (or focused) it grows to show its name

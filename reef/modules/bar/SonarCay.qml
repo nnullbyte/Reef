@@ -32,16 +32,11 @@ Cay {
     empty: metrics.length === 0
     leftPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
     rightPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
-    color: bg.value
+    hoverLayer: true
 
     Component.onCompleted: SystemStats.hold()
     Component.onDestruction: SystemStats.release()
 
-    ColorSpring {
-        id: bg
-        spec: Motion.effectsFast
-        target: mouse.containsMouse || root.activeFocus ? Colors.surfaceContainerHigh : Colors.surfaceContainer
-    }
 
     Grid {
         x: root.vertical ? (parent.width - width) / 2 : 0

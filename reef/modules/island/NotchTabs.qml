@@ -118,7 +118,7 @@ Item {
         label: "Bar and Island settings"
         onClicked: {
             IslandState.close();
-            Actions.openSettings("bar");
+            Actions.openSettings("island");
         }
     }
 }

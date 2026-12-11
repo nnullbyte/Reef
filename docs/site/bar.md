@@ -52,7 +52,7 @@ Edit mode and Settings → Bar & Island can add more cays, each doing one thing:
 - **Notifications**: the bell; click it for the control center.
 - **Keyboard**: your layout; click to switch (shown with more than one layout).
 - **Power**: opens the power actions.
-- **System Menu**: your logo; rest on it for About this computer, Settings, Edit home, Lock, Sleep, Restart, Log out and Power off.
+- **System Menu**: your logo; click it for a list of About this computer, Settings, Edit home, Lock, Sleep, Restart, Log out and Power off.
 
 When one of these is on the bar, the Status cay leaves out the same thing, so you never see it twice.
 

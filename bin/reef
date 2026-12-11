@@ -23,6 +23,8 @@
 #   reef wallpaper [image]       reef theme [auto|light|dark]    reef colors   (from the wallpaper)
 #   reef widget [list | add <kind> | remove <id> | size <id> small|medium|large | reset]
 #   reef config [get <key> | set <key> <value> | edit | path]   e.g. reef config set bar.unified true
+#   reef config reset all|<group> …   back to the defaults, then the shell reloads (all keeps
+#                                you and your accounts), e.g. reef config reset lock
 #   reef notifications [clear]   reef action <name>   reef actions   reef status   reef keys
 #
 # Looking after it:
@@ -501,8 +503,15 @@ install_services() {
     enable_unit --user pipewire-pulse.socket
     enable_unit --user wireplumber.service
     have xdg-user-dirs-update && run xdg-user-dirs-update
-    # Other notification daemons and polkit agents would take Reef's place.
+    # Other notification daemons and polkit agents would take Reef's place. Notification daemons
+    # are started by D-Bus whenever something notifies before Reef is up (at login), and then
+    # keep the name: mask their user units so D-Bus can't start them (systemctl --user unmask).
     local other
+    for other in dunst mako swaync; do
+        systemctl --user cat "$other.service" >/dev/null 2>&1 || continue
+        [ "$(systemctl --user is-enabled "$other.service" 2>/dev/null)" = masked ] && continue
+        run systemctl --user mask --now "$other.service" && ok "$other kept from starting in Reef's place (masked)"
+    done
     for other in mako dunst swaync hyprpolkitagent polkit-gnome-authentication-agent-1; do
         pgrep -x "$other" >/dev/null 2>&1 && warn "$other is running: Reef does its job; stop it and drop it from your autostart"
     done
@@ -753,6 +762,11 @@ cmd_doctor() {
     for e in mako dunst swaync hyprpolkitagent; do
         pgrep -x "$e" >/dev/null 2>&1 && warn "$e is running and takes Reef's place (notifications or polkit)"
     done
+    for e in mako dunst swaync; do
+        systemctl --user cat "$e.service" >/dev/null 2>&1 || continue
+        [ "$(systemctl --user is-enabled "$e.service" 2>/dev/null)" = masked ] ||
+            warn "$e can be started by D-Bus before Reef and take its notifications: systemctl --user mask --now $e.service"
+    done
     if pgrep -f 'qs -c caelestia|quickshell.*caelestia' >/dev/null 2>&1; then warn "Caelestia's shell is running: it takes notifications and the keys"; fi
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && have qs; then
         qs -c reef ipc call reef status >/dev/null 2>&1 && ok "Reef is running" || info "Reef isn't running (qs -c reef -n -d)"
@@ -975,7 +989,8 @@ cmd_shell() {
                 edit) exec "${EDITOR:-${VISUAL:-nano}}" "$file" ;;
                 get) need_shell; ipc reef get "${2:-}" ;;
                 set) [ $# -ge 3 ] || die "config set <key> <value>"; need_shell; say ipc reef set "$2" "${*:3}" ;;
-                *) die "config [get <key>|set <key> <value>|edit|path]" ;;
+                reset) [ $# -ge 2 ] || die "config reset all|<group> … (look, bar, home, lock, island …)"; need_shell; say ipc reef reset "${*:2}" ;;
+                *) die "config [get <key>|set <key> <value>|reset all|<group> …|edit|path]" ;;
             esac ;;
         notifications) case "${1:-}" in clear) ipc notifications clear ;; *) die "notifications clear" ;; esac ;;
         action) [ -n "${1:-}" ] || die "action <name> (reef actions lists them)"; say ipc reef run "$1" ;;

@@ -13,10 +13,10 @@ Singleton {
     id: root
 
     // Every cay, in the order the Add cays row offers them.
-    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "menu", "date", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
+    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "menu", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
     // The single-purpose cays (each one thing the Status cay also shows), packed at the end
     // by default. The Status cay leaves out what one of them already shows.
-    readonly property var singles: ["date", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power"]
+    readonly property var singles: ["wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power"]
     readonly property int maxSpacers: 3
     // What each one is called, in plain words (the ids stay as they were saved).
     readonly property var labels: ({
@@ -33,7 +33,6 @@ Singleton {
             shanty: "Lyrics",
             spacer: "Space",
             menu: "System Menu",
-            date: "Date",
             wifi: "Wi-Fi",
             bluetooth: "Bluetooth",
             sound: "Sound",
@@ -57,7 +56,6 @@ Singleton {
             shanty: "lyrics",
             spacer: "space_bar",
             menu: "menu",
-            date: "calendar_today",
             wifi: "wifi",
             bluetooth: "bluetooth",
             sound: "volume_up",
@@ -125,8 +123,10 @@ Singleton {
     function has(id) {
         return present.includes(id);
     }
-    // Cays the Add cays row offers: the ones not on the bar, and a Spacer while there's room.
-    readonly property var absent: all.filter(id => id === "spacer" ? present.filter(p => kind(p) === "spacer").length < maxSpacers : !has(id))
+    // Cays the Add cays row offers: the ones not on the target bar (cays repeat across bars;
+    // Home only while it's on none), and a Space while there's room.
+    readonly property var absent: all.filter(id => id === "spacer" ? list.filter(p => kind(p) === "spacer").length < maxSpacers
+        : id === "navigator" ? !has(id) : !list.includes(id))
 
     // ── room on the bar ─────────────────────────────────────────
     // Each component on each monitor reports the length it has left, and how long each of its
@@ -164,7 +164,28 @@ Singleton {
             folded = f;
         }
     }
+    // Where each component and its cays sit while the bar is edited (Bar.reportGeometry):
+    // { "<screen>/<component>": { screen, compId, edge, vertical, fit, length, rect, cays, zones } }.
+    property var geometry: ({})
+    function reportGeometry(key, g) {
+        if (JSON.stringify(geometry[key]) === JSON.stringify(g))
+            return;
+        const all = Object.assign({}, geometry);
+        all[key] = g;
+        geometry = all;
+    }
+    function forgetGeometry(key) {
+        if (!(key in geometry))
+            return;
+        const all = Object.assign({}, geometry);
+        delete all[key];
+        geometry = all;
+    }
+    function geometryOn(screen) {
+        return Object.values(geometry).filter(g => g.screen === screen);
+    }
     function forget(screen) {
+        forgetGeometry(screen);
         const r = Object.assign({}, room), f = Object.assign({}, folded);
         delete r[screen];
         delete f[screen];
@@ -190,11 +211,18 @@ Singleton {
     function save(l) {
         BarLayout.setCays(targetId, l);
     }
-    // Takes a cay off whichever component holds it.
-    function remove(id) {
-        const c = BarLayout.all.find(c => c.cays.includes(id));
+    // Takes a cay off a component (default: the target, else the first that holds it).
+    function remove(id, compId) {
+        const c = BarLayout.all.find(c => c.id === (compId || targetId) && c.cays.includes(id)) ?? BarLayout.all.find(c => c.cays.includes(id));
         if (c)
             BarLayout.setCays(c.id, clean(c.cays).filter(x => x !== id));
+    }
+    // The next free Space's id ("spacer", "spacer2", …).
+    function nextSpacer() {
+        let n = 1;
+        while (has(n === 1 ? "spacer" : "spacer" + n))
+            n++;
+        return n === 1 ? "spacer" : "spacer" + n;
     }
     // Adds a cay at the end of a zone (default: the start zone; the clock docks before Status).
     function add(id, zone) {
@@ -204,10 +232,10 @@ Singleton {
                 n++;
             id = n === 1 ? "spacer" : "spacer" + n;
         }
-        if (has(id))
+        if (list.includes(id) || (id === "navigator" && has(id)))
             return;
         const l = list.slice();
-        if (id === "clock" && zone === undefined && has("status")) {
+        if (id === "clock" && zone === undefined && list.includes("status")) {
             l.splice(l.indexOf("status"), 0, id);
         } else {
             const z = zone ?? (id === "status" || singles.includes(id) ? "end" : "start");

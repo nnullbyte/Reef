@@ -33,7 +33,7 @@ PanelWindow {
     property var barWindows: []
     screen: modelData
 
-    readonly property bool fromLeft: Config.monitor(modelData?.name ?? "").showBar && Config.monitor(modelData?.name ?? "").barPosition === "right"
+    readonly property bool fromLeft: BarLayout.coverOn(modelData?.name ?? "", "right") > 0 && BarLayout.coverOn(modelData?.name ?? "", "left") === 0
     anchors {
         top: true
         bottom: true

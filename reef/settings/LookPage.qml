@@ -141,7 +141,9 @@ Column {
                     }
                 }
 
-                Row {
+                // Wraps onto a second line when the card is narrow (the window's width, Scale).
+                Flow {
+                    width: parent.width
                     spacing: Tokens.space2
                     PillButton {
                         height: Tokens.settingsButtonHeight

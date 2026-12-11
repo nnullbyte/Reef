@@ -15,18 +15,16 @@ Cay {
     required property string screenName
 
     readonly property bool here: ActiveWindow.present && (ActiveWindow.monitor === "" || ActiveWindow.monitor === screenName)
-    readonly property bool open: here && (hover.hovered || root.activeFocus || actions.activeFocus)
+    // (Cay.hovered: on the cay itself, so its own buttons don't hide the pointer.)
+    readonly property bool open: here && (root.hovered || root.activeFocus || actions.activeFocus)
 
     empty: !here
     leftPadding: Tokens.cayPaddingTight
     rightPadding: vertical ? Tokens.cayPaddingTight : open ? Tokens.cayPaddingTight : Tokens.cayPadding
-    color: bg.value
+    hoverLayer: true
+    // Open (its window buttons out), the cay is lit as long as it's open.
+    highlight: open
 
-    ColorSpring {
-        id: bg
-        spec: Motion.effectsFast
-        target: root.open ? Colors.surfaceContainerHigh : Colors.surfaceContainer
-    }
     Spring {
         id: reveal
         spec: Motion.effectsFast
@@ -116,12 +114,4 @@ Cay {
     activeFocusOnTab: here
     Accessible.role: Accessible.ToolBar
     Accessible.name: `${ActiveWindow.appName}${ActiveWindow.title ? ": " + ActiveWindow.title : ""}`
-
-    Item {
-        parent: root
-        anchors.fill: parent
-        HoverHandler {
-            id: hover
-        }
-    }
 }

@@ -36,6 +36,15 @@ Item {
     // Clip the content to the area inside the paddings (off when items draw past it,
     // like the Status cay's hover circles).
     property bool clipContent: true
+    // The whole cay acts as one button (a menu, an app, the control center): pointing at it
+    // lays the M3 state layer over it (on-surface at state-hover, state-pressed while held),
+    // the same on every cay, in every theme and frosted. Cays of several buttons (Apps,
+    // Toggles, Tray, Workspaces, Home) light their own items instead. `highlight` decides
+    // when (a cay grown into its menu doesn't).
+    property bool hoverLayer: false
+    readonly property bool hovered: cayHover.hovered
+    readonly property bool pressed: cayPoint.active
+    property bool highlight: hoverLayer && (hovered || activeFocus) && !grown
     property color color: Colors.surfaceContainer
     // shadow-float; off on the unified bar's backdrop.
     property bool shadow: true
@@ -43,10 +52,10 @@ Item {
     property bool solid: false
     // The surface of the bar component it sits on (Bar.cayStyle; theme outside a bar): theme
     // follows Look → Transparency; solid; frosted; clear has no fill at rest (a grown cay is
-    // solid, so its menu reads).
+    // solid, so its menu reads); bare, on a Dock-style bar, sits on its backdrop with no fill.
     readonly property string surface: QsWindow.window?.cayStyle ?? "theme"
-    readonly property bool clear: surface === "clear" && !solid && !grown
-    readonly property bool frostedLook: !solid && (surface === "frosted" ? Performance.blur : surface === "theme" ? Colors.frosted : false)
+    readonly property bool clear: (surface === "clear" && !solid || surface === "bare") && !grown
+    readonly property bool frostedLook: !solid && surface !== "bare" && (surface === "frosted" ? Performance.blur : surface === "theme" ? Colors.frosted : false)
     // True while the cay is bigger than the bar (grown or still shrinking back).
     // Its corner radius as drawn (the bar's blur region follows it).
     readonly property real shapeRadius: bg.radius
@@ -86,12 +95,35 @@ Item {
         id: bg
         anchors.fill: parent
         radius: Math.min(radiusSpring.value, height / 2, width / 2)
-        color: root.solid || root.surface === "solid" ? root.color
-            : root.clear ? Qt.alpha(root.color, 0)
+        color: root.clear ? Qt.alpha(root.color, 0)
+            : root.solid || root.surface === "solid" ? root.color
             : root.surface === "frosted" ? Qt.alpha(root.color, root.frostedLook ? Tokens.frostedOpacity : 1)
             : Colors.chrome(root.color)
         border.width: root.frostedLook ? 1 : 0
         border.color: Colors.frostEdge
+    }
+
+    // The state layer, over the fill and under the content.
+    Rectangle {
+        anchors.fill: bg
+        radius: bg.radius
+        color: Colors.on.surface
+        opacity: stateLayer.value
+        visible: opacity > 0.001
+        Spring {
+            id: stateLayer
+            spec: Motion.effectsFast
+            target: !root.highlight ? 0 : root.pressed ? Tokens.statePressedOpacity : Tokens.stateHoverOpacity
+        }
+    }
+    HoverHandler {
+        id: cayHover
+    }
+    // Only watches presses, passively (the cay's own MouseAreas still take the clicks).
+    PointHandler {
+        id: cayPoint
+        enabled: root.hoverLayer
+        acceptedButtons: Qt.LeftButton
     }
 
     Item {

@@ -8,7 +8,7 @@ import qs.theme
 // Which Tide panel and quick menu are open, and on which monitor.
 //   panel: "" | "controlCenter" | "search" | "overview" | "editMode" | "power"
 //   editSection (edit mode's island): "" | "home" | "controlCenter" | "bar" | "wallpaper"
-//   menu:  "" | "calendar" | "wifi" | "bluetooth" | "audio" | "battery" | "system"
+//   menu:  "" | "calendar" | "wifi" | "bluetooth" | "audio" | "battery"
 //   menuOwner: the cay a bar menu grows out of ("status", "clock", "wifi"…; "" inside the
 //     control center), so two cays that offer the same menu don't both open it.
 // A quick menu has two homes (SURFACES.md → Quick menus):
@@ -41,12 +41,14 @@ Singleton {
         editSection = section ?? "";
     }
 
-    // Editing the bar or the wallpaper with the bar along the bottom: the edit islands go to
-    // the top of the screen (the bar stays in sight) and the Island steps aside to the
-    // top-left corner to give them the room.
+    // Editing the bars or the wallpaper with a bar along the bottom (and none along the top
+    // taking more): the edit islands go to the top of the screen (the bars stay in sight) and
+    // the Island steps aside to the top-left corner to give them the room.
     function editAtTop(screen) {
-        return panel === "editMode" && screenName === screen && (editSection === "bar" || editSection === "wallpaper")
-            && Config.monitor(screen).barPosition === "bottom";
+        if (panel !== "editMode" || screenName !== screen || (editSection !== "bar" && editSection !== "wallpaper"))
+            return false;
+        const bottom = BarLayout.coverOn(screen, "bottom"), top = BarLayout.coverOn(screen, "top");
+        return bottom > 0 && top <= bottom;
     }
 
     // The control center's edit state: its tiles to rearrange, resize, add and remove. It's
@@ -67,10 +69,10 @@ Singleton {
     readonly property real barZone: BarLayout.thickness(BarLayout.main)
     // The cays' distance from the screen edge: centered in the unified backdrop, else space-2
     // (whatever rounding up the zone added goes on the inner side).
-    readonly property real barEdgeGap: BarLayout.edgeGap(BarLayout.main)
+    readonly property real barEdgeGap: BarLayout.edgeGap(BarLayout.main) * BarLayout.scaleOf(BarLayout.main)
     // The edge the bar is on, on a monitor: bottom | top | left | right.
     function barEdge(screen) {
-        return Config.monitor(screen).barPosition;
+        return BarLayout.firstEdge(screen) || "bottom";
     }
     // What the bar's components reserve on one side of a monitor (0 without a bar there).
     function barReserve(screen, side) {
@@ -92,6 +94,8 @@ Singleton {
     property int overviewWorkspace: 0
     // Go to a workspace through the open overview, as Enter on its card would (IPC).
     signal overviewGoRequested(int id)
+    // The System menu shortcut: the bar holding the System Menu cay on `screen` toggles its list.
+    signal systemMenuRequested(string screen)
 
     // ── holding Super ──
     // Holding Super for super-hold-delay shows the workspaces in the Navigator cay
@@ -117,7 +121,7 @@ Singleton {
         onTriggered: root.superHeld = true
     }
 
-    readonly property var menus: ["calendar", "wifi", "bluetooth", "audio", "battery", "system"]
+    readonly property var menus: ["calendar", "wifi", "bluetooth", "audio", "battery"]
 
     // The menu grown out of a cay on `screen`, if any; with `owner`, only that cay's.
     function barMenu(screen, owner) {
@@ -141,6 +145,14 @@ Singleton {
         if (name === "search" && (superHeld || Date.now() < _skipSearchUntil || Lock.shown || Lock.capturing))
             return;
         const s = _screenFor(name, screen);
+        // The System menu is a list on the bar's System Menu cay; without that cay, the power actions.
+        if (name === "system") {
+            if (BarLayout.hasOn(s, "menu"))
+                systemMenuRequested(s);
+            else
+                toggle("power", screen);
+            return;
+        }
         if (menus.includes(name)) {
             if (panel === "controlCenter" && menu === name && screenName === s)
                 closeAll();

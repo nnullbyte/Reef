@@ -8,8 +8,8 @@ import qs.modules
 import qs.modules.bar
 import qs.modules.controlcenter
 
-// Settings → Bar & Island: the bar, the Island and its activities, home widgets,
-// notifications and the smaller tools that live in them.
+// Settings → Bars: the bars along the screen's edges (pick one, add one, its card), their
+// cays and the Now Playing cay's sources.
 Column {
     id: root
 
@@ -200,12 +200,20 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Cays"
-        SwitchRow {
+        Column {
             width: parent.width
-            text: "Date beside the clock"
-            description: "In the Clock cay, when it isn't docked in Status."
-            checked: root.bar.clockDate
-            onToggled: Config.options.bar.clockDate = !checked
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Clock cay shows"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Clock cay shows"
+                options: [{ value: "time", label: "Time" }, { value: "date", label: "Date" }, { value: "both", label: "Both" }]
+                current: root.bar.clockShow
+                onSelected: v => Config.options.bar.clockShow = v
+            }
         }
         SwitchRow {
             width: parent.width
@@ -213,6 +221,13 @@ Column {
             description: "Off: only the app's name."
             checked: root.bar.helmSecondary
             onToggled: Config.options.bar.helmSecondary = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Magnify apps on hover"
+            description: "In the Apps cay: the app under the pointer grows, and its neighbours a little."
+            checked: root.bar.dockMagnify
+            onToggled: Config.options.bar.dockMagnify = !checked
         }
         SwitchRow {
             width: parent.width
@@ -226,11 +241,11 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Date cay format"
+                text: "Date format"
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Date cay format"
+                label: "Date format"
                 options: [{ value: "ddd d MMM", label: Qt.formatDate(Time.now, "ddd d MMM") }, { value: "d MMM", label: Qt.formatDate(Time.now, "d MMM") },
                     { value: "dddd d MMMM", label: Qt.formatDate(Time.now, "dddd d MMMM") }, { value: "dd/MM", label: Qt.formatDate(Time.now, "dd/MM") }]
                 current: root.bar.dateFormat
@@ -357,213 +372,8 @@ Column {
         }
     }
 
-    SettingsSection {
-        width: parent.width
-        title: "Island"
-        Column {
-            width: parent.width
-            spacing: Tokens.space2
-            StyledText {
-                style: "rowLabel"
-                text: "Style"
-            }
-            SegmentedButtons {
-                width: parent.width
-                label: "Island style"
-                options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
-                current: root.island.style
-                onSelected: v => Config.options.island.style = v
-            }
-        }
-        Column {
-            width: parent.width
-            spacing: Tokens.space2
-            StyledText {
-                style: "rowLabel"
-                text: "Island color"
-            }
-            SegmentedButtons {
-                width: parent.width
-                label: "Island color"
-                options: Tokens.islandToneIds.map(id => ({ value: id, label: Tokens.islandTones[id].name }))
-                current: root.island.color
-                onSelected: v => Config.options.island.color = v
-            }
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Island peek"
-            description: "Point at the Island to see the current activity."
-            checked: root.island.peek
-            onToggled: Config.options.island.peek = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Hide the Island over apps"
-            description: "It drops back in when you point at the top center."
-            checked: Config.options.motion.islandHoverReveal
-            onToggled: Config.options.motion.islandHoverReveal = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Detect screen recording"
-            checked: root.island.detectRecording
-            onToggled: Config.options.island.detectRecording = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Drop onto the Island to keep on the Shelf"
-            checked: root.island.dropToShelf
-            onToggled: Config.options.island.dropToShelf = !checked
-        }
-    }
 
-    SettingsSection {
-        width: parent.width
-        title: "Activities"
-        Repeater {
-            model: [
-                ["alarm", "Alarms and finished timers"], ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],
-                ["battery", "Low battery and charging"], ["bluetooth", "Bluetooth device connected"], ["timer", "Timer"],
-                ["stopwatch", "Stopwatch"], ["media", "Media"], ["keepAwake", "Keep awake"],
-                ["progress", "Progress from notifications"], ["event", "Upcoming event"], ["focus", "Focus session"],
-                ["coral", "Coral"]
-            ]
-            SwitchRow {
-                required property var modelData
-                width: parent.width
-                text: modelData[1]
-                checked: Config.options.island.activities[modelData[0]]
-                onToggled: Config.options.island.activities[modelData[0]] = !checked
-            }
-        }
-    }
 
-    SettingsSection {
-        width: parent.width
-        title: "Home"
-        Row {
-            spacing: Tokens.space2
-            PillButton {
-                height: Tokens.settingsButtonHeight
-                accent: true
-                text: "Edit home"
-                onClicked: PanelState.open("editMode")
-            }
-            PillButton {
-                height: Tokens.settingsButtonHeight
-                neutralColor: Colors.surfaceContainerHighest
-                text: "Reset widgets"
-                onClicked: Home.reset(Monitors.focused)
-            }
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Wiggle while editing"
-            checked: Config.options.home.wiggle
-            onToggled: Config.options.home.wiggle = !checked
-        }
-        // The weather's cities live in Settings → Apps → Weather (Open-Meteo has no location guess).
-        ToneButton {
-            icon: "location_on"
-            text: "Weather cities"
-            onClicked: SettingsState.show("apps")
-        }
-        SegmentedButtons {
-            width: parent.width
-            label: "Temperature unit"
-            options: [{ value: "c", label: "Celsius" }, { value: "f", label: "Fahrenheit" }]
-            current: Config.options.home.temperatureUnit
-            onSelected: v => Config.options.home.temperatureUnit = v
-        }
-    }
 
-    SettingsSection {
-        width: parent.width
-        title: "Notifications"
-        SwitchRow {
-            width: parent.width
-            text: "Do not disturb"
-            checked: Notifications.dnd
-            onToggled: Notifications.setDnd(!Notifications.dnd)
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Volume and brightness OSD"
-            checked: Config.options.osd.enabled
-            onToggled: Config.options.osd.enabled = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Toasts"
-            checked: Config.options.toasts.enabled
-            onToggled: Config.options.toasts.enabled = !checked
-        }
-    }
 
-    SettingsSection {
-        width: parent.width
-        title: "Tools"
-        SliderRow {
-            width: parent.width
-            text: "Clipboard history"
-            icon: "content_paste"
-            from: 50
-            to: 1000
-            stepSize: 50
-            value: Config.options.clipboard.limit
-            format: v => `${v} items`
-            onMoved: v => Config.options.clipboard.limit = v
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Search files"
-            description: "Search looks for files in your home folder."
-            checked: Config.options.search.files
-            onToggled: Config.options.search.files = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Calculator in search"
-            description: "Math is worked out as you type; start with = for units and functions (qalc)."
-            checked: Config.options.search.calculator
-            onToggled: Config.options.search.calculator = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Run commands from search"
-            description: "Start with > to run a command."
-            checked: Config.options.search.run
-            onToggled: Config.options.search.run = !checked
-        }
-        SwitchRow {
-            width: parent.width
-            text: "Commands in search"
-            description: "Matching commands appear with every search; / lists them all."
-            checked: Config.options.search.commands
-            onToggled: Config.options.search.commands = !checked
-        }
-        SliderRow {
-            width: parent.width
-            text: "Focus session"
-            icon: "self_improvement"
-            from: 5
-            to: 90
-            stepSize: 5
-            value: Config.options.focus.focusMinutes
-            format: v => `${v} min`
-            onMoved: v => Config.options.focus.focusMinutes = v
-        }
-        SliderRow {
-            width: parent.width
-            text: "Break"
-            icon: "coffee"
-            from: 1
-            to: 30
-            stepSize: 1
-            value: Config.options.focus.breakMinutes
-            format: v => `${v} min`
-            onMoved: v => Config.options.focus.breakMinutes = v
-        }
-    }
 }

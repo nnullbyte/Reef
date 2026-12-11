@@ -200,10 +200,10 @@ Item {
             Accessible.name: `${BarCays.labels[kind]}, ${root.zoneName(modelData)} of the bar${folded ? ", folded away: not enough room" : ""}`
             Keys.onLeftPressed: root.moveBy(modelData, -1)
             Keys.onRightPressed: root.moveBy(modelData, 1)
-            Keys.onDeletePressed: BarCays.remove(modelData)
+            Keys.onDeletePressed: BarCays.remove(modelData, BarCays.targetId)
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Backspace) {
-                    BarCays.remove(modelData);
+                    BarCays.remove(modelData, BarCays.targetId);
                     event.accepted = true;
                 }
             }
@@ -315,7 +315,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
                     Accessible.name: "Remove " + (BarCays.labels[chip.kind] ?? "")
-                    onClicked: BarCays.remove(chip.modelData)
+                    onClicked: BarCays.remove(chip.modelData, BarCays.targetId)
                 }
             }
         }

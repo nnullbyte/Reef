@@ -100,7 +100,9 @@ Cay {
         }
         IconImage {
             anchors.centerIn: parent
-            implicitSize: Tokens.iconMd
+            width: Tokens.iconMd
+            height: Tokens.iconMd
+            implicitSize: Tokens.iconMd * (QsWindow.window?.contentScale ?? 1)
             source: button.item?.icon ?? ""
             asynchronous: true
         }
@@ -160,9 +162,10 @@ Cay {
     }
     onItemsChanged: if (menuFor && !root.empty && menuKind === "list" && rest.length === 0) closeMenu()
     // The menu's rect in another item's coordinates (the bar: its mask and blur).
+    // Both corners mapped: on a Compact or Large bar the menu is drawn scaled.
     function menuRect(target) {
-        const p = menu.mapToItem(target, 0, 0);
-        return Qt.rect(p.x, p.y, menu.width, menu.height);
+        const p = menu.mapToItem(target, 0, 0), q = menu.mapToItem(target, menu.width, menu.height);
+        return Qt.rect(p.x, p.y, q.x - p.x, q.y - p.y);
     }
     Timer {
         id: focusMenu
@@ -203,10 +206,12 @@ Cay {
         width: Tokens.appMenuWidth
         height: rowsColumn.implicitHeight + Tokens.space2 * 2
         readonly property point screenPos: root.mapToItem(null, 0, 0)
-        readonly property real windowW: root.Window.window?.width ?? 0
-        readonly property real windowH: root.Window.window?.height ?? 0
-        function clampX(v) { return Math.max(Tokens.space2 - screenPos.x, Math.min(windowW - Tokens.space2 - width - screenPos.x, v)); }
-        function clampY(v) { return Math.max(Tokens.space2 - screenPos.y, Math.min(windowH - Tokens.space2 - height - screenPos.y, v)); }
+        // The window in this cay's own units (it's drawn scaled on a Compact or Large bar).
+        readonly property real k: QsWindow.window?.contentScale ?? 1
+        readonly property real windowW: (root.Window.window?.width ?? 0) / k
+        readonly property real windowH: (root.Window.window?.height ?? 0) / k
+        function clampX(v) { return Math.max(Tokens.space2 - screenPos.x / k, Math.min(windowW - Tokens.space2 - width - screenPos.x / k, v)); }
+        function clampY(v) { return Math.max(Tokens.space2 - screenPos.y / k, Math.min(windowH - Tokens.space2 - height - screenPos.y / k, v)); }
         x: root.edge === "left" ? root.width + Tokens.space2 : root.edge === "right" ? -width - Tokens.space2 : clampX(root.anchorAt.x - width / 2)
         y: root.edge === "top" ? root.height + Tokens.space2 : root.edge === "bottom" ? -height - Tokens.space2 : clampY(root.anchorAt.y - height / 2)
         transformOrigin: root.edge === "left" ? Item.Left : root.edge === "right" ? Item.Right : root.edge === "top" ? Item.Top : Item.Bottom

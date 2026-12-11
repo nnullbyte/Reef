@@ -284,6 +284,30 @@ Singleton {
     // A Notch on a monitor whose bar is on top sits in the bar's line: it tells the bar how
     // wide it is at rest (its resting or activity width), and the bar's center zone splits
     // around it (Bar.qml). { screen: width }; missing or 0 = no notch in the bar there.
+    // ── the Island in a top bar's line ──────────────────────────
+    // Each bar component along the top reports the spans its cays take at rest ([x0, x1],
+    // screen coordinates), so the Island can sit in the bar's line where none is in its way.
+    property var topSpans: ({})
+    function setTopSpans(key, screen, spans) {
+        const old = topSpans[key];
+        if (old && old.screen === screen && JSON.stringify(old.spans) === JSON.stringify(spans))
+            return;
+        const all = Object.assign({}, topSpans);
+        if (spans.length === 0)
+            delete all[key];
+        else
+            all[key] = { screen: screen, spans: spans };
+        topSpans = all;
+    }
+    function topSpansOn(screen) {
+        const out = [];
+        for (const k in topSpans)
+            if (topSpans[k].screen === screen)
+                for (const s of topSpans[k].spans)
+                    out.push(s);
+        return out;
+    }
+
     property var notchSlots: ({})
     function setNotchSlot(screen, w) {
         if ((notchSlots[screen] ?? 0) === w)

@@ -40,18 +40,22 @@ Cay {
     property bool showClock: true
     // The other cays on its component: a control with its own cay there is left out here.
     property var siblings: []
+    // Its menus' owner (PanelState.menuOwner): this Status, on this bar.
+    property string owner: "status"
     readonly property bool fromTop: edge === "top"
     readonly property bool fromRight: edge === "right"
 
     leftPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
     rightPadding: vertical ? Tokens.space2_5 : Tokens.cayPadding
-    color: bg.value
+    // A cay of several items (as Apps and Toggles): the item pointed at lights its own circle,
+    // every item alike; the cay itself doesn't (no layer turning on and off between items).
+    color: panelOpen ? Colors.surfaceContainerHighest : Colors.surfaceContainer
     // The row's hover circles reach into the paddings; only the menu area clips.
     clipContent: false
 
     readonly property bool panelOpen: PanelState.screenName === screenName && PanelState.panel === "controlCenter"
     readonly property string menu: {
-        const m = PanelState.barMenu(screenName, "status");
+        const m = PanelState.barMenu(screenName, owner);
         return m === "calendar" && !showClock ? "" : m;
     }
     readonly property bool menuOpen: menu !== ""
@@ -94,13 +98,6 @@ Cay {
     // Everything it shows has its own cay, and the clock isn't docked: nothing left to show.
     empty: !showClock && [kb, bell, net, bt, vol, battery].every(i => !i.visible)
 
-    ColorSpring {
-        id: bg
-        spec: Motion.effectsFast
-        target: root.panelOpen ? Colors.surfaceContainerHighest
-            : rowMouse.containsMouse && !root.menuOpen && !(rowMouse.under?.menu) ? Colors.surfaceContainerHigh
-            : Colors.surfaceContainer
-    }
 
     Spring {
         id: contentFade
@@ -231,6 +228,7 @@ Cay {
         StatusItem {
             id: clock
             screenName: root.screenName
+            owner: root.owner
             menu: "calendar"
             key: "clock"
             visible: root.showClock
@@ -267,9 +265,11 @@ Cay {
         StatusItem {
             id: kb
             screenName: root.screenName
+            owner: root.owner
             key: "keyboard"
             label: "Keyboard layout " + Keyboard.layout
             visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== "" && !root.siblings.includes("keyboard")
+            hovered: rowMouse.under === kb
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -283,7 +283,9 @@ Cay {
         StatusItem {
             id: bell
             screenName: root.screenName
+            owner: root.owner
             key: "bell"
+            hovered: rowMouse.under === bell
             visible: !root.siblings.includes("notifications")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -292,13 +294,14 @@ Cay {
                 name: Notifications.dnd ? "notifications_off" : Notifications.count > 0 ? "notifications_unread" : "notifications"
                 filled: Notifications.count > 0
                 size: Tokens.iconSm
-                color: Notifications.count > 0 && !Notifications.dnd ? Colors.on.surface : Colors.on.surfaceVariant
+                color: bell.hovered || (Notifications.count > 0 && !Notifications.dnd) ? Colors.on.surface : Colors.on.surfaceVariant
             }
         }
 
         StatusItem {
             id: net
             screenName: root.screenName
+            owner: root.owner
             menu: "wifi"
             visible: !root.siblings.includes("wifi")
             label: Network.label
@@ -316,6 +319,7 @@ Cay {
         StatusItem {
             id: bt
             screenName: root.screenName
+            owner: root.owner
             menu: "bluetooth"
             label: `Bluetooth, ${BluetoothState.label}`
             visible: BluetoothState.available && Config.options.bar.statusBluetooth && !root.siblings.includes("bluetooth")
@@ -333,6 +337,7 @@ Cay {
         StatusItem {
             id: vol
             screenName: root.screenName
+            owner: root.owner
             menu: "audio"
             visible: !root.siblings.includes("sound")
             label: Audio.label
@@ -350,7 +355,9 @@ Cay {
         StatusItem {
             id: battery
             screenName: root.screenName
+            owner: root.owner
             key: "battery"
+            hovered: rowMouse.under === battery
             visible: Battery.present && !root.siblings.includes("battery")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -358,7 +365,7 @@ Cay {
             Icon {
                 name: Battery.icon
                 size: Tokens.iconSm
-                color: Battery.low ? Colors.error : Colors.on.surfaceVariant
+                color: Battery.low ? Colors.error : battery.hovered ? Colors.on.surface : Colors.on.surfaceVariant
             }
         }
     }
@@ -423,7 +430,7 @@ Cay {
             if (under === kb)
                 Keyboard.next();
             else if (!root.hoverMenus && under && under.menu !== "")
-                PanelState.toggleBarMenu(under.menu, root.screenName);
+                PanelState.toggleBarMenu(under.menu, root.screenName, root.owner);
             else
                 PanelState.toggle("controlCenter", root.screenName);
         }
@@ -447,20 +454,15 @@ Cay {
         onTriggered: {
             const i = root.pointed;
             if (i && i.menu !== "" && PanelState.panel === "")
-                PanelState.openBarMenu(i.menu, root.screenName);
+                PanelState.openBarMenu(i.menu, root.screenName, root.owner);
         }
     }
 
     // Leaving the grown cay closes its menu, unless it's busy or the keyboard drives it.
     // (The row's MouseArea takes hover from the handler beneath it, so count both.)
-    readonly property bool pointerInside: cayHover.hovered || rowMouse.containsMouse
-    Item {
-        parent: root
-        anchors.fill: parent
-        HoverHandler {
-            id: cayHover
-        }
-    }
+    // On the cay itself (Cay.hovered): an ancestor of the menu, so the menu's own rows
+    // (hover-enabled MouseAreas) don't hide the pointer from it.
+    readonly property bool pointerInside: hovered || rowMouse.containsMouse
     onPointerInsideChanged: updateClose()
     onMenuOpenChanged: updateClose()
     onHoldOpenChanged: updateClose()

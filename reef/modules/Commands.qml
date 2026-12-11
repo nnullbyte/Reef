@@ -90,6 +90,21 @@ Scope {
             return "ok";
         }
 
+        // Settings back to their defaults (Settings → About → Reset), then the shell reloads:
+        // "all" (everything but you and your accounts) or top-level groups ("lock", "bar home").
+        function reset(groups: string): string {
+            const list = groups.split(/[\s,]+/).filter(g => g !== "");
+            if (list.length === 0)
+                return "say which: all, or groups like look, bar, home, lock, island";
+            if (!(list.length === 1 && list[0] === "all")) {
+                const bad = list.filter(g => g === "all" || !(g in Config.options) || typeof Config.options[g] === "function");
+                if (bad.length > 0)
+                    return "unknown group: " + bad.join(", ");
+            }
+            Config.reset(list);
+            return "ok";
+        }
+
         // Open the Settings app, optionally on a page (look, displays, bar, sound, network,
         // bluetooth, coral, keyboard, power, accessibility, about).
         function settings(page: string): void {

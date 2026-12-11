@@ -25,16 +25,11 @@ Cay {
     empty: !hasLines
     leftPadding: vertical ? Tokens.cayPaddingTight : Tokens.cayPaddingTight
     rightPadding: vertical ? Tokens.cayPaddingTight : Tokens.cayPadding
-    color: bg.value
+    hoverLayer: true
 
     Component.onCompleted: Lyrics.users++
     Component.onDestruction: Lyrics.users--
 
-    ColorSpring {
-        id: bg
-        spec: Motion.effectsFast
-        target: mouse.containsMouse || root.activeFocus ? Colors.surfaceContainerHigh : Colors.surfaceContainer
-    }
 
     // A new line rolls up from where the next one was.
     readonly property real lineStep: Tokens.cayHeight / 2 - Tokens.spaceHalf

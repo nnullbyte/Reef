@@ -203,7 +203,7 @@ Item {
             label: "Dive settings"
             onClicked: {
                 Dive.hide();
-                Actions.openSettings("apps");
+                Actions.openSettings("reefapps");
             }
         }
         ToneButton {

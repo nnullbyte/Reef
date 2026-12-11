@@ -23,7 +23,7 @@ Reef draws its own wallpaper on top. Turn off Settings → Look → "Draw the wa
 
 ## Notifications or the password prompt go to another program
 
-Another notification daemon (mako, dunst, swaync) or polkit agent is running and got there first. `reef doctor` names it. Remove it from your autostart and log in again.
+Another notification daemon (mako, dunst, swaync) or polkit agent is running and got there first. `reef doctor` names it. Remove it from your autostart and log in again. Dunst, mako and swaync also start on their own (D-Bus starts them when an app sends a notification before Reef is up), so masking them is what keeps them away: `systemctl --user mask --now dunst.service` (`reef install` does this; `unmask` undoes it).
 
 ## Tapping Super doesn't open search
 

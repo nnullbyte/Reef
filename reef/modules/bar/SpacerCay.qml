@@ -11,6 +11,8 @@ Cay {
     id: root
 
     required property string cayId
+    // The bar it's on (BarLayout), so the badge takes this one off.
+    property string compId: ""
     required property string screenName
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === screenName && PanelState.editSection === "bar"
 
@@ -78,7 +80,7 @@ Cay {
             anchors.margins: -Tokens.spaceHalf
             enabled: root.editing
             cursorShape: Qt.PointingHandCursor
-            onClicked: BarCays.remove(root.cayId)
+            onClicked: BarCays.remove(root.cayId, root.compId)
         }
     }
 }

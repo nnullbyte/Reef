@@ -55,7 +55,8 @@ Item {
         font.variableAxes: Type.iconAxes(fillAxis, root.weight, root.grade, root.shownSize)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.NativeRendering
+        // (Distance fields where the window scales what it draws, as StyledText.)
+        renderType: QsWindow.window?.scaledContent ? Text.QtRendering : Text.NativeRendering
         Accessible.ignored: true
     }
 

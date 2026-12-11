@@ -247,6 +247,11 @@ This replaces the abstract three-tray chip editor in edit mode:
 
 Clicking the Island in the Bars section opens its card: **Style** [Island | Notch], **Position** [Left | Center | Right], **Move out of the way** (switch, on). "Island as a notch" leaves the toggle row, so the toggles are all bar-wide now.
 
+### 4.6 As built
+- The editing layer is drawn in edit mode's own overlay (`BarEditor.qml`) over the bars, from geometry each bar reports while edited; the bars themselves never take the drag. Drops write `BarLayout` once and the real bars spring into place.
+- Tiles show their name in the island's name instead of growing (they sit in a wrapping tray).
+- **Moved to Phase 5:** the Island's card (4.4), since its Position and "Move out of the way" settings come with the placement work. **Still to do:** per-monitor layouts ("Same on all monitors"), from 3.7.
+
 ### 4.5 Settings app parity
 
 Settings → Bar & Island gets a **Bars** group: one row per component (preset icon, name, edge), each expanding into the **same card component** used in edit mode (`settings/ComponentCard.qml`, shared), plus Add bar (a preset menu). The cay editor (CayOrder) is per component. The Island group gets Position and Move out of the way. Per monitor, Settings → Displays shows "Same as other monitors" or "Own layout".
@@ -393,7 +398,7 @@ Each item comes from the owner's existing actions; nothing new is invented behin
 | 1. Bug fixes | S | low | ✅ shipped (1.1.0) |
 | 2. New cays + `MenuCay` | M | low–med (ClockCay refactor) | ✅ built on `customize-ii` |
 | 3. Components: model + migration + split `Bar.qml` | **L** | **high** (Bar.qml is 1,261 lines of geometry) | ✅ built on `customize-ii` (see 3.7) |
-| 4. Edit mode Bars + Settings parity | L | medium | yes |
+| 4. Edit mode Bars + Settings parity | L | medium | ✅ built on `customize-ii` (see 4.6) |
 | 5. Island placement | M | medium (notch/top-bar interplay) | yes |
 | 6. Right-click menus | M–L | low–medium (porting three menus; many small owners) | yes |
 | 7. Docs/mockups | M | none | — |

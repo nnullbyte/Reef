@@ -40,7 +40,8 @@ Scope {
     // keeps its window. Each side they take is reserved once (EdgeReserve).
     Variants {
         id: bars
-        model: root.settings.showBar ? BarLayout.ids : []
+        // With every bar removed, a hidden host (no cays) keeps the power actions and search.
+        model: !root.settings.showBar ? [] : BarLayout.ids.length > 0 ? BarLayout.ids : [BarLayout.hostId]
         Scope {
             id: barScope
             required property string modelData

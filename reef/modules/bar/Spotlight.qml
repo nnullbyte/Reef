@@ -15,6 +15,7 @@ import qs.modules
 // On a side edge (`vertical`) it's just the tile over its button, or the stats stacked.
 Cay {
     id: root
+    hoverLayer: true
 
     readonly property var settings: Config.options.bar.spotlight
     readonly property date today: Time.now

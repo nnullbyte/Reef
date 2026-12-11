@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Widgets
 import qs.theme
 import qs.services
@@ -24,7 +25,8 @@ Item {
     IconImage {
         id: image
         anchors.fill: parent
-        implicitSize: root.implicitSize
+        // Asked for at the size it's shown at where the window scales what it draws.
+        implicitSize: root.implicitSize * (QsWindow.window?.contentScale ?? 1)
         source: root.source
     }
 

@@ -31,5 +31,7 @@ Text {
     lineHeight: Type.lineHeight(style) * windowScale
     lineHeightMode: Text.FixedHeight
     verticalAlignment: Text.AlignVCenter
-    renderType: Text.NativeRendering
+    // Hinted to whole pixels, unless the window scales what it draws (a Compact or Large bar,
+    // home widgets): then distance fields, sharp at any scale.
+    renderType: QsWindow.window?.scaledContent ? Text.QtRendering : Text.NativeRendering
 }

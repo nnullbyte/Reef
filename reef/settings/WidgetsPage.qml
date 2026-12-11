@@ -2,6 +2,7 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // Settings → Widgets: the widgets on this monitor's home screen (each one's size, remove,
 // add, and Edit home for moving them and their own options), then how the clock looks:
@@ -228,6 +229,46 @@ Column {
                     }
                 }
             }
+        }
+    }
+
+    // Editing the home screen (from Bar & Island before it was split).
+    SettingsSection {
+        width: parent.width
+        title: "Home"
+        Row {
+            spacing: Tokens.space2
+            PillButton {
+                height: Tokens.settingsButtonHeight
+                accent: true
+                text: "Edit home"
+                onClicked: PanelState.open("editMode")
+            }
+            PillButton {
+                height: Tokens.settingsButtonHeight
+                neutralColor: Colors.surfaceContainerHighest
+                text: "Reset widgets"
+                onClicked: Home.reset(Monitors.focused)
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Wiggle while editing"
+            checked: Config.options.home.wiggle
+            onToggled: Config.options.home.wiggle = !checked
+        }
+        // The weather's cities live in Settings → Apps → Weather (Open-Meteo has no location guess).
+        ToneButton {
+            icon: "location_on"
+            text: "Weather cities"
+            onClicked: SettingsState.show("apps")
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Temperature unit"
+            options: [{ value: "c", label: "Celsius" }, { value: "f", label: "Fahrenheit" }]
+            current: Config.options.home.temperatureUnit
+            onSelected: v => Config.options.home.temperatureUnit = v
         }
     }
 }

@@ -43,7 +43,8 @@ PanelWindow {
     required property string compId
     screen: modelData
     readonly property string screenName: modelData?.name ?? ""
-    readonly property var comp: BarLayout.component(screenName, compId) ?? BarLayout.normalize({}, 0)
+    // (The hidden host, with every bar removed: no cays, reserving nothing.)
+    readonly property var comp: BarLayout.component(screenName, compId) ?? BarLayout.normalize({ id: compId, cays: ["|", "|"], reserve: false }, 0)
     // The component with the screen-wide parts (the power actions and the Pearl, search, the
     // overview's backdrop, keep-awake, Super+B): the one holding Home, else the main bar.
     readonly property bool primary: BarLayout.primary(screenName) === compId
@@ -70,7 +71,7 @@ PanelWindow {
     readonly property bool clockDocked: BarCays.dockedIn(cayList)
     // Its surface: theme (Look → Transparency), solid, frosted or clear. Read by the cays
     // (Cay.qml, through the window) and the backdrop.
-    readonly property string cayStyle: comp.surface
+    readonly property string cayStyle: dockStyle ? "bare" : comp.surface
     readonly property bool frostOn: comp.surface === "frosted" ? Performance.blur : comp.surface === "theme" ? Colors.frosted : false
     function backdropFill(c) {
         const q = Qt.color(c);
@@ -93,11 +94,31 @@ PanelWindow {
     // cays take input, and the exclusive zone stays the bar's thickness.
     implicitHeight: (modelData?.height ?? 0)
     implicitWidth: (modelData?.width ?? 0)
-    readonly property bool unified: comp.style === "unified"
-    // The strip the component takes (whole pixels) and the cays' distance from the screen edge.
-    readonly property real thickness: BarLayout.thickness(comp)
+    // Unified and Dock both put one backdrop behind the cays; Dock's is taller, a squircle,
+    // and its cays sit bare on it (Cay.qml reads `cayStyle`) with the Apps tiles large.
+    readonly property bool unified: comp.style !== "separate"
+    readonly property bool dockStyle: comp.style === "dock"
+    // The line the cays sit in, on a Dock-style bar (0 otherwise; Dock.qml reads it).
+    readonly property real dockLine: dockStyle ? Tokens.barDockLine : 0
+    // Its Height: everything along the edge (the backdrop and the cays, what grows out of them)
+    // is laid out at Regular size in `backLayer` and `layer`, which scale it by this. Sizes and
+    // places below are in those layers' units unless they say px.
+    readonly property real cayScale: BarLayout.scaleOf(comp)
+    // Read by text, icon glyphs and app icons in this window (StyledText, Icon, AppIcon): drawn
+    // scaled, text renders as distance fields and icons are asked for at the scaled size, so
+    // a Compact or Large bar stays as sharp as a Regular one.
+    readonly property bool scaledContent: cayScale !== 1
+    readonly property real contentScale: cayScale
+    readonly property real lw: width / cayScale
+    readonly property real lh: height / cayScale
+    function win(r) {
+        return Qt.rect(r.x * cayScale, r.y * cayScale, r.width * cayScale, r.height * cayScale);
+    }
+    // The strip the component takes and the cays' distance from the screen edge.
+    readonly property real thickness: BarLayout.rawThickness(comp)
+    readonly property real thicknessPx: BarLayout.thickness(comp)
     readonly property real edgeGap: BarLayout.edgeGap(comp)
-    readonly property real length: vertical ? height : width
+    readonly property real length: vertical ? lh : lw
     // How far the cays reach across the bar from the screen edge (their springs as drawn): the
     // power actions' taller cay, and on a side edge a Status menu growing the cay out. The
     // unified backdrop bulges out around such a cay (Bulge below); edit mode slides it away.
@@ -148,7 +169,7 @@ PanelWindow {
     // The app menu (right-click a Dock tile or an app in search) takes it while open.
     readonly property bool cayMenuOpen: status.menuOpen || (flotsamSlot.item?.menuOpen ?? false) || menuSlots.some(c => c.item?.menuOpen ?? false)
     // The cays that grow into a quick menu (MenuCay).
-    readonly property var menuSlots: [clockSlot, menuSlot, dateSlot, wifiSlot, bluetoothSlot, soundSlot, batterySlot, notificationsSlot, keyboardSlot, powerSlot]
+    readonly property var menuSlots: [clockSlot, menuSlot, wifiSlot, bluetoothSlot, soundSlot, batterySlot, notificationsSlot, keyboardSlot, powerSlot]
     WlrLayershell.keyboardFocus: keyboardActive || searching || power || appMenu.open ? WlrKeyboardFocus.Exclusive
         : cayMenuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
@@ -216,10 +237,6 @@ PanelWindow {
         id: keys
         anchors.fill: parent
         focus: true
-        // Over any part that takes input (the cays, the reveal strip).
-        HoverHandler {
-            id: barHover
-        }
     }
 
     // Escape closes search or a cay's menu first, then leaves the bar.
@@ -262,7 +279,7 @@ PanelWindow {
     Spring {
         id: endInset
         spec: Motion.spatialDefault
-        target: root.pushable && PanelState.panel === "controlCenter" ? Tokens.panelWidth : 0
+        target: root.pushable && PanelState.panel === "controlCenter" ? Tokens.panelWidth / root.cayScale : 0
     }
     // The edit island (EditMode.qml) takes the bar's place: the bar slides off its edge,
     // except while the bar itself or the wallpaper is being edited.
@@ -309,8 +326,9 @@ PanelWindow {
     // Along the edge where it lives, while it can hide.
     Item {
         id: revealStrip
+        parent: cayLayer
         readonly property rect r: !root.canHide ? Qt.rect(0, 0, 0, 0)
-            : root.canonRect(root.vertical ? 0 : root.segStart, root.vertical ? root.segStart : root.height - Tokens.islandRevealStrip,
+            : root.canonRect(root.vertical ? 0 : root.segStart, root.vertical ? root.segStart : root.lh - Tokens.islandRevealStrip,
                 root.vertical ? Tokens.islandRevealStrip : root.segEnd - root.segStart, root.vertical ? root.segEnd - root.segStart : Tokens.islandRevealStrip)
         x: r.x
         y: r.y
@@ -343,9 +361,9 @@ PanelWindow {
     // right) edge the frame is mirrored. canonRect maps a rect between the two (both ways).
     function canonRect(x, y, w, h) {
         if (edge === "top")
-            return Qt.rect(x, height - y - h, w, h);
+            return Qt.rect(x, lh - y - h, w, h);
         if (edge === "right")
-            return Qt.rect(width - x - w, y, w, h);
+            return Qt.rect(lw - x - w, y, w, h);
         return Qt.rect(x, y, w, h);
     }
     // A fillet's solid corner, mirrored the same way.
@@ -383,9 +401,14 @@ PanelWindow {
         spec: Motion.spatialDefault
         target: root.groupSpan[1]
     }
-    readonly property real segStart: fitWidth ? segA.value : floating ? Tokens.space2 : 0
-    readonly property real segEnd: fitWidth ? segB.value : length - endInset.value - (floating ? Tokens.space2 : 0)
-    readonly property real backdropRadius: floating ? (thickness - Tokens.space2) / 2 : Math.min(Tokens.radiusXl, (thickness) / 2)
+    readonly property real segStart: fitWidth ? segA.value : (floating ? Tokens.space2 : 0) + sideA
+    readonly property real segEnd: fitWidth ? segB.value : length - endInset.value - sideB - (floating ? Tokens.space2 : 0)
+    // Bars along the left and right take their strip first (always-shown ones): a bar along the
+    // top or bottom runs between them, its zones, backdrop and fit inside what they leave.
+    readonly property real sideA: vertical ? 0 : BarLayout.shownCoverOn(screenName, "left") / cayScale
+    readonly property real sideB: vertical ? 0 : BarLayout.shownCoverOn(screenName, "right") / cayScale
+    readonly property real backdropRadius: dockStyle ? Tokens.barDockRadius
+        : floating ? (thickness - Tokens.space2) / 2 : Math.min(Tokens.radiusXl, (thickness) / 2)
     Spring {
         id: unifiedFade
         spec: Motion.effectsDefault
@@ -393,6 +416,7 @@ PanelWindow {
     }
     Item {
         id: canon
+        parent: backLayer
         anchors.fill: parent
         opacity: unifiedFade.value
         visible: opacity > 0.001
@@ -411,7 +435,7 @@ PanelWindow {
             readonly property real thickness: root.thickness - inset
             readonly property real length: root.vertical ? height : width
             x: root.vertical ? inset - editHide.value : root.segStart
-            y: root.vertical ? root.segStart : root.height - root.thickness + editHide.value
+            y: root.vertical ? root.segStart : root.lh - root.thickness + editHide.value
             width: root.vertical ? thickness : root.segEnd - root.segStart
             height: root.vertical ? root.segEnd - root.segStart : thickness
 
@@ -589,7 +613,10 @@ PanelWindow {
         id: editStrip
         readonly property real depth: BarLayout.reserve(root.screenName, root.edge)
         readonly property rect r: BarLayout.reserver(root.screenName, root.edge) !== root.compId ? Qt.rect(0, 0, 0, 0)
-            : root.canonRect(0, root.vertical ? 0 : root.height - depth, root.vertical ? depth : root.width, root.vertical ? root.height : depth)
+            : root.edge === "bottom" ? Qt.rect(0, root.height - depth, root.width, depth)
+            : root.edge === "top" ? Qt.rect(0, 0, root.width, depth)
+            : root.edge === "left" ? Qt.rect(0, 0, depth, root.height)
+            : Qt.rect(root.width - depth, 0, depth, root.height)
         x: r.x
         y: r.y
         width: r.width
@@ -642,20 +669,20 @@ PanelWindow {
             bounds: root.bounds
             frost: root.frostOn
             shown: canon.visible && canon.opacity > 0.5
-            area: root.backdropRect(0, 0, backdrop.width, backdrop.height)
-            cornerRadius: root.floating || root.fitWidth ? root.backdropRadius : 0
+            area: root.win(root.backdropRect(0, 0, backdrop.width, backdrop.height))
+            cornerRadius: (root.floating || root.fitWidth ? root.backdropRadius : 0) * root.cayScale
         }
         FrostRegion {
             bounds: root.bounds
             shown: canon.visible && canon.opacity > 0.5 && statusBulge.shown
-            area: root.bulgeArea(statusBulge)
-            cornerRadius: statusBulge.r
+            area: root.win(root.bulgeArea(statusBulge))
+            cornerRadius: statusBulge.r * root.cayScale
         }
         FrostRegion {
             bounds: root.bounds
             shown: canon.visible && canon.opacity > 0.5 && navigatorBulge.shown
-            area: root.bulgeArea(navigatorBulge)
-            cornerRadius: navigatorBulge.r
+            area: root.win(root.bulgeArea(navigatorBulge))
+            cornerRadius: navigatorBulge.r * root.cayScale
         }
         BackdropFillet { fillet: statusBulge.fillA; on: statusBulge.shown }
         BackdropFillet { fillet: statusBulge.fillB; on: statusBulge.shown }
@@ -677,7 +704,6 @@ PanelWindow {
         CayFrost { cay: lagoonSlot }
         CayFrost { cay: shantySlot }
         CayFrost { cay: menuSlot }
-        CayFrost { cay: dateSlot }
         CayFrost { cay: wifiSlot }
         CayFrost { cay: bluetoothSlot }
         CayFrost { cay: soundSlot }
@@ -721,7 +747,7 @@ PanelWindow {
             bounds: root.bounds
             shown: (flotsamSlot.item?.menuShown ?? false)
             area: flotsamSlot.item ? flotsamSlot.item.menuRect(root.contentItem) : Qt.rect(0, 0, 0, 0)
-            cornerRadius: Tokens.radiusXl
+            cornerRadius: Tokens.radiusXl * root.cayScale
         }
     }
     // A fillet of the unified backdrop, mapped out of the canonical frame.
@@ -731,9 +757,9 @@ PanelWindow {
         bounds: root.bounds
         frost: root.frostOn
         shown: on && canon.visible && canon.opacity > 0.5 && fillet.visible
-        at: root.filletAt(fillet)
+        at: Qt.point(root.filletAt(fillet).x * root.cayScale, root.filletAt(fillet).y * root.cayScale)
         corner: root.canonCorner(fillet.corner)
-        size: fillet.size
+        size: fillet.size * root.cayScale
     }
     // A separate cay's glass (not on the unified bar, where the cays are solid).
     component CayFrost: FrostRegion {
@@ -741,8 +767,8 @@ PanelWindow {
         bounds: root.bounds
         frost: root.frostOn
         shown: !root.unified && cay.visible && cay.opacity > 0.5 && cay.width > 0.5
-        area: Qt.rect(cay.x, cay.y, cay.width, cay.height)
-        cornerRadius: cay.shapeRadius
+        area: root.win(Qt.rect(cay.x, cay.y, cay.width, cay.height))
+        cornerRadius: cay.shapeRadius * root.cayScale
     }
 
     // A click on the scrim closes the power actions.
@@ -755,8 +781,8 @@ PanelWindow {
     // Centered in the space the bar leaves.
     Row {
         id: powerRow
-        x: Tokens.powerClockInset + (root.edge === "left" ? root.thickness : 0)
-        y: (root.edge === "top" ? root.thickness : 0) + (root.height - (root.vertical ? 0 : root.thickness) - height) / 2
+        x: Tokens.powerClockInset + (root.edge === "left" ? root.thicknessPx : 0)
+        y: (root.edge === "top" ? root.thicknessPx : 0) + (root.height - (root.vertical ? 0 : root.thicknessPx) - height) / 2
         spacing: Tokens.powerClockGap
         opacity: root.hideForLock ? 0 : powerContent.value
         visible: opacity > 0.01
@@ -810,7 +836,7 @@ PanelWindow {
         function onAboutToLock() {
             // The lock's islands grow out of these cays (screen coordinates: the surface
             // covers the monitor).
-            const r = c => c.visible && c.width > 0.5 ? { x: c.x, y: c.y, w: c.width, h: c.height } : null;
+            const r = c => c.visible && c.width > 0.5 ? { x: c.x * root.cayScale, y: c.y * root.cayScale, w: c.width * root.cayScale, h: c.height * root.cayScale } : null;
             const from = Object.assign({}, Lock.barFrom);
             const mine = {};
             for (const [id, c] of [["dock", dock], ["navigator", navigator], ["status", status]])
@@ -854,7 +880,7 @@ PanelWindow {
         // Closed, the app menu keeps its size at the top-left (hidden by opacity only): a
         // Region follows an item's geometry, not its visibility.
         Region { item: appMenu.visible ? appMenu : null }
-        Region { item: dock.visible && root.fits("dock") ? dock : null }
+        Region { item: dock.visible && root.fits("dock") ? dockMask : null }
         Region { item: navigator.visible ? navigator : null }
         Region { item: floatingSearch }
         Region { item: workspaces.visible && root.fits("workspaces") ? workspaces : null }
@@ -868,7 +894,6 @@ PanelWindow {
         Region { item: root.fits("lagoon") ? lagoonSlot : null }
         Region { item: root.fits("shanty") ? shantySlot : null }
         Region { item: root.fits("menu") ? menuSlot : null }
-        Region { item: root.fits("date") ? dateSlot : null }
         Region { item: root.fits("wifi") ? wifiSlot : null }
         Region { item: root.fits("bluetooth") ? bluetoothSlot : null }
         Region { item: root.fits("sound") ? soundSlot : null }
@@ -887,7 +912,7 @@ PanelWindow {
             dock: dock, navigator: navigator, workspaces: workspaces, spotlight: spotlight, status: status,
             clock: clockSlot, flotsam: flotsamSlot, helm: helmSlot, sonar: sonarSlot, lagoon: lagoonSlot,
             shanty: shantySlot, spacer: spacerSlot1, spacer2: spacerSlot2, spacer3: spacerSlot3,
-            menu: menuSlot, date: dateSlot, wifi: wifiSlot, bluetooth: bluetoothSlot, sound: soundSlot, battery: batterySlot, notifications: notificationsSlot, keyboard: keyboardSlot, power: powerSlot
+            menu: menuSlot, wifi: wifiSlot, bluetooth: bluetoothSlot, sound: soundSlot, battery: batterySlot, notifications: notificationsSlot, keyboard: keyboardSlot, power: powerSlot
         })
     function itemOf(id) {
         return slots[id] ?? null;
@@ -922,7 +947,7 @@ PanelWindow {
         if (edge !== "top")
             return 0;
         const w = IslandState.notchSlots[screenName] ?? 0;
-        return w > 0 ? w + Tokens.space2 * 2 : 0;
+        return w > 0 ? (w + Tokens.space2 * 2) / cayScale : 0;
     }
     // Which cays fit: the bar's length less its ends, the control center's push and the notch,
     // shared by the cays and the space-2 between them. When they don't all fit, cays fold away
@@ -931,7 +956,7 @@ PanelWindow {
     // Wi-Fi), the System Menu, Spotlight, the Clock, Workspaces, the Dock. The Navigator and
     // Status always stay (Status unless everything in it has its own cay). Nothing overlaps.
     readonly property var foldOrder: ["spacer3", "spacer2", "spacer", "shanty", "sonar", "helm", "lagoon", "flotsam",
-        "keyboard", "power", "date", "notifications", "sound", "bluetooth", "battery", "wifi", "menu", "spotlight", "clock", "workspaces", "dock"]
+        "keyboard", "power", "notifications", "sound", "bluetooth", "battery", "wifi", "menu", "spotlight", "clock", "workspaces", "dock"]
     // Measured at rest only: while a menu, search or the power actions grow a cay, the last
     // fit holds (a menu opening never folds its neighbours away).
     property var fit: ({ shown: [], folded: [], free: 0, sizes: {} })
@@ -939,7 +964,7 @@ PanelWindow {
         target: root
         property: "fit"
         value: root.fitNow
-        when: !root.cayMenuOpen && !root.power && !root.searching
+        when: !root.cayMenuOpen && !root.power && !root.searching && !dock.magnifying && dock.reachOut === 0
         restoreMode: Binding.RestoreNone
     }
     // How far the first and last cay keep from the ends of the edge: space-2, and inside a
@@ -952,7 +977,7 @@ PanelWindow {
         for (const id of ids)
             sizes[id] = sizeOf(id);
         // Measured without the control center's push: opening it never folds cays away.
-        const avail = length - endPad * 2 - (fitWidth ? 0 : centerGap);
+        const avail = length - endPad * 2 - sideA - sideB - (fitWidth ? 0 : centerGap);
         const used = l => l.reduce((t, id) => t + sizes[id] + pad, 0);
         const out = [];
         let shown = ids.slice();
@@ -976,14 +1001,14 @@ PanelWindow {
         if (vertical)
             return true;
         if (fitWidth)
-            return fit.free >= Tokens.panelWidth;
+            return fit.free >= Tokens.panelWidth / cayScale;
         const pad = Tokens.space2;
         const zones = root.zones;
         const shown = id => fit.shown.includes(id) && fit.sizes[id] !== undefined;
         const span = l => l.reduce((t, id, i) => t + fit.sizes[id] + (i > 0 ? pad : 0), 0);
         const start = zones.start.filter(shown), center = zones.center.filter(shown), end = zones.end.filter(shown);
-        const startEnd = start.length > 0 ? pad + span(start) + pad : pad;
-        const endStart = length - pad - Tokens.panelWidth - (end.length > 0 ? span(end) + pad : 0);
+        const startEnd = sideA + (start.length > 0 ? pad + span(start) + pad : pad);
+        const endStart = length - sideB - pad - Tokens.panelWidth / cayScale - (end.length > 0 ? span(end) + pad : 0);
         if (centerGap > 0) {
             const right = center.slice(Math.ceil(center.length / 2));
             return length / 2 + centerGap / 2 + (right.length > 0 ? span(right) + pad : 0) <= endStart + 0.5;
@@ -1004,7 +1029,68 @@ PanelWindow {
         }
     }
     readonly property string roomKey: screenName + "/" + compId
-    Component.onDestruction: BarCays.forget(roomKey)
+    Component.onDestruction: {
+        BarCays.forget(roomKey);
+        IslandState.setTopSpans(roomKey, screenName, []);
+    }
+
+    // ── geometry for edit mode ──────────────────────────────────
+    // While the bar is being edited on this monitor, where this component and each of its cays
+    // sit (screen coordinates: the surface covers the monitor), so edit mode can outline it,
+    // take its cays by the handle and drop new ones in (BarEditor.qml).
+    readonly property bool editingBars: PanelState.panel === "editMode" && PanelState.screenName === screenName && PanelState.editSection === "bar"
+    Timer {
+        interval: 60
+        repeat: true
+        running: root.editingBars
+        triggeredOnStart: true
+        onTriggered: root.reportGeometry()
+    }
+    function reportGeometry() {
+        const cays = [];
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const id of present) {
+            const c = itemOf(id);
+            if (!c || !inLayout(id) || !fits(id) || !c.visible || c.width < 1 || c.height < 1)
+                continue;
+            cays.push({ id: id, x: Math.round(c.x), y: Math.round(c.y), w: Math.round(c.width), h: Math.round(c.height) });
+            x0 = Math.min(x0, c.x);
+            y0 = Math.min(y0, c.y);
+            x1 = Math.max(x1, c.x + c.width);
+            y1 = Math.max(y1, c.y + c.height);
+        }
+        let r;
+        if (unified) {
+            r = backdropRect(0, 0, backdrop.width, backdrop.height);
+        } else if (cays.length > 0) {
+            r = Qt.rect(x0, y0, x1 - x0, y1 - y0);
+        } else {
+            // Empty: a place-holder two cays long where it would be.
+            const w = Tokens.cayHeight * 2;
+            const along = comp.align === "start" ? endPad : comp.align === "end" ? length - endPad - w : (length - w) / 2;
+            r = canonRect(vertical ? edgeGap : along, vertical ? along : lh - edgeGap - Tokens.cayHeight,
+                vertical ? Tokens.cayHeight : w, vertical ? w : Tokens.cayHeight);
+        }
+        BarCays.reportGeometry(roomKey, {
+            screen: screenName, compId: compId, edge: edge, vertical: vertical, fit: fitWidth,
+            rect: { x: Math.round(r.x * cayScale), y: Math.round(r.y * cayScale), w: Math.round(r.width * cayScale), h: Math.round(r.height * cayScale) },
+            cays: cays.map(c => ({ id: c.id, x: Math.round(c.x * cayScale), y: Math.round(c.y * cayScale), w: Math.round(c.w * cayScale), h: Math.round(c.h * cayScale) })),
+            zones: zones, length: length * cayScale
+        });
+    }
+    onEditingBarsChanged: if (!editingBars) BarCays.forgetGeometry(roomKey)
+
+    // Along the top: where the cays sit at rest, so the Island can share the bar's line where
+    // nothing is in its way (IslandState.topSpans). Hidden components don't count.
+    readonly property var restSpans: {
+        if (edge !== "top" || hidesNow || editHidden)
+            return [];
+        const out = [];
+        for (const id in layout)
+            out.push([Math.round(layout[id] * cayScale), Math.round((layout[id] + sizeOf(id)) * cayScale)]);
+        return out;
+    }
+    onRestSpansChanged: IslandState.setTopSpans(roomKey, screenName, restSpans)
     // Where each cay starts along the bar (x along the top or bottom, y down a side).
     readonly property var layout: {
         const out = {};
@@ -1019,8 +1105,8 @@ PanelWindow {
         if (fitWidth) {
             const ids = start.concat(center, end);
             const total = ids.reduce((t, id, i) => t + sizeOf(id) + (i > 0 ? pad : 0), 0);
-            const lo = endPad, hi = length - endPad - endInset.value - total;
-            const want = comp.align === "start" ? lo : comp.align === "end" ? hi : (length - total) / 2;
+            const lo = sideA + endPad, hi = length - endPad - endInset.value - sideB - total;
+            const want = comp.align === "start" ? lo : comp.align === "end" ? hi : sideA + (length - sideA - sideB - total) / 2;
             let x = Math.max(lo, Math.min(want, hi));
             for (const id of ids) {
                 out[id] = x;
@@ -1028,12 +1114,12 @@ PanelWindow {
             }
             return out;
         }
-        let a = endPad;
+        let a = sideA + endPad;
         for (const id of start) {
             out[id] = a;
             a += sizeOf(id) + pad;
         }
-        let b = length - endPad - endInset.value;
+        let b = length - endPad - endInset.value - sideB;
         for (const id of end.slice().reverse()) {
             b -= sizeOf(id);
             out[id] = b;
@@ -1057,7 +1143,7 @@ PanelWindow {
             // Centered, but never over the start or end zone: pushed by the control center,
             // the center zone slides aside just far enough to clear the end zone.
             const total = center.reduce((s, id, i) => s + sizeOf(id) + (i > 0 ? pad : 0), 0);
-            let x = Math.max(a, Math.min((length - total) / 2, b - total));
+            let x = Math.max(a, Math.min(sideA + (length - sideA - sideB - total) / 2, b - total));
             for (const id of center) {
                 out[id] = x;
                 x += sizeOf(id) + pad;
@@ -1080,12 +1166,20 @@ PanelWindow {
     // from it.
     // A Loader slot's size is its cay's: read from the cay, so the Loader's own size sync
     // isn't part of the binding.
+    // How far a cay keeps from the screen edge: the edge gap, or on a Dock-style bar so that
+    // it rests centered in the line (it still grows away from the edge).
+    function edgeOff(id) {
+        if (!dockStyle)
+            return edgeGap;
+        const rest = id === "dock" ? Tokens.barDockLine : Tokens.cayHeight;
+        return (thickness - (floating ? Tokens.space2 : 0) - Tokens.barDockLine) / 2 + (floating ? Tokens.space2 : 0) + (Tokens.barDockLine - rest) / 2;
+    }
     function xFor(id, c, along) {
         c = c.item ?? c;
         if (edge === "left")
-            return edgeGap - editHide.value;
+            return edgeOff(id) - editHide.value;
         if (edge === "right")
-            return width - edgeGap - c.width + editHide.value;
+            return lw - edgeOff(id) - c.width + editHide.value;
         const zone = root.zoneOf(id);
         const slack = c.targetWidth - c.width;
         return along + (zone === "end" ? slack : zone === "center" ? slack / 2 : 0);
@@ -1093,15 +1187,15 @@ PanelWindow {
     function yFor(id, c, along) {
         c = c.item ?? c;
         if (edge === "bottom")
-            return height - edgeGap - c.height + editHide.value;
+            return lh - edgeOff(id) - c.height + editHide.value;
         if (edge === "top")
-            return edgeGap - editHide.value;
+            return edgeOff(id) - editHide.value;
         const rest = sizeOf(id);
         const zone = root.zoneOf(id);
         const y = zone === "end" ? along + rest - c.height
             : zone === "center" ? along - (c.height - rest) / 2
             : along - Math.max(0, c.height - rest);
-        return Math.max(Tokens.space2, Math.min(height - Tokens.space2 - c.height, y));
+        return Math.max(Tokens.space2, Math.min(lh - Tokens.space2 - c.height, y));
     }
 
     // A built-in cay's spring along the bar (it stays where it was while it's out of the line).
@@ -1130,8 +1224,30 @@ PanelWindow {
     FitFade { id: workspacesFit; cayId: "workspaces" }
     FitFade { id: spotlightFit; cayId: "spotlight" }
 
+    // The backdrop's layer, with the cays' above it: both over the scrims (search, the power
+    // actions, the overview), so the bar stays whole and lit while they dim the desktop.
+    Item {
+        id: backLayer
+        width: root.lw
+        height: root.lh
+        scale: root.cayScale
+        transformOrigin: Item.TopLeft
+    }
+    Item {
+        id: cayLayer
+        width: root.lw
+        height: root.lh
+        scale: root.cayScale
+        transformOrigin: Item.TopLeft
+        // Over any part that takes input: on the cays' common parent, since a cay's own
+        // hover-enabled MouseAreas (the Apps tiles) keep hover from items beside or behind it.
+        HoverHandler {
+            id: barHover
+        }
+    }
     Dock {
         id: dock
+        parent: cayLayer
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
@@ -1141,8 +1257,19 @@ PanelWindow {
         opacity: asideFade.value * dockFit.value
         enabled: !root.power && root.fits("dock")
     }
+    // The Apps cay's input area, taking in its magnified tiles (away from the screen edge).
+    Item {
+        id: dockMask
+        parent: cayLayer
+        readonly property real r: dock.reachOut
+        x: dock.x - (root.edge === "right" ? r : 0)
+        y: dock.y - (root.edge === "bottom" ? r : 0)
+        width: dock.width + (root.vertical ? r : 0)
+        height: dock.height + (root.vertical ? 0 : r)
+    }
     Navigator {
         id: navigator
+        parent: cayLayer
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
@@ -1157,6 +1284,7 @@ PanelWindow {
     }
     WorkspacesCay {
         id: workspaces
+        parent: cayLayer
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
@@ -1169,6 +1297,7 @@ PanelWindow {
     }
     Spotlight {
         id: spotlight
+        parent: cayLayer
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
@@ -1185,6 +1314,7 @@ PanelWindow {
     // away (its width to 0 on spatial-default, its gap with it) and fades.
     component CaySlot: Loader {
         id: slot
+        parent: cayLayer
         required property string cayId
         readonly property bool listed: root.has(cayId) && !(cayId === "clock" && root.clockDocked)
         active: listed
@@ -1220,6 +1350,7 @@ PanelWindow {
         cayId: "clock"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: ClockCay {
+            owner: "clock@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1233,18 +1364,13 @@ PanelWindow {
         cayId: "menu"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: SystemMenuCay {
-            edge: root.edge
-            shadow: !root.unified
-            solid: root.unified
-            screenName: root.screenName
-            keyboardActive: root.keyboardActive
-        }
-    }
-    CaySlot {
-        id: dateSlot
-        cayId: "date"
-        z: item?.menuOpen ? 1 : 0
-        sourceComponent: DateCay {
+            id: systemCay
+            owner: "menu@" + root.compId
+            listOpen: appMenu.open && appMenu.source === "list"
+            onActivated: {
+                appMenu.returnTo = systemCay;
+                appMenu.showList(items, label, systemCay);
+            }
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1257,6 +1383,7 @@ PanelWindow {
         cayId: "wifi"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: WifiCay {
+            owner: "wifi@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1269,6 +1396,7 @@ PanelWindow {
         cayId: "bluetooth"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: BluetoothCay {
+            owner: "bluetooth@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1281,6 +1409,7 @@ PanelWindow {
         cayId: "sound"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: SoundCay {
+            owner: "sound@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1293,6 +1422,7 @@ PanelWindow {
         cayId: "battery"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: BatteryCay {
+            owner: "battery@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1305,6 +1435,7 @@ PanelWindow {
         cayId: "notifications"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: NotificationsCay {
+            owner: "notifications@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1317,6 +1448,7 @@ PanelWindow {
         cayId: "keyboard"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: KeyboardCay {
+            owner: "keyboard@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1329,6 +1461,7 @@ PanelWindow {
         cayId: "power"
         z: item?.menuOpen ? 1 : 0
         sourceComponent: PowerCay {
+            owner: "power@" + root.compId
             edge: root.edge
             shadow: !root.unified
             solid: root.unified
@@ -1399,6 +1532,7 @@ PanelWindow {
         cayId: "spacer"
         sourceComponent: SpacerCay {
             edge: root.edge
+            compId: root.compId
             cayId: "spacer"
             screenName: root.screenName
         }
@@ -1408,6 +1542,7 @@ PanelWindow {
         cayId: "spacer2"
         sourceComponent: SpacerCay {
             edge: root.edge
+            compId: root.compId
             cayId: "spacer2"
             screenName: root.screenName
         }
@@ -1417,6 +1552,7 @@ PanelWindow {
         cayId: "spacer3"
         sourceComponent: SpacerCay {
             edge: root.edge
+            compId: root.compId
             cayId: "spacer3"
             screenName: root.screenName
         }
@@ -1465,9 +1601,12 @@ PanelWindow {
         id: floatingSearch
         z: 1
         readonly property bool onBar: root.edge === "bottom"
+        // Off a bottom bar of its own it stands on the bars along the bottom (any that are
+        // always shown), above them, not behind them.
+        readonly property real othersBelow: onBar ? 0 : BarLayout.shownCoverOn(root.screenName, "bottom")
         // Joined to what's under it by fillets: the screen edge, or the unified backdrop.
-        readonly property bool attached: !onBar || root.unified
-        readonly property real base: onBar ? root.thickness - editHide.value : 0
+        readonly property bool attached: (!onBar && othersBelow === 0) || (onBar && root.unified)
+        readonly property real base: onBar ? (root.thickness - editHide.value) * root.cayScale : othersBelow > 0 ? othersBelow + Tokens.space2 : 0
         width: Tokens.searchWidthFloating
         height: Math.max(0, floatHeight.value * floatPop.value)
         x: (root.width - width) / 2
@@ -1572,6 +1711,19 @@ PanelWindow {
             appMenu.show(app, "search", row, at);
         }
     }
+    // The System menu shortcut: this bar's System Menu cay toggles its list.
+    Connections {
+        target: PanelState
+        function onSystemMenuRequested(screen) {
+            const cay = menuSlot.item;
+            if (screen !== root.screenName || BarLayout.holder(screen, "menu") !== root.compId || !cay)
+                return;
+            if (appMenu.open && appMenu.source === "list")
+                appMenu.hide();
+            else
+                cay.activated();
+        }
+    }
     // A menu never outlives its surface's other states.
     Connections {
         target: PanelState
@@ -1585,12 +1737,14 @@ PanelWindow {
 
     Status {
         id: status
+        parent: cayLayer
         edge: root.edge
         shadow: !root.unified
         solid: root.unified
         visible: root.has("status")
         showClock: root.clockDocked
         siblings: root.present
+        owner: "status@" + root.compId
         z: menuOpen ? 1 : 0
         x: root.xFor("status", status, statusAlong.value)
         y: root.yFor("status", status, statusAlong.value)

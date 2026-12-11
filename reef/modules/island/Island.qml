@@ -63,6 +63,30 @@ PanelWindow {
     // lock takes its picture of the desktop (the lock's Pearl comes out of it, so a blurred
     // copy mustn't stay behind).
     readonly property bool away: IslandState.pearlScreen === (modelData?.name ?? "") || Lock.capturing
+
+    // Above the bars: Hyprland stacks surfaces of one layer by when they were mapped, so a bar
+    // made after the Island (a component added, the shell starting) would cover it where it
+    // shares the bar's line. Remapping it (a frame unmapped) puts it back on top.
+    property bool _remapping: false
+    visible: !_remapping
+    function remap() {
+        _remapping = true;
+        remapTimer.restart();
+    }
+    Timer {
+        id: remapLater
+        interval: 500
+        onTriggered: root.remap()
+    }
+    Timer {
+        id: remapTimer
+        interval: 60
+        onTriggered: root._remapping = false
+    }
+    Connections {
+        target: BarLayout
+        function onIdsChanged() { root.remap(); }
+    }
     Binding {
         target: root.contentItem
         property: "opacity"
@@ -78,6 +102,8 @@ PanelWindow {
     // unregister under the name it registered with.
     property string _registeredAs: ""
     Component.onCompleted: {
+        // The bars are made around the same time: come out on top of them.
+        remapLater.start();
         _registeredAs = modelData?.name ?? "";
         IslandState.registerBody(_registeredAs, _bodyRect);
         IslandState.setNotchSlot(_registeredAs, notchSlot);
@@ -122,7 +148,22 @@ PanelWindow {
     readonly property real restHeight: notch ? notchRestHeight : Tokens.islandCollapsedHeight
     // Where the body rests: the top edge (Notch), else space-2 under the edge or a top bar.
     // While edit mode has slid the bar away, it takes the bar's old place.
-    readonly property real restY: notch ? 0 : Tokens.space2 + PanelState.barCovers(screenName, "top")
+    // A bar along the top, shown: the Island sits in its line (centered across its cays) when
+    // none of its cays is where the Island rests, else under it.
+    // (Any bar along the top that's always shown, reserving or not; none while edit mode has
+    // slid the bars away.)
+    readonly property real topBar: PanelState.barEditHidden(screenName) ? 0 : BarLayout.shownCoverOn(screenName, "top")
+    readonly property var topComp: BarLayout.component(screenName, BarLayout.shownCover(screenName, "top").id)
+    readonly property real footHalf: (activityWidth(activity === "" ? "rest" : activity) + (secondary !== "" ? Tokens.space2 + Tokens.islandCollapsedHeight : 0)) / 2 + Tokens.space4
+    readonly property bool barLineFree: {
+        const c = (modelData?.width ?? 0) / 2;
+        return IslandState.topSpansOn(screenName).every(s => s[1] < c - footHalf || s[0] > c + footHalf);
+    }
+    readonly property bool inBarLine: !notch && topBar > 0 && barLineFree && !aside
+    onInBarLineChanged: if (inBarLine) remap()
+    readonly property real restY: notch ? 0
+        : inBarLine ? BarLayout.edgeGap(topComp) * BarLayout.scaleOf(topComp) + (Tokens.cayHeight * BarLayout.scaleOf(topComp) - Tokens.islandCollapsedHeight) / 2
+        : Tokens.space2 + topBar
 
     // In a top bar, the notch tells the bar how much of its line it takes at rest.
     readonly property real notchSlot: !notchInBar || away ? 0
@@ -133,7 +174,8 @@ PanelWindow {
     readonly property bool expanded: IslandState.expanded && IslandState.screenName === (modelData?.name ?? "")
     readonly property bool overApps: Workspaces.windowCount(Workspaces.activeOn((modelData?.name ?? ""))) > 0
     // A notch in a top bar stays: the bar's line would have a hole without it.
-    readonly property bool hidesOverApps: overApps && Config.options.motion.islandHoverReveal && !notchInBar
+    // With a bar along the top that stays, the Island stays too (it's part of that line).
+    readonly property bool hidesOverApps: overApps && Config.options.motion.islandHoverReveal && !notchInBar && topBar === 0
     readonly property string activity: IslandState.activity
     readonly property bool hovered: bodyHover.hovered
     property bool revealed: false

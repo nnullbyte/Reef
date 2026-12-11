@@ -5,12 +5,31 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
-- **New cays**: System Menu, Date, Wi-Fi, Bluetooth, Sound, Battery, Notifications, Keyboard and Power, each one thing from the Status cay as its own cay. Wi-Fi, Bluetooth, Sound, Battery, Date and System Menu grow into their quick menu like the Clock. The Status cay leaves out anything that has its own cay.
-- **Battery menu**: the charge, time left and the power mode. **System menu**: About, Settings, Edit home, Lock, Sleep, Restart, Log out, Power off.
+- **Reset** (Settings → About): put everything, or just the look, the bars and Control Center, the widgets, the Island, the lock screen, notifications or sounds, back to their defaults. Your name and accounts survive a full reset. Also `reef config reset all|<group> …`.
+- **New cays**: System Menu, Date, Wi-Fi, Bluetooth, Sound, Battery, Notifications, Keyboard and Power, each one thing from the Status cay as its own cay. Wi-Fi, Bluetooth, Sound, Battery and Date grow into their quick menu like the Clock; System Menu opens its list on a click. The Status cay leaves out anything that has its own cay.
+- **Battery menu**: the charge, time left and the power mode. **System menu**: a list apart from the logo, opened with a click: About, Settings, Edit home, Lock, Sleep, Restart, Log out, Power off.
 - `reef run batteryMenu` and `reef run systemMenu`.
 - **Bar components**: add more bars from presets (Bar, Menu Bar, Dock, Panel, Empty) in Settings → Bar & Island → Bars, each with its own edge, width (full or fit) and alignment, style (separate or unified), floating or attached backdrop, surface (theme, solid, frosted, clear), visibility (always, hide over windows, auto-hide) and reserved space. Your bar becomes the main component and looks the same.
+- A **Dock** style for bars: taller, with squircle corners, the cays bare on it and large app tiles (the Dock preset uses it).
+- **Height** for every bar (Compact, Regular, Large), any bar can be removed (the main one too), and **Magnify on hover** for the Apps cay.
+- The **Clock** cay shows the time, the date or both (it replaces the Date cay).
+- The **Island** sits in a top bar's line when nothing is in its way, and stays shown while a top bar does.
+- Every cay that's one button now has the same hover (the M3 state layer); items inside cays all light the same way.
+- **Presets**: save your whole setup (bars, widgets, colors, wallpaper and the rest) as one file, load it back, import and export it (Settings → Presets). The wallpaper travels inside the file.
+- Settings has shorter pages: Bars, Island, Notifications, Search & tools, Apps and Reef apps (from Bar & Island and Apps), Presets, and You under System.
+- Bars along the top and bottom run between side bars instead of under them.
+- Cays can repeat across bars (all but Home). In edit mode the cays to add are a palette with names on the left and the selected bar's card on the right.
+- **Edit mode → Bars**: drag bars from the tray onto free places on any edge, drag cays onto, between and off the bars, select a bar to open its card with every option, and move a selected cay with the arrow keys. The old cay chip editor stays in Settings.
 
 ### Fixed
+- **Notifications drawn by dunst** (plain grey boxes) instead of Reef: D-Bus could start dunst, mako or swaync at login before Reef was up, and they kept the notifications. `reef install` now masks them and `reef doctor` warns when they can still start.
+- Settings → Look: the wallpaper buttons wrap instead of running past their card.
+- Compact and Large bars and Small and Large widgets are as sharp as the regular size (text, icons and app icons used to blur when scaled), and the app and Tray menus line up with scaled bars.
+- Quick menus grown out of a cay (Status, Clock, Wi-Fi…) stay open while the pointer is on the menu (they closed after a moment), and the Window cay's buttons stay out while pointed at.
+- The power actions on a unified bar: the bar keeps its color instead of being dimmed under the scrim.
+- Search opening at the bottom stands on the bars along the bottom instead of behind them.
+- Bars set to hide over windows (or auto-hide) no longer slide away while the pointer is on their Apps tiles, and the Status cay's hover no longer flickers between its items.
+- Edit mode: the Island's Done works while editing the bars, the edit islands and the bar card keep clear of every bar.
 - **Typing**: after a click on the desktop with a Note widget on it, the keyboard no longer stays stuck on the desktop (typing went nowhere until search was opened and closed).
 
 ## [1.1.0] - 2026-12-10

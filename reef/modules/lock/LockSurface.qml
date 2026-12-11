@@ -280,7 +280,7 @@ FocusScope {
 
     // ── geometry ────────────────────────────────────────────────
     // The pills' bottom edge is the bar cays'.
-    readonly property real edgeGap: BarLayout.edgeGap(BarLayout.main)
+    readonly property real edgeGap: BarLayout.edgeGap(BarLayout.main) * BarLayout.scaleOf(BarLayout.main)
     readonly property real rowY: height - edgeGap - Tokens.lockIslandHeight
     readonly property real bottomRow: height - rowY + Tokens.space8
     readonly property real columnTop: (height - bottomRow - Tokens.pearlLockSize) / 2

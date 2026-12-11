@@ -27,7 +27,9 @@ Cay {
     property string label: ""
     default property alias face: faceHolder.data
     // The face is pointed at, focused or open: icons brighten (on-surface).
-    readonly property bool hot: mouse.containsMouse || activeFocus || menuOpen
+    // A menu shown apart from the cay (the System Menu's list) is open: the face stays bright.
+    property bool listOpen: false
+    readonly property bool hot: hovered || activeFocus || menuOpen || listOpen
     signal activated
     signal scrolled(int direction)
 
@@ -67,13 +69,8 @@ Cay {
     targetWidth: vertical ? Tokens.cayHeight + (hasMenu ? menuWidth : 0) : Math.max(rowWidth, hasMenu ? menuWidth : 0)
     targetHeight: vertical ? Math.max(columnHeight, hasMenu ? menuHeight : 0) : Tokens.cayHeight + (hasMenu ? menuHeight : 0)
     targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
-    color: bg.value
-
-    ColorSpring {
-        id: bg
-        spec: Motion.effectsFast
-        target: (mouse.containsMouse || root.activeFocus) && !root.menuOpen ? Colors.surfaceContainerHigh : Colors.surfaceContainer
-    }
+    hoverLayer: true
+    highlight: (hovered || activeFocus) && !menuOpen && !grown
 
     // The face: at the edge end of the cay, centered across it.
     Item {
@@ -162,14 +159,9 @@ Cay {
     }
 
     // Leaving the grown cay closes the menu, unless it's busy or the keyboard drives it.
-    readonly property bool pointerInside: cayHover.hovered || mouse.containsMouse
-    Item {
-        parent: root
-        anchors.fill: parent
-        HoverHandler {
-            id: cayHover
-        }
-    }
+    // On the cay itself (Cay.hovered): an ancestor of the menu, so the menu's own rows
+    // (hover-enabled MouseAreas) don't hide the pointer from it.
+    readonly property bool pointerInside: hovered || mouse.containsMouse
     onPointerInsideChanged: updateClose()
     onKeyboardActiveChanged: updateClose()
     onHoldOpenChanged: updateClose()

@@ -1,0 +1,167 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import qs.theme
+import qs.services
+import qs.components
+import qs.modules
+import qs.modules.bar
+import qs.modules.controlcenter
+
+// Settings → Island: its style, color and behavior, and which live activities it shows.
+Column {
+    id: root
+
+    spacing: Tokens.settingsGap
+
+    readonly property var bar: Config.options.bar
+    readonly property var island: Config.options.island
+
+    // A pill that is on or off, for picking several of a list (Sonar metrics, Lagoon tiles).
+    component PickChip: Item {
+        id: pick
+        property string text: ""
+        property string icon: ""
+        property bool on: false
+        property bool canTurnOn: true
+        signal toggled
+        width: pickRow.implicitWidth + Tokens.space3 * 2
+        height: Tokens.chipHeight
+        opacity: on || canTurnOn ? 1 : 0.5
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.checked: on
+        Accessible.name: text
+        Keys.onReturnPressed: if (on || canTurnOn) toggled()
+        Keys.onSpacePressed: if (on || canTurnOn) toggled()
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: pick.on ? Colors.secondaryContainer : pickMouse.containsMouse ? Qt.tint(Colors.surfaceContainerHighest, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : Colors.surfaceContainerHighest
+            border.width: pick.activeFocus ? 2 : 0
+            border.color: Colors.primary
+            Behavior on color { ColorAnimation { duration: Motion.duration(Motion.effectsFast) } }
+        }
+        Row {
+            id: pickRow
+            anchors.centerIn: parent
+            spacing: Tokens.space1
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: pick.on ? "check" : pick.icon
+                size: Tokens.iconXs
+                color: pick.on ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
+            }
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                style: "chipLabel"
+                color: pick.on ? Colors.on.secondaryContainer : Colors.on.surface
+                text: pick.text
+            }
+        }
+        MouseArea {
+            id: pickMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: pick.on || pick.canTurnOn ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: if (pick.on || pick.canTurnOn) pick.toggled()
+        }
+    }
+    function toggleIn(list, id, max) {
+        const l = Array.from(list);
+        const i = l.indexOf(id);
+        if (i >= 0)
+            l.splice(i, 1);
+        else if (l.length < max)
+            l.push(id);
+        return l;
+    }
+
+
+
+
+    SettingsSection {
+        width: parent.width
+        title: "Island"
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Style"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Island style"
+                options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
+                current: root.island.style
+                onSelected: v => Config.options.island.style = v
+            }
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Island color"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Island color"
+                options: Tokens.islandToneIds.map(id => ({ value: id, label: Tokens.islandTones[id].name }))
+                current: root.island.color
+                onSelected: v => Config.options.island.color = v
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Island peek"
+            description: "Point at the Island to see the current activity."
+            checked: root.island.peek
+            onToggled: Config.options.island.peek = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Hide the Island over apps"
+            description: "It drops back in when you point at the top center."
+            checked: Config.options.motion.islandHoverReveal
+            onToggled: Config.options.motion.islandHoverReveal = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Detect screen recording"
+            checked: root.island.detectRecording
+            onToggled: Config.options.island.detectRecording = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Drop onto the Island to keep on the Shelf"
+            checked: root.island.dropToShelf
+            onToggled: Config.options.island.dropToShelf = !checked
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: "Activities"
+        Repeater {
+            model: [
+                ["alarm", "Alarms and finished timers"], ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],
+                ["battery", "Low battery and charging"], ["bluetooth", "Bluetooth device connected"], ["timer", "Timer"],
+                ["stopwatch", "Stopwatch"], ["media", "Media"], ["keepAwake", "Keep awake"],
+                ["progress", "Progress from notifications"], ["event", "Upcoming event"], ["focus", "Focus session"],
+                ["coral", "Coral"]
+            ]
+            SwitchRow {
+                required property var modelData
+                width: parent.width
+                text: modelData[1]
+                checked: Config.options.island.activities[modelData[0]]
+                onToggled: Config.options.island.activities[modelData[0]] = !checked
+            }
+        }
+    }
+
+
+
+}

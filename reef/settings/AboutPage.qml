@@ -6,7 +6,9 @@ import qs.services
 import qs.components
 
 // Settings → About: the Reef lockup (DESIGN.md §7: the mark plus the wordmark at 0.9× its
-// height, half its width apart), then Reef's version, the system and where the settings live.
+// height, half its width apart), then Reef's version, the system and where the settings live,
+// then Reset: the whole shell or one part of it back to its defaults (Config.reset; each
+// button asks for a second press, then the shell reloads).
 Column {
     id: root
 
@@ -78,6 +80,68 @@ Column {
             neutralColor: Colors.surfaceContainerHighest
             text: "Open the settings folder"
             onClicked: Quickshell.execDetached(["xdg-open", Config.dir])
+        }
+    }
+
+    // The Reset button pressed once (a second press resets), by its row's title.
+    property string confirming: ""
+
+    SettingsSection {
+        width: parent.width
+        title: "Reset"
+        Repeater {
+            model: [
+                { title: "Everything", detail: "Your name, accounts and places stay", groups: ["all"] },
+                { title: "Look", detail: "Colors, wallpaper, theme and scale", groups: ["look", "scale", "appTheme"] },
+                { title: "Bars and Control Center", groups: ["bar", "controlCenter"] },
+                { title: "Widgets", groups: ["home"] },
+                { title: "Island", groups: ["island"] },
+                { title: "Lock screen", groups: ["lock"] },
+                { title: "Notifications", groups: ["notifications", "osd", "toasts"] },
+                { title: "Sounds", groups: ["sounds"] }
+            ]
+            Item {
+                id: resetRow
+                required property var modelData
+                readonly property bool armed: root.confirming === modelData.title
+                width: parent.width
+                height: Math.max(resetButton.height, labels.implicitHeight)
+                Column {
+                    id: labels
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - resetButton.width - Tokens.space3
+                    StyledText {
+                        width: parent.width
+                        style: "rowLabel"
+                        elide: Text.ElideRight
+                        text: resetRow.modelData.title
+                    }
+                    StyledText {
+                        visible: text !== ""
+                        width: parent.width
+                        style: "bodySm"
+                        color: Colors.on.surfaceVariant
+                        elide: Text.ElideRight
+                        text: resetRow.modelData.detail ?? ""
+                    }
+                }
+                PillButton {
+                    id: resetButton
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Tokens.settingsButtonHeight
+                    enabled: !Config.resetting
+                    neutralColor: resetRow.armed ? Colors.errorContainer : Colors.surfaceContainerHighest
+                    text: resetRow.armed ? "Reset for good" : "Reset"
+                    Accessible.name: (resetRow.armed ? "Reset for good: " : "Reset ") + resetRow.modelData.title
+                    onClicked: {
+                        if (resetRow.armed)
+                            Config.reset(resetRow.modelData.groups);
+                        else
+                            root.confirming = resetRow.modelData.title;
+                    }
+                }
+            }
         }
     }
 }

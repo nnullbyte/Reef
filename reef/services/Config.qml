@@ -60,6 +60,29 @@ Singleton {
         adapter.monitors = all;
     }
 
+    // Settings → About → Reset: takes `groups` (top-level keys, or ["all"]: everything but who
+    // you are and your accounts) out of the file, then reloads the shell so they start from
+    // their defaults. Nothing is written back meanwhile, so the old values can't return.
+    property bool resetting: false
+    function reset(groups) {
+        if (resetting)
+            return;
+        resetting = true;
+        resetProc.command = ["python3", "-I", Quickshell.shellPath("scripts/reset-config.py"), path].concat(groups);
+        resetProc.running = true;
+    }
+    Process {
+        id: resetProc
+        onExited: code => {
+            if (code === 0) {
+                Quickshell.reload(true);
+            } else {
+                console.warn("Config: reset failed");
+                root.resetting = false;
+            }
+        }
+    }
+
     // Brings an older config up to date, in one write (so the file watcher's reload can't
     // undo half of it). layoutVersion 2: three cay zones ("start | center | end"), the
     // Workspaces and Spotlight cays listed only when shown, and the clock its own cay
@@ -67,7 +90,7 @@ Singleton {
     property bool _migrating: false
     function _migrate() {
         const bar = adapter.bar;
-        if (bar.layoutVersion >= 3)
+        if (bar.layoutVersion >= 4)
             return;
         _migrating = true;
         if (bar.layoutVersion < 2)
@@ -80,9 +103,44 @@ Singleton {
                     attach: bar.unified ? "attached" : "floating", style: bar.unified ? "unified" : "separate",
                     surface: "theme", visibility: "always", reserve: true, cays: Array.from(bar.cays)
                 }];
-        bar.layoutVersion = 3;
+        // layoutVersion 4: the Date cay is part of the Clock cay (clockShow), and every
+        // component keeps its own edge, the main bar's per monitor in `edges`.
+        _migrateClock(bar);
+        _migrateEdges(bar);
+        bar.layoutVersion = 4;
         _migrating = false;
         file.writeAdapter();
+    }
+    function _migrateClock(bar) {
+        let show = bar.clockDate ? "both" : "time";
+        const list = Array.from(bar.components ?? []).map(c => {
+            const cays = Array.from(c.cays ?? []);
+            const d = cays.indexOf("date");
+            if (d < 0)
+                return c;
+            const hasClock = Array.from(bar.components).some(x => Array.from(x.cays ?? []).includes("clock"));
+            if (hasClock) {
+                cays.splice(d, 1);
+                show = "both";
+            } else {
+                cays[d] = "clock";
+                show = "date";
+            }
+            return Object.assign({}, c, { cays: cays });
+        });
+        bar.components = list;
+        bar.clockShow = show;
+    }
+    function _migrateEdges(bar) {
+        const list = Array.from(bar.components ?? []);
+        if (list.length === 0 || list[0].edges)
+            return;
+        const edges = {};
+        for (const name in adapter.monitors ?? {})
+            if (adapter.monitors[name].barPosition)
+                edges[name] = adapter.monitors[name].barPosition;
+        list[0] = Object.assign({}, list[0], { edge: list[0].edge ?? "bottom", edges: edges });
+        bar.components = list;
     }
     function _migrateZones(bar) {
         let list = Array.from(bar.cays);
@@ -107,12 +165,12 @@ Singleton {
         watchChanges: true
         atomicWrites: true
         printErrors: false          // load failures are handled below
-        onFileChanged: reload()
+        onFileChanged: if (!root.resetting) reload()
         onLoaded: {
             root._migrate();
             root._ready = true;
         }
-        onAdapterUpdated: if (!root._migrating) writeAdapter()
+        onAdapterUpdated: if (!root._migrating && !root.resetting) writeAdapter()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
                 root._migrate();
@@ -208,7 +266,8 @@ Singleton {
                 // Before layoutVersion 2 (migrated into `cays`, then unused):
                 property bool showSpotlight: true
                 property bool workspacesCay: false
-                property bool clockDate: false           // the Clock cay shows the date before the time
+                property bool clockDate: false           // before layoutVersion 4 (now clockShow)
+                property string clockShow: "time"        // the Clock cay: time | date | both (the date before the time)
                 property int flotsamVisible: 3           // background apps shown in the Flotsam cay; the rest fold into +N
                 property bool helmSecondary: true        // the Helm cay shows the window's title after the app's name
                 property list<string> sonarMetrics: ["cpu", "memory", "gpu"]   // cpu | memory | gpu | temperature
@@ -236,7 +295,8 @@ Singleton {
                 property bool unified: false             // before layoutVersion 3 (now the main component's style)
                 property bool statusKeyboard: true       // the keyboard layout in the Status cay (with more than one)
                 property bool batteryPercent: true       // the Battery cay shows the charge beside its icon
-                property string dateFormat: "ddd d MMM"  // the Date cay (Qt date format)
+                property bool dockMagnify: false         // the Apps cay's tiles grow under the pointer (macOS-style)
+                property string dateFormat: "ddd d MMM"  // the Clock cay's date (Qt date format)
             }
 
             // The control center's quick toggles (QuickTiles): the ones shown, in order, and

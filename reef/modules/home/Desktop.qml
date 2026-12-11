@@ -18,6 +18,12 @@ import qs.modules
 PanelWindow {
     id: root
 
+    // Widgets are drawn at their Medium size and scaled (Small, Large, the hover lift, edit
+    // mode's smaller desktop): text and icon glyphs render as distance fields and app icons
+    // are asked for at the largest size, so every size is sharp (StyledText, Icon, AppIcon).
+    readonly property bool scaledContent: true
+    readonly property real contentScale: Tokens.widgetScaleLarge
+
     required property ShellScreen modelData
     screen: modelData
 

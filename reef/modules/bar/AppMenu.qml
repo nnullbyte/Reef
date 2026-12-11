@@ -8,7 +8,8 @@ import qs.components
 import qs.modules
 
 // The app menu (SURFACES.md → Bar → Dock; Search): right-click a Dock tile or an app in
-// search, or press the Menu key (Shift+F10) on one. A surface-container-high radius-xl
+// search, or press the Menu key (Shift+F10) on one. The same card also shows a plain list of
+// actions with no header (showList), detached from a cay: the System Menu cay's menu. A surface-container-high radius-xl
 // card with shadow-menu, drawn in the bar's surface: the app's icon and name, then Open /
 // New window, the app's own actions, Pin to Dock / Unpin from Dock, Hide from search (from
 // search) and Close window. It pops from its anchor (spatial-fast scale, effects-fast
@@ -22,7 +23,10 @@ Item {
     readonly property bool open: _open
     // The app: { id, entry } (entry may be null for a window without a desktop entry).
     property var app: null
-    property string source: "dock"          // dock | search
+    property string source: "dock"          // dock | search | list
+    // A plain list (showList): [{ icon, text, danger?, run } | { separator: true }], or null.
+    property var list: null
+    property string listName: ""
     // After the menu closes (the bar hands the keyboard back).
     signal dismissed
 
@@ -34,6 +38,8 @@ Item {
     readonly property var windows: _open || opacity > 0 ? Apps.windowsOf(appId) : []
 
     readonly property var actions: {
+        if (list)
+            return list;
         const out = [];
         const e = app?.entry;
         if (!app)
@@ -56,10 +62,24 @@ Item {
 
     // Opens for `app` next to `item` (a Dock tile), or at `point` in `item` (the pointer).
     function show(app, source, item, point) {
+        root.list = null;
         root.app = app;
         root.source = source;
+        _place(item, point);
+    }
+    // Opens a plain list of `items` next to `item` (a cay), named `name` for screen readers.
+    function showList(items, name, item) {
+        root.app = null;
+        root.list = items;
+        root.listName = name;
+        root.source = "list";
+        _place(item, null);
+    }
+    function _place(item, point) {
         const p = point ? item.mapToItem(parent, point.x, point.y) : item.mapToItem(parent, 0, 0);
-        _anchor = point ? Qt.rect(p.x, p.y, 0, 0) : Qt.rect(p.x, p.y, item.width, item.height);
+        // Its far corner mapped too: a tile on a Compact or Large bar is drawn scaled.
+        const q = item.mapToItem(parent, item.width, item.height);
+        _anchor = point ? Qt.rect(p.x, p.y, 0, 0) : Qt.rect(p.x, p.y, q.x - p.x, q.y - p.y);
         _open = true;
         pop.restartFrom(Motion.reduceMotion ? 1 : 0.85);
         focusFirst.restart();
@@ -75,7 +95,19 @@ Item {
     Timer {
         id: focusFirst
         interval: 1
-        onTriggered: rows.itemAt(0)?.forceActiveFocus()
+        onTriggered: root.focusRow(-1, 1)
+    }
+
+    // Focuses the next row after `from` going `step` (±1), skipping separators, wrapping.
+    function focusRow(from, step) {
+        const n = rows.count;
+        for (let i = 1; i <= n; i++) {
+            const r = rows.itemAt(((from + step * i) % n + n) % n);
+            if (r && !r.separator) {
+                r.forceActiveFocus();
+                return;
+            }
+        }
     }
 
     // ── placement ───────────────────────────────────────────────
@@ -114,7 +146,7 @@ Item {
     }
 
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: (app?.entry?.name ?? app?.id ?? "App") + " menu"
+    Accessible.name: list ? listName : (app?.entry?.name ?? app?.id ?? "App") + " menu"
 
     RectangularShadow {
         anchors.fill: card
@@ -145,6 +177,7 @@ Item {
 
         // Header: the app's icon and name.
         Row {
+            visible: root.app !== null
             x: Tokens.space2
             height: Tokens.appMenuRow + Tokens.space1
             spacing: Tokens.space3
@@ -170,12 +203,15 @@ Item {
                 id: row
                 required property var modelData
                 required property int index
+                readonly property bool separator: modelData.separator ?? false
+                readonly property bool danger: modelData.danger ?? false
                 width: column.width
-                height: Tokens.appMenuRow
+                height: separator ? Tokens.space2 : Tokens.appMenuRow
 
-                activeFocusOnTab: root._open
+                activeFocusOnTab: root._open && !separator
+                Accessible.ignored: separator
                 Accessible.role: Accessible.MenuItem
-                Accessible.name: modelData.text
+                Accessible.name: modelData.text ?? ""
                 function pick() {
                     const run = modelData.run;
                     root.hide();
@@ -184,11 +220,12 @@ Item {
                 Keys.onReturnPressed: pick()
                 Keys.onEnterPressed: pick()
                 Keys.onSpacePressed: pick()
-                Keys.onUpPressed: rows.itemAt((index - 1 + rows.count) % rows.count)?.forceActiveFocus()
-                Keys.onDownPressed: rows.itemAt((index + 1) % rows.count)?.forceActiveFocus()
+                Keys.onUpPressed: root.focusRow(index, -1)
+                Keys.onDownPressed: root.focusRow(index, 1)
                 Keys.onEscapePressed: root.hide()
 
                 Rectangle {
+                    visible: !row.separator
                     anchors.fill: parent
                     radius: Tokens.radiusLg
                     color: Qt.alpha(Colors.on.surface, rowMouse.pressed ? Tokens.statePressedOpacity : rowMouse.containsMouse ? Tokens.stateHoverOpacity : 0)
@@ -196,25 +233,28 @@ Item {
                     border.color: Colors.primary
                 }
                 Row {
+                    visible: !row.separator
                     x: Tokens.space3
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Tokens.space3
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        name: row.modelData.icon
+                        name: row.modelData.icon ?? ""
                         size: Tokens.iconSm
-                        color: Colors.on.surfaceVariant
+                        color: row.danger ? Colors.error : Colors.on.surfaceVariant
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
                         width: row.width - Tokens.iconSm - Tokens.space3 * 3
                         style: "segmentLabel"
+                        color: row.danger ? Colors.error : Colors.on.surface
                         elide: Text.ElideRight
-                        text: row.modelData.text
+                        text: row.modelData.text ?? ""
                     }
                 }
                 MouseArea {
                     id: rowMouse
+                    visible: !row.separator
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor

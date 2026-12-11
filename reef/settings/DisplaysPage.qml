@@ -56,8 +56,9 @@ Column {
                     width: parent.width
                     label: "Bar position"
                     options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
-                    current: screenSection.m.barPosition
-                    onSelected: v => Config.setMonitor(screenSection.name, "barPosition", v)
+                    // The main bar's edge on this monitor.
+                    current: BarLayout.firstEdge(screenSection.name)
+                    onSelected: v => { if (BarLayout.main) BarLayout.setEdgeOn(BarLayout.main.id, screenSection.name, v); }
                 }
             }
             SwitchRow {

@@ -134,6 +134,13 @@ Singleton {
     readonly property real iconLg: 24 * zoom
     readonly property real cayButton: 32 * zoom
     readonly property real dockTile: 30 * zoom
+    readonly property real dockTileLarge: 48 * zoom
+    readonly property real dockIconLarge: 40 * zoom
+    readonly property real barDockLine: 60 * zoom
+    readonly property real barDockPadding: 6 * zoom
+    readonly property real barDockRadius: 22 * zoom
+    readonly property real dockMagnify: 1.7
+    readonly property real dockMagnifyReach: 96 * zoom
     readonly property real cayItemSm: 28 * zoom
     readonly property real iconSm: 18 * zoom
     readonly property real iconXs: 16 * zoom
@@ -194,6 +201,8 @@ Singleton {
     readonly property real toastActionHeight: 32 * zoom
     readonly property real islandActivityWidth: 180 * zoom
     readonly property real editPanelWidth: 320 * zoom
+    readonly property real editBarCardWidth: 420 * zoom
+    readonly property real editDropReach: 96 * zoom
     readonly property real tileHeight: 64 * zoom
     readonly property real pressGrow: 12 * zoom
     readonly property real sliderHeight: 44 * zoom
@@ -352,6 +361,8 @@ Singleton {
     readonly property real settingsPaletteDot: 14 * zoom
     readonly property real settingsTwoColumnMin: 620 * zoom
     readonly property real widgetScaleSmall: 0.75
+    readonly property real barScaleCompact: 0.8
+    readonly property real barScaleLarge: 1.2
     readonly property real widgetScaleLarge: 1.3
     readonly property real settingsTextScale: 1.2
     readonly property real settingsNavIcon: 36 * zoom

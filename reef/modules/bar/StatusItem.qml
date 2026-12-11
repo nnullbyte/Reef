@@ -14,6 +14,7 @@ Item {
     id: item
 
     required property string screenName
+    property string owner: "status"
     property string menu: ""                 // quick menu this item opens ("" = none)
     property string key: menu
     property string label: ""
@@ -22,7 +23,7 @@ Item {
     property bool vertical: false
     property bool hovered: false             // set by the Status cay
     default property alias content: holder.data
-    readonly property bool active: menu !== "" && PanelState.barMenu(screenName, "status") === menu
+    readonly property bool active: menu !== "" && PanelState.barMenu(screenName, owner) === menu
 
     x: vertical ? 0 : xSpring.value
     y: vertical ? ySpring.value : 0
@@ -46,8 +47,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: label
     Accessible.ignored: menu === ""
-    Keys.onReturnPressed: PanelState.toggleBarMenu(menu, item.screenName)
-    Keys.onSpacePressed: PanelState.toggleBarMenu(menu, item.screenName)
+    Keys.onReturnPressed: PanelState.toggleBarMenu(menu, item.screenName, item.owner)
+    Keys.onSpacePressed: PanelState.toggleBarMenu(menu, item.screenName, item.owner)
 
     // A circle behind an icon, a pill behind text (the clock).
     Rectangle {
@@ -55,8 +56,9 @@ Item {
         height: item.vertical ? (item.height >= width ? item.height + Tokens.space2 * 2 : width) : Tokens.cayItemSm
         width: item.vertical ? Tokens.cayItemSm : item.width >= height ? item.width + Tokens.space2 * 2 : height
         radius: height / 2
-        color: item.active ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
-        opacity: item.menu !== "" && (item.active || item.activeFocus || item.hovered) ? 1 : 0
+        // As every item in a cay pointed at (Apps, Toggles, Tray, Workspaces): highest.
+        color: Colors.surfaceContainerHighest
+        opacity: item.active || item.activeFocus || item.hovered ? 1 : 0
         border.width: item.activeFocus ? 2 : 0
         border.color: Colors.primary
         Behavior on opacity { MotionAnimation { spec: Motion.effectsFast } }
