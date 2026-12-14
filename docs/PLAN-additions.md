@@ -1,6 +1,6 @@
 # Plan: Additions and fixes after 1.5.0
 
-Status: Project 1 (Quick wins) is built as **M20** and Project 2's first part (Music) as **M21** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
+Status: Projects 1 (Quick wins, **M20**) and 2 (Music, **M21**) are built, with Photos' video and formats as **M22** and Project 3's moving wallpapers as **M23** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
 
 The wishlist is split into **seven projects**. Projects 1–5 are ordered from easiest to hardest and can mostly run in any order. Projects 6 (Coral framework, from Nox) and 7 (Mods and the Store) are large, separate efforts; 7's last phase depends on 6.
 
@@ -60,7 +60,7 @@ Four independent changes. Each is a setting, a doc update and a mockup check.
 
 ### 3.1 Animated wallpapers
 - Video and animated images (`.mp4`, `.webm`, `.gif`) as the wallpaper.
-- Engine: QtMultimedia isn't available here (Photos already waits on it), so the practical route is `mpvpaper` (or `mpv` as a layer-shell background). New dependency: ask first. Check the installed Quickshell for a video type before deciding.
+- Built (M23) with QtMultimedia after all: it's installed now and plays inside Reef's own wallpaper surface, so no mpvpaper.
 - The scheme comes from a still frame (`ffmpeg -ss 1 -frames:v 1`), cached next to the wallpaper.
 - Pauses when a window covers the screen fully, on battery (Performance mode) and when the lock screen is up; the lock and login screens use the still frame.
 - Settings → Look → Wallpaper accepts videos; edit mode's wallpaper switcher shows them with a play badge.
@@ -173,6 +173,6 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 
 ## Open questions (yours to decide)
 
-1. Dependencies are approved (mpv and mpv-mpris added; `mpvpaper` (3.1), `rembg`/`onnxruntime` (3.2) when those land; `wtype` is already a dependency).
+1. Dependencies are approved (mpv and mpv-mpris added; `rembg`/`onnxruntime` (3.2) when those land; `wtype` is already a dependency).
 2. Store hosting: GitHub index, or a server of its own? (7.3)
 3. First translation language. (4.2)

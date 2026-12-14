@@ -17,6 +17,8 @@ Singleton {
     readonly property var options: _merge(Defaults.options, exported.options ?? {})
     // The wallpaper Reef exported (its own when none was chosen), as the shell's Config.wallpaper.
     readonly property string wallpaper: options.look?.wallpaper ?? ""
+    // Always a picture here: Reef exports a moving wallpaper's still frame.
+    readonly property string wallpaperImage: wallpaper
 
     function monitor(name) {
         return { showBar: true, showIsland: true, showCorners: true, showWidgets: true, barPosition: "bottom", disabled: false };

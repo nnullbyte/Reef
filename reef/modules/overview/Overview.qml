@@ -89,7 +89,7 @@ PanelWindow {
         return !!card && card.ready();
     }
 
-    readonly property string wallpaper: Config.wallpaper
+    readonly property string wallpaper: Config.wallpaperImage
 
     readonly property var ids: Workspaces.ids(Config.options.bar.workspaceCount)
     // Shared with the Navigator cay's workspaces (PanelState.overviewWorkspace).

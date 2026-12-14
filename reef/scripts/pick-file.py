@@ -5,7 +5,7 @@ Nautilus's picker (Reef's portals config prefers it; GTK's otherwise), themed li
 libadwaita app, and hypr/reef.lua floats it small and centered.
 
 Usage (from reef/services/FilePicker.qml):
-    pick-file.py --title "Choose a wallpaper" [--images] [--multiple] [--directory] [--folder DIR]
+    pick-file.py --title "Choose a wallpaper" [--images | --wallpapers] [--multiple] [--directory] [--folder DIR]
 
 Exits 1 when cancelled or when there's no portal.
 """
@@ -26,6 +26,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--title", default="Choose a file")
     ap.add_argument("--images", action="store_true")
+    ap.add_argument("--wallpapers", action="store_true")   # pictures and videos (moving wallpapers)
     ap.add_argument("--multiple", action="store_true")
     ap.add_argument("--directory", action="store_true")
     ap.add_argument("--folder", default="")
@@ -67,6 +68,10 @@ def main() -> int:
         images = ("Images", [(1, "image/*")])
         options["filters"] = GLib.Variant("a(sa(us))", [images])
         options["current_filter"] = GLib.Variant("(sa(us))", images)
+    elif args.wallpapers:
+        both = ("Pictures and videos", [(1, "image/*"), (1, "video/*")])
+        options["filters"] = GLib.Variant("a(sa(us))", [both])
+        options["current_filter"] = GLib.Variant("(sa(us))", both)
     if args.folder and os.path.isdir(args.folder):
         options["current_folder"] = GLib.Variant("ay", os.fsencode(args.folder) + b"\0")
 

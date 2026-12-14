@@ -24,6 +24,8 @@ Singleton {
         const cmd = ["python3", Quickshell.shellPath("scripts/pick-file.py"), "--title", o.title ?? "Choose a file"];
         if (o.images)
             cmd.push("--images");
+        else if (o.wallpapers)
+            cmd.push("--wallpapers");
         if (o.multiple)
             cmd.push("--multiple");
         if (o.directory)

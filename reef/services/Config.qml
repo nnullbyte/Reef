@@ -20,6 +20,12 @@ Singleton {
     // install starts from it, so the desktop and its colors are never blank).
     readonly property string defaultWallpaper: Quickshell.shellPath("assets/wallpapers/reef.png")
     readonly property string wallpaper: adapter.look.wallpaper !== "" ? adapter.look.wallpaper : defaultWallpaper
+    // A moving wallpaper (a video, or a GIF): Reef plays it (modules/home/Wallpaper), and
+    // everything that needs a picture (the colors, the lock and login screens, the overview,
+    // previews) uses its still frame, wallpaperImage, made by WallpaperPreview ("" until then).
+    readonly property bool wallpaperMoving: /\.(mp4|webm|mkv|mov|m4v|avi|ogv|gif)$/i.test(wallpaper)
+    property string wallpaperStill: ""
+    readonly property string wallpaperImage: wallpaperMoving ? wallpaperStill : wallpaper
 
     readonly property alias options: adapter
     // True once settings are usable: the file was read, or it was missing and defaults were written.
@@ -207,6 +213,9 @@ Singleton {
                 property string homeLogo: "reef"         // reef | distro | custom
                 property string homeLogoPath: ""
                 property bool drawWallpaper: true        // Reef draws the wallpaper itself (off: another program does)
+                // A moving wallpaper pauses (besides the lock and Performance mode): "windows" while
+                // windows are open on its monitor, "fullscreen" only under a fullscreen one, or "never".
+                property string motionPause: "windows"
                 property bool themeHyprland: true        // Hyprland's borders follow the scheme (Reef's Hyprland config)
                 property bool frostedApps: true          // with Frosted transparency, app windows see-through over the blur too (Hyprland)
                 property bool tintIcons: false           // app icons drawn only in the scheme's colors (components/AppIcon)

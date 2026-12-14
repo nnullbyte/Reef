@@ -7,7 +7,7 @@ import qs.components
 LockTile {
     id: root
 
-    readonly property string path: options.path || Config.wallpaper
+    readonly property string path: options.path || Config.wallpaperImage
     color: "transparent"
     Accessible.role: Accessible.Graphic
     Accessible.name: "Photo"

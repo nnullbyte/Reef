@@ -38,7 +38,7 @@ Singleton {
 
     readonly property var source: ({
             palette: Config.options.look.palette,
-            wallpaper: Config.wallpaper,
+            wallpaper: Config.wallpaperImage,
             staticColor: Config.options.look.staticColor,
             colorfulness: Config.options.look.colorfulness
         })

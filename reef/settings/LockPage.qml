@@ -415,7 +415,7 @@ Column {
                 width: Tokens.settingsOptionGlyph * 2
                 height: Tokens.settingsOptionGlyph * 2
                 shape: "squircle"
-                readonly property string path: root.greeter.wallpaper !== "" ? root.greeter.wallpaper : Config.wallpaper
+                readonly property string path: root.greeter.wallpaper !== "" ? root.greeter.wallpaper : Config.wallpaperImage
                 source: visible && path !== "" ? "file://" + path : ""
                 icon: "wallpaper"
                 color: Colors.surfaceContainerHighest
@@ -433,7 +433,7 @@ Column {
                         neutralColor: Colors.surfaceContainerHighest
                         text: "Choose wallpaper"
                         onClicked: {
-                            const w = root.greeter.wallpaper || Config.wallpaper;
+                            const w = root.greeter.wallpaper || Config.wallpaperImage;
                             FilePicker.open({ title: "Choose the login screen's wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
                                 paths => Config.options.greeter.wallpaper = paths[0]);
                         }

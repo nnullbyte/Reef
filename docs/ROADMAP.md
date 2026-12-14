@@ -153,6 +153,10 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 - [ ] Videos play in the viewer (QtMultimedia), with play/pause, seek, mute and Open in the video player.
 - [ ] GIF and WebP animate; RAW, PSD, XCF, Krita, SVG, EXR, QOI, JP2 and more join the library (kimageformats), RAW thumbnails and sizes from their embedded preview.
 
+## M23 — Living wallpaper (Project 3 in `docs/PLAN-additions.md`)
+
+- [ ] Moving wallpapers: videos and GIFs played by Reef's wallpaper surface (QtMultimedia, no mpvpaper), the still frame for colors, lock, login and overview, pausing with windows open / in fullscreen / never. Checked on a temporary second shell (frames change with Never, hold with windows open; colors from the still; the Look page; thumbnail names for the switcher); the switcher itself not opened (edit mode switches workspace).
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

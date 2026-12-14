@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Qt.labs.folderlistmodel
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.theme
@@ -1551,7 +1552,8 @@ PanelWindow {
     FolderListModel {
         id: wallpaperFiles
         folder: "file://" + root.wallpaperFolder
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.PNG", "*.JPG", "*.JPEG", "*.WEBP"]
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.bmp", "*.PNG", "*.JPG", "*.JPEG", "*.WEBP",
+            "*.gif", "*.mp4", "*.webm", "*.mkv", "*.mov", "*.m4v", "*.GIF", "*.MP4", "*.WEBM", "*.MOV"]
         showDirs: false
         sortField: FolderListModel.Name
     }
@@ -1562,6 +1564,28 @@ PanelWindow {
         if (!list.includes(Config.wallpaper))
             list.unshift(Config.wallpaper);
         return list;
+    }
+    // Moving wallpapers in the switcher show a frame: freedesktop thumbnails (shared with
+    // Photos), made by scripts/photos.py for the videos in the folder that have none yet.
+    function isVideo(p) {
+        return /\.(mp4|webm|mkv|mov|m4v)$/i.test(p);
+    }
+    function videoThumb(p) {
+        // The file URI as Python's urllib.parse.quote writes it (photos.py names them so).
+        const quoted = p.split("/").map(seg => encodeURIComponent(seg).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())).join("/");
+        return (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/thumbnails/large/" + Qt.md5("file://" + quoted) + ".png";
+    }
+    property int thumbsVersion: 0
+    function makeVideoThumbs() {
+        const videos = wallpapers.filter(isVideo);
+        if (videos.length === 0)
+            return;
+        videoThumbs.command = ["sh", "-c", 'printf "%s\\n" "$@" | python3 "$0" thumbs large', Quickshell.shellPath("scripts/photos.py")].concat(videos);
+        videoThumbs.running = true;
+    }
+    Process {
+        id: videoThumbs
+        onExited: root.thumbsVersion++
     }
     property int wallpaperIndex: 0
     readonly property string wallpaperName: {
@@ -1575,7 +1599,10 @@ PanelWindow {
             return;
         wallpaperIndex = Math.max(0, wallpapers.indexOf(Config.wallpaper));
     }
-    onWallpapersChanged: syncWallpaper()
+    onWallpapersChanged: {
+        syncWallpaper();
+        makeVideoThumbs();
+    }
     Connections {
         target: Config
         function onWallpaperChanged() { root.syncWallpaper(); }
@@ -1786,7 +1813,7 @@ PanelWindow {
                 root.chooseWallpaper(popIndex);
                 return;
             }
-            FilePicker.open({ title: "Choose a wallpaper", images: true, folder: root.wallpaperFolder },
+            FilePicker.open({ title: "Choose a wallpaper", wallpapers: true, folder: root.wallpaperFolder },
                 paths => Config.options.look.wallpaper = paths[0]);
         }
 
@@ -1816,7 +1843,8 @@ PanelWindow {
             Image {
                 anchors.fill: parent
                 visible: !thumb.browse
-                source: thumb.browse || thumb.path === "" ? "" : "file://" + thumb.path
+                source: thumb.browse || thumb.path === "" ? "" : root.isVideo(thumb.path) ? "file://" + root.videoThumb(thumb.path) + "?" + root.thumbsVersion : "file://" + thumb.path
+                cache: !root.isVideo(thumb.path)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize.width: Tokens.wallpaperThumbWidth * 2

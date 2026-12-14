@@ -154,6 +154,7 @@ Scope {
                 mic: { source: Audio.source?.description ?? null, id: Audio.source?.id ?? null, ready: Audio.source?.ready ?? false, muted: Audio.micMuted, inputs: Audio.inputs.map(n => n.description) },
                 network: { icon: Network.icon, label: Network.label },
                 battery: { present: Battery.present, level: Battery.level, icon: Battery.icon, unplugged: Battery.unplugged, powerSaver: Battery.powerSaver },
+                wallpaper: { path: Config.wallpaper, moving: Config.wallpaperMoving, image: Config.wallpaperImage, seed: Scheme.seed },
                 monitors: { all: Monitors.names, focused: Monitors.focused, bar: Monitors.showing("bar"), island: Monitors.showing("island") },
                 performance: { mode: Performance.options.mode, active: Performance.active, blur: Performance.blur, shapeMorphs: Performance.shapeMorphs, visualizer: Performance.visualizer, liveThumbnails: Performance.liveThumbnails },
                 panels: { panel: PanelState.panel, menu: PanelState.menu, screen: PanelState.screenName },

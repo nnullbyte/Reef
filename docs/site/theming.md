@@ -26,6 +26,10 @@ To pick one color yourself, use "Use static color" on the wallpaper card.
 
 **Auto** (follows sunset and sunrise, or a schedule), **Light** or **Dark**. The Dark theme tile in the control center and `reef theme auto|light|dark` switch it too.
 
+## Moving wallpapers
+
+Pick a video or a GIF as your wallpaper (Settings → Look → Change wallpaper, or edit mode's wallpaper switcher). It plays silently in a loop, and your colors come from a still frame of it. To save power it pauses while windows are open, when the screen is locked, and in Performance mode; Settings → Look → **Moving wallpaper** lets it play under windows (pause only in fullscreen) or never pause.
+
 ## Shape
 
 Settings → Look → **Shape**: Rounded (the default) or **Squared**, which makes every corner in the shell nearly square (4px): buttons, pills, cays, the Island, panels, the screen corners and, with Reef's Hyprland config, the windows.

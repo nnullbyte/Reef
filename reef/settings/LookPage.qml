@@ -15,7 +15,7 @@ Column {
     spacing: Tokens.settingsGap
 
     readonly property var look: Config.options.look
-    readonly property string wallpaper: Config.wallpaper
+    readonly property string wallpaper: Config.wallpaperImage
 
     // Seed candidates: the wallpaper's main colors, one per hue family (Scheme reads them),
     // or the reference seed without a wallpaper.
@@ -31,7 +31,7 @@ Column {
     // The portal's picker (Nautilus), starting where the current one is.
     function chooseWallpaper() {
         const w = Config.wallpaper;
-        FilePicker.open({ title: "Choose a wallpaper", images: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
+        FilePicker.open({ title: "Choose a wallpaper", wallpapers: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
             paths => Config.options.look.wallpaper = paths[0]);
     }
     function chooseLogo() {
@@ -311,6 +311,17 @@ Column {
                 wrapMode: Text.Wrap
                 color: Colors.on.surfaceVariant
                 text: "Solid while Blur is off in Power & performance."
+            }
+        }
+        Choice {
+            title: "Moving wallpaper"
+            visible: Config.wallpaperMoving
+            SegmentedButtons {
+                width: parent.width
+                label: "Pause the moving wallpaper"
+                options: [{ value: "windows", label: "With windows open" }, { value: "fullscreen", label: "In fullscreen" }, { value: "never", label: "Never" }]
+                current: Config.options.look.motionPause
+                onSelected: v => Config.options.look.motionPause = v
             }
         }
         Choice {
