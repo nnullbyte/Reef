@@ -11,7 +11,7 @@ import qs.components
 // default, off for another wallpaper program): Reef's own until one is chosen. A background-layer surface under everything,
 // filling the whole screen; a new picture crossfades in with effects-slow.
 // A moving wallpaper (Config.wallpaperMoving: a video, muted and looping, or a GIF) plays
-// over its still frame (Config.wallpaperImage) and pauses on the still's last frame while
+// over its still frame (Config.wallpaperImage); it stops (and is unloaded, back to the still) while
 // the lock is up, in Performance mode, and per look.motionPause: while windows are open on
 // this monitor (windows), only under a fullscreen window (fullscreen), or never.
 PanelWindow {
@@ -89,9 +89,11 @@ PanelWindow {
     readonly property bool moving: Config.wallpaperMoving && !Lock.locked && !Performance.active && !covered
     readonly property bool isGif: /\.gif$/i.test(Config.wallpaper)
 
+    // Built only while it plays: a paused video's decoder holds ~150 MB, and the still is
+    // already underneath (it fades back in from the still when it plays again).
     Loader {
         anchors.fill: parent
-        active: Config.wallpaperMoving && !root.isGif
+        active: Config.wallpaperMoving && !root.isGif && root.moving
         sourceComponent: Video {
             id: video
             source: "file://" + Config.wallpaper
@@ -104,9 +106,7 @@ PanelWindow {
                 spec: Motion.effectsSlow
                 target: video.position > 0 ? 1 : 0
             }
-            readonly property bool wanted: root.moving
-            onWantedChanged: wanted ? play() : pause()
-            Component.onCompleted: wanted ? play() : pause()
+            Component.onCompleted: play()
             onErrorOccurred: (error, message) => console.warn("Wallpaper: can't play", Config.wallpaper, message)
         }
     }

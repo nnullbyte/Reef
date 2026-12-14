@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs.services
 import qs.modules.island
+import qs.settings
 
 // Entry points for keybinds and scripts; the actions themselves live in services/Actions.
 //
@@ -141,6 +142,9 @@ Scope {
         function settings(page: string): void {
             Actions.openSettings(page);
         }
+        function closeSettings(): void {
+            SettingsState.close();
+        }
 
         // Toggle the M0 dev window.
         function dev(): void {
@@ -253,6 +257,7 @@ Scope {
         }
         function open(): void { Actions.islandRequested("coral"); }
         function app(): void { Coral.openApp(); }
+        function closeApp(): void { Coral.appOpen = false; }
         function voice(): void { CoralVoice.start(); }
         function stop(): void {
             CoralVoice.cancel();

@@ -309,6 +309,7 @@ hypr/
 - Imports use the config root as the `qs` module: `import qs.theme`, `import qs.services`, `import qs.components`.
 - Singletons are created on first use, so a value read at startup may still be a default; bind to it rather than reading once.
 - `FileView` creates missing parent directories when it writes. Its `loaded` stays false when a missing file is replaced by `writeAdapter()`, so `Config.loaded` is tracked separately.
+- **Render loop:** `shell.qml` sets `QSG_RENDER_LOOP=basic` (a `DefaultEnv` pragma, so the environment can override it). Qt's default threaded loop gives every window its own render thread and GPU context, and Reef has many layer surfaces (wallpaper, desktop, a window per bar component, the Island, corners): the basic loop shares one, about 115 MB less, and measured smoother (`scripts/measure-memory.py` for memory).
 - QML treats any name like `onSomething` as a signal handler: never name a property that way (hence `Colors.on.surface`).
 - Fonts load straight from the `.woff2` files with `FontLoader`; `font.variableAxes` drives wght, ROND, wdth (Google Sans Flex). Icons load the static Material Symbols instances in `design/fonts/symbols/` (`.ttf`); the variable font's FILL, GRAD, opsz axes are used only for an icon with a non-default weight or grade.
 - `Quickshell.Hyprland` fills in after it connects, and `Hyprland.usingLua` turns true then. In Lua mode, dispatches use Lua syntax: `hl.dsp.focus({ workspace = "3" })` (see services/Workspaces).

@@ -159,6 +159,11 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 
 - [ ] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); depth behind the photo's subject not built (it needs a segmentation model; see the plan).
 
+## M24 — Lighter and wider (Project 4)
+
+- [x] Memory, first pass: `scripts/measure-memory.py` (idle and per surface, on a second shell), the basic render loop (545 → 430 MB idle), a paused video wallpaper unloaded. IPC `reef closeSettings` and `coral closeApp` for the script.
+- [ ] Languages.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

@@ -1,3 +1,8 @@
+// One render loop on the GUI thread, sharing one GPU context across every window, instead of
+// a render thread and context per window: about a quarter less memory with Reef's many
+// layer surfaces, and no slower (measured with scripts/measure-memory.py). Set
+// QSG_RENDER_LOOP=threaded in the environment to go back.
+//@ pragma DefaultEnv QSG_RENDER_LOOP=basic
 import QtQuick
 import Quickshell
 import qs.modules

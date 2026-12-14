@@ -83,6 +83,7 @@ Four independent changes. Each is a setting, a doc update and a mockup check.
   3. **Images**: `sourceSize` on every wallpaper/artwork/thumbnail `Image`, and no full-size wallpaper copies for blur (blur a downscaled copy).
   4. **Services that poll** while nothing shows them (SystemStats, Weather, Visualizer): pause when unseen.
 - Target: set one after the first measurement (e.g. −30 % idle).
+- **Done so far (M24):** `reef/scripts/measure-memory.py` (in `scripts/`, next to the other helpers). First measurement 545 MB PSS idle. Apps were already lazy and every cay costs under 1 MB, so 1–2 above weren't the cost: one render thread and GPU context per window was. The basic render loop (`//@ pragma DefaultEnv QSG_RENDER_LOOP=basic` in `shell.qml`) brings idle to 430 MB (−21 %), with smoother frames under load. A paused video wallpaper is unloaded (−80 MB while paused). `MALLOC_ARENA_MAX` didn't help. Still open: the ~70 MB not given back after opening every app once (mostly Qt's caches).
 
 ### 4.2 Languages
 - **Answer today: no.** Reef is English only; no string is wrapped in `qsTr()`.
