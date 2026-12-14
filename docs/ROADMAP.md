@@ -157,6 +157,8 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 
 - [ ] Moving wallpapers: videos and GIFs played by Reef's wallpaper surface (QtMultimedia, no mpvpaper), the still frame for colors, lock, login and overview, pausing with windows open / in fullscreen / never. Checked on a temporary second shell (frames change with Never, hold with windows open; colors from the still; the Look page; thumbnail names for the switcher); the switcher itself not opened (edit mode switches workspace).
 
+- [ ] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); depth behind the photo's subject not built (it needs a segmentation model; see the plan).
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

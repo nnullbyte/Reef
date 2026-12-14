@@ -378,6 +378,7 @@ Singleton {
     readonly property real homeGridDot: 2 * zoom
     readonly property real clockSecondHand: 2 * zoom
     readonly property real clockSecondLength: 100 * zoom
+    readonly property real widgetClockExpressiveFill: 0.92
     readonly property real clockNumeralInset: 34 * zoom
     readonly property real clockNumeralInsetTicks: 50 * zoom
     readonly property real appMenuWidth: 232 * zoom

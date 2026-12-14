@@ -126,7 +126,7 @@ Singleton {
     //   a slider also has { from, to, step, unit, icon }
     readonly property var optionSpecs: ({
             clock: [
-                { key: "face", label: "Face", type: "choice", default: "analog", choices: [{ value: "analog", label: "Analog" }, { value: "digital", label: "Digital" }] }
+                { key: "face", label: "Face", type: "choice", default: "analog", choices: [{ value: "analog", label: "Analog" }, { value: "digital", label: "Digital" }, { value: "pixel", label: "Pixel" }, { value: "inflate", label: "Inflate" }, { value: "metro", label: "Metro" }, { value: "overlap", label: "Overlap" }, { value: "thin", label: "Thin" }, { value: "line", label: "Line" }] }
             ],
             weather: [
                 { key: "description", label: "Show the condition", type: "switch", default: true }

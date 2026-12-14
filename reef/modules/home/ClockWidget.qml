@@ -2,11 +2,14 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules.lock
 
 // Clock home widget (screens/Home). Its own option picks the face: the analog clock, styled
 // from Settings → Widgets → Clock (shape, numbers, ticks, second hand, date, face color), or
 // a digital one (DigitalClock: the weather, the time and a date pill, well inside the
-// shape) on the same shape and color.
+// shape) on the same shape and color, or one of the lock screen's expressive clocks (Pixel,
+// Inflate, Metro, Overlap, Thin, Line: LockClock, alive the same way), straight on the
+// wallpaper with no shape, scaled to fit, in the clock's color.
 Item {
     id: root
 
@@ -15,8 +18,9 @@ Item {
     property string size: "medium"
     property bool interactive: true
     readonly property bool digital: options.face === "digital"
-    // The edit outline is round, except around the squircle.
-    readonly property real outlineRadius: look.shape === "squircle" ? Tokens.radiusLg : Tokens.pill(width)
+    readonly property bool expressive: ["pixel", "inflate", "metro", "overlap", "thin", "line"].includes(options.face)
+    // The edit outline is round, except around the squircle (and square around a bare clock).
+    readonly property real outlineRadius: expressive ? Tokens.radiusXl : look.shape === "squircle" ? Tokens.radiusLg : Tokens.pill(width)
 
     implicitWidth: Tokens.widgetClockSize
     implicitHeight: Tokens.widgetClockSize
@@ -26,8 +30,27 @@ Item {
 
     // Only the chosen face is built (the other would still load its fonts and readings).
     Loader {
-        active: !root.digital
+        active: !root.digital && !root.expressive
         sourceComponent: analog
+    }
+
+    // ── expressive (the lock screen's clocks) ──
+    Loader {
+        anchors.fill: parent
+        active: root.expressive
+        sourceComponent: Item {
+            LockClock {
+                id: big
+                anchors.centerIn: parent
+                width: implicitWidth
+                height: implicitHeight
+                style: root.options.face
+                // surface → the lock clock's neutral tone
+                tone: root.look.color === "surface" ? "neutral" : root.look.color
+                date: root.look.date
+                scale: Math.min(parent.width / Math.max(1, implicitWidth), parent.height / Math.max(1, implicitHeight)) * Tokens.widgetClockExpressiveFill
+            }
+        }
     }
     Component {
         id: analog
