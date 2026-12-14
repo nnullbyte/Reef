@@ -1,6 +1,6 @@
 # Plan: Additions and fixes after 1.5.0
 
-Status: Project 1 (Quick wins) is built as **M20** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
+Status: Project 1 (Quick wins) is built as **M20** and Project 2's first part (Music) as **M21** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
 
 The wishlist is split into **seven projects**. Projects 1–5 are ordered from easiest to hardest and can mostly run in any order. Projects 6 (Coral framework, from Nox) and 7 (Mods and the Store) are large, separate efforts; 7's last phase depends on 6.
 
@@ -45,12 +45,14 @@ Four independent changes. Each is a setting, a doc update and a mockup check.
 ### 2.1 Visualizer colors from the artwork
 - `Media` already has the artwork URL. Run the same quantizer `schemegen.js` uses on a small copy of it (an offscreen `Image` + `grabToImage`, or `Process` + ImageMagick if that's simpler) and expose `Media.artPalette` (3–5 colors, contrast-checked against the surface behind the visualizer).
 - `Visualizer` uses the palette when `visualizer.colors = "artwork"` (options: Scheme / Artwork / Mono). Crossfade on track change through `Motion` effects springs.
+- Built (M21) more simply: one color, not a palette. `Media.artAccent` is the art's main hue at a lightness made for the theme, and **Artwork** sits beside the existing colors (`visualizer.color`, the widget's Color).
 
 ### 2.2 Music player app
 - Scope question first: **a player for local files**, or **a richer front end for whatever's already playing over MPRIS** (Spotify, browsers)? Recommendation: start as the MPRIS front end (no new dependency), add a local library second.
 - Phase A, Now Playing app on `AppWindow`: large artwork, wavy progress, lyrics (the `Lyrics` service exists), queue if the player exposes it, the visualizer, artwork colors from 2.1.
 - Phase B, local library: index `~/Music` with a small script (tags via `ffprobe`, already used by Photos), albums/artists/songs, playback through `mpv --input-ipc-server` controlled by a `services/MusicPlayer` that also publishes MPRIS (mpv's `mpris` script) so the Island and cays just work. mpv is a new dependency: ask before adding.
 - `reef music`, desktop entry, search result, Settings → Apps → Music.
+- Built (M21): Phase A, as the MPRIS front end. Phase B (local library, mpv) still waits on the dependency question.
 
 ---
 
@@ -171,7 +173,7 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 
 ## Open questions (yours to decide)
 
-1. Music player: MPRIS front end first, or local library first? (2.2)
+1. Music: add the local library (needs mpv)? (2.2)
 2. Dependencies to approve: `mpv`/`mpvpaper` (2.2, 3.1), `rembg`/`onnxruntime` (3.2), `wtype` (6.4).
 3. Store hosting: GitHub index, or a server of its own? (7.3)
 4. First translation language. (4.2)

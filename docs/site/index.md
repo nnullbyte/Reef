@@ -27,6 +27,7 @@ Reef is a complete desktop shell for [Hyprland](https://hypr.land), built with [
 | [Calendar](calendar.md) | Your events by month, week and agenda, with reminders |
 | [Clock](clock.md) | Alarms, timers, the stopwatch and world clocks |
 | [Weather](weather.md) | Forecasts for your cities under a living sky |
+| [Music](music.md) | What's playing, with lyrics, in any player |
 | [Notes](notes.md) | Markdown notes in a folder you choose (an Obsidian vault works) |
 
 ## Making it yours

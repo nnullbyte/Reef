@@ -256,6 +256,18 @@ Scope {
         function clear(): void { Coral.clear(); }
     }
 
+    // Music: reef music [now|lyrics|close|status]
+    IpcHandler {
+        target: "music"
+
+        function open(page: string): void { Media.open(page); }
+        function close(): void { Media.close(); }
+        function toggle(): void { Media.toggle(); }
+        function status(): string {
+            return JSON.stringify({ open: Media.appOpen, page: Media.page, player: Media.player?.identity ?? null, players: Media.players.map(p => p.identity), title: Media.title, artist: Media.artist, artAccent: Media.artAccent, artTint: Media.artTint });
+        }
+    }
+
     // Notes: reef notes [new|open <file>|close|status]
     IpcHandler {
         target: "notes"

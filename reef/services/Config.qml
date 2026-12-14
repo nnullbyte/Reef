@@ -256,7 +256,7 @@ Singleton {
                 property bool underBar: false            // a strip along the inner side of the main bar (per monitor: Displays)
                 property string layer: "desktop"         // desktop (behind windows) | above (over windows)
                 property string style: "bars"            // bars | mirror | wave
-                property string color: "primary"         // primary | secondary | tertiary | surface
+                property string color: "primary"         // primary | secondary | tertiary | surface | artwork (the album art's color)
                 property real opacity: 0.85              // 0.2–1: how see-through the bars are
             }
             property JsonObject sounds: JsonObject {
@@ -602,6 +602,12 @@ Singleton {
             }
 
             // Settings → Apps → Notes (services/Notes; pins and the last note are state, in notes.json)
+            // Settings → Apps → Music (modules/music).
+            property JsonObject music: JsonObject {
+                property bool tinted: true               // the page takes the album art's color (Media.artTint)
+                property bool visualizer: true           // the visualizer along Now playing's bottom, in the art's color
+            }
+
             property JsonObject notes: JsonObject {
                 property string folder: ""               // the notes folder; "" until one is chosen
                 property bool firstLine: true            // the list shows each note's first line

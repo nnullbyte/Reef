@@ -168,7 +168,7 @@ Singleton {
             ],
             visualizer: [
                 { key: "style", label: "Style", type: "choice", default: "bars", choices: [{ value: "bars", label: "Bars" }, { value: "mirror", label: "Mirror" }, { value: "wave", label: "Wave" }] },
-                { key: "color", label: "Color", type: "choice", default: "primary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }] },
+                { key: "color", label: "Color", type: "choice", default: "primary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }, { value: "artwork", label: "Artwork" }] },
                 { key: "opacity", label: "Look", type: "choice", default: "clear", choices: [{ value: "clear", label: "Clear" }, { value: "soft", label: "Soft" }] },
                 { key: "angle", label: "Rotation", type: "slider", icon: "rotate_right", from: -180, to: 180, step: 5, unit: "°", default: 0 }
             ]

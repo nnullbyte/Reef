@@ -140,6 +140,12 @@ Built and checked on a temporary second shell (screenshots over IPC); not ticked
 - [ ] Search in the center (`search.position`, Settings → Search & tools).
 - [ ] Notes preview (eye button, Ctrl+Shift+E; `notes.openIn`). Ticking a task in the preview not yet by hand.
 
+## M21 — Music (Project 2 in `docs/PLAN-additions.md`)
+
+Built and checked on a temporary second shell (screenshots over IPC, Spotify playing); not ticked until checked by hand.
+- [ ] Visualizer color Artwork (`Media.artAccent`, `visualizer-art-*`; the widget, the strip under the bar, the Music app). Moving bars not seen: cava heard silence in the test.
+- [ ] The Music app (`modules/music`): Now playing, Lyrics, the players; `reef music`, search, the desktop entry, Settings → Apps → Music. A local library (mpv) waits on approval.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

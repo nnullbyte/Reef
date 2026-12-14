@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Music
+GenericName=Music player
+Comment=What's playing, with its lyrics
+Exec=reef music
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;Player;
+Keywords=reef;music;player;lyrics;now playing;
+StartupNotify=false

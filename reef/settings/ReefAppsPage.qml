@@ -39,6 +39,23 @@ Column {
     // ── Dive, the game overlay (services/Dive) ──
     SettingsSection {
         width: parent.width
+        title: "Music"
+        SwitchRow {
+            width: parent.width
+            text: "Color from the album art"
+            checked: Config.options.music.tinted
+            onToggled: Config.options.music.tinted = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: "Visualizer"
+            checked: Config.options.music.visualizer
+            onToggled: Config.options.music.visualizer = !checked
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
         title: "Notes"
 
         StyledText {

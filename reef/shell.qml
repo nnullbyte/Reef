@@ -5,6 +5,7 @@ import qs.modules.lock
 import qs.modules.coral
 import qs.modules.clock
 import qs.modules.notes
+import qs.modules.music
 import qs.modules.weather
 import qs.modules.calendar
 import qs.modules.photos
@@ -62,6 +63,12 @@ ShellRoot {
     LazyLoader {
         active: Clock.appOpen
         ClockApp {}
+    }
+
+    // The Music app: its own window, built only while open (a front end for MPRIS players).
+    LazyLoader {
+        active: Media.appOpen
+        MusicApp {}
     }
 
     // The Notes app (M15): its own window, built only while open.

@@ -53,6 +53,7 @@ PanelWindow {
         anchorEdge: root.edge === "bottom" ? "bottom" : "top"
         style: root.options.style
         color: root.colorOf(root.options.color)
+        fromArtwork: root.options.color === "artwork"
         // Gone while nothing plays (a resting line across the screen is only noise).
         opacity: Math.max(0.2, Math.min(1, root.options.opacity)) * shown.value
         Spring {

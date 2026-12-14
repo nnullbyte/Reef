@@ -100,6 +100,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     coral/                    ✓ (M8) VoiceWindow (voice mode: the Pearl pulse, transcript, buttons; one per monitor),
                                 CoralApp (on components/AppWindow: conversations, model menu), CoralMessage, CoralComposer,
                                 CoralToolButton
+    music/                    (M21) MusicApp (on components/AppWindow): an MPRIS front end over Media (Now
+                                playing, Lyrics through home/LyricsView, the players in the sidebar)
     notes/                    (M15) NotesApp (on components/AppWindow), NoteEditor (RichText TextEdit restyled from the
                                 plain text after each edit; its own undo), SummaryCard, markdown.js (styling)
     weather/                  (M16) WeatherApp (on components/AppWindow), Sky (the living backdrop: Shapes,
@@ -153,6 +155,9 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 Visualizer runs one cava for everyone: 5 bands, or visualizer-wide-bars while a
                                 wide user (the Visualizer widget, the strip under the bar) shows, restarted with
                                 its new config when that changes)
+    Media                     also the Music app's state (appOpen, page), the player chosen there (chosen, until
+                                another starts playing), the player's volume, and artAccent: the art's hue at
+                                visualizer-art-* for the Artwork visualizer color (read while artTintUsers > 0)
     TaskManager               ✓ the Task Manager app: one `sh` pass per taskman-refresh reads /proc/stat, every
                                 /proc/<pid>/stat, `ps` (owner, command line), `hyprctl clients -j` (which pids own
                                 windows) and /proc/diskstats; startup apps through scripts/autostart.py (XDG

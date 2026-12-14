@@ -166,6 +166,13 @@ Singleton {
     readonly property real islandButton: 40 * zoom
     readonly property real islandButtonSm: 32 * zoom
     readonly property real islandTab: 36 * zoom
+    readonly property real musicWidth: 1000 * zoom
+    readonly property real musicHeight: 720 * zoom
+    readonly property real musicArt: 300 * zoom
+    readonly property real musicControl: 48 * zoom
+    readonly property real musicPlayWidth: 80 * zoom
+    readonly property real musicPlayHeight: 60 * zoom
+    readonly property real musicVisualizerHeight: 56 * zoom
     readonly property real islandControl: 44 * zoom
     readonly property real islandPlayWidth: 64 * zoom
     readonly property real islandPlayHeight: 56 * zoom
@@ -311,6 +318,9 @@ Singleton {
     readonly property real widgetMusicLyricsFade: 28 * zoom
     readonly property real widgetLyricsAnchor: 0.3
     readonly property real widgetLyricDimScale: 0.94
+    readonly property real visualizerArtLightnessDark: 0.7
+    readonly property real visualizerArtLightnessLight: 0.4
+    readonly property real visualizerArtSaturation: 0.65
     readonly property real widgetArtTintLightness: 0.22
     readonly property real widgetArtTintSaturation: 0.5
     readonly property real editOutline: 2 * zoom

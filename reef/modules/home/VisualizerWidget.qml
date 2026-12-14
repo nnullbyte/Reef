@@ -41,6 +41,7 @@ Item {
         rotation: spin.value
         style: root.options.style ?? "bars"
         color: root.colorOf(root.options.color ?? "primary")
+        fromArtwork: root.options.color === "artwork"
         opacity: root.options.opacity === "soft" ? Tokens.widgetTrackOpacity * 2 : Tokens.widgetSecondaryOpacity
     }
 }

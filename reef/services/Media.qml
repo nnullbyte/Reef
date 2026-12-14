@@ -13,7 +13,27 @@ Singleton {
 
     readonly property var players: Mpris.players.values
     property var _lastPlaying: null
-    readonly property var player: players.find(p => p.isPlaying) ?? (players.includes(_lastPlaying) ? _lastPlaying : players[0] ?? null)
+    // A player chosen in the Music app, until another one starts playing.
+    property var chosen: null
+    readonly property var player: (players.includes(chosen) ? chosen : null) ?? players.find(p => p.isPlaying) ?? (players.includes(_lastPlaying) ? _lastPlaying : players[0] ?? null)
+    function choose(p) {
+        chosen = p;
+    }
+
+    // The Music app (modules/music), built only while open.
+    property bool appOpen: false
+    property string page: "now"              // now | lyrics
+    function open(p) {
+        if (p === "now" || p === "lyrics")
+            page = p;
+        appOpen = true;
+    }
+    function close() {
+        appOpen = false;
+    }
+    function toggle() {
+        appOpen = !appOpen;
+    }
 
     readonly property bool active: !!player
     readonly property bool playing: player?.isPlaying ?? false
@@ -38,6 +58,15 @@ Singleton {
     readonly property string _artDir: Config.cacheDir + "/art"
     property string _artFile: ""
 
+    // The album art's color, bright enough for the visualizer (color: Artwork) in the current
+    // theme; "" until it's read or with no art. Read while artTintUsers > 0, like artTint.
+    readonly property string artAccent: _artSeed === "" ? "" : _accent(_artSeed)
+    function _accent(hex) {
+        const c = Qt.color(hex);
+        const s = c.hslSaturation < 0.08 ? 0 : Math.max(Tokens.visualizerArtSaturation / 2, Math.min(c.hslSaturation, Tokens.visualizerArtSaturation));
+        return Qt.hsla(Math.max(0, c.hslHue), s, Colors.dark ? Tokens.visualizerArtLightnessDark : Tokens.visualizerArtLightnessLight, 1).toString();
+    }
+
     function _tint(hex) {
         const c = Qt.color(hex);
         const h = Math.max(0, c.hslHue);
@@ -56,6 +85,12 @@ Singleton {
     readonly property bool shuffleSupported: player?.shuffleSupported ?? false
     readonly property bool loopSupported: player?.loopSupported ?? false
     readonly property int loopState: player?.loopState ?? MprisLoopState.None
+    readonly property bool volumeSupported: (player?.volumeSupported ?? false) && (player?.canControl ?? false)
+    readonly property real volume: player?.volume ?? 0
+    function setVolume(v) {
+        if (volumeSupported)
+            player.volume = Math.max(0, Math.min(1, v));
+    }
 
     function togglePlaying() {
         if (player?.canTogglePlaying)
@@ -109,8 +144,11 @@ Singleton {
             required property var modelData
             target: modelData
             function onIsPlayingChanged() {
-                if (modelData.isPlaying)
+                if (modelData.isPlaying) {
                     root._lastPlaying = modelData;
+                    if (root.chosen && root.chosen !== modelData)
+                        root.chosen = null;
+                }
             }
         }
     }

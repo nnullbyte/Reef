@@ -18,6 +18,23 @@ Item {
 
     property string style: "bars"
     property color color: Colors.primary
+    // Colored from the album art (Media.artAccent) instead, when there is art; `color` meanwhile.
+    property bool fromArtwork: false
+    // The color drawn: crossfades on a theme or track change.
+    readonly property color ink: inkSpring.value
+    ColorSpring {
+        id: inkSpring
+        target: root.fromArtwork && Media.artAccent !== "" ? Media.artAccent : root.color
+    }
+    // Media reads the art's color only while something shows it.
+    property bool _artCounted: false
+    function _countArt(on) {
+        if (on === _artCounted)
+            return;
+        _artCounted = on;
+        Media.artTintUsers += on ? 1 : -1;
+    }
+    onFromArtworkChanged: _countArt(fromArtwork)
     // Where bars rise from: bottom | top (the strip under a top bar hangs down from it).
     property string anchorEdge: "bottom"
     readonly property int count: Visualizer.wideBars
@@ -27,10 +44,12 @@ Item {
     readonly property real rest: 0.06
 
     Component.onCompleted: {
+        _countArt(fromArtwork);
         Visualizer.users++;
         Visualizer.wideUsers++;
     }
     Component.onDestruction: {
+        _countArt(false);
         Visualizer.users--;
         Visualizer.wideUsers--;
     }
@@ -67,7 +86,7 @@ Item {
             height: Math.max(Tokens.visualizerWideGap, v * root.height)
             y: root.style === "mirror" ? (root.height - height) / 2 : root.anchorEdge === "top" ? 0 : root.height - height
             radius: Math.min(width / 2, Tokens.radiusXs)
-            color: root.color
+            color: root.ink
         }
     }
 
@@ -77,9 +96,9 @@ Item {
         visible: root.style === "wave"
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: root.color
+            strokeColor: root.ink
             strokeWidth: 1.5
-            fillColor: Qt.alpha(root.color, Tokens.widgetTrackOpacity * 0.6)
+            fillColor: Qt.alpha(root.ink, Tokens.widgetTrackOpacity * 0.6)
             joinStyle: ShapePath.RoundJoin
             capStyle: ShapePath.RoundCap
             PathPolyline {

@@ -102,6 +102,7 @@ Singleton {
     readonly property var reefApps: [
         { id: "reef-settings", name: "Settings", keys: "preferences options configure control panel reef", icon: "settings", run: () => Actions.openSettings("") },
         { id: "reef-coral", name: "Coral", keys: "assistant ai chat conversations reef", icon: "", run: () => Coral.openApp() },
+        { id: "reef-music", name: "Music", keys: "music now playing player song lyrics spotify mpris audio reef", icon: "music_note", run: () => Media.open("now") },
         { id: "reef-notes", name: "Notes", keys: "notes markdown write journal obsidian reef", icon: "edit_note", run: () => Notes.open("") },
         { id: "reef-weather", name: "Weather", keys: "weather forecast temperature rain snow wind sky city cities reef", icon: "partly_cloudy_day", run: () => Weather.open("") },
         { id: "reef-photos", name: "Photos", keys: "photos pictures images gallery albums screenshots recordings videos viewer reef", icon: "photo_library", run: () => Photos.open("") },

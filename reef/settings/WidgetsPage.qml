@@ -302,7 +302,7 @@ Column {
             width: parent.width
             visible: Config.options.visualizer.underBar
             label: "Strip color"
-            options: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }]
+            options: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }, { value: "artwork", label: "Artwork" }]
             current: Config.options.visualizer.color
             onSelected: v => Config.options.visualizer.color = v
         }

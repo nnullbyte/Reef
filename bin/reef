@@ -9,6 +9,7 @@
 #   reef coral [ask "…" | app | voice | stop | new]
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
+#   reef music [now | lyrics | close | status]   the Music app
 #   reef calendar [month | week | agenda] [YYYY-MM-DD | today | tomorrow] | close | refresh | status   the Calendar app
 #   reef clock [alarms | timers | stopwatch | world | close | alarm <HH:MM> [label] | ring | stop | snooze | status]   the Clock app and its alarms
 #   reef taskmanager [processes | performance | startup | services | close]   the Task Manager app
@@ -820,7 +821,7 @@ cmd_uninstall() {
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" "$ROOTDIR/usr/local/share/applications/reef-music.desktop" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
@@ -845,6 +846,7 @@ cmd_prefix() {
     run install -Dm644 "$SRC/session/applications/reef-calendar.desktop" "$p/usr/share/applications/reef-calendar.desktop"
     run install -Dm644 "$SRC/session/applications/reef-photos.desktop" "$p/usr/share/applications/reef-photos.desktop"
     run install -Dm644 "$SRC/session/applications/reef-notes.desktop" "$p/usr/share/applications/reef-notes.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-music.desktop" "$p/usr/share/applications/reef-music.desktop"
     run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
@@ -908,6 +910,13 @@ cmd_shell() {
                 close|ring|stop|snooze|status) ipc clock "$1" ;;
                 alarm) [ -n "${2:-}" ] || die "clock alarm <HH:MM> [label]"; ipc clock alarm "$2" "${*:3}" ;;
                 *) die "clock [alarms|timers|stopwatch|world|close|alarm <HH:MM> [label]|ring|stop|snooze|status]" ;;
+            esac ;;
+        music)
+            case "${1:-}" in
+                "") ipc music toggle ;;
+                close|status) ipc music "$1" ;;
+                now|lyrics) ipc music open "$1" ;;
+                *) die "reef music [now | lyrics | close | status]" ;;
             esac ;;
         photos)
             case "${1:-}" in
