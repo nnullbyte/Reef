@@ -71,7 +71,7 @@ done`, "reef-clips", Screenshot.folder, Recording.folder, root.thumbDir, String(
     Process {
         id: trasher
         onExited: code => {
-            Toasts.show({ text: code === 0 ? "Moved to the trash" : "Couldn't move it to the trash", icon: "delete" });
+            Toasts.show({ text: code === 0 ? I18n.tr("Moved to the trash") : I18n.tr("Couldn't move it to the trash"), icon: "delete" });
             root.refresh();
         }
     }
@@ -108,7 +108,7 @@ ffmpeg -nostdin -loglevel error -ss "$a" -to "$b" -i "$in" -c copy "$out.part.$e
         id: trimmer
         onExited: code => {
             root.trimming = false;
-            Toasts.show({ text: code === 0 ? "Saved the trimmed clip" : "Couldn't trim the clip", icon: "content_cut" });
+            Toasts.show({ text: code === 0 ? I18n.tr("Saved the trimmed clip") : I18n.tr("Couldn't trim the clip"), icon: "content_cut" });
             root.refresh();
         }
     }

@@ -110,7 +110,7 @@ Item {
                 filled: false
                 iconSize: Tokens.iconSm
                 contentColor: Colors.on.islandVariant
-                label: "Dismiss"
+                label: I18n.tr("Dismiss")
                 onClicked: Notifications.dismiss(root.notification)
             }
         }
@@ -139,7 +139,7 @@ Item {
                 clip: true
                 activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Reply"
+                Accessible.name: I18n.tr("Reply")
                 onActiveFocusChanged: if (activeFocus) root.wantsKeyboard()
                 onAccepted: {
                     Notifications.reply(root.notification, text);
@@ -178,7 +178,7 @@ Item {
                 contentColor: Colors.on.islandAccent
                 icon: "arrow_upward"
                 iconSize: Tokens.iconSm
-                label: "Send reply"
+                label: I18n.tr("Send reply")
                 enabledState: reply.text.trim() !== ""
                 onClicked: {
                     Notifications.reply(root.notification, reply.text);

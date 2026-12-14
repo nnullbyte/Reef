@@ -52,7 +52,7 @@ Cay {
     signal menuRequested(var app, Item tile)
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Apps"
+    Accessible.name: I18n.tr("Apps")
 
     Grid {
         id: grid

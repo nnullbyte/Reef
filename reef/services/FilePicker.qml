@@ -21,7 +21,7 @@ Singleton {
 
     function open(options, done) {
         const o = options ?? {};
-        const cmd = ["python3", Quickshell.shellPath("scripts/pick-file.py"), "--title", o.title ?? "Choose a file"];
+        const cmd = ["python3", Quickshell.shellPath("scripts/pick-file.py"), "--title", o.title ?? I18n.tr("Choose a file")];
         if (o.images)
             cmd.push("--images");
         else if (o.wallpapers)

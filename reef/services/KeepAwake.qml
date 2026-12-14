@@ -12,7 +12,7 @@ Singleton {
     property real until: 0            // ms since epoch; 0 = until turned off
     property real now: Date.now()
     readonly property real remaining: until > 0 ? Math.max(0, (until - now) / 1000) : 0
-    readonly property string text: until > 0 ? Countdown.format(remaining) : "On"
+    readonly property string text: until > 0 ? Countdown.format(remaining) : I18n.tr("On")
 
     // minutes <= 0 means until turned off
     function enable(minutes) {

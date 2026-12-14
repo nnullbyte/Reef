@@ -14,11 +14,11 @@ FocusScope {
     property string device: "cpu"
 
     readonly property var devices: [
-        { id: "cpu", icon: "memory", label: "CPU", value: Math.round(SystemStats.cpu * 100) + "%" + (SystemStats.hasCpuTemp ? " · " + SystemStats.cpuTempText : ""), values: TaskManager.history.cpu, show: true },
-        { id: "memory", icon: "memory_alt", label: "Memory", value: SystemStats.memText + " (" + SystemStats.memPercentText + ")", values: TaskManager.history.memory, show: true },
-        { id: "disk", icon: "hard_drive", label: "Disk", value: TaskManager.rate(TaskManager.diskRead + TaskManager.diskWrite), values: TaskManager.history.disk, show: true },
-        { id: "network", icon: "lan", label: "Network", value: "↓ " + TaskManager.rate(SystemStats.rxRate) + " ↑ " + TaskManager.rate(SystemStats.txRate), values: TaskManager.history.netRx, second: TaskManager.history.netTx, max: 0, show: true },
-        { id: "gpu", icon: "developer_board", label: "GPU", value: [SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : "", SystemStats.hasGpu ? SystemStats.gpuText : ""].filter(s => s).join(" · "), values: TaskManager.history.gpu, show: SystemStats.hasGpu || SystemStats.hasGpuUsage }
+        { id: "cpu", icon: "memory", label: I18n.tr("CPU"), value: Math.round(SystemStats.cpu * 100) + "%" + (SystemStats.hasCpuTemp ? " · " + SystemStats.cpuTempText : ""), values: TaskManager.history.cpu, show: true },
+        { id: "memory", icon: "memory_alt", label: I18n.tr("Memory"), value: SystemStats.memText + " (" + SystemStats.memPercentText + ")", values: TaskManager.history.memory, show: true },
+        { id: "disk", icon: "hard_drive", label: I18n.tr("Disk"), value: TaskManager.rate(TaskManager.diskRead + TaskManager.diskWrite), values: TaskManager.history.disk, show: true },
+        { id: "network", icon: "lan", label: I18n.tr("Network"), value: "↓ " + TaskManager.rate(SystemStats.rxRate) + " ↑ " + TaskManager.rate(SystemStats.txRate), values: TaskManager.history.netRx, second: TaskManager.history.netTx, max: 0, show: true },
+        { id: "gpu", icon: "developer_board", label: I18n.tr("GPU"), value: [SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : "", SystemStats.hasGpu ? SystemStats.gpuText : ""].filter(s => s).join(" · "), values: TaskManager.history.gpu, show: SystemStats.hasGpu || SystemStats.hasGpuUsage }
     ].filter(d => d.show)
     readonly property var current: devices.find(d => d.id === device) ?? devices[0]
 
@@ -78,7 +78,7 @@ FocusScope {
             width: Tokens.taskmanDevice
             spacing: Tokens.space2
             Accessible.role: Accessible.List
-            Accessible.name: "Devices"
+            Accessible.name: I18n.tr("Devices")
             Repeater {
                 model: root.devices
                 Rectangle {
@@ -191,7 +191,7 @@ FocusScope {
             }
             Card {
                 width: parent.width
-                title: "Details"
+                title: I18n.tr("Details")
                 Grid {
                     width: parent.width
                     columns: 2

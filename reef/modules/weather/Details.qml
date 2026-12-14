@@ -55,7 +55,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "thermostat"
-        label: "Feels like"
+        label: I18n.tr("Feels like")
         value: root.reading ? Weather.temp(root.reading.current.feelsC) : ""
         note: {
             const r = root.reading?.current;
@@ -63,10 +63,10 @@ Item {
                 return "";
             const d = r.feelsC - r.tempC;
             if (Math.abs(d) < 1.5)
-                return "Close to the actual temperature.";
+                return I18n.tr("Close to the actual temperature.");
             if (d < 0)
-                return r.windKmh > 12 ? "Wind makes it feel colder." : "Feels colder than it is.";
-            return r.humidity > 60 ? "Humidity makes it feel warmer." : "Feels warmer than it is.";
+                return r.windKmh > 12 ? I18n.tr("Wind makes it feel colder.") : I18n.tr("Feels colder than it is.");
+            return r.humidity > 60 ? I18n.tr("Humidity makes it feel warmer.") : I18n.tr("Feels warmer than it is.");
         }
     }
 
@@ -77,7 +77,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "air"
-        label: "Wind"
+        label: I18n.tr("Wind")
         value: String(root.windNow.value)
         unit: root.windNow.unit
         note: root.reading ? `Gusts ${root.gust.value} · from the ${W.compass(root.c?.windDir ?? 0)}` : ""
@@ -112,7 +112,7 @@ Item {
                 y: Tokens.space1
                 style: "labelSm"
                 color: windCard.ink
-                text: "N"
+                text: I18n.tr("N")
             }
             Shape {
                 anchors.fill: parent
@@ -142,9 +142,9 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "humidity_percentage"
-        label: "Humidity"
+        label: I18n.tr("Humidity")
         value: root.reading ? Math.round(root.reading.current.humidity) + "%" : ""
-        note: root.reading ? "Dew point " + Weather.temp(root.reading.current.dewC) : ""
+        note: root.reading ? I18n.tr("Dew point ") + Weather.temp(root.reading.current.dewC) : ""
     }
 
     DetailCard {
@@ -155,9 +155,9 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "light_mode"
-        label: "UV index"
+        label: I18n.tr("UV index")
         value: String(Math.round(index))
-        note: index < 3 ? "Low" : index < 6 ? "Moderate" : index < 8 ? "High" : index < 11 ? "Very high" : "Extreme"
+        note: index < 3 ? I18n.tr("Low") : index < 6 ? I18n.tr("Moderate") : index < 8 ? I18n.tr("High") : index < 11 ? I18n.tr("Very high") : I18n.tr("Extreme")
         Rectangle {
             y: uv.noteTop - height - Tokens.space2
             width: parent.width
@@ -191,7 +191,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "rainy"
-        label: "Rain"
+        label: I18n.tr("Rain")
         value: root.day ? root.day.pop + "%" : ""
         note: {
             if (!root.day)
@@ -200,7 +200,7 @@ Item {
                 return `${Math.round(root.day.snow * 10) / 10} cm of snow today`;
             if (root.day.precip >= 0.1)
                 return `${Math.round(root.day.precip * 10) / 10} mm today`;
-            return "None expected today";
+            return I18n.tr("None expected today");
         }
     }
 
@@ -215,7 +215,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "wb_twilight"
-        label: beforeRise || afterSet ? "Sunrise" : "Sunset"
+        label: beforeRise || afterSet ? I18n.tr("Sunrise") : I18n.tr("Sunset")
         value: {
             if (!root.day)
                 return "";
@@ -225,7 +225,7 @@ Item {
             }
             return W.hhmm(beforeRise ? root.day.sunrise : root.day.sunset, root.offset, root.twelve);
         }
-        note: root.day ? (beforeRise || afterSet ? "Sunset " + W.hhmm(root.day.sunset, root.offset, root.twelve) : "Sunrise " + W.hhmm(root.day.sunrise, root.offset, root.twelve)) : ""
+        note: root.day ? (beforeRise || afterSet ? I18n.tr("Sunset ") + W.hhmm(root.day.sunset, root.offset, root.twelve) : I18n.tr("Sunrise ") + W.hhmm(root.day.sunrise, root.offset, root.twelve)) : ""
         Item {
             id: arc
             y: sun.valueBottom + Tokens.space3
@@ -264,7 +264,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "compress"
-        label: "Pressure"
+        label: I18n.tr("Pressure")
         value: root.reading ? String(Math.round(root.reading.current.pressure)) : ""
         unit: "hPa"
     }
@@ -277,10 +277,10 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "visibility"
-        label: "Visibility"
+        label: I18n.tr("Visibility")
         value: m >= 1000 ? String(Math.round(m / 1000)) : String(Math.round(m / 50) * 50)
         unit: m >= 1000 ? "km" : "m"
-        note: m >= 10000 ? "Clear view" : m >= 4000 ? "Haze" : m >= 1000 ? "Mist" : "Fog"
+        note: m >= 10000 ? I18n.tr("Clear view") : m >= 4000 ? I18n.tr("Haze") : m >= 1000 ? I18n.tr("Mist") : I18n.tr("Fog")
     }
 
     DetailCard {
@@ -291,7 +291,7 @@ Item {
         shade: root.shade
         snow: root.snow
         icon: "bedtime"
-        label: "Moon"
+        label: I18n.tr("Moon")
         value: Math.round((1 - Math.cos(phase * 2 * Math.PI)) * 50) + "%"
         note: W.moonName(phase)
         MoonShape {

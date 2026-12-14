@@ -23,7 +23,7 @@ Cay {
     rightPadding: vertical ? Tokens.cayPaddingTight : Tokens.space1
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Quick toggles"
+    Accessible.name: I18n.tr("Quick toggles")
 
     Grid {
         x: root.vertical ? (parent.width - width) / 2 : 0

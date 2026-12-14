@@ -41,25 +41,25 @@ Column {
         CayButton {
             id: calendarButton
             icon: "calendar_month"
-            label: "Open Calendar"
+            label: I18n.tr("Open Calendar")
             onClicked: Calendar.open("month", Qt.formatDate(new Date(root.year, root.month, 1), "yyyy-MM-dd"))
         }
         CayButton {
             id: clockButton
             icon: "alarm"
-            label: "Open Clock"
+            label: I18n.tr("Open Clock")
             onClicked: Clock.open("")
         }
         CayButton {
             id: prev
             icon: "chevron_left"
-            label: "Previous month"
+            label: I18n.tr("Previous month")
             onClicked: root.shift(-1)
         }
         CayButton {
             id: next
             icon: "chevron_right"
-            label: "Next month"
+            label: I18n.tr("Next month")
             onClicked: root.shift(1)
         }
     }

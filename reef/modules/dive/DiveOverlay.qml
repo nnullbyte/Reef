@@ -46,18 +46,18 @@ PanelWindow {
 
     // The cards, in drawer order: their icon, name, tint, width and content.
     readonly property var cards: [
-        { id: "capture", icon: "screenshot_region", title: "Capture", tint: "primary", wide: false, content: captureC },
-        { id: "audio", icon: "volume_up", title: "Audio", tint: "secondary", wide: true, content: audioC },
-        { id: "performance", icon: "speed", title: "Performance", tint: "tertiary", wide: false, content: performanceC },
-        { id: "music", icon: "music_note", title: "Music", tint: "primary", wide: false, content: musicC },
-        { id: "note", icon: "sticky_note_2", title: "Note", tint: "secondary", wide: false, content: noteC },
-        { id: "timer", icon: "hourglass_top", title: "Timer", tint: "tertiary", wide: false, content: timerC },
+        { id: "capture", icon: "screenshot_region", title: I18n.tr("Capture"), tint: "primary", wide: false, content: captureC },
+        { id: "audio", icon: "volume_up", title: I18n.tr("Audio"), tint: "secondary", wide: true, content: audioC },
+        { id: "performance", icon: "speed", title: I18n.tr("Performance"), tint: "tertiary", wide: false, content: performanceC },
+        { id: "music", icon: "music_note", title: I18n.tr("Music"), tint: "primary", wide: false, content: musicC },
+        { id: "note", icon: "sticky_note_2", title: I18n.tr("Note"), tint: "secondary", wide: false, content: noteC },
+        { id: "timer", icon: "hourglass_top", title: I18n.tr("Timer"), tint: "tertiary", wide: false, content: timerC },
         { id: "coral", icon: "graphic_eq", title: "Coral", tint: "tertiary", wide: false, content: coralC },
-        { id: "status", icon: "battery_5_bar", title: "Status", tint: "secondary", wide: true, content: statusC },
-        { id: "clips", icon: "movie", title: "Clips", tint: "primary", wide: true, content: clipsC },
-        { id: "crosshair", icon: "filter_center_focus", title: "Crosshair", tint: "secondary", wide: false, content: crosshairC },
-        { id: "window", icon: "picture_in_picture", title: "Pin a window", tint: "tertiary", wide: false, content: windowC },
-        { id: "tasks", icon: "memory", title: "Tasks", tint: "tertiary", wide: false, content: tasksC }
+        { id: "status", icon: "battery_5_bar", title: I18n.tr("Status"), tint: "secondary", wide: true, content: statusC },
+        { id: "clips", icon: "movie", title: I18n.tr("Clips"), tint: "primary", wide: true, content: clipsC },
+        { id: "crosshair", icon: "filter_center_focus", title: I18n.tr("Crosshair"), tint: "secondary", wide: false, content: crosshairC },
+        { id: "window", icon: "picture_in_picture", title: I18n.tr("Pin a window"), tint: "tertiary", wide: false, content: windowC },
+        { id: "tasks", icon: "memory", title: I18n.tr("Tasks"), tint: "tertiary", wide: false, content: tasksC }
     ]
     Component { id: captureC; CaptureContent {} }
     Component { id: audioC; AudioContent {} }
@@ -337,7 +337,7 @@ PanelWindow {
             enabled: Dive.profileMenuOpen
             z: 3
             Accessible.role: Accessible.PopupMenu
-            Accessible.name: "Game profile"
+            Accessible.name: I18n.tr("Game profile")
             MouseArea { anchors.fill: parent }
             Column {
                 id: menuColumn
@@ -347,7 +347,7 @@ PanelWindow {
                 ToneButton {
                     width: Math.max(implicitWidth, parent.width)
                     icon: "save"
-                    text: Dive.profile ? "Save to this game again" : "Save to this game"
+                    text: Dive.profile ? I18n.tr("Save to this game again") : I18n.tr("Save to this game")
                     neutralColor: Colors.surfaceContainer
                     onClicked: {
                         Dive.saveProfile();
@@ -358,7 +358,7 @@ PanelWindow {
                     width: Math.max(implicitWidth, parent.width)
                     visible: !!Dive.profile
                     icon: "restart_alt"
-                    text: "Use the default"
+                    text: I18n.tr("Use the default")
                     neutralColor: Colors.surfaceContainer
                     onClicked: {
                         Dive.useDefault();
@@ -392,7 +392,7 @@ PanelWindow {
             visible: opacity > 0.01
             enabled: Dive.drawerOpen
             Accessible.role: Accessible.List
-            Accessible.name: "Cards"
+            Accessible.name: I18n.tr("Cards")
             // Clicks on it don't fall through to the background.
             MouseArea { anchors.fill: parent }
 
@@ -411,7 +411,7 @@ PanelWindow {
                         iconSize: Tokens.iconXs
                         textStyle: "labelSm"
                         text: modelData.title
-                        label: (on ? "Hide " : "Show ") + modelData.title
+                        label: (on ? I18n.tr("Hide ") : I18n.tr("Show ")) + modelData.title
                         tone: on ? "secondary" : "neutral"
                         neutralColor: Colors.surfaceContainer
                         Accessible.checkable: true

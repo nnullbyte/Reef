@@ -17,9 +17,9 @@ Item {
     property color fadeColor: Colors.surfaceContainerHigh
 
     readonly property bool showing: Media.active && Lyrics.status === "ready" && Lyrics.lines.length > 0
-    readonly property string message: !Media.active ? "Nothing playing"
-        : Lyrics.status === "loading" || Lyrics.status === "idle" ? "Looking for lyrics…"
-        : Lyrics.status === "instrumental" ? "Instrumental"
+    readonly property string message: !Media.active ? I18n.tr("Nothing playing")
+        : Lyrics.status === "loading" || Lyrics.status === "idle" ? I18n.tr("Looking for lyrics…")
+        : Lyrics.status === "instrumental" ? I18n.tr("Instrumental")
         : "No lyrics for this song"
 
     Accessible.role: Accessible.StaticText

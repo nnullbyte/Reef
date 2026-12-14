@@ -238,27 +238,27 @@ Singleton {
     }
     function startsIn(e) {
         const m = Math.round((e.start.getTime() - now) / 60000);
-        return m <= 0 ? "Now" : `In ${m} min`;
+        return m <= 0 ? I18n.tr("Now") : `In ${m} min`;
     }
     // "12:00 – 13:30", "All day", "Until 10:00", "From 22:00"
     function spanText(o, day) {
         if (o.allDay)
-            return "All day";
+            return I18n.tr("All day");
         const d0 = day ? new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime() : o.start.getTime();
         const d1 = d0 + 86400000;
         const startsBefore = day && o.start.getTime() < d0, endsAfter = day && o.end.getTime() > d1;
         if (startsBefore && endsAfter)
-            return "All day";
+            return I18n.tr("All day");
         if (startsBefore)
-            return "Until " + timeText(o.end);
+            return I18n.tr("Until ") + timeText(o.end);
         if (endsAfter)
-            return "From " + timeText(o.start);
+            return I18n.tr("From ") + timeText(o.start);
         return timeText(o.start) + " – " + timeText(o.end);
     }
     // "15 min before", "At the time", "1 h before", "1 day before"
     function reminderText(min) {
         if (min === 0)
-            return "At the time";
+            return I18n.tr("At the time");
         if (min < 0)
             return "After " + reminderText(-min).replace(" before", "");
         if (min % 1440 === 0)
@@ -302,7 +302,7 @@ Singleton {
         personal = { name: personal.name, events: events, others: personal.others };
         _save();
         if (undoText)
-            Toasts.show({ text: undoText, icon: "event", action: "Undo", onAction: () => {
+            Toasts.show({ text: undoText, icon: "event", action: I18n.tr("Undo"), onAction: () => {
                 root.personal = before;
                 root._save();
             } });
@@ -426,7 +426,7 @@ Singleton {
             if (root._folderReady)
                 root._save();
             else
-                Toasts.show({ text: "Couldn't save the calendar", icon: "error" });
+                Toasts.show({ text: I18n.tr("Couldn't save the calendar"), icon: "error" });
         }
     }
     FileView {

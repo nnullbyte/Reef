@@ -53,7 +53,7 @@ FocusScope {
     readonly property var barFrom: Lock.barFrom[screenName] ?? null
 
     Accessible.role: Accessible.Pane
-    Accessible.name: password ? "Lock screen, password" : "Lock screen. Press any key to unlock"
+    Accessible.name: password ? I18n.tr("Lock screen, password") : I18n.tr("Lock screen. Press any key to unlock")
 
     // ── stages ──────────────────────────────────────────────────
     property string stage: "locked"
@@ -721,9 +721,9 @@ FocusScope {
 
     // The power buttons, as far as the system allows them (the login screen asks SDDM).
     readonly property var powerActions: [
-        { icon: "bedtime", label: "Sleep", can: Session.canSuspend, run: () => Session.suspend() },
-        { icon: "power_settings_new", label: "Power off", danger: true, can: Session.canPowerOff, run: () => Session.poweroff() },
-        { icon: "restart_alt", label: "Restart", can: Session.canReboot, run: () => Session.reboot() }
+        { icon: "bedtime", label: I18n.tr("Sleep"), can: Session.canSuspend, run: () => Session.suspend() },
+        { icon: "power_settings_new", label: I18n.tr("Power off"), danger: true, can: Session.canPowerOff, run: () => Session.poweroff() },
+        { icon: "restart_alt", label: I18n.tr("Restart"), can: Session.canReboot, run: () => Session.reboot() }
     ].filter(b => b.can)
 
     // ── parts ───────────────────────────────────────────────────

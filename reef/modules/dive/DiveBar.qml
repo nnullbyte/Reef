@@ -21,7 +21,7 @@ Item {
     implicitHeight: Tokens.diveBarHeight
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Dive"
+    Accessible.name: I18n.tr("Dive")
 
     RectangularShadow {
         anchors.fill: pill
@@ -49,7 +49,7 @@ Item {
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "arrow_back"
-            label: "Back to the cards"
+            label: I18n.tr("Back to the cards")
             onClicked: Dive.closeLibrary()
         }
         Rectangle {
@@ -85,7 +85,7 @@ Item {
                 text: GameLibrary.query
                 onTextEdited: GameLibrary.query = text
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search games"
+                Accessible.name: I18n.tr("Search games")
                 Keys.onDownPressed: root.searchDone()
                 Keys.onReturnPressed: root.searchDone()
                 StyledText {
@@ -93,14 +93,14 @@ Item {
                     visible: search.text === ""
                     style: "bodyMd"
                     color: Colors.on.surfaceVariant
-                    text: "Search games"
+                    text: I18n.tr("Search games")
                 }
             }
         }
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "close"
-            label: "Close Dive"
+            label: I18n.tr("Close Dive")
             onClicked: Dive.hide()
         }
     }
@@ -161,7 +161,7 @@ Item {
                         id: sub
                         style: "labelSm"
                         color: Colors.on.surfaceVariant
-                        text: (Dive.playStart > 0 ? "Played " + Dive.formatPlayed(Dive.now - Dive.playStart) + " · " : "") + Time.time + (Dive.profile ? " · Profile" : "")
+                        text: (Dive.playStart > 0 ? I18n.tr("Played ") + Dive.formatPlayed(Dive.now - Dive.playStart) + " · " : "") + Time.time + (Dive.profile ? " · Profile" : "")
                     }
                 }
             }
@@ -175,8 +175,8 @@ Item {
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "sports_esports"
-            text: GameMode.busy ? "Game mode…" : "Game mode"
-            label: GameMode.active ? "Turn game mode off" : "Turn game mode on"
+            text: GameMode.busy ? I18n.tr("Game mode…") : I18n.tr("Game mode")
+            label: GameMode.active ? I18n.tr("Turn game mode off") : I18n.tr("Turn game mode on")
             tone: GameMode.active ? "primary" : "neutral"
             Accessible.checkable: true
             Accessible.checked: GameMode.active
@@ -185,23 +185,23 @@ Item {
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "apps"
-            text: "Library"
-            label: "Game library"
+            text: I18n.tr("Library")
+            label: I18n.tr("Game library")
             onClicked: Dive.openLibrary()
         }
         ToneButton {
             id: cards
             anchors.verticalCenter: parent.verticalCenter
             icon: "dashboard_customize"
-            text: "Cards"
-            label: root.drawerOpen ? "Close the card drawer" : "Choose cards"
+            text: I18n.tr("Cards")
+            label: root.drawerOpen ? I18n.tr("Close the card drawer") : I18n.tr("Choose cards")
             tone: root.drawerOpen ? "secondary" : "neutral"
             onClicked: root.toggleDrawer()
         }
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "settings"
-            label: "Dive settings"
+            label: I18n.tr("Dive settings")
             onClicked: {
                 Dive.hide();
                 Actions.openSettings("reefapps");
@@ -210,7 +210,7 @@ Item {
         ToneButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "close"
-            label: "Close Dive"
+            label: I18n.tr("Close Dive")
             onClicked: Dive.hide()
         }
     }

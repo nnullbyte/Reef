@@ -19,7 +19,7 @@ Column {
         visible: root.windows.length === 0
         style: "bodySm"
         color: Colors.on.surfaceVariant
-        text: "No other windows are open"
+        text: I18n.tr("No other windows are open")
     }
 
     Repeater {
@@ -55,8 +55,8 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     height: Tokens.chipHeight
                     textStyle: "labelSm"
-                    text: win.pinned ? "Unpin" : "Pin"
-                    label: (win.pinned ? "Unpin " : "Pin ") + (win.modelData.title || win.info.class)
+                    text: win.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
+                    label: (win.pinned ? I18n.tr("Unpin ") : I18n.tr("Pin ")) + (win.modelData.title || win.info.class)
                     tone: win.pinned ? "primary" : "neutral"
                     onClicked: win.pinned ? Dive.unpinWindow(win.address) : Dive.pinWindow(win.address, win.opacityValue)
                 }
@@ -64,7 +64,7 @@ Column {
             SliderRow {
                 visible: win.pinned
                 width: parent.width
-                text: "Opacity"
+                text: I18n.tr("Opacity")
                 icon: "opacity"
                 from: 0.2
                 to: 1

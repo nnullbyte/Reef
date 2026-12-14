@@ -12,9 +12,9 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Task Manager"
-    closeLabel: "Close Task Manager"
-    searchPlaceholder: TaskManager.page === "performance" ? "" : "Search"
+    title: I18n.tr("Task Manager")
+    closeLabel: I18n.tr("Close Task Manager")
+    searchPlaceholder: TaskManager.page === "performance" ? "" : I18n.tr("Search")
 
     onClosed: TaskManager.close()
     onCloseRequested: TaskManager.close()
@@ -30,10 +30,10 @@ AppWindow {
     }
 
     readonly property var rows: [
-        { id: "processes", icon: "view_list", text: "Processes", count: TaskManager.processCount > 0 ? String(TaskManager.processCount) : "" },
-        { id: "performance", icon: "monitoring", text: "Performance", count: TaskManager.history.cpu.length > 0 ? Math.round(SystemStats.cpu * 100) + "%" : "" },
-        { id: "startup", icon: "rocket_launch", text: "Startup apps", count: TaskManager.startup.filter(s => s.enabled).length + " on" },
-        { id: "services", icon: "settings_applications", text: "Services", count: TaskManager.services.filter(s => s.active === "active").length + " running" }
+        { id: "processes", icon: "view_list", text: I18n.tr("Processes"), count: TaskManager.processCount > 0 ? String(TaskManager.processCount) : "" },
+        { id: "performance", icon: "monitoring", text: I18n.tr("Performance"), count: TaskManager.history.cpu.length > 0 ? Math.round(SystemStats.cpu * 100) + "%" : "" },
+        { id: "startup", icon: "rocket_launch", text: I18n.tr("Startup apps"), count: TaskManager.startup.filter(s => s.enabled).length + " on" },
+        { id: "services", icon: "settings_applications", text: I18n.tr("Services"), count: TaskManager.services.filter(s => s.active === "active").length + " running" }
     ]
 
     navItems: [
@@ -41,7 +41,7 @@ AppWindow {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Task Manager pages"
+            Accessible.name: I18n.tr("Task Manager pages")
             Repeater {
                 model: root.rows
                 AppNavRow {

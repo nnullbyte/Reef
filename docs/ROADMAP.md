@@ -162,7 +162,7 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 ## M24 — Lighter and wider (Project 4)
 
 - [x] Memory, first pass: `scripts/measure-memory.py` (idle and per surface, on a second shell), the basic render loop (545 → 430 MB idle), a paused video wallpaper unloaded. IPC `reef closeSettings` and `coral closeApp` for the script.
-- [ ] Languages.
+- [x] Languages: `I18n.tr()` across the shell (~1,900 call sites), `scripts/i18n.py`, Spanish (1,243 strings), Settings → Language. Checked on a test shell in Spanish (every Settings page, app and the control center open without errors). Still English: text built with `+`/template strings around numbers ("3 windows"), parts of fragments, the login screen.
 
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:

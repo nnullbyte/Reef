@@ -57,11 +57,11 @@ Item {
         t.setHours(0, 0, 0, 0);
         const n = Math.round((d.getTime() - t.getTime()) / 86400000);
         if (n === 0)
-            return "Today";
+            return I18n.tr("Today");
         if (n === 1)
-            return "Tomorrow";
+            return I18n.tr("Tomorrow");
         if (n === -1)
-            return "Yesterday";
+            return I18n.tr("Yesterday");
         return Qt.formatDate(d, d.getFullYear() === t.getFullYear() ? "ddd d MMM" : "ddd d MMM yyyy");
     }
 
@@ -77,7 +77,7 @@ Item {
         model: root.groups
         activeFocusOnTab: false
         Accessible.role: Accessible.List
-        Accessible.name: root.results ? "Events found" : "Agenda"
+        Accessible.name: root.results ? I18n.tr("Events found") : I18n.tr("Agenda")
 
         delegate: Column {
             id: group
@@ -112,7 +112,7 @@ Item {
                         bottomPadding: Tokens.space2
                         style: "bodyLg"
                         color: Colors.on.surfaceVariant
-                        text: "Nothing planned"
+                        text: I18n.tr("Nothing planned")
                     }
                     Repeater {
                         model: group.modelData.items
@@ -203,6 +203,6 @@ Item {
         anchors.centerIn: parent
         icon: root.results ? "search_off" : "event_available"
         tint: "primary"
-        text: root.results ? "No events match" : "Nothing planned"
+        text: root.results ? I18n.tr("No events match") : I18n.tr("Nothing planned")
     }
 }

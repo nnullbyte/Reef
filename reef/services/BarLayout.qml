@@ -113,8 +113,8 @@ Singleton {
         const c = all.find(x => x.id === id);
         if (!c)
             return "";
-        const base = presets[c.preset]?.name ?? "Bar";
-        const same = all.filter(x => (presets[x.preset]?.name ?? "Bar") === base);
+        const base = presets[c.preset]?.name ?? I18n.tr("Bar");
+        const same = all.filter(x => (presets[x.preset]?.name ?? I18n.tr("Bar")) === base);
         return same.length > 1 ? `${base} ${same.indexOf(c) + 1}` : base;
     }
     function iconOf(id) {

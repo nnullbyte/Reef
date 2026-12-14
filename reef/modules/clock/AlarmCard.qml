@@ -59,7 +59,7 @@ Item {
         height: Math.max(timeCol.implicitHeight, Tokens.appDayChip)
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: `Alarm ${Clock.timeText(root.alarm.hour, root.alarm.minute)}, ${root.alarm.label || Clock.daysText(root.alarm.days)}, ${root.on ? "on" : "off"}. ${root.open ? "Close" : "Edit"}`
+        Accessible.name: `Alarm ${Clock.timeText(root.alarm.hour, root.alarm.minute)}, ${root.alarm.label || Clock.daysText(root.alarm.days)}, ${root.on ? "on" : "off"}. ${root.open ? I18n.tr("Close") : I18n.tr("Edit")}`
         Keys.onReturnPressed: root.open ? root.closeRequested() : root.openRequested()
         Keys.onSpacePressed: root.open ? root.closeRequested() : root.openRequested()
 
@@ -159,14 +159,14 @@ Item {
             id: timeLabel
             style: "labelLg"
             color: Colors.on.surfaceVariant
-            text: "Time"
+            text: I18n.tr("Time")
         }
         Row {
             spacing: Tokens.space2
             readonly property int h12: root.alarm.hour % 12 === 0 ? 12 : root.alarm.hour % 12
             SpinField {
                 id: hourField
-                label: "Hour"
+                label: I18n.tr("Hour")
                 from: Clock.twelveHour ? 1 : 0
                 to: Clock.twelveHour ? 12 : 23
                 value: Clock.twelveHour ? parent.h12 : root.alarm.hour
@@ -178,7 +178,7 @@ Item {
                 text: ":"
             }
             SpinField {
-                label: "Minute"
+                label: I18n.tr("Minute")
                 from: 0
                 to: 59
                 value: root.alarm.minute
@@ -188,8 +188,8 @@ Item {
                 visible: Clock.twelveHour
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.appDayChip * 4
-                label: "AM or PM"
-                options: [{ value: "am", label: "AM" }, { value: "pm", label: "PM" }]
+                label: I18n.tr("AM or PM")
+                options: [{ value: "am", label: I18n.tr("AM") }, { value: "pm", label: I18n.tr("PM") }]
                 current: root.alarm.hour >= 12 ? "pm" : "am"
                 onSelected: v => Clock.setAlarm(root.alarm.id, { hour: (root.alarm.hour % 12) + (v === "pm" ? 12 : 0) })
             }
@@ -200,7 +200,7 @@ Item {
             id: labelLabel
             style: "labelLg"
             color: Colors.on.surfaceVariant
-            text: "Label"
+            text: I18n.tr("Label")
         }
         Rectangle {
             width: Math.min(Tokens.clockLabelWidth, editor.width - editor.fieldX)
@@ -224,14 +224,14 @@ Item {
                 text: root.alarm.label
                 activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Label"
+                Accessible.name: I18n.tr("Label")
                 onEditingFinished: if (text !== root.alarm.label) Clock.setAlarm(root.alarm.id, { label: text.trim() })
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: parent.text === ""
                     style: "bodyLg"
                     color: Colors.on.surfaceVariant
-                    text: "Alarm"
+                    text: I18n.tr("Alarm")
                 }
             }
         }
@@ -241,13 +241,13 @@ Item {
             id: soundLabel
             style: "labelLg"
             color: Colors.on.surfaceVariant
-            text: "Sound"
+            text: I18n.tr("Sound")
         }
         Flow {
             width: editor.width - editor.fieldX
             spacing: Tokens.space2
             Repeater {
-                model: Sounds.alarmSounds.concat([{ value: "file", label: soundIsFile ? fileName : "A file…" }])
+                model: Sounds.alarmSounds.concat([{ value: "file", label: soundIsFile ? fileName : I18n.tr("A file…") }])
                 readonly property bool soundIsFile: String(root.alarm.sound).startsWith("/")
                 readonly property string fileName: String(root.alarm.sound).split("/").pop()
                 ToneButton {
@@ -260,7 +260,7 @@ Item {
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: {
                         if (modelData.value === "file") {
-                            FilePicker.open({ title: "Choose an alarm sound" }, paths => {
+                            FilePicker.open({ title: I18n.tr("Choose an alarm sound") }, paths => {
                                 if (paths.length > 0)
                                     Clock.setAlarm(root.alarm.id, { sound: paths[0] });
                             });
@@ -276,12 +276,12 @@ Item {
         StyledText {
             style: "labelLg"
             color: Colors.on.surfaceVariant
-            text: "Snooze"
+            text: I18n.tr("Snooze")
         }
         SegmentedButtons {
             width: Math.min(Tokens.clockLabelWidth, editor.width - editor.fieldX)
-            label: "Snooze"
-            options: [{ value: "5", label: "5 min" }, { value: "10", label: "10 min" }, { value: "15", label: "15 min" }]
+            label: I18n.tr("Snooze")
+            options: [{ value: "5", label: I18n.tr("5 min") }, { value: "10", label: I18n.tr("10 min") }, { value: "15", label: I18n.tr("15 min") }]
             current: String(root.alarm.snooze || Config.options.clock.snoozeMinutes)
             onSelected: v => Clock.setAlarm(root.alarm.id, { snooze: Number(v) })
         }
@@ -295,13 +295,13 @@ Item {
             height: Tokens.appTool
             ToneButton {
                 icon: "delete"
-                text: "Delete"
+                text: I18n.tr("Delete")
                 tone: "error"
                 onClicked: Clock.removeAlarm(root.alarm.id)
             }
             ToneButton {
                 anchors.right: parent.right
-                text: "Done"
+                text: I18n.tr("Done")
                 tone: "primary"
                 onClicked: root.closeRequested()
             }

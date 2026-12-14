@@ -85,13 +85,13 @@ Column {
 
                 StyledText {
                     style: "settingsSection"
-                    text: "Wallpaper"
+                    text: I18n.tr("Wallpaper")
                 }
 
                 Row {
                     spacing: Tokens.space2_5
                     Accessible.role: Accessible.Grouping
-                    Accessible.name: "Seed color"
+                    Accessible.name: I18n.tr("Seed color")
 
                     Repeater {
                         model: root.seeds
@@ -148,20 +148,20 @@ Column {
                     PillButton {
                         height: Tokens.settingsButtonHeight
                         accent: true
-                        text: "Change wallpaper"
+                        text: I18n.tr("Change wallpaper")
                         onClicked: root.chooseWallpaper()
                     }
                     // Photos' viewer has Set as wallpaper.
                     PillButton {
                         height: Tokens.settingsButtonHeight
                         neutralColor: Colors.surfaceContainerHighest
-                        text: "Choose from Photos"
+                        text: I18n.tr("Choose from Photos")
                         onClicked: Photos.open("")
                     }
                     PillButton {
                         height: Tokens.settingsButtonHeight
                         neutralColor: Colors.surfaceContainerHighest
-                        text: root.look.staticColor !== "" || !root.fromWallpaper ? "Use wallpaper colors" : "Use static color"
+                        text: root.look.staticColor !== "" || !root.fromWallpaper ? I18n.tr("Use wallpaper colors") : I18n.tr("Use static color")
                         onClicked: {
                             const back = root.look.staticColor !== "" || !root.fromWallpaper;
                             Config.options.look.palette = "wallpaper";
@@ -180,18 +180,18 @@ Column {
 
         StyledText {
             style: "settingsSection"
-            text: "Palette"
+            text: I18n.tr("Palette")
         }
         Flow {
             width: parent.width
             spacing: Tokens.space2
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Palette"
+            Accessible.name: I18n.tr("Palette")
 
             // The wallpaper's colors: its seeds as dots.
             OptionCard {
                 width: Tokens.settingsPaletteCard
-                text: "Wallpaper"
+                text: I18n.tr("Wallpaper")
                 selected: root.fromWallpaper
                 onClicked: Config.options.look.palette = "wallpaper"
                 Row {
@@ -254,12 +254,12 @@ Column {
 
         StyledText {
             style: "settingsSection"
-            text: "Colorfulness"
+            text: I18n.tr("Colorfulness")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Colorfulness"
-            options: [{ value: "monochrome", label: "Mono" }, { value: "neutral", label: "Neutral" }, { value: "tinted", label: "Tinted" }, { value: "vivid", label: "Vivid" }, { value: "deep", label: "Deep" }]
+            label: I18n.tr("Colorfulness")
+            options: [{ value: "monochrome", label: I18n.tr("Mono") }, { value: "neutral", label: I18n.tr("Neutral") }, { value: "tinted", label: I18n.tr("Tinted") }, { value: "vivid", label: I18n.tr("Vivid") }, { value: "deep", label: I18n.tr("Deep") }]
             current: root.look.colorfulness
             onSelected: v => Config.options.look.colorfulness = v
         }
@@ -285,21 +285,21 @@ Column {
         }
 
         Choice {
-            title: "Theme"
+            title: I18n.tr("Theme")
             SegmentedButtons {
                 width: parent.width
-                label: "Theme"
-                options: [{ value: "auto", label: "Auto" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]
+                label: I18n.tr("Theme")
+                options: [{ value: "auto", label: I18n.tr("Auto") }, { value: "light", label: I18n.tr("Light") }, { value: "dark", label: I18n.tr("Dark") }]
                 current: root.look.theme
                 onSelected: v => Config.options.look.theme = v
             }
         }
         Choice {
-            title: "Transparency"
+            title: I18n.tr("Transparency")
             SegmentedButtons {
                 width: parent.width
-                label: "Transparency"
-                options: [{ value: "solid", label: "Solid" }, { value: "frosted", label: "Frosted" }]
+                label: I18n.tr("Transparency")
+                options: [{ value: "solid", label: I18n.tr("Solid") }, { value: "frosted", label: I18n.tr("Frosted") }]
                 current: root.look.transparency
                 onSelected: v => Config.options.look.transparency = v
             }
@@ -310,32 +310,32 @@ Column {
                 style: "bodySm"
                 wrapMode: Text.Wrap
                 color: Colors.on.surfaceVariant
-                text: "Solid while Blur is off in Power & performance."
+                text: I18n.tr("Solid while Blur is off in Power & performance.")
             }
         }
         Choice {
-            title: "Moving wallpaper"
+            title: I18n.tr("Moving wallpaper")
             visible: Config.wallpaperMoving
             SegmentedButtons {
                 width: parent.width
-                label: "Pause the moving wallpaper"
-                options: [{ value: "windows", label: "With windows open" }, { value: "fullscreen", label: "In fullscreen" }, { value: "never", label: "Never" }]
+                label: I18n.tr("Pause the moving wallpaper")
+                options: [{ value: "windows", label: I18n.tr("With windows open") }, { value: "fullscreen", label: I18n.tr("In fullscreen") }, { value: "never", label: I18n.tr("Never") }]
                 current: Config.options.look.motionPause
                 onSelected: v => Config.options.look.motionPause = v
             }
         }
         Choice {
-            title: "Shape"
+            title: I18n.tr("Shape")
             SegmentedButtons {
                 width: parent.width
-                label: "Shape"
-                options: [{ value: "rounded", label: "Rounded" }, { value: "squared", label: "Squared" }]
+                label: I18n.tr("Shape")
+                options: [{ value: "rounded", label: I18n.tr("Rounded") }, { value: "squared", label: I18n.tr("Squared") }]
                 current: root.look.shape
                 onSelected: v => Config.options.look.shape = v
             }
         }
         Choice {
-            title: "Home logo"
+            title: I18n.tr("Home logo")
             Row {
                 width: parent.width
                 spacing: Tokens.space2
@@ -343,7 +343,7 @@ Column {
 
                 OptionCard {
                     width: parent.cell
-                    text: "Reef"
+                    text: I18n.tr("Reef")
                     selected: root.look.homeLogo === "reef"
                     onClicked: Config.options.look.homeLogo = "reef"
                     Logo {
@@ -354,7 +354,7 @@ Column {
                 }
                 OptionCard {
                     width: parent.cell
-                    text: "Distro logo"
+                    text: I18n.tr("Distro logo")
                     icon: OsInfo.logoPath === "" ? "deployed_code" : ""
                     selected: root.look.homeLogo === "distro"
                     onClicked: Config.options.look.homeLogo = "distro"
@@ -367,7 +367,7 @@ Column {
                 }
                 OptionCard {
                     width: parent.cell
-                    text: "Custom image"
+                    text: I18n.tr("Custom image")
                     icon: "add_photo_alternate"
                     selected: root.look.homeLogo === "custom"
                     onClicked: root.chooseLogo()
@@ -380,15 +380,15 @@ Column {
         width: parent.width
         SwitchRow {
             width: parent.width
-            text: "Draw the wallpaper"
-            description: "Turn off when another program draws it."
+            text: I18n.tr("Draw the wallpaper")
+            description: I18n.tr("Turn off when another program draws it.")
             checked: root.look.drawWallpaper
             onToggled: Config.options.look.drawWallpaper = !root.look.drawWallpaper
         }
         SwitchRow {
             width: parent.width
-            text: "Color Hyprland's borders"
-            description: "Window borders and shadows follow these colors. Needs Reef's Hyprland config."
+            text: I18n.tr("Color Hyprland's borders")
+            description: I18n.tr("Window borders and shadows follow these colors. Needs Reef's Hyprland config.")
             checked: root.look.themeHyprland
             onToggled: Config.options.look.themeHyprland = !root.look.themeHyprland
         }
@@ -396,10 +396,10 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Font"
+        title: I18n.tr("Font")
         SegmentedButtons {
             width: parent.width
-            label: "Font"
+            label: I18n.tr("Font")
             options: Type.choices
             current: Config.options.look.font
             onSelected: v => Config.options.look.font = v
@@ -407,8 +407,8 @@ Column {
         TextFieldRow {
             width: parent.width
             visible: Config.options.look.font === "custom"
-            text: "Font family"
-            placeholder: "Inter"
+            text: I18n.tr("Font family")
+            placeholder: I18n.tr("Inter")
             value: Config.options.look.fontFamily
             onCommitted: v => Config.options.look.fontFamily = v.trim()
         }
@@ -418,32 +418,32 @@ Column {
             wrapMode: Text.Wrap
             style: "bodyLg"
             color: Colors.on.surfaceVariant
-            text: "The tide carries pearls past the reef · 0123456789"
+            text: I18n.tr("The tide carries pearls past the reef · 0123456789")
         }
     }
 
     SettingsSection {
         width: parent.width
-        title: "Apps"
+        title: I18n.tr("Apps")
         SwitchRow {
             width: parent.width
             visible: root.look.transparency === "frosted"
-            text: "Frosted apps"
-            description: "Windows see-through over the blur too."
+            text: I18n.tr("Frosted apps")
+            description: I18n.tr("Windows see-through over the blur too.")
             checked: root.look.frostedApps
             onToggled: Config.options.look.frostedApps = !root.look.frostedApps
         }
         SwitchRow {
             width: parent.width
-            text: "Color the terminal"
-            description: "kitty's background, text and palette follow these colors."
+            text: I18n.tr("Color the terminal")
+            description: I18n.tr("kitty's background, text and palette follow these colors.")
             checked: Config.options.appTheme.kitty
             onToggled: Config.options.appTheme.kitty = !Config.options.appTheme.kitty
         }
         SliderRow {
             width: parent.width
             visible: Config.options.appTheme.kitty
-            text: "Terminal opacity"
+            text: I18n.tr("Terminal opacity")
             icon: "opacity"
             from: 30
             to: 100
@@ -454,8 +454,8 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Color GTK apps"
-            description: "Light or dark, and accents for apps that start after a change."
+            text: I18n.tr("Color GTK apps")
+            description: I18n.tr("Light or dark, and accents for apps that start after a change.")
             checked: Config.options.appTheme.gtk
             onToggled: Config.options.appTheme.gtk = !Config.options.appTheme.gtk
         }
@@ -464,20 +464,20 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Terminal logo"
+                text: I18n.tr("Terminal logo")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Terminal logo"
-                options: [{ value: "reef", label: "Reef" }, { value: "distro", label: OsInfo.name !== "" ? OsInfo.name : "Distro" }]
+                label: I18n.tr("Terminal logo")
+                options: [{ value: "reef", label: I18n.tr("Reef") }, { value: "distro", label: OsInfo.name !== "" ? OsInfo.name : "Distro" }]
                 current: Config.options.appTheme.fastfetchLogo
                 onSelected: v => Config.options.appTheme.fastfetchLogo = v
             }
         }
         SwitchRow {
             width: parent.width
-            text: "Tint app icons"
-            description: "Drawn only in these colors: the dock, search, the switcher, the overview and the apps widget."
+            text: I18n.tr("Tint app icons")
+            description: I18n.tr("Drawn only in these colors: the dock, search, the switcher, the overview and the apps widget.")
             checked: Config.options.look.tintIcons
             onToggled: Config.options.look.tintIcons = !Config.options.look.tintIcons
         }
@@ -486,16 +486,16 @@ Column {
     // Right-click menus everywhere (SURFACES.md → Context menus).
     SettingsSection {
         width: parent.width
-        title: "Menus"
+        title: I18n.tr("Menus")
         SwitchRow {
             width: parent.width
-            text: "Icons in menus"
+            text: I18n.tr("Icons in menus")
             checked: Config.options.menus.icons
             onToggled: Config.options.menus.icons = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Compact menus"
+            text: I18n.tr("Compact menus")
             checked: Config.options.menus.compact
             onToggled: Config.options.menus.compact = !checked
         }

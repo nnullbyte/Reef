@@ -20,10 +20,10 @@ Singleton {
     readonly property string choice: Config.options.look.font
     readonly property string customFamily: Config.options.look.fontFamily
     readonly property var choices: [
-        { value: "google-sans", label: "Google Sans" },
-        { value: "space-grotesk", label: "Space Grotesk" },
-        { value: "space-mono", label: "Space Mono" },
-        { value: "custom", label: "Other" }
+        { value: "google-sans", label: I18n.tr("Google Sans") },
+        { value: "space-grotesk", label: I18n.tr("Space Grotesk") },
+        { value: "space-mono", label: I18n.tr("Space Mono") },
+        { value: "custom", label: I18n.tr("Other") }
     ]
     readonly property bool _custom: choice === "custom" && customFamily.trim() !== ""
     readonly property string sans: choice === "space-grotesk" ? _family(groteskLoader, "Space Grotesk")
@@ -150,7 +150,7 @@ Singleton {
     component StaticIcons: FontLoader {
         required property int fill
         required property int opsz
-        readonly property string family: "Reef Symbols " + (fill ? "Filled" : "Outlined") + " " + opsz
+        readonly property string family: "Reef Symbols " + (fill ? I18n.tr("Filled") : I18n.tr("Outlined")) + " " + opsz
         source: Quickshell.shellPath("assets/fonts/symbols/reef-symbols-" + (fill ? "filled" : "outlined") + "-" + opsz + ".ttf")
     }
     // In iconOpticalSizes order, outlined then filled.

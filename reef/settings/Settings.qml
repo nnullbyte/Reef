@@ -14,13 +14,13 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Settings"
+    title: I18n.tr("Settings")
     designWidth: Tokens.settingsWidth
     designHeight: Tokens.settingsHeight
     navWidth: Tokens.settingsNavWidth
     navRow: Tokens.settingsNavRow
-    searchPlaceholder: "Search settings"
-    closeLabel: "Close settings"
+    searchPlaceholder: I18n.tr("Search settings")
+    closeLabel: I18n.tr("Close settings")
     searchText: SettingsState.query
     onSearchTextChanged: SettingsState.query = searchText
     onSearchAccepted: if (results.length > 0) pick(results[0].page)
@@ -103,7 +103,7 @@ AppWindow {
                 width: parent.width - Tokens.settingsClose - Tokens.space2
                 style: "settingsTitle"
                 elide: Text.ElideRight
-                text: root.searching ? "Search" : SettingsState.title(SettingsState.page)
+                text: root.searching ? I18n.tr("Search") : SettingsState.title(SettingsState.page)
                 Accessible.role: Accessible.Heading
             }
 
@@ -117,7 +117,7 @@ AppWindow {
                     visible: root.results.length === 0
                     style: "bodyMd"
                     color: Colors.on.surfaceVariant
-                    text: "No settings match"
+                    text: I18n.tr("No settings match")
                 }
                 Repeater {
                     model: root.searching ? root.results : []
@@ -156,6 +156,7 @@ AppWindow {
                     keyboard: "KeyboardPage.qml",
                     power: "PowerPage.qml",
                     accessibility: "AccessibilityPage.qml",
+                    language: "LanguagePage.qml",
                     about: "AboutPage.qml"
                 })[SettingsState.page] ?? ""
                 opacity: pageFade.value

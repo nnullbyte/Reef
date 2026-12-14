@@ -34,7 +34,7 @@ Rectangle {
     color: Colors.surfaceContainerHigh
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: "Apps"
+    Accessible.name: I18n.tr("Apps")
 
     Grid {
         id: grid
@@ -91,6 +91,6 @@ Rectangle {
         visible: root.entries.length === 0
         style: "bodyMd"
         color: Colors.on.surfaceVariant
-        text: "No apps yet"
+        text: I18n.tr("No apps yet")
     }
 }

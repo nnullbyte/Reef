@@ -42,11 +42,11 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - toggle.width - parent.spacing
             style: "cardTitle"
-            text: "Wi-Fi"
+            text: I18n.tr("Wi-Fi")
         }
         Switch {
             id: toggle
-            label: "Wi-Fi"
+            label: I18n.tr("Wi-Fi")
             checked: Network.wifiEnabled
             onToggled: Network.setWifiEnabled(!Network.wifiEnabled)
         }
@@ -69,7 +69,7 @@ Column {
                 width: root.width
                 icon: Network.signalIcon(modelData)
                 title: modelData.name
-                subtitle: modelData.connected ? "Connected" : modelData.stateChanging ? "Connecting…" : ""
+                subtitle: modelData.connected ? I18n.tr("Connected") : modelData.stateChanging ? I18n.tr("Connecting…") : ""
                 selected: modelData.connected
                 trailingIcon: modelData.connected ? "check" : Network.secured(modelData) && !modelData.known ? "lock" : ""
                 onClicked: {
@@ -118,7 +118,7 @@ Column {
                         visible: password.text === ""
                         style: "bodyMd"
                         color: Colors.on.surfaceVariant
-                        text: "Password"
+                        text: I18n.tr("Password")
                     }
                 }
             }
@@ -131,7 +131,7 @@ Column {
             horizontalAlignment: Text.AlignHCenter
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: Network.wired ? "Connected by cable" : "Looking for networks…"
+            text: Network.wired ? I18n.tr("Connected by cable") : I18n.tr("Looking for networks…")
         }
     }
 
@@ -144,7 +144,7 @@ Column {
 
     MenuButton {
         width: parent.width
-        text: root.inSettings ? "Advanced network settings" : "Network settings"
+        text: root.inSettings ? I18n.tr("Advanced network settings") : I18n.tr("Network settings")
         onClicked: {
             // Act first: closing unloads this menu, and its handler with it.
             if (root.inSettings)

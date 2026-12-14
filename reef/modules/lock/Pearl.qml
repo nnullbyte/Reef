@@ -65,7 +65,7 @@ Item {
     readonly property real ring: mode === "media" ? Media.progress : mode === "timer" ? Countdown.progress : -1
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: act ? "Pearl, " + act.spoken : "Pearl, " + Time.time
+    Accessible.name: act ? I18n.tr("Pearl, ") + act.spoken : "Pearl, " + Time.time
 
     // ── life ──
     function hop() {
@@ -241,9 +241,9 @@ Item {
 
                 Repeater {
                     model: [
-                        { label: "CPU", value: SystemStats.cpuText, shown: true },
-                        { label: "RAM", value: SystemStats.memText, shown: true },
-                        { label: "GPU", value: SystemStats.gpuText, shown: SystemStats.hasGpu }
+                        { label: I18n.tr("CPU"), value: SystemStats.cpuText, shown: true },
+                        { label: I18n.tr("RAM"), value: SystemStats.memText, shown: true },
+                        { label: I18n.tr("GPU"), value: SystemStats.gpuText, shown: SystemStats.hasGpu }
                     ].filter(r => r.shown).reduce((cells, r) => cells.concat([{ text: r.label, soft: true }, { text: r.value, soft: false }]), [])
                     StyledText {
                         required property var modelData
@@ -323,7 +323,7 @@ Item {
                         PearlButton {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "skip_previous"
-                            label: "Previous track"
+                            label: I18n.tr("Previous track")
                             enabledState: Media.canGoPrevious
                             onClicked: Media.previous()
                         }
@@ -333,13 +333,13 @@ Item {
                             height: Tokens.pearlPlay
                             accent: true
                             icon: Media.playing ? "pause" : "play_arrow"
-                            label: Media.playing ? "Pause" : "Play"
+                            label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
                             onClicked: Media.togglePlaying()
                         }
                         PearlButton {
                             anchors.verticalCenter: parent.verticalCenter
                             icon: "skip_next"
-                            label: "Next track"
+                            label: I18n.tr("Next track")
                             enabledState: Media.canGoNext
                             onClicked: Media.next()
                         }

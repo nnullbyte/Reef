@@ -307,7 +307,7 @@ Singleton {
         if (days === 0)
             return Math.floor(d / 3600000) + " h ago";
         if (days === 1)
-            return "Yesterday";
+            return I18n.tr("Yesterday");
         if (days < 7)
             return Qt.formatDate(t, "ddd");
         return Qt.formatDate(t, t.getFullYear() === today.getFullYear() ? "d MMM" : "d MMM yyyy");
@@ -319,7 +319,7 @@ Singleton {
     }
     function copyText(text) {
         Quickshell.execDetached(["wl-copy", "--", text]);
-        Toasts.show({ text: "Copied", icon: "content_copy" });
+        Toasts.show({ text: I18n.tr("Copied"), icon: "content_copy" });
     }
 
     // ── pins and the last note (notes.json) ──
@@ -469,7 +469,7 @@ Singleton {
             if (!root.summary)
                 return;
             const failed = root.summary.text === "";
-            root.summary = Object.assign({}, root.summary, { busy: false, error: failed ? (code !== 0 && code !== 15 ? "Coral couldn't be reached" : _junk !== "" ? "Coral couldn't summarize this note" : "") : "" });
+            root.summary = Object.assign({}, root.summary, { busy: false, error: failed ? (code !== 0 && code !== 15 ? I18n.tr("Coral couldn't be reached") : _junk !== "" ? I18n.tr("Coral couldn't summarize this note") : "") : "" });
         }
     }
 }

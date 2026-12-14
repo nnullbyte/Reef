@@ -39,7 +39,7 @@ Row {
             width: parent.width
             elide: Text.ElideRight
             style: "titleMdEmphasized"
-            text: Media.active ? Media.title : "Nothing playing"
+            text: Media.active ? Media.title : I18n.tr("Nothing playing")
         }
         StyledText {
             width: parent.width
@@ -58,20 +58,20 @@ Row {
         opacity: enabled ? 1 : Tokens.disabledOpacity
         ToneButton {
             icon: "skip_previous"
-            label: "Previous"
+            label: I18n.tr("Previous")
             filled: true
             onClicked: Media.previous()
         }
         ToneButton {
             icon: Media.playing ? "pause" : "play_arrow"
-            label: Media.playing ? "Pause" : "Play"
+            label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
             tone: "accent"
             radius: Tokens.radiusTile
             onClicked: Media.togglePlaying()
         }
         ToneButton {
             icon: "skip_next"
-            label: "Next"
+            label: I18n.tr("Next")
             filled: true
             onClicked: Media.next()
         }

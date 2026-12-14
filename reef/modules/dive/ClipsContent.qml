@@ -30,7 +30,7 @@ Column {
         visible: Clips.items.length === 0
         style: "bodySm"
         color: Colors.on.surfaceVariant
-        text: "No screenshots or recordings yet"
+        text: I18n.tr("No screenshots or recordings yet")
     }
 
     ListView {
@@ -55,7 +55,7 @@ Column {
             border.color: Colors.primary
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: (modelData.video ? "Recording " : "Screenshot ") + modelData.name
+            Accessible.name: (modelData.video ? I18n.tr("Recording ") : I18n.tr("Screenshot ")) + modelData.name
             Accessible.selected: chosen
             Keys.onReturnPressed: root.current = index
             Keys.onSpacePressed: root.current = index
@@ -100,7 +100,7 @@ Column {
         spacing: Tokens.space2
         RangeBar {
             width: parent.width
-            label: "Keep"
+            label: I18n.tr("Keep")
             from: root.from
             to: root.to
             onMoved: (a, b) => {
@@ -111,7 +111,7 @@ Column {
         StyledText {
             style: "monoSm"
             color: Colors.on.surfaceVariant
-            text: Clips.duration > 0 ? Countdown.format(root.from * Clips.duration) + " – " + Countdown.format(root.to * Clips.duration) : "Reading the clip…"
+            text: Clips.duration > 0 ? Countdown.format(root.from * Clips.duration) + " – " + Countdown.format(root.to * Clips.duration) : I18n.tr("Reading the clip…")
         }
     }
 
@@ -121,13 +121,13 @@ Column {
         ToneButton {
             visible: !root.trimming
             icon: "content_copy"
-            text: "Copy"
+            text: I18n.tr("Copy")
             onClicked: Clips.copy(root.item)
         }
         ToneButton {
             visible: !root.trimming && (root.item?.video ?? false)
             icon: "content_cut"
-            text: "Trim"
+            text: I18n.tr("Trim")
             onClicked: {
                 Clips.probe(root.item);
                 root.trimming = true;
@@ -136,7 +136,7 @@ Column {
         ToneButton {
             visible: root.trimming
             icon: "check"
-            text: Clips.trimming ? "Saving…" : "Save a copy"
+            text: Clips.trimming ? I18n.tr("Saving…") : I18n.tr("Save a copy")
             tone: "primary"
             enabled: Clips.duration > 0 && !Clips.trimming
             onClicked: {
@@ -146,7 +146,7 @@ Column {
         }
         ToneButton {
             visible: root.trimming
-            text: "Cancel"
+            text: I18n.tr("Cancel")
             onClicked: root.trimming = false
         }
         ToneButton {

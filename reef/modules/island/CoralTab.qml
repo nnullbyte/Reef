@@ -100,7 +100,7 @@ Column {
             iconSize: Tokens.iconSm
             filled: false
             icon: "graphic_eq"
-            label: "Switch to voice"
+            label: I18n.tr("Switch to voice")
             onClicked: CoralVoice.start()
         }
         IslandButton {
@@ -110,7 +110,7 @@ Column {
             iconSize: Tokens.iconSm
             filled: false
             icon: "open_in_new"
-            label: "Open in the Coral app"
+            label: I18n.tr("Open in the Coral app")
             onClicked: {
                 IslandState.close();
                 Coral.openApp();
@@ -123,7 +123,7 @@ Column {
             iconSize: Tokens.iconSm
             filled: false
             icon: "edit_square"
-            label: "New conversation"
+            label: I18n.tr("New conversation")
             enabledState: Coral.messages.length > 0
             onClicked: {
                 Coral.clear();
@@ -137,7 +137,7 @@ Column {
             iconSize: Tokens.iconSm
             filled: false
             icon: "close"
-            label: "Close"
+            label: I18n.tr("Close")
             onClicked: IslandState.close()
         }
     }
@@ -209,7 +209,7 @@ Column {
                             visible: message.last && Coral.status === "thinking"
                             spacing: Tokens.space1
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: "Coral is thinking"
+                            Accessible.name: I18n.tr("Coral is thinking")
                             Repeater {
                                 model: 3
                                 Rectangle {
@@ -307,7 +307,7 @@ Column {
             selectedTextColor: Colors.on.islandAccent
             font: Type.font("bodyMd")
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Ask Coral"
+            Accessible.name: I18n.tr("Ask Coral")
             Keys.onReturnPressed: root.send()
             Keys.onEnterPressed: root.send()
 
@@ -316,7 +316,7 @@ Column {
                 visible: input.text === ""
                 style: "bodyMd"
                 color: Colors.on.islandVariant
-                text: Coral.messages.length > 0 ? "Ask a follow-up…" : "Ask Coral…"
+                text: Coral.messages.length > 0 ? I18n.tr("Ask a follow-up…") : I18n.tr("Ask Coral…")
             }
         }
 
@@ -333,7 +333,7 @@ Column {
             color: Qt.alpha(Colors.islandContainer, 0)
             contentColor: Colors.on.islandVariant
             icon: "mic"
-            label: "Speak"
+            label: I18n.tr("Speak")
             onClicked: CoralVoice.start()
         }
 
@@ -348,7 +348,7 @@ Column {
             radius: Tokens.radiusMd
             iconSize: Tokens.iconSm
             icon: Coral.busy ? "stop" : "arrow_upward"
-            label: Coral.busy ? "Stop" : "Send"
+            label: Coral.busy ? I18n.tr("Stop") : I18n.tr("Send")
             color: Colors.islandAccent
             contentColor: Colors.on.islandAccent
             enabledState: Coral.busy || input.text.trim() !== ""

@@ -83,7 +83,7 @@ Item {
 
     activeFocusOnTab: editing
     Accessible.role: Accessible.Button
-    Accessible.name: (Home.labels[entry?.kind] ?? "Widget") + ", " + (Home.sizeLabels[size] ?? "")
+    Accessible.name: (Home.labels[entry?.kind] ?? I18n.tr("Widget")) + ", " + (Home.sizeLabels[size] ?? "")
     Keys.onReturnPressed: if (editing) Home.select(screenName, widgetId)
     Keys.onSpacePressed: if (editing) Home.select(screenName, widgetId)
     Keys.onDeletePressed: if (editing) Home.remove(screenName, widgetId)

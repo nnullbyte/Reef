@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.services
 
 // A password field where each typed character appears as the next M3E shape
 // (Shapes.passwordSequence; SURFACES.md → Lock screen). A black pill (`island`).
@@ -35,7 +36,7 @@ FocusScope {
     property color inkColor: Colors.on.island
     // The arrow button's corners (radius-md; the lock screen's is round like a cay button).
     property real submitRadius: Tokens.radiusMd
-    property string label: "Password"
+    property string label: I18n.tr("Password")
     property string submitLabel: "Unlock"
     // Checking: typing is held until the answer.
     property bool busy: false

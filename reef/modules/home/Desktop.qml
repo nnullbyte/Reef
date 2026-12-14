@@ -166,16 +166,16 @@ PanelWindow {
         const s = root.screenName;
         return [
             [
-                { icon: "widgets", text: "Edit home", run: () => PanelState.open("editMode", s) },
-                { icon: "wallpaper", text: "Change wallpaper", run: () => PanelState.edit("wallpaper", s) },
-                { icon: "palette", text: "Wallpaper & style", run: () => Actions.openSettings("look") }
+                { icon: "widgets", text: I18n.tr("Edit home"), run: () => PanelState.open("editMode", s) },
+                { icon: "wallpaper", text: I18n.tr("Change wallpaper"), run: () => PanelState.edit("wallpaper", s) },
+                { icon: "palette", text: I18n.tr("Wallpaper & style"), run: () => Actions.openSettings("look") }
             ],
             [
-                { icon: "dashboard_customize", text: "Widget settings", run: () => Actions.openSettings("widgets") },
-                { icon: "desktop_windows", text: "Display settings", run: () => Actions.openSettings("displays") }
+                { icon: "dashboard_customize", text: I18n.tr("Widget settings"), run: () => Actions.openSettings("widgets") },
+                { icon: "desktop_windows", text: I18n.tr("Display settings"), run: () => Actions.openSettings("displays") }
             ],
             [
-                { icon: "terminal", text: "Open terminal", run: () => Quickshell.execDetached(["sh", "-c",
+                { icon: "terminal", text: I18n.tr("Open terminal"), run: () => Quickshell.execDetached(["sh", "-c",
                         'cd "$HOME"; command -v xdg-terminal-exec >/dev/null && exec xdg-terminal-exec; exec "${TERMINAL:-kitty}"']) }
             ]
         ];
@@ -184,23 +184,23 @@ PanelWindow {
         const s = root.screenName, id = entry.id;
         return [
             [
-                { icon: "aspect_ratio", text: "Size", submenu: () => [Home.sizes.map(z => ({
+                { icon: "aspect_ratio", text: I18n.tr("Size"), submenu: () => [Home.sizes.map(z => ({
                             text: Home.sizeLabels[z], checked: (root.layout.find(w => w.id === id)?.size ?? "medium") === z,
                             run: () => Home.setSize(s, id, z) }))] }
-            ].concat(entry.kind === "clock" ? [{ icon: "alarm", text: "Open Clock", run: () => Clock.open("") }] : []).concat([
-                { icon: "tune", text: "Customize", run: () => {
+            ].concat(entry.kind === "clock" ? [{ icon: "alarm", text: I18n.tr("Open Clock"), run: () => Clock.open("") }] : []).concat([
+                { icon: "tune", text: I18n.tr("Customize"), run: () => {
                         Home.select(s, id);
                         PanelState.open("editMode", s);
                     } }
             ]),
             [
-                { icon: "delete", text: "Remove", danger: true, run: () => Home.remove(s, id) }
+                { icon: "delete", text: I18n.tr("Remove"), danger: true, run: () => Home.remove(s, id) }
             ]
         ];
     }
     function showMenu(entry, at) {
         if (entry)
-            ContextMenus.showAt(root.contentItem, at.x, at.y, widgetMenu(entry), { header: { icon: Home.icons[entry.kind] ?? "widgets", title: Home.labels[entry.kind] ?? "Widget" } });
+            ContextMenus.showAt(root.contentItem, at.x, at.y, widgetMenu(entry), { header: { icon: Home.icons[entry.kind] ?? "widgets", title: Home.labels[entry.kind] ?? I18n.tr("Widget") } });
         else
             ContextMenus.showAt(root.contentItem, at.x, at.y, desktopMenu(), { name: "Home menu" });
     }

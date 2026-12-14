@@ -34,12 +34,12 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - toggle.width - parent.spacing
             style: "cardTitle"
-            text: "Bluetooth"
+            text: I18n.tr("Bluetooth")
         }
         Switch {
             id: toggle
             visible: BluetoothState.available
-            label: "Bluetooth"
+            label: I18n.tr("Bluetooth")
             checked: BluetoothState.enabled
             onToggled: BluetoothState.toggle()
         }
@@ -71,7 +71,7 @@ Column {
             verticalAlignment: Text.AlignVCenter
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: !BluetoothState.available ? "No Bluetooth adapter" : !BluetoothState.enabled ? "Bluetooth is off" : "No paired devices"
+            text: !BluetoothState.available ? I18n.tr("No Bluetooth adapter") : !BluetoothState.enabled ? I18n.tr("Bluetooth is off") : I18n.tr("No paired devices")
         }
     }
 
@@ -84,7 +84,7 @@ Column {
 
     MenuButton {
         width: parent.width
-        text: "Bluetooth settings"
+        text: I18n.tr("Bluetooth settings")
         onClicked: {
             // Act first: closing unloads this menu, and its handler with it.
             Actions.openSettings("bluetooth");

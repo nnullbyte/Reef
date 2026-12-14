@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import qs.theme
 import qs.components
 import qs.modules
+import qs.services
 
 // Spacer cay (parts/Cays-New → Spacer): an empty bar-spacer gap that pushes the cays after it
 // along its zone. Invisible, and the desktop shows through it; in edit mode's Bar section it
@@ -26,7 +27,7 @@ Cay {
     targetRadius: Tokens.radiusMd
 
     Accessible.role: Accessible.Separator
-    Accessible.name: "Space"
+    Accessible.name: I18n.tr("Space")
 
     Spring {
         id: outline
@@ -68,7 +69,7 @@ Cay {
         opacity: outline.value
         visible: opacity > 0.01
         Accessible.role: Accessible.Button
-        Accessible.name: "Remove the spacer"
+        Accessible.name: I18n.tr("Remove the spacer")
         Icon {
             anchors.centerIn: parent
             name: "remove"

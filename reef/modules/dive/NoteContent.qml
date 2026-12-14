@@ -26,7 +26,7 @@ Rectangle {
         font: Type.font("bodyMd")
         activeFocusOnTab: true
         Accessible.role: Accessible.EditableText
-        Accessible.name: "Quick note"
+        Accessible.name: I18n.tr("Quick note")
         Component.onCompleted: text = Dive.options.note
         onTextChanged: save.restart()
         Keys.onEscapePressed: event => { focus = false; event.accepted = true; }
@@ -35,7 +35,7 @@ Rectangle {
             visible: edit.text === ""
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Jot something down"
+            text: I18n.tr("Jot something down")
         }
     }
     Timer {

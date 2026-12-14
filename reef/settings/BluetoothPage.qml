@@ -32,8 +32,8 @@ Column {
 
         SwitchRow {
             width: parent.width
-            text: "Bluetooth"
-            description: !BluetoothState.available ? "No Bluetooth adapter" : BluetoothState.label
+            text: I18n.tr("Bluetooth")
+            description: !BluetoothState.available ? I18n.tr("No Bluetooth adapter") : BluetoothState.label
             enabled: BluetoothState.available
             checked: BluetoothState.enabled
             onToggled: BluetoothState.toggle()
@@ -43,7 +43,7 @@ Column {
     SettingsSection {
         width: parent.width
         visible: !root.pairing && BluetoothState.enabled
-        title: "Paired devices"
+        title: I18n.tr("Paired devices")
 
         Repeater {
             model: BluetoothState.enabled ? BluetoothState.paired : []
@@ -82,13 +82,13 @@ Column {
             verticalAlignment: Text.AlignVCenter
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "No paired devices yet"
+            text: I18n.tr("No paired devices yet")
         }
 
         ListRow {
             width: parent.width
             icon: "add"
-            title: "Pair new device"
+            title: I18n.tr("Pair new device")
             trailingIcon: "chevron_right"
             onClicked: root.pairing = true
         }
@@ -131,7 +131,7 @@ Column {
             id: codeField
             width: parent.width
             visible: ["pin", "passkey"].includes(root.request?.kind ?? "")
-            text: root.request?.kind === "pin" ? "PIN" : "Passkey"
+            text: root.request?.kind === "pin" ? "PIN" : I18n.tr("Passkey")
             placeholder: root.request?.kind === "pin" ? "0000" : "123456"
             property string typed: ""
             onEdited: v => typed = v
@@ -141,14 +141,14 @@ Column {
             PillButton {
                 height: Tokens.settingsButtonHeight
                 neutralColor: Colors.surfaceContainerHighest
-                text: root.request?.kind === "display" ? "Cancel pairing" : "Cancel"
+                text: root.request?.kind === "display" ? I18n.tr("Cancel pairing") : I18n.tr("Cancel")
                 onClicked: BluetoothState.answer(false)
             }
             PillButton {
                 visible: root.request?.kind !== "display"
                 height: Tokens.settingsButtonHeight
                 accent: true
-                text: "Pair"
+                text: I18n.tr("Pair")
                 onClicked: BluetoothState.answer(["pin", "passkey"].includes(root.request?.kind) ? codeField.typed.trim() : true)
             }
         }
@@ -162,7 +162,7 @@ Column {
         CayButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "arrow_back"
-            label: "Back to paired devices"
+            label: I18n.tr("Back to paired devices")
             filled: false
             contentColor: Colors.on.surface
             onClicked: root.pairing = false
@@ -170,7 +170,7 @@ Column {
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
             style: "settingsSection"
-            text: "Pair new device"
+            text: I18n.tr("Pair new device")
             Accessible.role: Accessible.Heading
         }
     }
@@ -184,7 +184,7 @@ Column {
             style: "bodyMd"
             color: Colors.on.surfaceVariant
             wrapMode: Text.Wrap
-            text: "Looking for devices nearby. Put yours in pairing mode."
+            text: I18n.tr("Looking for devices nearby. Put yours in pairing mode.")
         }
 
         Repeater {
@@ -207,7 +207,7 @@ Column {
 
         MenuButton {
             width: parent.width
-            text: "Advanced Bluetooth settings"
+            text: I18n.tr("Advanced Bluetooth settings")
             onClicked: Quickshell.execDetached(["sh", "-c", "blueman-manager || $TERMINAL -e bluetoothctl || kitty bluetoothctl || foot bluetoothctl"])
         }
     }

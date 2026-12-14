@@ -17,12 +17,12 @@ import qs.modules.home
 AppWindow {
     id: root
 
-    title: "Music"
-    closeLabel: "Close Music"
+    title: I18n.tr("Music")
+    closeLabel: I18n.tr("Close Music")
     designWidth: Tokens.musicWidth
     designHeight: Tokens.musicHeight
 
-    searchPlaceholder: library ? "Search your music" : ""
+    searchPlaceholder: library ? I18n.tr("Search your music") : ""
 
     onClosed: Media.close()
     onCloseRequested: Media.close()
@@ -41,14 +41,14 @@ AppWindow {
     }
 
     readonly property var rows: [
-        { id: "now", icon: "music_note", text: "Now playing" },
-        { id: "lyrics", icon: "lyrics", text: "Lyrics" }
+        { id: "now", icon: "music_note", text: I18n.tr("Now playing") },
+        { id: "lyrics", icon: "lyrics", text: I18n.tr("Lyrics") }
     ]
     // The local library (MusicLibrary, played with mpv).
     readonly property var libraryRows: [
-        { id: "songs", icon: "queue_music", text: "Songs" },
-        { id: "albums", icon: "album", text: "Albums" },
-        { id: "artists", icon: "person", text: "Artists" }
+        { id: "songs", icon: "queue_music", text: I18n.tr("Songs") },
+        { id: "albums", icon: "album", text: I18n.tr("Albums") },
+        { id: "artists", icon: "person", text: I18n.tr("Artists") }
     ]
     readonly property bool library: ["songs", "albums", "artists", "album", "artist"].includes(Media.page)
     // An album or artist page goes back to the list it came from.
@@ -92,7 +92,7 @@ AppWindow {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Music pages"
+            Accessible.name: I18n.tr("Music pages")
             Repeater {
                 model: root.rows
                 AppNavRow {
@@ -118,14 +118,14 @@ AppWindow {
             bottomPadding: Tokens.space2
             style: "labelMd"
             color: Colors.on.surfaceVariant
-            text: "Library"
+            text: I18n.tr("Library")
             Accessible.role: Accessible.Heading
         },
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Library"
+            Accessible.name: I18n.tr("Library")
             Repeater {
                 model: root.libraryRows
                 AppNavRow {
@@ -153,14 +153,14 @@ AppWindow {
             bottomPadding: Tokens.space2
             style: "labelMd"
             color: Colors.on.surfaceVariant
-            text: "Players"
+            text: I18n.tr("Players")
             Accessible.role: Accessible.Heading
         },
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Players"
+            Accessible.name: I18n.tr("Players")
             Repeater {
                 model: Media.players
                 AppNavRow {
@@ -203,7 +203,7 @@ AppWindow {
             anchors.verticalCenter: parent.verticalCenter
             size: Tokens.appTool
             icon: "arrow_back"
-            label: "Back"
+            label: I18n.tr("Back")
             onClicked: root.back()
         }
         Column {
@@ -216,7 +216,7 @@ AppWindow {
                 elide: Text.ElideRight
                 style: "settingsTitle"
                 color: root.ink
-                text: Media.page === "album" ? "Album" : Media.page === "artist" ? "Artist" : root.rows.concat(root.libraryRows).find(r => r.id === Media.page)?.text ?? ""
+                text: Media.page === "album" ? I18n.tr("Album") : Media.page === "artist" ? I18n.tr("Artist") : root.rows.concat(root.libraryRows).find(r => r.id === Media.page)?.text ?? ""
                 Accessible.role: Accessible.Heading
             }
             StyledText {
@@ -248,7 +248,7 @@ AppWindow {
         anchors.centerIn: parent
         visible: !Media.active && !root.library
         icon: "music_off"
-        text: "Nothing playing"
+        text: I18n.tr("Nothing playing")
         tint: "tertiary"
     }
 
@@ -325,7 +325,7 @@ AppWindow {
                     trackColor: Qt.alpha(root.ink, Tokens.widgetTrackOpacity)
                     onSeek: f => Media.seekTo(f)
                     Accessible.role: Accessible.Slider
-                    Accessible.name: "Position"
+                    Accessible.name: I18n.tr("Position")
                 }
                 StyledText {
                     id: total
@@ -349,7 +349,7 @@ AppWindow {
                     icon: "shuffle"
                     contentColor: Media.shuffle ? root.accent : root.softInk
                     enabledState: Media.shuffleSupported
-                    label: Media.shuffle ? "Shuffle on" : "Shuffle off"
+                    label: Media.shuffle ? I18n.tr("Shuffle on") : I18n.tr("Shuffle off")
                     onClicked: Media.toggleShuffle()
                 }
                 IslandButton {
@@ -360,7 +360,7 @@ AppWindow {
                     contentColor: root.ink
                     icon: "skip_previous"
                     enabledState: Media.canGoPrevious
-                    label: "Previous"
+                    label: I18n.tr("Previous")
                     onClicked: Media.previous()
                 }
                 IslandButton {
@@ -372,7 +372,7 @@ AppWindow {
                     contentColor: root.onAccent
                     icon: Media.playing ? "pause" : "play_arrow"
                     iconSize: Tokens.iconLg + Tokens.space1
-                    label: Media.playing ? "Pause" : "Play"
+                    label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
                     onClicked: Media.togglePlaying()
                 }
                 IslandButton {
@@ -383,7 +383,7 @@ AppWindow {
                     contentColor: root.ink
                     icon: "skip_next"
                     enabledState: Media.canGoNext
-                    label: "Next"
+                    label: I18n.tr("Next")
                     onClicked: Media.next()
                 }
                 IslandButton {
@@ -395,7 +395,7 @@ AppWindow {
                     icon: Media.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
                     contentColor: Media.loopState !== MprisLoopState.None ? root.accent : root.softInk
                     enabledState: Media.loopSupported
-                    label: Media.loopState === MprisLoopState.Track ? "Repeat one" : Media.loopState === MprisLoopState.Playlist ? "Repeat all" : "Repeat off"
+                    label: Media.loopState === MprisLoopState.Track ? I18n.tr("Repeat one") : Media.loopState === MprisLoopState.Playlist ? I18n.tr("Repeat all") : I18n.tr("Repeat off")
                     onClicked: Media.cycleLoop()
                 }
             }
@@ -406,7 +406,7 @@ AppWindow {
                 width: parent.width * 0.6
                 visible: Media.volumeSupported
                 icon: Media.volume <= 0 ? "volume_off" : "volume_up"
-                label: "Player volume"
+                label: I18n.tr("Player volume")
                 value: Media.volume
                 onMoved: v => Media.setVolume(v)
             }

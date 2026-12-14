@@ -227,7 +227,7 @@ Item {
                         border.color: Colors.island
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Grip
-                        Accessible.name: (atBottom ? "Bottom " : "Top ") + (atRight ? "right" : "left") + " corner of the crop"
+                        Accessible.name: (atBottom ? I18n.tr("Bottom ") : I18n.tr("Top ")) + (atRight ? "right" : "left") + " corner of the crop"
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -Tokens.space2
@@ -298,24 +298,24 @@ Item {
                 spacing: Tokens.space2
                 ToneButton {
                     icon: "rotate_right"
-                    label: "Rotate 90°"
+                    label: I18n.tr("Rotate 90°")
                     onClicked: root.turns = (root.turns + 1) % 4
                 }
                 ToneButton {
                     icon: "flip"
-                    label: "Flip"
+                    label: I18n.tr("Flip")
                     tone: root.flip ? "primary" : "neutral"
                     onClicked: root.flip = !root.flip
                 }
                 Repeater {
                     model: [
-                        { id: "free", label: "Free", r: 0 },
-                        { id: "original", label: "Original", r: -1 },
-                        { id: "square", label: "Square", r: 1 },
+                        { id: "free", label: I18n.tr("Free"), r: 0 },
+                        { id: "original", label: I18n.tr("Original"), r: -1 },
+                        { id: "square", label: I18n.tr("Square"), r: 1 },
                         { id: "16:9", label: "16:9", r: 16 / 9 },
                         { id: "4:3", label: "4:3", r: 4 / 3 },
                         { id: "3:2", label: "3:2", r: 3 / 2 },
-                        { id: "screen", label: "Screen", r: -2 }
+                        { id: "screen", label: I18n.tr("Screen"), r: -2 }
                     ]
                     ToneButton {
                         required property var modelData
@@ -331,13 +331,13 @@ Item {
                 }
                 ToneButton {
                     icon: "restart_alt"
-                    label: "Reset"
+                    label: I18n.tr("Reset")
                     onClicked: root.reset()
                 }
             }
             SliderRow {
                 width: parent.width
-                text: "Straighten"
+                text: I18n.tr("Straighten")
                 icon: "straighten"
                 from: -45
                 to: 45
@@ -354,21 +354,21 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "bodyMd"
                     color: Colors.on.surfaceVariant
-                    text: "Saving…"
+                    text: I18n.tr("Saving…")
                 }
                 ToneButton {
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: root.cancel()
                 }
                 ToneButton {
-                    text: "Save over"
+                    text: I18n.tr("Save over")
                     tone: Config.options.photos.editCopy ? "neutral" : "accent"
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: root.save(true)
                 }
                 ToneButton {
-                    text: "Save a copy"
+                    text: I18n.tr("Save a copy")
                     tone: Config.options.photos.editCopy ? "accent" : "neutral"
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: root.save(false)

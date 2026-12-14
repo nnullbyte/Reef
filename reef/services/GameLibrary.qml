@@ -74,12 +74,12 @@ Singleton {
     // "Played 2 h ago", "Played yesterday", or where it's from when never played.
     function playedText(game) {
         if (!game?.lastPlayed)
-            return "Not played yet";
+            return I18n.tr("Not played yet");
         const min = Math.round((Date.now() - game.lastPlayed) / 60000);
         if (min < 60)
-            return "Played " + Math.max(1, min) + " min ago";
+            return I18n.tr("Played ") + Math.max(1, min) + " min ago";
         if (min < 60 * 24)
-            return "Played " + Math.round(min / 60) + " h ago";
+            return I18n.tr("Played ") + Math.round(min / 60) + " h ago";
         const days = Math.round(min / 60 / 24);
         return days === 1 ? "Played yesterday" : days < 30 ? "Played " + days + " days ago" : "Played " + Qt.formatDate(new Date(game.lastPlayed), "d MMM yyyy");
     }

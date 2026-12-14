@@ -87,7 +87,7 @@ Singleton {
 
     // Clock's alarm sounds (tide, chime, ripple, or a file's path) at Clock's own volume,
     // not the UI sounds' toggles: an alarm always rings.
-    readonly property var alarmSounds: [{ value: "tide", label: "Tide" }, { value: "chime", label: "Chime" }, { value: "ripple", label: "Ripple" }]
+    readonly property var alarmSounds: [{ value: "tide", label: I18n.tr("Tide") }, { value: "chime", label: I18n.tr("Chime") }, { value: "ripple", label: I18n.tr("Ripple") }]
     function playAlarm(sound, volume) {
         if (player === "")
             return;

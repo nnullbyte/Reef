@@ -255,7 +255,7 @@ Item {
                 spacing: Tokens.space1
                 CayButton {
                     icon: "push_pin"
-                    label: root.settings.pinned ? "Unpin " + root.title : "Pin " + root.title
+                    label: root.settings.pinned ? I18n.tr("Unpin ") + root.title : "Pin " + root.title
                     selected: root.settings.pinned
                     selectedColor: Colors.primary
                     selectedContentColor: Colors.on.primary

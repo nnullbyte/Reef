@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import qs.theme
+import qs.services
 
 // The Reef mark, drawn from assets/logo/reef-mark-mono.svg and colored with a token
 // (DESIGN.md §7: primary on surfaces, on-island in the Island, on-primary-container
@@ -19,7 +20,7 @@ Item {
     implicitWidth: size
     implicitHeight: size
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Reef"
+    Accessible.name: I18n.tr("Reef")
 
     FileView {
         id: svg

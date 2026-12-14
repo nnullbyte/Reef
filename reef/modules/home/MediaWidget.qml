@@ -13,7 +13,7 @@ MusicSurface {
     id: root
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : "Music, nothing playing"
+    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : I18n.tr("Music, nothing playing")
 
     // The layout for the size, faded in when the size changes (the card springs meanwhile).
     Loader {
@@ -115,7 +115,7 @@ MusicSurface {
                 Control {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "skip_previous"
-                    label: "Previous"
+                    label: I18n.tr("Previous")
                     available: Media.canGoPrevious
                     onClicked: Media.previous()
                 }
@@ -127,7 +127,7 @@ MusicSurface {
                 Control {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "skip_next"
-                    label: "Next"
+                    label: I18n.tr("Next")
                     available: Media.canGoNext
                     onClicked: Media.next()
                 }
@@ -150,7 +150,7 @@ MusicSurface {
             style: "widgetTitle"
             elide: Text.ElideRight
             color: root.ink
-            text: Media.active ? Media.title : "Nothing playing"
+            text: Media.active ? Media.title : I18n.tr("Nothing playing")
         }
         StyledText {
             width: parent.width
@@ -171,7 +171,7 @@ MusicSurface {
 
         activeFocusOnTab: enabled
         Accessible.role: Accessible.Button
-        Accessible.name: Media.playing ? "Pause" : "Play"
+        Accessible.name: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
         Keys.onReturnPressed: Media.togglePlaying()
         Keys.onSpacePressed: Media.togglePlaying()
 

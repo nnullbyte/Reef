@@ -135,7 +135,7 @@ Rectangle {
             size: Tokens.chipHeight
             icon: "close"
             iconSize: Tokens.iconSm
-            label: "Dismiss"
+            label: I18n.tr("Dismiss")
             opacity: hover.hovered || activeFocus ? 1 : 0
             onClicked: Notifications.dismiss(root.notification)
         }

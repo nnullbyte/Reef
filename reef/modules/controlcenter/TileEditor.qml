@@ -66,7 +66,7 @@ Item {
         visible: QuickTiles.order.length === 0
         style: "bodyMd"
         color: Colors.on.surfaceVariant
-        text: "No tiles"
+        text: I18n.tr("No tiles")
     }
 
     Repeater {

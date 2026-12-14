@@ -10,7 +10,7 @@ import qs.modules
 MenuCay {
     id: root
     owner: "menu"
-    label: "System menu"
+    label: I18n.tr("System menu")
 
     HomeLogo {
         size: Tokens.iconSm

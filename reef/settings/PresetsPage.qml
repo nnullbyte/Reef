@@ -25,17 +25,17 @@ Column {
             if (!r.ok)
                 root.note = "Couldn't " + action + ": " + (r.error ?? "");
             else
-                root.note = ({ save: "Saved", load: "Loaded", import: "Imported", export: "Exported to " + (r.file ?? ""), delete: "" })[action] ?? "";
+                root.note = ({ save: I18n.tr("Saved"), load: I18n.tr("Loaded"), import: I18n.tr("Imported"), export: "Exported to " + (r.file ?? ""), delete: "" })[action] ?? "";
         }
     }
 
     SettingsSection {
         width: parent.width
-        title: "Save this setup"
+        title: I18n.tr("Save this setup")
         TextFieldRow {
             width: parent.width
-            text: "Name"
-            placeholder: "My setup"
+            text: I18n.tr("Name")
+            placeholder: I18n.tr("My setup")
             value: root.name
             onEdited: v => root.name = v
             onCommitted: v => {
@@ -49,7 +49,7 @@ Column {
             PillButton {
                 height: Tokens.settingsButtonHeight
                 accent: true
-                text: "Save preset"
+                text: I18n.tr("Save preset")
                 onClicked: {
                     Presets.save(root.name);
                     root.name = "";
@@ -58,8 +58,8 @@ Column {
             PillButton {
                 height: Tokens.settingsButtonHeight
                 neutralColor: Colors.surfaceContainerHighest
-                text: "Import a preset"
-                onClicked: FilePicker.open({ title: "Choose a Reef preset (.reefpreset)" }, paths => {
+                text: I18n.tr("Import a preset")
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a Reef preset (.reefpreset)") }, paths => {
                     if (paths.length > 0)
                         Presets.importFile(paths[0]);
                 })
@@ -69,7 +69,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Saved presets"
+        title: I18n.tr("Saved presets")
 
         StyledText {
             visible: Presets.presets.length === 0
@@ -77,7 +77,7 @@ Column {
             style: "bodyMd"
             color: Colors.on.surfaceVariant
             wrapMode: Text.Wrap
-            text: "No presets yet."
+            text: I18n.tr("No presets yet.")
         }
 
         Repeater {
@@ -131,13 +131,13 @@ Column {
                         PillButton {
                             height: Tokens.settingsButtonHeight
                             accent: true
-                            text: "Load"
+                            text: I18n.tr("Load")
                             onClicked: Presets.load(row.modelData.file)
                         }
                         PillButton {
                             height: Tokens.settingsButtonHeight
                             neutralColor: Colors.surfaceContainerHighest
-                            text: "Export"
+                            text: I18n.tr("Export")
                             onClicked: FilePicker.open({ title: "Choose where to save " + row.modelData.name, directory: true }, paths => {
                                 if (paths.length > 0)
                                     Presets.exportTo(row.modelData.file, paths[0]);
@@ -146,7 +146,7 @@ Column {
                         PillButton {
                             height: Tokens.settingsButtonHeight
                             neutralColor: root.confirming === row.modelData.file ? Colors.errorContainer : Colors.surfaceContainerHighest
-                            text: root.confirming === row.modelData.file ? "Delete for good" : "Delete"
+                            text: root.confirming === row.modelData.file ? I18n.tr("Delete for good") : I18n.tr("Delete")
                             onClicked: {
                                 if (root.confirming === row.modelData.file) {
                                     Presets.remove(row.modelData.file);

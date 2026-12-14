@@ -18,9 +18,9 @@ Column {
 
     function deg(t) { return Math.round(t) + "°"; }
     readonly property var rows: [
-        { key: "cpu", label: "CPU", value: SystemStats.cpuText + (SystemStats.hasCpuTemp ? " · " + deg(SystemStats.cpuTemp) : ""), show: true },
-        { key: "gpu", label: "GPU", value: [SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : "", SystemStats.hasGpu ? deg(SystemStats.gpuTemp) : ""].filter(s => s).join(" · "), show: SystemStats.hasGpu || SystemStats.hasGpuUsage },
-        { key: "memory", label: "Memory", value: (SystemStats.memUsed / 1048576).toFixed(1) + " GB", show: true }
+        { key: "cpu", label: I18n.tr("CPU"), value: SystemStats.cpuText + (SystemStats.hasCpuTemp ? " · " + deg(SystemStats.cpuTemp) : ""), show: true },
+        { key: "gpu", label: I18n.tr("GPU"), value: [SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : "", SystemStats.hasGpu ? deg(SystemStats.gpuTemp) : ""].filter(s => s).join(" · "), show: SystemStats.hasGpu || SystemStats.hasGpuUsage },
+        { key: "memory", label: I18n.tr("Memory"), value: (SystemStats.memUsed / 1048576).toFixed(1) + " GB", show: true }
     ]
 
     Repeater {

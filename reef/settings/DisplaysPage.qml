@@ -30,9 +30,9 @@ Column {
 
             SwitchRow {
                 width: parent.width
-                text: "Use this display"
-                description: !screenSection.inUse ? "Off: nothing is shown on it."
-                    : !Displays.canDisable(screenSection.name) ? "The only display in use." : ""
+                text: I18n.tr("Use this display")
+                description: !screenSection.inUse ? I18n.tr("Off: nothing is shown on it.")
+                    : !Displays.canDisable(screenSection.name) ? I18n.tr("The only display in use.") : ""
                 enabled: !screenSection.inUse || Displays.canDisable(screenSection.name)
                 checked: screenSection.inUse
                 onToggled: Displays.setEnabled(screenSection.name, !checked)
@@ -40,7 +40,7 @@ Column {
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse
-                text: "Bar"
+                text: I18n.tr("Bar")
                 checked: screenSection.m.showBar
                 onToggled: Config.setMonitor(screenSection.name, "showBar", !checked)
             }
@@ -50,12 +50,12 @@ Column {
                 visible: screenSection.inUse && screenSection.m.showBar
                 StyledText {
                     style: "rowLabel"
-                    text: "Bar position"
+                    text: I18n.tr("Bar position")
                 }
                 SegmentedButtons {
                     width: parent.width
-                    label: "Bar position"
-                    options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
+                    label: I18n.tr("Bar position")
+                    options: [{ value: "bottom", label: I18n.tr("Bottom") }, { value: "top", label: I18n.tr("Top") }, { value: "left", label: I18n.tr("Left") }, { value: "right", label: I18n.tr("Right") }]
                     // The main bar's edge on this monitor.
                     current: BarLayout.firstEdge(screenSection.name)
                     onSelected: v => { if (BarLayout.main) BarLayout.setEdgeOn(BarLayout.main.id, screenSection.name, v); }
@@ -64,7 +64,7 @@ Column {
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse && Config.options.island.enabled
-                text: "Island"
+                text: I18n.tr("Island")
                 checked: screenSection.m.showIsland
                 onToggled: Config.setMonitor(screenSection.name, "showIsland", !checked)
             }
@@ -74,12 +74,12 @@ Column {
                 visible: screenSection.inUse && screenSection.m.showIsland
                 StyledText {
                     style: "rowLabel"
-                    text: "Island style"
+                    text: I18n.tr("Island style")
                 }
                 SegmentedButtons {
                     width: parent.width
-                    label: "Island style"
-                    options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
+                    label: I18n.tr("Island style")
+                    options: [{ value: "island", label: I18n.tr("Island") }, { value: "notch", label: I18n.tr("Notch") }]
                     current: screenSection.m.islandStyle
                     onSelected: v => Config.setMonitor(screenSection.name, "islandStyle", v)
                 }
@@ -90,12 +90,12 @@ Column {
                 visible: screenSection.inUse && screenSection.m.showIsland
                 StyledText {
                     style: "rowLabel"
-                    text: "Island position"
+                    text: I18n.tr("Island position")
                 }
                 SegmentedButtons {
                     width: parent.width
-                    label: "Island position"
-                    options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+                    label: I18n.tr("Island position")
+                    options: [{ value: "left", label: I18n.tr("Left") }, { value: "center", label: I18n.tr("Center") }, { value: "right", label: I18n.tr("Right") }]
                     current: screenSection.m.islandPosition
                     onSelected: v => Config.setMonitor(screenSection.name, "islandPosition", v)
                 }
@@ -103,21 +103,21 @@ Column {
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse
-                text: "Home widgets"
+                text: I18n.tr("Home widgets")
                 checked: screenSection.m.showWidgets
                 onToggled: Config.setMonitor(screenSection.name, "showWidgets", !checked)
             }
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse && screenSection.m.showBar
-                text: "Visualizer under the bar"
+                text: I18n.tr("Visualizer under the bar")
                 checked: screenSection.m.barVisualizer
                 onToggled: Config.setMonitor(screenSection.name, "barVisualizer", !checked)
             }
             SwitchRow {
                 width: parent.width
                 visible: screenSection.inUse
-                text: "Rounded screen corners"
+                text: I18n.tr("Rounded screen corners")
                 checked: screenSection.m.showCorners
                 onToggled: Config.setMonitor(screenSection.name, "showCorners", !checked)
             }
@@ -126,16 +126,16 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Night light"
+        title: I18n.tr("Night light")
         SwitchRow {
             width: parent.width
-            text: "Night light"
+            text: I18n.tr("Night light")
             checked: NightLight.enabled
             onToggled: NightLight.toggle()
         }
         SliderRow {
             width: parent.width
-            text: "Warmth"
+            text: I18n.tr("Warmth")
             icon: "nightlight"
             // Warmer is lower kelvin: the slider runs from cool to warm.
             from: -6500

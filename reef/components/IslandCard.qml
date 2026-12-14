@@ -12,8 +12,8 @@ Column {
 
     Repeater {
         model: [
-            { key: "style", label: "Style", options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }] },
-            { key: "position", label: "Position", options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }] }
+            { key: "style", label: I18n.tr("Style"), options: [{ value: "island", label: I18n.tr("Island") }, { value: "notch", label: I18n.tr("Notch") }] },
+            { key: "position", label: I18n.tr("Position"), options: [{ value: "left", label: I18n.tr("Left") }, { value: "center", label: I18n.tr("Center") }, { value: "right", label: I18n.tr("Right") }] }
         ]
         Column {
             required property var modelData
@@ -34,7 +34,7 @@ Column {
     }
     SwitchRow {
         width: root.width
-        text: "Move out of the way"
+        text: I18n.tr("Move out of the way")
         checked: root.island.avoid
         onToggled: Config.options.island.avoid = !checked
     }

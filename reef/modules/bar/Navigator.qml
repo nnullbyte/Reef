@@ -126,7 +126,7 @@ Cay {
         }
 
         CayButton {
-            label: "Home"
+            label: I18n.tr("Home")
             selected: true
             onClicked: Actions.run("home")
             HomeLogo {
@@ -137,13 +137,13 @@ Cay {
         }
         CayButton {
             icon: "search"
-            label: "Search"
+            label: I18n.tr("Search")
             selected: root.searching
             onClicked: PanelState.toggle("search", root.screenName)
         }
         CayButton {
             icon: "grid_view"
-            label: "Workspace overview"
+            label: I18n.tr("Workspace overview")
             onClicked: PanelState.toggle("overview", root.screenName)
         }
     }
@@ -174,7 +174,7 @@ Cay {
         CayButton {
             id: closeBtn
             icon: "grid_view"
-            label: root.overview ? "Close the overview" : "Close workspaces"
+            label: root.overview ? I18n.tr("Close the overview") : I18n.tr("Close workspaces")
             selected: true
             onClicked: root.overview ? PanelState.closeAll() : (root.mode = "home")
         }
@@ -209,16 +209,16 @@ Cay {
             model: [
                 // Lock and Sleep keep the actions up while the lock takes its picture of the
                 // desktop (the bar hides them for it); they close once locked.
-                { icon: "lock", label: "Lock", run: () => Session.lock() },
-                { icon: "logout", label: "Log out", run: () => Session.logout() },
-                { icon: "bedtime", label: "Sleep", run: () => {
+                { icon: "lock", label: I18n.tr("Lock"), run: () => Session.lock() },
+                { icon: "logout", label: I18n.tr("Log out"), run: () => Session.logout() },
+                { icon: "bedtime", label: I18n.tr("Sleep"), run: () => {
                         if (!Config.options.session.lockBeforeSleep)
                             PanelState.closeAll();
                         Session.suspend();
                     } },
-                { icon: "restart_alt", label: "Restart", run: () => Session.reboot() },
-                { icon: "power_settings_new", label: "Power off", danger: true, run: () => Session.poweroff() },
-                { icon: "close", label: "Cancel", run: () => PanelState.closeAll() }
+                { icon: "restart_alt", label: I18n.tr("Restart"), run: () => Session.reboot() },
+                { icon: "power_settings_new", label: I18n.tr("Power off"), danger: true, run: () => Session.poweroff() },
+                { icon: "close", label: I18n.tr("Cancel"), run: () => PanelState.closeAll() }
             ]
 
             CayButton {

@@ -416,7 +416,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: "bodySm"
                 color: Colors.on.surfaceVariant
-                text: labels.count === 0 ? "Empty" : labels.count === 1 ? "1 window" : `${labels.count} windows`
+                text: labels.count === 0 ? I18n.tr("Empty") : labels.count === 1 ? "1 window" : `${labels.count} windows`
             }
         }
     }

@@ -19,7 +19,7 @@ Flow {
     property string hovered: ""
     property string focused: ""
     Accessible.role: Accessible.List
-    Accessible.name: "Add cays"
+    Accessible.name: I18n.tr("Add cays")
 
     Repeater {
         model: BarCays.absent
@@ -83,7 +83,7 @@ Flow {
                     style: "labelSm"
                     color: Colors.on.surfaceVariant
                     visible: !pill.room
-                    text: "No room"
+                    text: I18n.tr("No room")
                 }
             }
             MouseArea {

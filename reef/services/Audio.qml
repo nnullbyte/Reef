@@ -17,8 +17,8 @@ Singleton {
         : volume <= 0.001 ? "volume_mute"
         : volume < 0.5 ? "volume_down" : "volume_up"
 
-    readonly property string label: !ready ? "No audio output"
-        : muted ? "Muted" : `Volume ${Math.round(volume * 100)}%`
+    readonly property string label: !ready ? I18n.tr("No audio output")
+        : muted ? I18n.tr("Muted") : `Volume ${Math.round(volume * 100)}%`
 
     // Outputs (sinks) and the microphone: the default source, or, when the session has
     // none set (WirePlumber leaves it empty until one is chosen), the first input device.

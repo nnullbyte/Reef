@@ -197,6 +197,12 @@ Singleton {
             id: adapter
 
             // Settings → Look
+            // Language and region (Settings → Language): "system" follows $LANG when Reef has
+            // that language (reef/i18n/<code>.json), else English; or a code ("en", "es").
+            property JsonObject region: JsonObject {
+                property string language: "system"
+            }
+
             property JsonObject look: JsonObject {
                 property string palette: "wallpaper"     // wallpaper | a classic palette id from tokens (gruvbox, catppuccin, …)
                 property string colorfulness: "tinted"   // monochrome | neutral | tinted | vivid | deep (wallpaper palette only)

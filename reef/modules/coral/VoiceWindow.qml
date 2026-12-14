@@ -210,13 +210,13 @@ PanelWindow {
             spacing: Tokens.space2
             IslandTextButton {
                 icon: "keyboard"
-                text: "Type instead"
+                text: I18n.tr("Type instead")
                 color: Colors.island
                 onClicked: CoralVoice.typeInstead()
             }
             IslandTextButton {
                 icon: "stop"
-                text: "Stop"
+                text: I18n.tr("Stop")
                 color: Colors.errorContainer
                 contentColor: Colors.on.errorContainer
                 onClicked: CoralVoice.phase === "listening" ? CoralVoice.done() : CoralVoice.cancel()

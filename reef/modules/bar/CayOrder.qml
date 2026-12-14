@@ -99,7 +99,7 @@ Item {
     implicitWidth: placed.total
     implicitHeight: captionHeight + cell + pad * 2
     Accessible.role: Accessible.List
-    Accessible.name: "Cays on the bar"
+    Accessible.name: I18n.tr("Cays on the bar")
 
     function save(k) {
         BarCays.save(unkeyed(k));
@@ -288,7 +288,7 @@ Item {
                     color: chip.folded ? Colors.error : chip.held ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
                     // Only a folded cay gets a second line.
                     visible: chip.folded
-                    text: "Doesn't fit"
+                    text: I18n.tr("Doesn't fit")
                 }
             }
             // The remove badge.

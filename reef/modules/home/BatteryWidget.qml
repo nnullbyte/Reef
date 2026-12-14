@@ -19,7 +19,7 @@ Item {
     implicitHeight: Tokens.widgetBatterySize
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Battery.present ? Battery.label : "Plugged in"
+    Accessible.name: Battery.present ? Battery.label : I18n.tr("Plugged in")
 
     Rectangle {
         anchors.fill: parent
@@ -78,14 +78,14 @@ Item {
             visible: root.options.percent !== false || !Battery.present
             style: Battery.present ? "widgetTemperature" : "optionLabel"
             rond: 100
-            text: Battery.present ? Battery.percent : "Plugged in"
+            text: Battery.present ? Battery.percent : I18n.tr("Plugged in")
         }
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: Battery.present && (Battery.charging || Battery.full)
             style: "optionLabel"
             color: Colors.on.surfaceVariant
-            text: Battery.full ? "Charged" : "Charging"
+            text: Battery.full ? I18n.tr("Charged") : I18n.tr("Charging")
         }
     }
 }

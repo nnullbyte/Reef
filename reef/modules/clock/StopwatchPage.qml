@@ -135,7 +135,7 @@ Item {
                     ToneButton {
                         height: Tokens.appTool + Tokens.space4
                         icon: "flag"
-                        text: "Lap"
+                        text: I18n.tr("Lap")
                         enabled: Stopwatch.running
                         opacity: enabled ? 1 : Tokens.disabledOpacity
                         onClicked: Stopwatch.lap()
@@ -143,13 +143,13 @@ Item {
                     ToneButton {
                         height: Tokens.appTool + Tokens.space4
                         icon: Stopwatch.running ? "pause" : "play_arrow"
-                        text: Stopwatch.running ? "Pause" : Stopwatch.elapsed > 0 ? "Resume" : "Start"
+                        text: Stopwatch.running ? I18n.tr("Pause") : Stopwatch.elapsed > 0 ? I18n.tr("Resume") : I18n.tr("Start")
                         tone: "accent"
                         onClicked: Stopwatch.toggle()
                     }
                     ToneButton {
                         height: Tokens.appTool + Tokens.space4
-                        text: "Reset"
+                        text: I18n.tr("Reset")
                         enabled: Stopwatch.active
                         opacity: enabled ? 1 : Tokens.disabledOpacity
                         onClicked: Stopwatch.reset()
@@ -163,14 +163,14 @@ Item {
                 width: root.narrow ? root.room : root.room - Tokens.clockStopwatchFace - layout.columnSpacing
                 spacing: Tokens.spaceHalf
                 Accessible.role: Accessible.List
-                Accessible.name: "Laps"
+                Accessible.name: I18n.tr("Laps")
 
                 Row {
                     x: Tokens.space5
                     bottomPadding: Tokens.space1
-                    StyledText { width: Tokens.clockLapNumber; style: "labelLg"; color: Colors.on.surfaceVariant; text: "Lap" }
-                    StyledText { width: (parent.parent.width - Tokens.space5 * 2 - Tokens.clockLapNumber) / 2; style: "labelLg"; color: Colors.on.surfaceVariant; text: "Lap time" }
-                    StyledText { style: "labelLg"; color: Colors.on.surfaceVariant; text: "Total" }
+                    StyledText { width: Tokens.clockLapNumber; style: "labelLg"; color: Colors.on.surfaceVariant; text: I18n.tr("Lap") }
+                    StyledText { width: (parent.parent.width - Tokens.space5 * 2 - Tokens.clockLapNumber) / 2; style: "labelLg"; color: Colors.on.surfaceVariant; text: I18n.tr("Lap time") }
+                    StyledText { style: "labelLg"; color: Colors.on.surfaceVariant; text: I18n.tr("Total") }
                 }
 
                 Repeater {
@@ -229,7 +229,7 @@ Item {
                                     visible: lapRow.i === root.fastest || lapRow.i === root.slowest
                                     style: "labelSm"
                                     color: parent.tone
-                                    text: lapRow.i === root.fastest ? "Fastest" : "Slowest"
+                                    text: lapRow.i === root.fastest ? I18n.tr("Fastest") : I18n.tr("Slowest")
                                 }
                             }
                             StyledText {

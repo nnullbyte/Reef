@@ -23,14 +23,14 @@ Column {
     }
 
     readonly property var rows: comp ? [
-        { key: "edge", label: "Edge", on: true, options: [{ value: "bottom", label: "Bottom" }, { value: "top", label: "Top" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }] },
-        { key: "height", label: "Height", on: true, options: [{ value: "compact", label: "Compact" }, { value: "regular", label: "Regular" }, { value: "large", label: "Large" }] },
-        { key: "width", label: "Width", on: true, options: [{ value: "full", label: "Full" }, { value: "fit", label: "Fit" }] },
-        { key: "align", label: "Align", on: comp.width === "fit", options: [{ value: "start", label: ["left", "right"].includes(comp.edge) ? "Top" : "Left" }, { value: "center", label: "Center" }, { value: "end", label: ["left", "right"].includes(comp.edge) ? "Bottom" : "Right" }] },
-        { key: "style", label: "Style", on: true, options: [{ value: "separate", label: "Separate" }, { value: "unified", label: "Unified" }, { value: "dock", label: "Dock" }] },
-        { key: "attach", label: "Attach", on: comp.style !== "separate", options: [{ value: "floating", label: "Floating" }, { value: "attached", label: "Attached" }] },
-        { key: "surface", label: "Surface", on: true, options: [{ value: "theme", label: "Theme" }, { value: "solid", label: "Solid" }, { value: "frosted", label: "Frosted" }, { value: "clear", label: "Clear" }] },
-        { key: "visibility", label: "Visibility", on: true, options: [{ value: "always", label: "Always" }, { value: "windows", label: "Over windows" }, { value: "auto", label: "Auto-hide" }] }
+        { key: "edge", label: I18n.tr("Edge"), on: true, options: [{ value: "bottom", label: I18n.tr("Bottom") }, { value: "top", label: I18n.tr("Top") }, { value: "left", label: I18n.tr("Left") }, { value: "right", label: I18n.tr("Right") }] },
+        { key: "height", label: I18n.tr("Height"), on: true, options: [{ value: "compact", label: I18n.tr("Compact") }, { value: "regular", label: I18n.tr("Regular") }, { value: "large", label: I18n.tr("Large") }] },
+        { key: "width", label: I18n.tr("Width"), on: true, options: [{ value: "full", label: I18n.tr("Full") }, { value: "fit", label: I18n.tr("Fit") }] },
+        { key: "align", label: I18n.tr("Align"), on: comp.width === "fit", options: [{ value: "start", label: ["left", "right"].includes(comp.edge) ? "Top" : "Left" }, { value: "center", label: I18n.tr("Center") }, { value: "end", label: ["left", "right"].includes(comp.edge) ? "Bottom" : "Right" }] },
+        { key: "style", label: I18n.tr("Style"), on: true, options: [{ value: "separate", label: I18n.tr("Separate") }, { value: "unified", label: I18n.tr("Unified") }, { value: "dock", label: I18n.tr("Dock") }] },
+        { key: "attach", label: I18n.tr("Attach"), on: comp.style !== "separate", options: [{ value: "floating", label: I18n.tr("Floating") }, { value: "attached", label: I18n.tr("Attached") }] },
+        { key: "surface", label: I18n.tr("Surface"), on: true, options: [{ value: "theme", label: I18n.tr("Theme") }, { value: "solid", label: I18n.tr("Solid") }, { value: "frosted", label: I18n.tr("Frosted") }, { value: "clear", label: I18n.tr("Clear") }] },
+        { key: "visibility", label: I18n.tr("Visibility"), on: true, options: [{ value: "always", label: I18n.tr("Always") }, { value: "windows", label: I18n.tr("Over windows") }, { value: "auto", label: I18n.tr("Auto-hide") }] }
     ] : []
 
     Repeater {
@@ -57,8 +57,8 @@ Column {
     SwitchRow {
         width: root.width
         visible: root.comp !== null
-        text: "Reserve space"
-        description: root.comp?.visibility === "always" ? "" : "Only while it's always shown."
+        text: I18n.tr("Reserve space")
+        description: root.comp?.visibility === "always" ? "" : I18n.tr("Only while it's always shown.")
         checked: root.comp?.reserve ?? false
         onToggled: root.set("reserve", !checked)
     }

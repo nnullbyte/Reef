@@ -63,7 +63,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Keyboard layouts"
+        title: I18n.tr("Keyboard layouts")
 
         Repeater {
             model: root.layouts
@@ -104,13 +104,13 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     RowIcon {
                         icon: "arrow_upward"
-                        label: "Move up"
+                        label: I18n.tr("Move up")
                         enabled: layoutRow.index > 0
                         onClicked: Keyboard.move(layoutRow.index, -1)
                     }
                     RowIcon {
                         icon: "arrow_downward"
-                        label: "Move down"
+                        label: I18n.tr("Move down")
                         enabled: layoutRow.index < root.layouts.length - 1
                         onClicked: Keyboard.move(layoutRow.index, 1)
                     }
@@ -126,8 +126,8 @@ Column {
 
         TextFieldRow {
             width: parent.width
-            text: "Add a layout"
-            placeholder: "Spanish, German, us…"
+            text: I18n.tr("Add a layout")
+            placeholder: I18n.tr("Spanish, German, us…")
             onCommitted: v => root.filter = v
             onEdited: v => root.filter = v
         }
@@ -149,8 +149,8 @@ Column {
 
         SwitchRow {
             width: parent.width
-            text: "Show the layout in the bar"
-            description: "With more than one layout."
+            text: I18n.tr("Show the layout in the bar")
+            description: I18n.tr("With more than one layout.")
             checked: Config.options.bar.statusKeyboard
             onToggled: Config.options.bar.statusKeyboard = !checked
         }
@@ -158,7 +158,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Shortcuts"
+        title: I18n.tr("Shortcuts")
         Repeater {
             model: [
                 ["Super", "Search"],

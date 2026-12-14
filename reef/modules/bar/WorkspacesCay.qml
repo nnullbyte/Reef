@@ -16,7 +16,7 @@ Cay {
     rightPadding: Tokens.cayPaddingTight
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Workspaces"
+    Accessible.name: I18n.tr("Workspaces")
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

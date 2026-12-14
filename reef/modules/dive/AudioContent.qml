@@ -23,7 +23,7 @@ Column {
         DeviceMenu {
             width: (parent.width - parent.spacing) / 2
             icon: "headphones"
-            label: "Output"
+            label: I18n.tr("Output")
             current: Audio.sink
             devices: Audio.outputs
             onPicked: node => Audio.setOutput(node)
@@ -31,7 +31,7 @@ Column {
         DeviceMenu {
             width: (parent.width - parent.spacing) / 2
             icon: "mic"
-            label: "Input"
+            label: I18n.tr("Input")
             current: Audio.source
             devices: Audio.inputs
             onPicked: node => Audio.setInput(node)
@@ -42,7 +42,7 @@ Column {
         visible: Audio.streams.length === 0
         style: "bodySm"
         color: Colors.on.surfaceVariant
-        text: "No apps are playing sound"
+        text: I18n.tr("No apps are playing sound")
     }
 
     Repeater {
@@ -59,7 +59,7 @@ Column {
                 height: Tokens.diveAppIcon
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: (stream.muted ? "Unmute " : "Mute ") + Audio.streamName(stream.modelData)
+                Accessible.name: (stream.muted ? I18n.tr("Unmute ") : I18n.tr("Mute ")) + Audio.streamName(stream.modelData)
                 Keys.onReturnPressed: toggle()
                 Keys.onSpacePressed: toggle()
                 function toggle() {

@@ -51,8 +51,8 @@ Singleton {
         const t = h > 0 ? `${h} h ${m} min` : `${m} min`;
         return charging ? `${t} until full` : `${t} left`;
     }
-    readonly property string stateText: !present ? "No battery" : full ? "Fully charged"
-        : charging ? "Charging" : unplugged ? "On battery" : "Plugged in"
+    readonly property string stateText: !present ? I18n.tr("No battery") : full ? I18n.tr("Fully charged")
+        : charging ? I18n.tr("Charging") : unplugged ? I18n.tr("On battery") : I18n.tr("Plugged in")
 
     readonly property string icon: B.icon(present, full, charging, level)
 

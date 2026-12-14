@@ -8,7 +8,7 @@ import qs.modules
 MenuCay {
     id: root
     owner: "power"
-    label: "Power"
+    label: I18n.tr("Power")
     onActivated: PanelState.toggle("power", screenName)
 
     Icon {

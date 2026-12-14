@@ -60,7 +60,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "speaker"
                 filled: false
-                label: "Output device"
+                label: I18n.tr("Output device")
                 onClicked: Actions.run("audioOutput")
             }
         }
@@ -107,7 +107,7 @@ Column {
                 filled: false
                 contentColor: Media.shuffle ? Colors.islandAccent : Colors.on.islandVariant
                 enabledState: Media.shuffleSupported
-                label: Media.shuffle ? "Shuffle on" : "Shuffle off"
+                label: Media.shuffle ? I18n.tr("Shuffle on") : I18n.tr("Shuffle off")
                 onClicked: Media.toggleShuffle()
             }
             IslandButton {
@@ -116,7 +116,7 @@ Column {
                 height: Tokens.islandControl
                 icon: "skip_previous"
                 enabledState: Media.canGoPrevious
-                label: "Previous"
+                label: I18n.tr("Previous")
                 onClicked: Media.previous()
             }
             IslandButton {
@@ -128,7 +128,7 @@ Column {
                 contentColor: Colors.on.islandAccent
                 icon: Media.playing ? "pause" : "play_arrow"
                 iconSize: Tokens.iconLg + Tokens.space1
-                label: Media.playing ? "Pause" : "Play"
+                label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
                 onClicked: Media.togglePlaying()
             }
             IslandButton {
@@ -137,7 +137,7 @@ Column {
                 height: Tokens.islandControl
                 icon: "skip_next"
                 enabledState: Media.canGoNext
-                label: "Next"
+                label: I18n.tr("Next")
                 onClicked: Media.next()
             }
             IslandButton {
@@ -149,7 +149,7 @@ Column {
                 filled: false
                 contentColor: Media.loopState !== MprisLoopState.None ? Colors.islandAccent : Colors.on.islandVariant
                 enabledState: Media.loopSupported
-                label: Media.loopState === MprisLoopState.Track ? "Repeat one" : Media.loopState === MprisLoopState.Playlist ? "Repeat all" : "Repeat off"
+                label: Media.loopState === MprisLoopState.Track ? I18n.tr("Repeat one") : Media.loopState === MprisLoopState.Playlist ? I18n.tr("Repeat all") : I18n.tr("Repeat off")
                 onClicked: Media.cycleLoop()
             }
         }
@@ -162,7 +162,7 @@ Column {
         visible: !Media.active
         icon: "music_note"
         iconColor: Colors.on.islandVariant
-        label: "Nothing playing"
+        label: I18n.tr("Nothing playing")
         labelColor: Colors.on.islandVariant
     }
 }

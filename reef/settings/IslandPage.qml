@@ -82,11 +82,11 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Island"
+        title: I18n.tr("Island")
         SwitchRow {
             width: parent.width
-            text: "Island"
-            description: "Off: notifications come as toasts, and the Island's tabs aren't shown."
+            text: I18n.tr("Island")
+            description: I18n.tr("Off: notifications come as toasts, and the Island's tabs aren't shown.")
             checked: root.island.enabled
             onToggled: Config.options.island.enabled = !checked
         }
@@ -96,12 +96,12 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Style"
+                text: I18n.tr("Style")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Island style"
-                options: [{ value: "island", label: "Island" }, { value: "notch", label: "Notch" }]
+                label: I18n.tr("Island style")
+                options: [{ value: "island", label: I18n.tr("Island") }, { value: "notch", label: I18n.tr("Notch") }]
                 current: root.island.style
                 onSelected: v => Config.options.island.style = v
             }
@@ -112,12 +112,12 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Position"
+                text: I18n.tr("Position")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Island position"
-                options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+                label: I18n.tr("Island position")
+                options: [{ value: "left", label: I18n.tr("Left") }, { value: "center", label: I18n.tr("Center") }, { value: "right", label: I18n.tr("Right") }]
                 current: root.island.position
                 onSelected: v => Config.options.island.position = v
             }
@@ -125,8 +125,8 @@ Column {
         SwitchRow {
             visible: root.island.enabled
             width: parent.width
-            text: "Move out of the way"
-            description: "When something is where it rests, it moves to another place, or below as a last resort."
+            text: I18n.tr("Move out of the way")
+            description: I18n.tr("When something is where it rests, it moves to another place, or below as a last resort.")
             checked: root.island.avoid
             onToggled: Config.options.island.avoid = !checked
         }
@@ -136,11 +136,11 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Island color"
+                text: I18n.tr("Island color")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Island color"
+                label: I18n.tr("Island color")
                 options: Tokens.islandToneIds.map(id => ({ value: id, label: Tokens.islandTones[id].name }))
                 current: root.island.color
                 onSelected: v => Config.options.island.color = v
@@ -149,30 +149,30 @@ Column {
         SwitchRow {
             visible: root.island.enabled
             width: parent.width
-            text: "Island peek"
-            description: "Point at the Island to see the current activity."
+            text: I18n.tr("Island peek")
+            description: I18n.tr("Point at the Island to see the current activity.")
             checked: root.island.peek
             onToggled: Config.options.island.peek = !checked
         }
         SwitchRow {
             visible: root.island.enabled
             width: parent.width
-            text: "Hide the Island over apps"
-            description: "It drops back in when you point at the top center."
+            text: I18n.tr("Hide the Island over apps")
+            description: I18n.tr("It drops back in when you point at the top center.")
             checked: Config.options.motion.islandHoverReveal
             onToggled: Config.options.motion.islandHoverReveal = !checked
         }
         SwitchRow {
             visible: root.island.enabled
             width: parent.width
-            text: "Detect screen recording"
+            text: I18n.tr("Detect screen recording")
             checked: root.island.detectRecording
             onToggled: Config.options.island.detectRecording = !checked
         }
         SwitchRow {
             visible: root.island.enabled
             width: parent.width
-            text: "Drop onto the Island to keep on the Shelf"
+            text: I18n.tr("Drop onto the Island to keep on the Shelf")
             checked: root.island.dropToShelf
             onToggled: Config.options.island.dropToShelf = !checked
         }
@@ -181,7 +181,7 @@ Column {
     SettingsSection {
         visible: root.island.enabled
         width: parent.width
-        title: "Activities"
+        title: I18n.tr("Activities")
         Repeater {
             model: [
                 ["alarm", "Alarms and finished timers"], ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],

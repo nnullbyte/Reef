@@ -178,7 +178,7 @@ Scope {
         function timer(duration: string): string {
             const s = Countdown.parse(duration);
             if (s <= 0)
-                return "Couldn't read that duration";
+                return I18n.tr("Couldn't read that duration");
             Countdown.start(s, "Timer");
             return "ok";
         }
@@ -227,7 +227,7 @@ Scope {
         // Dev aid: toggle an activity on to see how it looks (e.g. "charging", "bluetooth").
         function simulate(key: string): string {
             if (!IslandState.isActivity(key))
-                return "Activities: " + IslandState.all.map(a => a.key).join(", ");
+                return I18n.tr("Activities: ") + IslandState.all.map(a => a.key).join(", ");
             IslandState.simulate(key);
             return IslandState.simulated[key] ? "on" : "off";
         }
@@ -336,7 +336,7 @@ Scope {
         function alarm(time: string, label: string): string {
             const m = String(time).trim().match(/^(\d{1,2}):(\d{2})$/);
             if (!m || Number(m[1]) > 23 || Number(m[2]) > 59)
-                return "Use HH:MM, like 07:30";
+                return I18n.tr("Use HH:MM, like 07:30");
             Clock.addAlarm({ hour: Number(m[1]), minute: Number(m[2]), label: label ?? "" });
             return "ok";
         }
@@ -610,7 +610,7 @@ Scope {
         // On the focused monitor.
         function add(kind: string): string {
             if (!Home.kinds.includes(kind))
-                return "Widgets: " + Home.kinds.join(", ");
+                return I18n.tr("Widgets: ") + Home.kinds.join(", ");
             Home.place(Monitors.focused, kind);
             return "ok";
         }
@@ -665,9 +665,9 @@ Scope {
         target: Focus
         function onPhaseEnded(phase) {
             if (phase === "focus")
-                Toasts.show({ text: "Focus session done", icon: "self_improvement", action: "Take a break", onAction: () => Focus.startBreak() });
+                Toasts.show({ text: I18n.tr("Focus session done"), icon: "self_improvement", action: I18n.tr("Take a break"), onAction: () => Focus.startBreak() });
             else
-                Toasts.show({ text: "Break's over", icon: "local_cafe", action: "Focus again", onAction: () => Focus.start(0) });
+                Toasts.show({ text: I18n.tr("Break's over"), icon: "local_cafe", action: I18n.tr("Focus again"), onAction: () => Focus.start(0) });
         }
     }
 
@@ -689,7 +689,7 @@ Scope {
     GlobalShortcut {
         appid: "reef"
         name: "superHold"
-        description: "Hold Super to see the workspaces"
+        description: I18n.tr("Hold Super to see the workspaces")
         onPressed: PanelState.superDown()
         onReleased: PanelState.superUp()
     }

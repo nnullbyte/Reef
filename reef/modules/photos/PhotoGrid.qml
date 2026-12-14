@@ -73,7 +73,7 @@ Item {
         model: root.rows
         reuseItems: false
         Accessible.role: Accessible.List
-        Accessible.name: "Pictures"
+        Accessible.name: I18n.tr("Pictures")
 
         delegate: Item {
             id: rowItem
@@ -122,6 +122,6 @@ Item {
         anchors.centerIn: parent
         icon: Photos.query !== "" ? "search_off" : "photo_library"
         tint: "primary"
-        text: Photos.query !== "" ? "No pictures match" : "No pictures here"
+        text: Photos.query !== "" ? I18n.tr("No pictures match") : I18n.tr("No pictures here")
     }
 }

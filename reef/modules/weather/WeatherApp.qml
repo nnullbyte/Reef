@@ -19,10 +19,10 @@ import "../../services/weather.js" as W
 AppWindow {
     id: root
 
-    title: "Weather"
+    title: I18n.tr("Weather")
     designWidth: Tokens.weatherAppWidth
-    searchPlaceholder: "Search for a city"
-    closeLabel: "Close Weather"
+    searchPlaceholder: I18n.tr("Search for a city")
+    closeLabel: I18n.tr("Close Weather")
     closeColor: city ? Qt.rgba(sky.shade.r, sky.shade.g, sky.shade.b, Tokens.weatherCardOpacity) : Colors.surfaceContainerHigh
     closeContentColor: city ? Tokens.weather.onWeather : Colors.on.surfaceVariant
 
@@ -94,13 +94,13 @@ AppWindow {
                 width: parent.width
                 spacing: Tokens.spaceHalf
                 Accessible.role: Accessible.List
-                Accessible.name: "Places"
+                Accessible.name: I18n.tr("Places")
                 StyledText {
                     visible: !Weather.searching && Weather.results.length === 0 && Weather.query.length >= 2
                     leftPadding: Tokens.space3
                     style: "bodyMd"
                     color: Colors.on.surfaceVariant
-                    text: "No places found"
+                    text: I18n.tr("No places found")
                 }
                 Repeater {
                     model: Weather.results
@@ -133,7 +133,7 @@ AppWindow {
                 leftPadding: Tokens.space3
                 style: "settingsSection"
                 color: Colors.on.surfaceVariant
-                text: "Saved cities"
+                text: I18n.tr("Saved cities")
             }
             Item {
                 id: cityList
@@ -142,7 +142,7 @@ AppWindow {
                 height: Weather.cities.length * (Tokens.weatherCityRow + Tokens.space2)
                 readonly property real step: Tokens.weatherCityRow + Tokens.space2
                 Accessible.role: Accessible.List
-                Accessible.name: "Saved cities"
+                Accessible.name: I18n.tr("Saved cities")
                 function focusRow(i) {
                     for (const c of children)
                         if (c.city !== undefined && c.index === i)
@@ -201,7 +201,7 @@ AppWindow {
             text: 'Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>'
             onLinkActivated: link => Qt.openUrlExternally(link)
             Accessible.role: Accessible.Link
-            Accessible.name: "Weather data by Open-Meteo.com"
+            Accessible.name: I18n.tr("Weather data by Open-Meteo.com")
             HoverHandler {
                 cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
             }
@@ -395,9 +395,9 @@ AppWindow {
         anchors.centerIn: parent
         visible: Weather.cities.length === 0
         icon: "location_on"
-        text: "Add a city"
+        text: I18n.tr("Add a city")
         tint: "secondary"
-        buttonText: "Search for a city"
+        buttonText: I18n.tr("Search for a city")
         onClicked: root.focusSearch()
     }
 

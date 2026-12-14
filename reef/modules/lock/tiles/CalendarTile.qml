@@ -67,14 +67,14 @@ LockTile {
                 lineHeightMode: Text.ProportionalHeight
                 lineHeight: 1
                 style: "labelLg"
-                text: Calendar.next ? Calendar.next.title : "No events"
+                text: Calendar.next ? Calendar.next.title : I18n.tr("No events")
             }
             StyledText {
                 width: parent.width
                 elide: Text.ElideRight
                 style: "bodySm"
                 color: Colors.on.surfaceVariant
-                text: Calendar.next ? Calendar.describe(Calendar.next) : "Nothing coming up"
+                text: Calendar.next ? Calendar.describe(Calendar.next) : I18n.tr("Nothing coming up")
             }
         }
     }

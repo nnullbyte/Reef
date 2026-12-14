@@ -40,7 +40,7 @@ Column {
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
             style: "greeterWordmark"
-            text: "Reef"
+            text: I18n.tr("Reef")
         }
     }
 
@@ -78,7 +78,7 @@ Column {
         PillButton {
             height: Tokens.settingsButtonHeight
             neutralColor: Colors.surfaceContainerHighest
-            text: "Open the settings folder"
+            text: I18n.tr("Open the settings folder")
             onClicked: Quickshell.execDetached(["xdg-open", Config.dir])
         }
     }
@@ -88,17 +88,17 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Reset"
+        title: I18n.tr("Reset")
         Repeater {
             model: [
-                { title: "Everything", detail: "Your name, accounts and places stay", groups: ["all"] },
-                { title: "Look", detail: "Colors, wallpaper, theme and scale", groups: ["look", "scale", "appTheme"] },
-                { title: "Bars and Control Center", groups: ["bar", "controlCenter"] },
-                { title: "Widgets", groups: ["home"] },
-                { title: "Island", groups: ["island"] },
-                { title: "Lock screen", groups: ["lock"] },
-                { title: "Notifications", groups: ["notifications", "osd", "toasts"] },
-                { title: "Sounds", groups: ["sounds"] }
+                { title: I18n.tr("Everything"), detail: I18n.tr("Your name, accounts and places stay"), groups: ["all"] },
+                { title: I18n.tr("Look"), detail: I18n.tr("Colors, wallpaper, theme and scale"), groups: ["look", "scale", "appTheme"] },
+                { title: I18n.tr("Bars and Control Center"), groups: ["bar", "controlCenter"] },
+                { title: I18n.tr("Widgets"), groups: ["home"] },
+                { title: I18n.tr("Island"), groups: ["island"] },
+                { title: I18n.tr("Lock screen"), groups: ["lock"] },
+                { title: I18n.tr("Notifications"), groups: ["notifications", "osd", "toasts"] },
+                { title: I18n.tr("Sounds"), groups: ["sounds"] }
             ]
             Item {
                 id: resetRow
@@ -132,8 +132,8 @@ Column {
                     height: Tokens.settingsButtonHeight
                     enabled: !Config.resetting
                     neutralColor: resetRow.armed ? Colors.errorContainer : Colors.surfaceContainerHighest
-                    text: resetRow.armed ? "Reset for good" : "Reset"
-                    Accessible.name: (resetRow.armed ? "Reset for good: " : "Reset ") + resetRow.modelData.title
+                    text: resetRow.armed ? I18n.tr("Reset for good") : I18n.tr("Reset")
+                    Accessible.name: (resetRow.armed ? I18n.tr("Reset for good: ") : I18n.tr("Reset ")) + resetRow.modelData.title
                     onClicked: {
                         if (resetRow.armed)
                             Config.reset(resetRow.modelData.groups);

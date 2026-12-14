@@ -107,7 +107,7 @@ Item {
                     selectionColor: Colors.primaryContainer
                     selectedTextColor: Colors.on.primaryContainer
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Edit the question"
+                    Accessible.name: I18n.tr("Edit the question")
                     Keys.onPressed: event => {
                         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
                             root.save();
@@ -126,12 +126,12 @@ Item {
                     anchors.bottomMargin: Tokens.space3
                     spacing: Tokens.space2
                     PillButton {
-                        text: "Cancel"
+                        text: I18n.tr("Cancel")
                         onClicked: root.editing = false
                     }
                     PillButton {
                         accent: true
-                        text: "Ask"
+                        text: I18n.tr("Ask")
                         onClicked: root.save()
                     }
                 }
@@ -146,7 +146,7 @@ Item {
             visible: !root.mine && (root.msg.reasoning ?? "") !== ""
             activeFocusOnTab: visible
             Accessible.role: Accessible.Button
-            Accessible.name: root.showThought ? "Hide the thinking" : "Show the thinking"
+            Accessible.name: root.showThought ? I18n.tr("Hide the thinking") : I18n.tr("Show the thinking")
             Keys.onReturnPressed: root.showThought = !root.showThought
             Keys.onSpacePressed: root.showThought = !root.showThought
             Row {
@@ -162,7 +162,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "labelLg"
                     color: Colors.on.surfaceVariant
-                    text: root.streaming && (root.msg.text ?? "") === "" ? "Thinking…" : "Thought it through"
+                    text: root.streaming && (root.msg.text ?? "") === "" ? I18n.tr("Thinking…") : I18n.tr("Thought it through")
                 }
             }
             MouseArea {
@@ -197,7 +197,7 @@ Item {
             visible: root.streaming && (root.msg.text ?? "") === "" && (root.msg.reasoning ?? "") === ""
             spacing: Tokens.space1
             Accessible.role: Accessible.StaticText
-            Accessible.name: "Coral is thinking"
+            Accessible.name: I18n.tr("Coral is thinking")
             Repeater {
                 model: 3
                 Rectangle {
@@ -273,13 +273,13 @@ Item {
 
             CoralToolButton {
                 icon: "content_copy"
-                label: "Copy"
+                label: I18n.tr("Copy")
                 onClicked: Quickshell.clipboardText = root.msg.text ?? ""
             }
             CoralToolButton {
                 visible: root.mine
                 icon: "edit"
-                label: "Edit and ask again"
+                label: I18n.tr("Edit and ask again")
                 onClicked: {
                     editor.text = root.msg.text ?? "";
                     root.editing = true;
@@ -290,7 +290,7 @@ Item {
             CoralToolButton {
                 visible: !root.mine && root.last
                 icon: "refresh"
-                label: "Ask again"
+                label: I18n.tr("Ask again")
                 onClicked: Coral.regenerate()
             }
             StyledText {

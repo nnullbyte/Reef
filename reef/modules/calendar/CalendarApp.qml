@@ -18,10 +18,10 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Calendar"
-    closeLabel: "Close Calendar"
-    searchPlaceholder: "Search events"
-    actionText: "New event"
+    title: I18n.tr("Calendar")
+    closeLabel: I18n.tr("Close Calendar")
+    searchPlaceholder: I18n.tr("Search events")
+    actionText: I18n.tr("New event")
     actionIcon: "add"
 
     onClosed: Calendar.close()
@@ -84,12 +84,12 @@ AppWindow {
 
     readonly property string heading: {
         if (searching)
-            return "Search";
+            return I18n.tr("Search");
         const f = Calendar.focusDate;
         if (Calendar.view === "month")
             return Qt.formatDate(f, "MMMM yyyy");
         if (Calendar.view === "agenda")
-            return "Agenda";
+            return I18n.tr("Agenda");
         const s = new Date(f.getFullYear(), f.getMonth(), f.getDate() - (f.getDay() - Calendar.firstDay + 7) % 7);
         const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
         const year = e.getFullYear() !== new Date().getFullYear() ? " " + e.getFullYear() : "";
@@ -100,16 +100,16 @@ AppWindow {
 
     // ── sidebar ──
     readonly property var viewRows: [
-        { id: "month", icon: "calendar_month", text: "Month" },
-        { id: "week", icon: "view_week", text: "Week" },
-        { id: "agenda", icon: "view_agenda", text: "Agenda" }
+        { id: "month", icon: "calendar_month", text: I18n.tr("Month") },
+        { id: "week", icon: "view_week", text: I18n.tr("Week") },
+        { id: "agenda", icon: "view_agenda", text: I18n.tr("Agenda") }
     ]
     navItems: [
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Views"
+            Accessible.name: I18n.tr("Views")
             Repeater {
                 model: root.viewRows
                 AppNavRow {
@@ -136,14 +136,14 @@ AppWindow {
             leftPadding: Tokens.space3
             style: "settingsSection"
             color: Colors.on.surfaceVariant
-            text: "Calendars"
+            text: I18n.tr("Calendars")
             Accessible.role: Accessible.Heading
         },
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Calendars"
+            Accessible.name: I18n.tr("Calendars")
             Repeater {
                 model: Calendar.calendars
                 AppNavRow {
@@ -160,7 +160,7 @@ AppWindow {
                     first: index === 0
                     current: calendarMenu.calendarId === modelData.id
                     onClicked: calendarMenu.show(modelData.id, calRow)
-                    Accessible.description: (modelData.readOnly ? "Read-only" : "") + (hidden ? ", hidden" : "") + (modelData.error ? ", " + modelData.error : "")
+                    Accessible.description: (modelData.readOnly ? I18n.tr("Read-only") : "") + (hidden ? ", hidden" : "") + (modelData.error ? ", " + modelData.error : "")
                     Icon {
                         visible: calRow.modelData.error !== undefined && calRow.modelData.error !== ""
                         anchors.verticalCenter: parent.verticalCenter
@@ -186,11 +186,11 @@ AppWindow {
             AppNavRow {
                 width: parent.width
                 icon: "add"
-                text: "Add a calendar file"
+                text: I18n.tr("Add a calendar file")
                 tintFill: Colors.surfaceContainerHighest
                 tintInk: Colors.on.surfaceVariant
                 last: true
-                onClicked: FilePicker.open({ title: "Choose a calendar file (.ics) or a folder of them", folder: Calendar.home }, paths => {
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a calendar file (.ics) or a folder of them"), folder: Calendar.home }, paths => {
                     for (const p of paths)
                         Calendar.addSource(p);
                 })
@@ -231,7 +231,7 @@ AppWindow {
                 onClicked: root.shift(-1)
             }
             ToneButton {
-                text: "Today"
+                text: I18n.tr("Today")
                 textStyle: "labelLg"
                 onClicked: Calendar.focusDate = new Date()
             }
@@ -370,7 +370,7 @@ AppWindow {
                 visible: calendarMenu.cal?.readOnly ?? false
                 tone: "error"
                 icon: "link_off"
-                text: "Remove from Reef"
+                text: I18n.tr("Remove from Reef")
                 onClicked: {
                     Calendar.removeSource(calendarMenu.calendarId);
                     calendarMenu.calendarId = "";

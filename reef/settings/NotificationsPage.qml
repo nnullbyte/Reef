@@ -85,22 +85,22 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Notifications"
+        title: I18n.tr("Notifications")
         SwitchRow {
             width: parent.width
-            text: "Do not disturb"
+            text: I18n.tr("Do not disturb")
             checked: Notifications.dnd
             onToggled: Notifications.setDnd(!Notifications.dnd)
         }
         SwitchRow {
             width: parent.width
-            text: "Volume and brightness OSD"
+            text: I18n.tr("Volume and brightness OSD")
             checked: Config.options.osd.enabled
             onToggled: Config.options.osd.enabled = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Toasts"
+            text: I18n.tr("Toasts")
             checked: Config.options.toasts.enabled
             onToggled: Config.options.toasts.enabled = !checked
         }
@@ -110,7 +110,7 @@ Column {
     SettingsSection {
         width: parent.width
         visible: Notifications.mutedApps.length > 0
-        title: "Muted apps"
+        title: I18n.tr("Muted apps")
         Repeater {
             model: Notifications.mutedApps
             Item {
@@ -129,7 +129,7 @@ Column {
                     anchors.right: parent.right
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerHighest
-                    text: "Unmute"
+                    text: I18n.tr("Unmute")
                     Accessible.name: "Unmute " + modelData
                     onClicked: Notifications.unmute(modelData)
                 }

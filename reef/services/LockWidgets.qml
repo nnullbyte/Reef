@@ -17,17 +17,17 @@ Singleton {
 
     readonly property var kinds: ["weather", "media", "notifications", "photo", "calendar", "battery", "cpu", "memory", "temperature", "storage", "network"]
     readonly property var labels: ({
-            weather: "Weather",
-            media: "Music",
-            notifications: "Notifications",
-            photo: "Photo",
-            calendar: "Calendar",
-            battery: "Battery",
+            weather: I18n.tr("Weather"),
+            media: I18n.tr("Music"),
+            notifications: I18n.tr("Notifications"),
+            photo: I18n.tr("Photo"),
+            calendar: I18n.tr("Calendar"),
+            battery: I18n.tr("Battery"),
             cpu: "CPU",
-            memory: "Memory",
-            temperature: "Temperature",
-            storage: "Storage",
-            network: "Network"
+            memory: I18n.tr("Memory"),
+            temperature: I18n.tr("Temperature"),
+            storage: I18n.tr("Storage"),
+            network: I18n.tr("Network")
         })
     readonly property var icons: ({
             weather: "partly_cloudy_day",

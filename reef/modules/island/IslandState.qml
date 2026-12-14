@@ -30,15 +30,15 @@ Singleton {
             live: Clock.ringing !== null
             readonly property bool isTimer: Clock.ringing?.kind === "timer"
             icon: isTimer ? "hourglass_bottom" : "alarm"
-            text: isTimer ? "Done" : (Clock.ringing?.time ?? "")
+            text: isTimer ? I18n.tr("Done") : (Clock.ringing?.time ?? "")
             textMono: !isTimer
-            title: isTimer ? (Clock.ringing?.label ?? "Timer") + " · done" : (Clock.ringing?.label ?? "Alarm")
-            subtitle: isTimer ? "Timer" : "Alarm · " + (Clock.ringing?.time ?? "")
+            title: isTimer ? (Clock.ringing?.label ?? I18n.tr("Timer")) + " · done" : (Clock.ringing?.label ?? I18n.tr("Alarm"))
+            subtitle: isTimer ? I18n.tr("Timer") : I18n.tr("Alarm · ") + (Clock.ringing?.time ?? "")
             value: isTimer ? "" : (Clock.ringing?.time ?? "")
             actions: [
-                { icon: "stop", label: isTimer ? "Stop the timer" : "Stop the alarm", tone: "accent", run: () => Clock.stop() },
-                isTimer ? { icon: "more_time", label: "Add a minute", tone: "neutral", run: () => Clock.snooze() }
-                    : { icon: "snooze", label: "Snooze", tone: "neutral", run: () => Clock.snooze() }
+                { icon: "stop", label: isTimer ? I18n.tr("Stop the timer") : I18n.tr("Stop the alarm"), tone: "accent", run: () => Clock.stop() },
+                isTimer ? { icon: "more_time", label: I18n.tr("Add a minute"), tone: "neutral", run: () => Clock.snooze() }
+                    : { icon: "snooze", label: I18n.tr("Snooze"), tone: "neutral", run: () => Clock.snooze() }
             ]
         },
         Activity {
@@ -49,21 +49,21 @@ Singleton {
             leading: "dot"
             text: Recording.text
             textColor: Colors.on.island
-            title: "Recording"
+            title: I18n.tr("Recording")
             subtitle: Recording.text
             subtitleMono: true
             value: Recording.text
-            actions: [{ icon: "stop", label: "Stop recording", tone: "error", run: () => Recording.stop() }]
+            actions: [{ icon: "stop", label: I18n.tr("Stop recording"), tone: "error", run: () => Recording.stop() }]
         },
         Activity {
             key: "screenShare"
             enabled: root.settings.screenShare
             live: Privacy.sharing
             icon: "screen_share"
-            text: Privacy.screenApps[0] ?? "Sharing"
+            text: Privacy.screenApps[0] ?? I18n.tr("Sharing")
             textMono: false
             textColor: Colors.on.island
-            title: "Sharing your screen"
+            title: I18n.tr("Sharing your screen")
             subtitle: Privacy.screenApps.join(", ")
         },
         Activity {
@@ -71,11 +71,11 @@ Singleton {
             enabled: root.settings.micCamera
             live: Privacy.micActive || Privacy.cameraActive
             icon: Privacy.cameraActive ? "videocam" : "mic"
-            text: (Privacy.cameraActive ? Privacy.cameraApps : Privacy.micApps)[0] ?? "In use"
+            text: (Privacy.cameraActive ? Privacy.cameraApps : Privacy.micApps)[0] ?? I18n.tr("In use")
             textMono: false
             textColor: Colors.on.island
-            title: Privacy.cameraActive && Privacy.micActive ? "Camera and microphone in use"
-                : Privacy.cameraActive ? "Camera in use" : "Microphone in use"
+            title: Privacy.cameraActive && Privacy.micActive ? I18n.tr("Camera and microphone in use")
+                : Privacy.cameraActive ? I18n.tr("Camera in use") : I18n.tr("Microphone in use")
             subtitle: [...new Set(Privacy.cameraApps.concat(Privacy.micApps))].join(", ")
         },
         Activity {
@@ -86,11 +86,11 @@ Singleton {
             iconColor: Colors.error
             text: Battery.percent
             textColor: Colors.error
-            title: Battery.critical ? "Battery critically low" : "Battery low"
+            title: Battery.critical ? I18n.tr("Battery critically low") : I18n.tr("Battery low")
             subtitle: Battery.percent + (Battery.powerSaver ? " · Power saver on" : "")
             value: Battery.percent
             actions: Battery.powerSaverAvailable && !Battery.powerSaver
-                ? [{ icon: "energy_savings_leaf", label: "Turn on power saver", tone: "accent", run: () => Battery.usePowerSaver() }]
+                ? [{ icon: "energy_savings_leaf", label: I18n.tr("Turn on power saver"), tone: "accent", run: () => Battery.usePowerSaver() }]
                 : []
         },
         Activity {
@@ -100,7 +100,7 @@ Singleton {
             live: Battery.chargingNotice
             icon: "bolt"
             text: Battery.percent
-            title: "Charging"
+            title: I18n.tr("Charging")
             subtitle: Battery.percent
             value: Battery.percent
         },
@@ -125,14 +125,14 @@ Singleton {
             textMono: false
             title: Calendar.soon?.title ?? ""
             subtitle: Calendar.soon ? Calendar.startsIn(Calendar.soon) + (Calendar.soon.location ? " · " + Calendar.soon.location : "") : ""
-            actions: [{ icon: "calendar_month", label: "Open calendar", tone: "accent", run: () => Actions.run("calendar") }]
+            actions: [{ icon: "calendar_month", label: I18n.tr("Open calendar"), tone: "accent", run: () => Actions.run("calendar") }]
         },
         Activity {
             key: "coral"
             enabled: root.settings.coral
             live: Coral.busy || Coral.unread
             icon: Coral.busy ? "more_horiz" : "chat"
-            text: Coral.status === "thinking" ? "Thinking" : Coral.status === "replying" ? "Replying" : "Replied"
+            text: Coral.status === "thinking" ? I18n.tr("Thinking") : Coral.status === "replying" ? I18n.tr("Replying") : I18n.tr("Replied")
             textMono: false
             textColor: Coral.busy ? Colors.on.islandVariant : Colors.islandAccent
             title: "Coral"
@@ -140,7 +140,7 @@ Singleton {
                 const last = Coral.messages[Coral.messages.length - 1];
                 return last && last.role === "assistant" && last.text !== "" ? last.text.replace(/\s+/g, " ").slice(0, 80) : text;
             }
-            actions: [{ icon: "forum", label: "Open Coral", tone: "accent", run: () => root.open("coral") }]
+            actions: [{ icon: "forum", label: I18n.tr("Open Coral"), tone: "accent", run: () => root.open("coral") }]
         },
         Activity {
             key: "focus"
@@ -149,13 +149,13 @@ Singleton {
             icon: Focus.phase === "focus" ? "self_improvement" : "local_cafe"
             text: Focus.text
             textColor: Focus.paused ? Colors.on.islandVariant : Colors.islandAccent
-            title: Focus.phase === "focus" ? "Focus" + (Notifications.dnd ? " · Do not disturb" : "") : "Break"
+            title: Focus.phase === "focus" ? I18n.tr("Focus") + (Notifications.dnd ? " · Do not disturb" : "") : I18n.tr("Break")
             subtitle: Focus.text + (Focus.paused ? " · Paused" : "")
             subtitleMono: true
             value: Focus.text
             actions: [
-                { icon: Focus.paused ? "play_arrow" : "pause", label: Focus.paused ? "Resume" : "Pause", tone: "accent", run: () => Focus.toggle() },
-                { icon: "stop", label: "End session", tone: "neutral", run: () => Focus.stop() }
+                { icon: Focus.paused ? "play_arrow" : "pause", label: Focus.paused ? I18n.tr("Resume") : I18n.tr("Pause"), tone: "accent", run: () => Focus.toggle() },
+                { icon: "stop", label: I18n.tr("End session"), tone: "neutral", run: () => Focus.stop() }
             ]
         },
         Activity {
@@ -184,8 +184,8 @@ Singleton {
             subtitleMono: true
             value: Countdown.text
             actions: [
-                { icon: Countdown.paused ? "play_arrow" : "pause", label: Countdown.paused ? "Resume timer" : "Pause timer", tone: "accent", run: () => Countdown.toggle() }
-            ].concat(Countdown.paused ? [{ icon: "close", label: "Cancel timer", tone: "neutral", run: () => Countdown.cancel() }] : [])
+                { icon: Countdown.paused ? "play_arrow" : "pause", label: Countdown.paused ? I18n.tr("Resume timer") : I18n.tr("Pause timer"), tone: "accent", run: () => Countdown.toggle() }
+            ].concat(Countdown.paused ? [{ icon: "close", label: I18n.tr("Cancel timer"), tone: "neutral", run: () => Countdown.cancel() }] : [])
         },
         Activity {
             key: "stopwatch"
@@ -199,10 +199,10 @@ Singleton {
             subtitleMono: true
             value: Stopwatch.text
             actions: (Stopwatch.running
-                    ? [{ icon: "pause", label: "Pause stopwatch", tone: "accent", run: () => Stopwatch.pause() },
-                       { icon: "flag", label: "Lap", tone: "neutral", run: () => Stopwatch.lap() }]
-                    : [{ icon: "play_arrow", label: "Resume stopwatch", tone: "accent", run: () => Stopwatch.start() },
-                       { icon: "restart_alt", label: "Reset stopwatch", tone: "neutral", run: () => Stopwatch.reset() }])
+                    ? [{ icon: "pause", label: I18n.tr("Pause stopwatch"), tone: "accent", run: () => Stopwatch.pause() },
+                       { icon: "flag", label: I18n.tr("Lap"), tone: "neutral", run: () => Stopwatch.lap() }]
+                    : [{ icon: "play_arrow", label: I18n.tr("Resume stopwatch"), tone: "accent", run: () => Stopwatch.start() },
+                       { icon: "restart_alt", label: I18n.tr("Reset stopwatch"), tone: "neutral", run: () => Stopwatch.reset() }])
         },
         Activity {
             key: "media"
@@ -213,7 +213,7 @@ Singleton {
             trailing: "waveform"
             title: Media.title
             subtitle: Media.artist
-            actions: [{ icon: Media.playing ? "pause" : "play_arrow", label: Media.playing ? "Pause" : "Play", tone: "accent", run: () => Media.togglePlaying() }]
+            actions: [{ icon: Media.playing ? "pause" : "play_arrow", label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play"), tone: "accent", run: () => Media.togglePlaying() }]
         },
         // The next alarm, within alarm-soon.
         Activity {
@@ -223,8 +223,8 @@ Singleton {
             icon: "alarm"
             text: Clock.nextAlarm ? Clock.timeText(Clock.nextAlarm.hour, Clock.nextAlarm.minute) : ""
             title: Clock.nextAlarm?.label || "Alarm"
-            subtitle: Clock.nextAlarm ? "In " + Clock.until(Clock.nextAlarm.next) : ""
-            actions: [{ icon: "alarm_off", label: "Turn this alarm off", tone: "neutral", run: () => Clock.setAlarm(Clock.nextAlarm.id, { on: false }) }]
+            subtitle: Clock.nextAlarm ? I18n.tr("In ") + Clock.until(Clock.nextAlarm.next) : ""
+            actions: [{ icon: "alarm_off", label: I18n.tr("Turn this alarm off"), tone: "neutral", run: () => Clock.setAlarm(Clock.nextAlarm.id, { on: false }) }]
         },
         Activity {
             key: "keepAwake"
@@ -233,10 +233,10 @@ Singleton {
             icon: "coffee"
             text: KeepAwake.text
             textMono: KeepAwake.until > 0
-            title: "Keeping awake"
+            title: I18n.tr("Keeping awake")
             subtitle: KeepAwake.until > 0 ? `${KeepAwake.text} left` : "Until you turn it off"
             value: KeepAwake.until > 0 ? KeepAwake.text : ""
-            actions: [{ icon: "close", label: "Stop keeping awake", tone: "neutral", run: () => KeepAwake.disable() }]
+            actions: [{ icon: "close", label: I18n.tr("Stop keeping awake"), tone: "neutral", run: () => KeepAwake.disable() }]
         }
     ]
 
@@ -357,10 +357,10 @@ Singleton {
     }
 
     readonly property var tabs: [
-        { id: "now", icon: "graphic_eq", label: "Now" },
-        { id: "shelf", icon: "inventory_2", label: "Shelf" },
-        { id: "clipboard", icon: "content_paste", label: "Clipboard" },
-        { id: "tools", icon: "widgets", label: "Tools" },
+        { id: "now", icon: "graphic_eq", label: I18n.tr("Now") },
+        { id: "shelf", icon: "inventory_2", label: I18n.tr("Shelf") },
+        { id: "clipboard", icon: "content_paste", label: I18n.tr("Clipboard") },
+        { id: "tools", icon: "widgets", label: I18n.tr("Tools") },
         { id: "coral", icon: "", label: "Coral" }
     ]
     // Tabs that exist so far; the others run their (stub) action.

@@ -11,17 +11,17 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Motion"
+        title: I18n.tr("Motion")
         SwitchRow {
             width: parent.width
-            text: "Reduce motion"
-            description: "Things fade instead of moving, and nothing wiggles."
+            text: I18n.tr("Reduce motion")
+            description: I18n.tr("Things fade instead of moving, and nothing wiggles.")
             checked: Config.options.motion.reduceMotion
             onToggled: Config.options.motion.reduceMotion = !checked
         }
         SliderRow {
             width: parent.width
-            text: "Animation speed"
+            text: I18n.tr("Animation speed")
             icon: "speed"
             from: 0.5
             to: 2
@@ -34,10 +34,10 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Zoom"
+        title: I18n.tr("Zoom")
         SegmentedButtons {
             width: parent.width
-            label: "Zoom"
+            label: I18n.tr("Zoom")
             options: [0.75, 0.9, 1, 1.1, 1.25, 1.5].map(z => ({ value: String(z), label: Math.round(z * 100) + "%" }))
             current: String(Config.options.scale.zoom)
             onSelected: v => Config.options.scale.zoom = Number(v)
@@ -46,10 +46,10 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Scale"
+        title: I18n.tr("Scale")
         SliderRow {
             width: parent.width
-            text: "Text size"
+            text: I18n.tr("Text size")
             icon: "format_size"
             from: 0.8
             to: 1.5
@@ -60,7 +60,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Spacing"
+            text: I18n.tr("Spacing")
             icon: "density_medium"
             from: 0.75
             to: 1.5
@@ -71,7 +71,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Corner roundness"
+            text: I18n.tr("Corner roundness")
             icon: "rounded_corner"
             from: 0
             to: 1.5

@@ -18,8 +18,8 @@ FocusScope {
     readonly property string subtitle: TaskManager.services.filter(s => s.active === "active").length + " running · " + TaskManager.services.length + " services"
     readonly property Component tool: SegmentedButtons {
         width: Tokens.taskmanColWide * 2
-        label: "Services of"
-        options: [{ value: "user", label: "User" }, { value: "system", label: "System" }]
+        label: I18n.tr("Services of")
+        options: [{ value: "user", label: I18n.tr("User") }, { value: "system", label: I18n.tr("System") }]
         current: TaskManager.serviceScope
         onSelected: v => TaskManager.serviceScope = v
     }
@@ -35,7 +35,7 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         model: root.items
         Accessible.role: Accessible.List
-        Accessible.name: "Services"
+        Accessible.name: I18n.tr("Services")
         delegate: Rectangle {
             id: row
             required property var modelData
@@ -97,7 +97,7 @@ FocusScope {
                 spacing: Tokens.space1
                 ToneButton {
                     icon: row.running ? "stop" : "play_arrow"
-                    label: (row.running ? "Stop " : "Start ") + row.modelData.unit
+                    label: (row.running ? I18n.tr("Stop ") : I18n.tr("Start ")) + row.modelData.unit
                     tone: row.running ? "error" : "primary"
                     onClicked: TaskManager.service(row.modelData.unit, row.running ? "stop" : "start")
                 }
@@ -114,7 +114,7 @@ FocusScope {
         anchors.centerIn: parent
         visible: root.items.length === 0
         icon: "settings_applications"
-        text: TaskManager.services.length === 0 ? "No services" : "No services match"
+        text: TaskManager.services.length === 0 ? I18n.tr("No services") : I18n.tr("No services match")
         tint: "primary"
     }
 }

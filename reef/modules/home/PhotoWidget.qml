@@ -20,7 +20,7 @@ Item {
     implicitHeight: Tokens.widgetPhotoSize
 
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Photo"
+    Accessible.name: I18n.tr("Photo")
 
     ShapeImage {
         anchors.fill: parent

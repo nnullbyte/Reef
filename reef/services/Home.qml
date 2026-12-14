@@ -16,18 +16,18 @@ Singleton {
     // The kinds, in the order edit mode lists them.
     readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"]
     readonly property var labels: ({
-            clock: "Clock",
-            weather: "Weather",
-            media: "Music",
-            lyrics: "Lyrics",
-            system: "System",
-            calendar: "Calendar",
-            date: "Date",
-            battery: "Battery",
-            notes: "Note",
-            photo: "Photo",
-            apps: "Apps",
-            visualizer: "Visualizer"
+            clock: I18n.tr("Clock"),
+            weather: I18n.tr("Weather"),
+            media: I18n.tr("Music"),
+            lyrics: I18n.tr("Lyrics"),
+            system: I18n.tr("System"),
+            calendar: I18n.tr("Calendar"),
+            date: I18n.tr("Date"),
+            battery: I18n.tr("Battery"),
+            notes: I18n.tr("Note"),
+            photo: I18n.tr("Photo"),
+            apps: I18n.tr("Apps"),
+            visualizer: I18n.tr("Visualizer")
         })
     readonly property var icons: ({
             clock: "schedule",
@@ -126,52 +126,52 @@ Singleton {
     //   a slider also has { from, to, step, unit, icon }
     readonly property var optionSpecs: ({
             clock: [
-                { key: "face", label: "Face", type: "choice", default: "analog", choices: [{ value: "analog", label: "Analog" }, { value: "digital", label: "Digital" }, { value: "pixel", label: "Pixel" }, { value: "inflate", label: "Inflate" }, { value: "metro", label: "Metro" }, { value: "overlap", label: "Overlap" }, { value: "thin", label: "Thin" }, { value: "line", label: "Line" }] },
-                { key: "depth", label: "Behind the subject", type: "switch", default: false }
+                { key: "face", label: I18n.tr("Face"), type: "choice", default: "analog", choices: [{ value: "analog", label: I18n.tr("Analog") }, { value: "digital", label: I18n.tr("Digital") }, { value: "pixel", label: I18n.tr("Pixel") }, { value: "inflate", label: I18n.tr("Inflate") }, { value: "metro", label: I18n.tr("Metro") }, { value: "overlap", label: I18n.tr("Overlap") }, { value: "thin", label: I18n.tr("Thin") }, { value: "line", label: I18n.tr("Line") }] },
+                { key: "depth", label: I18n.tr("Behind the subject"), type: "switch", default: false }
             ],
             weather: [
-                { key: "description", label: "Show the condition", type: "switch", default: true }
+                { key: "description", label: I18n.tr("Show the condition"), type: "switch", default: true }
             ],
             media: [
-                { key: "art", label: "Artwork", type: "choice", default: "squircle", choices: [{ value: "squircle", label: "Square" }, { value: "clover4", label: "Clover" }, { value: "circle", label: "Circle" }] },
-                { key: "background", label: "Background", type: "choice", default: "artwork", choices: [{ value: "artwork", label: "Artwork" }, { value: "theme", label: "Theme" }] }
+                { key: "art", label: I18n.tr("Artwork"), type: "choice", default: "squircle", choices: [{ value: "squircle", label: I18n.tr("Square") }, { value: "clover4", label: I18n.tr("Clover") }, { value: "circle", label: I18n.tr("Circle") }] },
+                { key: "background", label: I18n.tr("Background"), type: "choice", default: "artwork", choices: [{ value: "artwork", label: I18n.tr("Artwork") }, { value: "theme", label: I18n.tr("Theme") }] }
             ],
             lyrics: [
-                { key: "background", label: "Background", type: "choice", default: "artwork", choices: [{ value: "artwork", label: "Artwork" }, { value: "theme", label: "Theme" }] }
+                { key: "background", label: I18n.tr("Background"), type: "choice", default: "artwork", choices: [{ value: "artwork", label: I18n.tr("Artwork") }, { value: "theme", label: I18n.tr("Theme") }] }
             ],
             system: [
-                { key: "show", label: "Show", type: "choice", default: "usage", choices: [{ value: "usage", label: "Usage" }, { value: "temperature", label: "Temperature" }] },
-                { key: "gpu", label: "GPU", type: "switch", default: true }
+                { key: "show", label: I18n.tr("Show"), type: "choice", default: "usage", choices: [{ value: "usage", label: I18n.tr("Usage") }, { value: "temperature", label: I18n.tr("Temperature") }] },
+                { key: "gpu", label: I18n.tr("GPU"), type: "switch", default: true }
             ],
             calendar: [
-                { key: "event", label: "Next event", type: "switch", default: true }
+                { key: "event", label: I18n.tr("Next event"), type: "switch", default: true }
             ],
             date: [
-                { key: "color", label: "Color", type: "choice", default: "secondary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] },
-                { key: "year", label: "Show the year", type: "switch", default: false }
+                { key: "color", label: I18n.tr("Color"), type: "choice", default: "secondary", choices: [{ value: "primary", label: I18n.tr("Primary") }, { value: "secondary", label: I18n.tr("Secondary") }, { value: "tertiary", label: I18n.tr("Tertiary") }] },
+                { key: "year", label: I18n.tr("Show the year"), type: "switch", default: false }
             ],
             battery: [
-                { key: "percent", label: "Show the percentage", type: "switch", default: true }
+                { key: "percent", label: I18n.tr("Show the percentage"), type: "switch", default: true }
             ],
             notes: [
-                { key: "color", label: "Color", type: "choice", default: "tertiary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }] },
+                { key: "color", label: I18n.tr("Color"), type: "choice", default: "tertiary", choices: [{ value: "primary", label: I18n.tr("Primary") }, { value: "secondary", label: I18n.tr("Secondary") }, { value: "tertiary", label: I18n.tr("Tertiary") }] },
                 // Its own text (kept in Config), or a note from Notes: one of the first pinned
                 // ones (the first by default).
-                { key: "source", label: "Shows", type: "choice", default: "own", choices: [{ value: "own", label: "Its own text" }, { value: "notes", label: "A note from Notes" }] },
-                { key: "note", label: "Pinned note", type: "choice", default: "", choices: Notes.pins.slice(0, 4).map(p => ({ value: p, label: Notes.nameOf(p) })) }
+                { key: "source", label: I18n.tr("Shows"), type: "choice", default: "own", choices: [{ value: "own", label: I18n.tr("Its own text") }, { value: "notes", label: I18n.tr("A note from Notes") }] },
+                { key: "note", label: I18n.tr("Pinned note"), type: "choice", default: "", choices: Notes.pins.slice(0, 4).map(p => ({ value: p, label: Notes.nameOf(p) })) }
             ],
             photo: [
-                { key: "path", label: "Picture", type: "file", default: "" },
-                { key: "shape", label: "Shape", type: "choice", default: "squircle", choices: [{ value: "squircle", label: "Square" }, { value: "cookie9", label: "Cookie" }, { value: "circle", label: "Circle" }] }
+                { key: "path", label: I18n.tr("Picture"), type: "file", default: "" },
+                { key: "shape", label: I18n.tr("Shape"), type: "choice", default: "squircle", choices: [{ value: "squircle", label: I18n.tr("Square") }, { value: "cookie9", label: I18n.tr("Cookie") }, { value: "circle", label: I18n.tr("Circle") }] }
             ],
             apps: [
-                { key: "source", label: "Apps", type: "choice", default: "dock", choices: [{ value: "dock", label: "Dock" }, { value: "recent", label: "Recent" }] }
+                { key: "source", label: I18n.tr("Apps"), type: "choice", default: "dock", choices: [{ value: "dock", label: I18n.tr("Dock") }, { value: "recent", label: I18n.tr("Recent") }] }
             ],
             visualizer: [
-                { key: "style", label: "Style", type: "choice", default: "bars", choices: [{ value: "bars", label: "Bars" }, { value: "mirror", label: "Mirror" }, { value: "wave", label: "Wave" }] },
-                { key: "color", label: "Color", type: "choice", default: "primary", choices: [{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }, { value: "tertiary", label: "Tertiary" }, { value: "surface", label: "Light" }, { value: "artwork", label: "Artwork" }] },
-                { key: "opacity", label: "Look", type: "choice", default: "clear", choices: [{ value: "clear", label: "Clear" }, { value: "soft", label: "Soft" }] },
-                { key: "angle", label: "Rotation", type: "slider", icon: "rotate_right", from: -180, to: 180, step: 5, unit: "°", default: 0 }
+                { key: "style", label: I18n.tr("Style"), type: "choice", default: "bars", choices: [{ value: "bars", label: I18n.tr("Bars") }, { value: "mirror", label: I18n.tr("Mirror") }, { value: "wave", label: I18n.tr("Wave") }] },
+                { key: "color", label: I18n.tr("Color"), type: "choice", default: "primary", choices: [{ value: "primary", label: I18n.tr("Primary") }, { value: "secondary", label: I18n.tr("Secondary") }, { value: "tertiary", label: I18n.tr("Tertiary") }, { value: "surface", label: I18n.tr("Light") }, { value: "artwork", label: I18n.tr("Artwork") }] },
+                { key: "opacity", label: I18n.tr("Look"), type: "choice", default: "clear", choices: [{ value: "clear", label: I18n.tr("Clear") }, { value: "soft", label: I18n.tr("Soft") }] },
+                { key: "angle", label: I18n.tr("Rotation"), type: "slider", icon: "rotate_right", from: -180, to: 180, step: 5, unit: "°", default: 0 }
             ]
         })
 

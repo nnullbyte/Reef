@@ -569,7 +569,7 @@ PanelWindow {
         enabled: root.activitiesShown
 
         Accessible.role: Accessible.Grouping
-        Accessible.name: "Live activities"
+        Accessible.name: I18n.tr("Live activities")
 
         IslandActivities {
             id: activityRows
@@ -606,7 +606,7 @@ PanelWindow {
         clip: true
 
         Accessible.role: Accessible.Grouping
-        Accessible.name: "The Island"
+        Accessible.name: I18n.tr("The Island")
 
         HoverHandler {
             id: bodyHover
@@ -694,7 +694,7 @@ PanelWindow {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: PanelState.islandCardRequested(root.screenName)
                 Accessible.role: Accessible.Button
-                Accessible.name: "Island settings"
+                Accessible.name: I18n.tr("Island settings")
                 activeFocusOnTab: enabled
                 Keys.onReturnPressed: PanelState.islandCardRequested(root.screenName)
             }
@@ -703,14 +703,14 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 style: "tileLabel"
                 color: Colors.on.island
-                text: ({ bar: "Editing the bar", controlCenter: "Editing tiles", wallpaper: "Wallpaper" })[PanelState.editSection] ?? "Editing home"
+                text: ({ bar: I18n.tr("Editing the bar"), controlCenter: I18n.tr("Editing tiles"), wallpaper: I18n.tr("Wallpaper") })[PanelState.editSection] ?? I18n.tr("Editing home")
             }
             IslandTextButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Tokens.cayPaddingTight
                 anchors.verticalCenter: parent.verticalCenter
                 height: Tokens.islandBannerButton
-                text: "Done"
+                text: I18n.tr("Done")
                 textStyle: "chipLabel"
                 color: Colors.islandAccent
                 contentColor: Colors.on.islandAccent

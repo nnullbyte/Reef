@@ -468,7 +468,7 @@ Item {
 
         RoundButton {
             icon: "arrow_back"
-            label: "Back"
+            label: I18n.tr("Back")
             onClicked: root.close()
         }
         Rectangle {
@@ -509,7 +509,7 @@ Item {
             RoundButton {
                 visible: root.file?.kind === "image"
                 icon: "zoom_out"
-                label: "Zoom out"
+                label: I18n.tr("Zoom out")
                 onClicked: root.zoomTo(root.zoom / 1.5)
             }
             Rectangle {
@@ -529,14 +529,14 @@ Item {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Fit to the window"
+                    Accessible.name: I18n.tr("Fit to the window")
                     onClicked: root.resetZoom()
                 }
             }
             RoundButton {
                 visible: root.file?.kind === "image"
                 icon: "zoom_in"
-                label: "Zoom in"
+                label: I18n.tr("Zoom in")
                 onClicked: root.zoomTo(root.zoom * 1.5)
             }
             Item {
@@ -546,38 +546,38 @@ Item {
             RoundButton {
                 visible: root.file?.kind === "image"
                 icon: "crop_rotate"
-                label: "Edit"
+                label: I18n.tr("Edit")
                 onClicked: editorLoader.active = true
             }
             RoundButton {
                 visible: root.file?.kind === "image"
                 icon: "wallpaper"
-                label: "Set as wallpaper"
+                label: I18n.tr("Set as wallpaper")
                 onClicked: Photos.setWallpaper(root.file.path)
             }
             RoundButton {
                 icon: "shelves"
-                label: "Add to Shelf"
+                label: I18n.tr("Add to Shelf")
                 onClicked: Photos.toShelf([root.file.path])
             }
             RoundButton {
                 icon: "content_copy"
-                label: "Copy"
+                label: I18n.tr("Copy")
                 onClicked: Photos.copy([root.file.path])
             }
             RoundButton {
                 icon: "info"
-                label: "Info"
+                label: I18n.tr("Info")
                 onClicked: root.info = !root.info
             }
             RoundButton {
                 icon: "slideshow"
-                label: "Slideshow"
+                label: I18n.tr("Slideshow")
                 onClicked: root.startSlideshow()
             }
             RoundButton {
                 icon: "delete"
-                label: "Move to the trash"
+                label: I18n.tr("Move to the trash")
                 danger: true
                 onClicked: root.trashCurrent()
             }
@@ -591,7 +591,7 @@ Item {
         x: Tokens.space4
         anchors.verticalCenter: parent.verticalCenter
         icon: "chevron_left"
-        label: "Previous"
+        label: I18n.tr("Previous")
         onClicked: root.go(-1)
     }
     RoundButton {
@@ -601,7 +601,7 @@ Item {
         anchors.rightMargin: Tokens.space4
         anchors.verticalCenter: parent.verticalCenter
         icon: "chevron_right"
-        label: "Next"
+        label: I18n.tr("Next")
         onClicked: root.go(1)
     }
 
@@ -631,7 +631,7 @@ Item {
             RoundButton {
                 visible: !root.videoFailed
                 icon: video.playbackState === MediaPlayer.PlayingState ? "pause" : "play_arrow"
-                label: video.playbackState === MediaPlayer.PlayingState ? "Pause" : "Play"
+                label: video.playbackState === MediaPlayer.PlayingState ? I18n.tr("Pause") : I18n.tr("Play")
                 onClicked: video.playbackState === MediaPlayer.PlayingState ? video.pause() : video.play()
             }
             StyledText {
@@ -652,7 +652,7 @@ Item {
             interactive: video.seekable
             onSeek: f => video.position = f * video.duration
             Accessible.role: Accessible.Slider
-            Accessible.name: "Position"
+            Accessible.name: I18n.tr("Position")
         }
         StyledText {
             visible: root.videoFailed
@@ -660,7 +660,7 @@ Item {
             x: Tokens.space5
             style: "labelLg"
             color: Colors.on.island
-            text: "Can't play this video here"
+            text: I18n.tr("Can't play this video here")
         }
         Row {
             id: videoTail
@@ -678,12 +678,12 @@ Item {
             RoundButton {
                 visible: !root.videoFailed && video.hasAudio
                 icon: root.videoMuted ? "volume_off" : "volume_up"
-                label: root.videoMuted ? "Unmute" : "Mute"
+                label: root.videoMuted ? I18n.tr("Unmute") : I18n.tr("Mute")
                 onClicked: root.videoMuted = !root.videoMuted
             }
             RoundButton {
                 icon: "open_in_new"
-                label: "Open in the video player"
+                label: I18n.tr("Open in the video player")
                 onClicked: {
                     video.pause();
                     Photos.openExternal(root.file.path);
@@ -720,7 +720,7 @@ Item {
             preferredHighlightEnd: width / 2 + Tokens.photosFilm / 2
             boundsBehavior: Flickable.StopAtBounds
             Accessible.role: Accessible.List
-            Accessible.name: "Filmstrip"
+            Accessible.name: I18n.tr("Filmstrip")
             delegate: ClippingRectangle {
                 id: frame
                 required property var modelData
@@ -775,7 +775,7 @@ Item {
         color: Colors.islandContainer
         z: 10
         Accessible.role: Accessible.Pane
-        Accessible.name: "Info"
+        Accessible.name: I18n.tr("Info")
         Column {
             id: infoColumn
             x: Tokens.space4

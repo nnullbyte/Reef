@@ -15,9 +15,9 @@ GlassCard {
     property real now: Date.now()
 
     icon: "calendar_month"
-    label: "10 days"
+    label: I18n.tr("10 days")
     Accessible.role: Accessible.List
-    Accessible.name: "10 days"
+    Accessible.name: I18n.tr("10 days")
 
     readonly property var days: reading?.daily ?? []
     readonly property real lo: days.length ? Math.min(...days.map(d => d.minC)) : 0
@@ -48,7 +48,7 @@ GlassCard {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "bodyLg"
                     color: root.ink
-                    text: row.today ? "Today" : W.dayText(row.modelData.time + 43200000, root.reading.offset)
+                    text: row.today ? I18n.tr("Today") : W.dayText(row.modelData.time + 43200000, root.reading.offset)
                 }
                 Icon {
                     id: dayIcon

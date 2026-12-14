@@ -42,7 +42,7 @@ Column {
     IslandSearchField {
         id: field
         width: parent.width
-        placeholder: "Search clipboard"
+        placeholder: I18n.tr("Search clipboard")
         onTextChanged: {
             Clipboard.query = text;
             root.current = 0;
@@ -78,7 +78,7 @@ Column {
             visible: list.count === 0
             style: "islandRowLabel"
             color: Colors.on.islandVariant
-            text: Clipboard.query !== "" ? "No matches" : "Clipboard is empty"
+            text: Clipboard.query !== "" ? I18n.tr("No matches") : I18n.tr("Clipboard is empty")
         }
 
         delegate: Item {
@@ -95,7 +95,7 @@ Column {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.ListItem
-            Accessible.name: (entry.pinned ? "Pinned: " : "") + entry.label
+            Accessible.name: (entry.pinned ? I18n.tr("Pinned: ") : "") + entry.label
             Keys.onReturnPressed: root.choose(entry)
             Keys.onSpacePressed: root.choose(entry)
             Keys.onDeletePressed: Clipboard.remove(entry)
@@ -129,9 +129,9 @@ Column {
                     }
                     const e = row.entry;
                     ContextMenus.showAt(mouse, event.x, event.y, [
-                        [{ icon: "content_copy", text: "Copy", run: () => root.choose(e) }],
-                        [{ icon: e.pinned ? "keep_off" : "keep", text: e.pinned ? "Unpin" : "Pin", run: () => e.pinned ? Clipboard.unpin(e) : Clipboard.pin(e) }],
-                        [{ icon: "delete", text: "Delete", danger: true, run: () => Clipboard.remove(e) }]
+                        [{ icon: "content_copy", text: I18n.tr("Copy"), run: () => root.choose(e) }],
+                        [{ icon: e.pinned ? "keep_off" : "keep", text: e.pinned ? I18n.tr("Unpin") : I18n.tr("Pin"), run: () => e.pinned ? Clipboard.unpin(e) : Clipboard.pin(e) }],
+                        [{ icon: "delete", text: I18n.tr("Delete"), danger: true, run: () => Clipboard.remove(e) }]
                     ], { name: "Clipboard item menu" });
                 }
             }
@@ -191,7 +191,7 @@ Column {
                     visible: !row.showActions
                     style: "bodySm"
                     color: Colors.on.islandVariant
-                    text: row.entry.pinned ? "Pinned" : Clipboard.age(row.entry.seen, root.now)
+                    text: row.entry.pinned ? I18n.tr("Pinned") : Clipboard.age(row.entry.seen, root.now)
                 }
 
                 Row {
@@ -210,7 +210,7 @@ Column {
                         iconSize: Tokens.iconSm
                         icon: "push_pin"
                         filled: row.entry.pinned
-                        label: row.entry.pinned ? "Unpin" : "Pin"
+                        label: row.entry.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
                         color: Qt.alpha(Colors.islandContainerHigh, 0)
                         contentColor: row.entry.pinned ? Colors.islandAccent : Colors.on.islandVariant
                         onClicked: row.entry.pinned ? Clipboard.unpin(row.entry) : Clipboard.pin(row.entry)
@@ -222,7 +222,7 @@ Column {
                         iconSize: Tokens.iconSm
                         icon: "close"
                         filled: false
-                        label: "Remove"
+                        label: I18n.tr("Remove")
                         color: Qt.alpha(Colors.islandContainerHigh, 0)
                         contentColor: Colors.on.islandVariant
                         onClicked: Clipboard.remove(row.entry)

@@ -70,13 +70,13 @@ Cay {
             timer: Countdown.text,
             stopwatch: Stopwatch.text,
             event: event?.title ?? "",
-            weather: Weather.ready ? Weather.temperature : "Weather",
+            weather: Weather.ready ? Weather.temperature : I18n.tr("Weather"),
             system: `CPU ${SystemStats.cpuText}`
         })[kind] ?? ""
     readonly property string subtitle: ({
             media: Media.artist,
-            timer: Countdown.paused ? "Paused" : Countdown.label,
-            stopwatch: Stopwatch.running ? "Stopwatch" : "Paused",
+            timer: Countdown.paused ? I18n.tr("Paused") : Countdown.label,
+            stopwatch: Stopwatch.running ? I18n.tr("Stopwatch") : I18n.tr("Paused"),
             event: event ? (Calendar.startsIn(event) === "Now" || event.start.getTime() - Date.now() <= Tokens.eventSoon ? Calendar.startsIn(event) : Qt.formatTime(event.start, Config.options.bar.clockFormat)) : "",
             weather: Weather.ready ? Weather.description : Weather.error,
             system: `RAM ${SystemStats.memText}`
@@ -252,7 +252,7 @@ Cay {
             iconSize: Tokens.iconSm
             filled: true
             contentColor: Colors.on.surface
-            label: root.buttonPlaying ? "Pause" : root.kind === "media" ? "Play" : "Resume"
+            label: root.buttonPlaying ? I18n.tr("Pause") : root.kind === "media" ? I18n.tr("Play") : I18n.tr("Resume")
             onClicked: root.pressButton()
         }
     }

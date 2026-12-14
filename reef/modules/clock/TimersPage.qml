@@ -47,7 +47,7 @@ Flickable {
             }
             ToneButton {
                 icon: "add"
-                text: "Custom"
+                text: I18n.tr("Custom")
                 tone: root.custom ? "secondary" : "primary"
                 onClicked: root.custom = !root.custom
             }
@@ -65,7 +65,7 @@ Flickable {
                 anchors.centerIn: parent
                 spacing: Tokens.space2
                 SpinField {
-                    label: "Hours"
+                    label: I18n.tr("Hours")
                     from: 0
                     to: 23
                     value: root.customH
@@ -77,7 +77,7 @@ Flickable {
                     text: ":"
                 }
                 SpinField {
-                    label: "Minutes"
+                    label: I18n.tr("Minutes")
                     from: 0
                     to: 59
                     value: root.customM
@@ -89,7 +89,7 @@ Flickable {
                     text: ":"
                 }
                 SpinField {
-                    label: "Seconds"
+                    label: I18n.tr("Seconds")
                     from: 0
                     to: 59
                     value: root.customS
@@ -102,7 +102,7 @@ Flickable {
                 ToneButton {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "play_arrow"
-                    text: "Start"
+                    text: I18n.tr("Start")
                     tone: "accent"
                     enabled: root.customH + root.customM + root.customS > 0
                     opacity: enabled ? 1 : Tokens.disabledOpacity
@@ -133,6 +133,6 @@ Flickable {
         visible: Countdown.timers.length === 0 && !root.custom
         anchors.centerIn: parent
         icon: "hourglass_top"
-        text: "No timers"
+        text: I18n.tr("No timers")
     }
 }

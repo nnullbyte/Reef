@@ -13,8 +13,8 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Clock"
-    closeLabel: "Close Clock"
+    title: I18n.tr("Clock")
+    closeLabel: I18n.tr("Close Clock")
 
     onClosed: Clock.close()
     onCloseRequested: Clock.close()
@@ -29,10 +29,10 @@ AppWindow {
     }
 
     readonly property var rows: [
-        { id: "alarms", icon: "alarm", text: "Alarms", count: Clock.alarmsOn > 0 ? Clock.alarmsOn + " on" : "" },
-        { id: "timers", icon: "hourglass_top", text: "Timers", count: Countdown.runningCount > 0 ? Countdown.runningCount + " running" : "" },
-        { id: "stopwatch", icon: "timer", text: "Stopwatch", count: Stopwatch.running ? "Running" : "" },
-        { id: "world", icon: "public", text: "World clock", count: "" }
+        { id: "alarms", icon: "alarm", text: I18n.tr("Alarms"), count: Clock.alarmsOn > 0 ? Clock.alarmsOn + " on" : "" },
+        { id: "timers", icon: "hourglass_top", text: I18n.tr("Timers"), count: Countdown.runningCount > 0 ? Countdown.runningCount + " running" : "" },
+        { id: "stopwatch", icon: "timer", text: I18n.tr("Stopwatch"), count: Stopwatch.running ? I18n.tr("Running") : "" },
+        { id: "world", icon: "public", text: I18n.tr("World clock"), count: "" }
     ]
 
     navItems: [
@@ -40,7 +40,7 @@ AppWindow {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Clock pages"
+            Accessible.name: I18n.tr("Clock pages")
             Repeater {
                 model: root.rows
                 AppNavRow {

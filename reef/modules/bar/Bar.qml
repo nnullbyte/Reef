@@ -1635,7 +1635,7 @@ PanelWindow {
         visible: height >= 1 && opacity > 0.01
         enabled: root.floatOpen
         Accessible.role: Accessible.Dialog
-        Accessible.name: "Search"
+        Accessible.name: I18n.tr("Search")
 
         readonly property real corner: Math.min(Tokens.radiusXl, height)
         readonly property color fill: Colors.chrome(Colors.surfaceContainer)
@@ -1719,7 +1719,7 @@ PanelWindow {
         menuOut = kind;
     }
     function cayMenu(cayId, item, at) {
-        const sonar = cayId === "sonar" ? [[{ icon: "monitoring", text: "Open system monitor", run: () => item.item?.open?.() }]] : [];
+        const sonar = cayId === "sonar" ? [[{ icon: "monitoring", text: I18n.tr("Open system monitor"), run: () => item.item?.open?.() }]] : [];
         openMenu("cay", item, at, sonar.concat(Menus.cay(cayId, compId, screenName)), { header: Menus.cayHeader(cayId) });
     }
     function barMenu(item, at) {

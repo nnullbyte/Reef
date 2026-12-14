@@ -170,7 +170,7 @@ Singleton {
         tree.forEach(walk);
         return out;
     }
-    readonly property string title: view === "screenshots" ? "Screenshots" : view === "recordings" ? "Recordings"
+    readonly property string title: view === "screenshots" ? I18n.tr("Screenshots") : view === "recordings" ? I18n.tr("Recordings")
         : view === "album" ? album.split("/").pop() : "All photos"
 
     // ── thumbnails ──
@@ -264,7 +264,7 @@ Singleton {
         if (pairs.length === 0)
             return;
         undoStack = undoStack.concat([{ text: text, pairs: pairs }]).slice(-20);
-        Toasts.show({ text: text, icon: "drive_file_move", action: "Undo", onAction: () => root.undo() });
+        Toasts.show({ text: text, icon: "drive_file_move", action: I18n.tr("Undo"), onAction: () => root.undo() });
         if (view === "album" && pairs.some(p => p[0] === album))
             album = pairs.find(p => p[0] === album)[1];
         refresh();
@@ -289,7 +289,7 @@ Singleton {
         _run(["unmove", JSON.stringify(last.pairs)], () => {
             if (view === "album" && last.pairs.some(p => p[1] === album))
                 album = last.pairs.find(p => p[1] === album)[0];
-            Toasts.show({ text: "Undone", icon: "undo" });
+            Toasts.show({ text: I18n.tr("Undone"), icon: "undo" });
             refresh();
         });
     }
@@ -322,7 +322,7 @@ Singleton {
         Quickshell.execDetached(["gio", "trash", "--"].concat(paths));
         files = files.filter(f => !paths.includes(f.path));
         clearSelection();
-        Toasts.show({ text: paths.length === 1 ? "Moved to the trash" : `${paths.length} moved to the trash`, icon: "delete" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Moved to the trash") : `${paths.length} moved to the trash`, icon: "delete" });
     }
     // One picture as an image, several as files.
     function copy(paths) {
@@ -330,15 +330,15 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", 'wl-copy --type "$(file -b --mime-type "$1")" < "$1" >/dev/null 2>&1', "sh", paths[0]]);
         else
             Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy --type text/uri-list >/dev/null 2>&1', "sh"].concat(paths.map(p => "file://" + encodeURI(p))));
-        Toasts.show({ text: paths.length === 1 ? "Copied" : `${paths.length} copied`, icon: "content_copy" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Copied") : `${paths.length} copied`, icon: "content_copy" });
     }
     function toShelf(paths) {
         Shelf.addPaths(paths);
-        Toasts.show({ text: paths.length === 1 ? "Added to the Shelf" : `${paths.length} added to the Shelf`, icon: "shelves" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Added to the Shelf") : `${paths.length} added to the Shelf`, icon: "shelves" });
     }
     function setWallpaper(path) {
         Config.options.look.wallpaper = path;
-        Toasts.show({ text: "Wallpaper set", icon: "wallpaper" });
+        Toasts.show({ text: I18n.tr("Wallpaper set"), icon: "wallpaper" });
     }
     function openExternal(path) {
         Quickshell.execDetached(["xdg-open", path]);
@@ -349,12 +349,12 @@ Singleton {
         const out = over ? path : (dot > path.lastIndexOf("/") ? path.slice(0, dot) : path) + " (edited).png";
         _run(["edit", path, out, JSON.stringify(ops)], (text, code) => {
             if (code !== 0) {
-                Toasts.show({ text: "Couldn't save the picture", icon: "error" });
+                Toasts.show({ text: I18n.tr("Couldn't save the picture"), icon: "error" });
                 done?.("");
                 return;
             }
             const saved = text.trim();
-            Toasts.show({ text: over ? "Saved (the original is in the trash)" : "Saved a copy", icon: "check" });
+            Toasts.show({ text: over ? I18n.tr("Saved (the original is in the trash)") : I18n.tr("Saved a copy"), icon: "check" });
             delete _asked[saved];
             refresh();
             done?.(saved);
@@ -368,9 +368,9 @@ Singleton {
         const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()), today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
         const n = Math.round((today - day) / 86400000);
         if (n === 0)
-            return { key: "d" + day.getTime(), title: "Today", sub: Qt.formatDate(d, "ddd d MMM") };
+            return { key: "d" + day.getTime(), title: I18n.tr("Today"), sub: Qt.formatDate(d, "ddd d MMM") };
         if (n === 1)
-            return { key: "d" + day.getTime(), title: "Yesterday", sub: Qt.formatDate(d, "ddd d MMM") };
+            return { key: "d" + day.getTime(), title: I18n.tr("Yesterday"), sub: Qt.formatDate(d, "ddd d MMM") };
         if (n > 1 && n < 7)
             return { key: "d" + day.getTime(), title: Qt.formatDate(d, "dddd d MMMM"), sub: "" };
         return { key: "m" + d.getFullYear() + "-" + d.getMonth(), title: Qt.formatDate(d, "MMMM yyyy"), sub: "" };

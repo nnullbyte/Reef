@@ -15,7 +15,7 @@ Column {
 
     function choosePicture() {
         const p = root.user.picture;
-        FilePicker.open({ title: "Choose your picture", images: true, folder: p ? p.slice(0, p.lastIndexOf("/")) : "" },
+        FilePicker.open({ title: I18n.tr("Choose your picture"), images: true, folder: p ? p.slice(0, p.lastIndexOf("/")) : "" },
             paths => Config.options.user.picture = paths[0]);
     }
 
@@ -72,12 +72,12 @@ Column {
                     spacing: Tokens.space2
                     PillButton {
                         accent: true
-                        text: "Choose picture"
+                        text: I18n.tr("Choose picture")
                         onClicked: root.choosePicture()
                     }
                     PillButton {
                         visible: root.user.picture !== ""
-                        text: "Use the account's"
+                        text: I18n.tr("Use the account's")
                         onClicked: Config.options.user.picture = ""
                     }
                 }
@@ -90,13 +90,13 @@ Column {
         spacing: Tokens.space2
         StyledText {
             style: "settingsSection"
-            text: "Picture shape"
+            text: I18n.tr("Picture shape")
         }
         Flow {
             width: parent.width
             spacing: Tokens.space2
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Picture shape"
+            Accessible.name: I18n.tr("Picture shape")
 
             Repeater {
                 model: Shapes.choices
@@ -121,17 +121,17 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Name"
+        title: I18n.tr("Name")
         TextFieldRow {
             width: parent.width
-            text: "Name"
+            text: I18n.tr("Name")
             value: root.user.name
             placeholder: Lock.realName !== "" ? Lock.realName : Lock.userName
             onCommitted: v => Config.options.user.name = v.trim()
         }
         SwitchRow {
             width: parent.width
-            text: "Show your login"
+            text: I18n.tr("Show your login")
             description: "@" + Lock.userName + " under your name."
             checked: root.user.handle
             onToggled: Config.options.user.handle = !root.user.handle

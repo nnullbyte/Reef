@@ -19,11 +19,11 @@ FocusScope {
 
     // Narrow windows drop User, then PID, so the name keeps room.
     readonly property var columns: [
-        { key: "name", label: "Name", width: -1, sortable: true },
-        { key: "cpu", label: "CPU", width: Tokens.taskmanColNum, align: "right", sortable: true },
-        { key: "mem", label: "Memory", width: Tokens.taskmanColWide, align: "right", sortable: true },
-        { key: "pid", label: "PID", width: Tokens.taskmanColNum, align: "right", sortable: true, minWidth: Tokens.taskmanColWide * 5 },
-        { key: "user", label: "User", width: Tokens.taskmanColWide, sortable: true, minWidth: Tokens.taskmanColWide * 6 }
+        { key: "name", label: I18n.tr("Name"), width: -1, sortable: true },
+        { key: "cpu", label: I18n.tr("CPU"), width: Tokens.taskmanColNum, align: "right", sortable: true },
+        { key: "mem", label: I18n.tr("Memory"), width: Tokens.taskmanColWide, align: "right", sortable: true },
+        { key: "pid", label: I18n.tr("PID"), width: Tokens.taskmanColNum, align: "right", sortable: true, minWidth: Tokens.taskmanColWide * 5 },
+        { key: "user", label: I18n.tr("User"), width: Tokens.taskmanColWide, sortable: true, minWidth: Tokens.taskmanColWide * 6 }
     ].filter(c => !c.minWidth || width >= c.minWidth)
 
     readonly property var matching: {
@@ -45,7 +45,7 @@ FocusScope {
         spacing: Tokens.space2
         ToneButton {
             icon: "close"
-            text: "End task"
+            text: I18n.tr("End task")
             tone: "error"
             enabled: root.selected !== null && !root.selected.self
             opacity: enabled ? 1 : Tokens.disabledOpacity
@@ -85,7 +85,7 @@ FocusScope {
                 root.selectedPid = r.pid;
         }
         Accessible.role: Accessible.Table
-        Accessible.name: "Processes"
+        Accessible.name: I18n.tr("Processes")
 
         delegate: Loader {
             id: cell
@@ -128,11 +128,11 @@ FocusScope {
 
     function menuFor(p) {
         return [[
-            { icon: "close", text: "End task", enabled: !p.self, run: () => TaskManager.end(p.pid, false) },
-            { icon: "dangerous", text: "End now", danger: true, enabled: !p.self, run: () => TaskManager.end(p.pid, true) }
+            { icon: "close", text: I18n.tr("End task"), enabled: !p.self, run: () => TaskManager.end(p.pid, false) },
+            { icon: "dangerous", text: I18n.tr("End now"), danger: true, enabled: !p.self, run: () => TaskManager.end(p.pid, true) }
         ], [
-            { icon: "content_copy", text: "Copy command", run: () => Quickshell.execDetached(["wl-copy", "--", p.command]) },
-            { icon: "tag", text: "Copy PID", run: () => Quickshell.execDetached(["wl-copy", "--", String(p.pid)]) }
+            { icon: "content_copy", text: I18n.tr("Copy command"), run: () => Quickshell.execDetached(["wl-copy", "--", p.command]) },
+            { icon: "tag", text: I18n.tr("Copy PID"), run: () => Quickshell.execDetached(["wl-copy", "--", String(p.pid)]) }
         ]];
     }
 
@@ -140,7 +140,7 @@ FocusScope {
         anchors.centerIn: parent
         visible: root.model.length === 0 && TaskManager.processCount > 0
         icon: "search_off"
-        text: "No processes match"
+        text: I18n.tr("No processes match")
         tint: "primary"
     }
 

@@ -13,11 +13,11 @@ Column {
     spacing: Tokens.space3
 
     readonly property var tools: [
-        { id: "calculator", icon: "calculate", label: "Calculator" },
-        { id: "emoji", icon: "mood", label: "Emoji" },
-        { id: "color", icon: "colorize", label: "Color picker" },
-        { id: "screenshot", icon: "screenshot_region", label: "Screenshot" },
-        { id: "record", icon: "screen_record", label: "Record" }
+        { id: "calculator", icon: "calculate", label: I18n.tr("Calculator") },
+        { id: "emoji", icon: "mood", label: I18n.tr("Emoji") },
+        { id: "color", icon: "colorize", label: I18n.tr("Color picker") },
+        { id: "screenshot", icon: "screenshot_region", label: I18n.tr("Screenshot") },
+        { id: "record", icon: "screen_record", label: I18n.tr("Record") }
     ]
     readonly property string page: IslandState.toolsPage
 
@@ -223,7 +223,7 @@ Column {
         IslandSearchField {
             id: emojiSearch
             width: parent.width
-            placeholder: "Search emoji"
+            placeholder: I18n.tr("Search emoji")
             onTextChanged: {
                 Emoji.query = text;
                 grid.currentIndex = 0;
@@ -262,7 +262,7 @@ Column {
                 visible: grid.count === 0
                 style: "islandRowLabel"
                 color: Colors.on.islandVariant
-                text: "No emoji found"
+                text: I18n.tr("No emoji found")
             }
 
             delegate: Item {
@@ -369,7 +369,7 @@ Column {
         IslandTextButton {
             width: parent.width
             height: Tokens.dialogButtonHeight
-            text: "Pick a color"
+            text: I18n.tr("Pick a color")
             icon: "colorize"
             textStyle: "buttonLabelEmphasized"
             color: Colors.islandAccent
@@ -390,9 +390,9 @@ Column {
 
         Repeater {
             model: [
-                { mode: "region", icon: "screenshot_region", label: "Region" },
-                { mode: "window", icon: "select_window", label: "Window" },
-                { mode: "screen", icon: "fullscreen", label: "Screen" }
+                { mode: "region", icon: "screenshot_region", label: I18n.tr("Region") },
+                { mode: "window", icon: "select_window", label: I18n.tr("Window") },
+                { mode: "screen", icon: "fullscreen", label: I18n.tr("Screen") }
             ]
             IslandTextButton {
                 required property var modelData
@@ -418,9 +418,9 @@ Column {
 
         Repeater {
             model: [
-                { mode: "screen", icon: "screen_record", label: "Screen" },
-                { mode: "sound", icon: "volume_up", label: "With sound" },
-                { mode: "region", icon: "screenshot_region", label: "Region" }
+                { mode: "screen", icon: "screen_record", label: I18n.tr("Screen") },
+                { mode: "sound", icon: "volume_up", label: I18n.tr("With sound") },
+                { mode: "region", icon: "screenshot_region", label: I18n.tr("Region") }
             ]
             IslandTextButton {
                 required property var modelData
@@ -441,7 +441,7 @@ Column {
         width: parent.width
         height: Tokens.dialogButtonHeight
         text: "Stop recording · " + Recording.text
-        label: "Stop recording"
+        label: I18n.tr("Stop recording")
         icon: "stop_circle"
         textStyle: "buttonLabel"
         color: Colors.errorContainer

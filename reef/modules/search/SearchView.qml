@@ -166,7 +166,7 @@ Item {
             selectByMouse: true
 
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Search"
+            Accessible.name: I18n.tr("Search")
 
             onTextChanged: {
                 Search.query = text;
@@ -195,7 +195,7 @@ Item {
             visible: input.text === ""
             style: "searchField"
             color: Colors.on.surfaceVariant
-            text: "Search"
+            text: I18n.tr("Search")
         }
     }
 }

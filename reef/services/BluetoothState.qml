@@ -28,8 +28,8 @@ Singleton {
     readonly property var paired: devices.filter(d => d.paired || d.connected)
     readonly property var nearby: devices.filter(d => !d.paired && !d.connected && d.name)
 
-    readonly property string label: !available ? "Unavailable"
-        : !enabled ? "Off"
+    readonly property string label: !available ? I18n.tr("Unavailable")
+        : !enabled ? I18n.tr("Off")
         : connected.length === 1 ? connected[0].name
         : connected.length > 1 ? `${connected.length} devices` : "On"
 
@@ -182,13 +182,13 @@ Singleton {
     function status(device) {
         if (device.connected) {
             if (!device.batteryAvailable)
-                return "Connected";
+                return I18n.tr("Connected");
             const b = device.battery > 1 ? device.battery / 100 : device.battery;
             return `Connected · ${Math.round(b * 100)}%`;
         }
         if (device.pairing)
-            return "Pairing…";
-        return device.paired ? "Not connected" : "Available";
+            return I18n.tr("Pairing…");
+        return device.paired ? I18n.tr("Not connected") : I18n.tr("Available");
     }
 
     function icon(device) {

@@ -87,5 +87,8 @@ Your picture, its shape, your name, and whether your login shows under it.
 ### Accessibility
 **Reduce motion**, **animation speed**, **Zoom** (75–150%: the whole shell at once), and separate text size, spacing and corner roundness.
 
+### Language
+**System** follows your system's language when Reef speaks it; or pick **English** or **Español**. The whole shell switches at once. Some text built from numbers ("3 windows") is still English, and the login screen stays English for now.
+
 ### About
 Reef's version, your system, the Quickshell and Hyprland versions, and where the settings file lives. **Reset** puts everything (your name and accounts stay), or just the look, the bars and control center, the widgets, the Island, the lock screen, notifications or sounds, back to their defaults; each button asks for a second press, then the shell reloads.

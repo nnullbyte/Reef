@@ -24,10 +24,10 @@ AppWindow {
     designWidth: Tokens.coralAppWidth
     designHeight: Tokens.coralAppHeight
     minimumContentWidth: Tokens.coralAppColumn / 2
-    searchPlaceholder: "Search conversations"
-    actionText: "New conversation"
+    searchPlaceholder: I18n.tr("Search conversations")
+    actionText: I18n.tr("New conversation")
     actionIcon: "edit_square"
-    closeLabel: "Close Coral"
+    closeLabel: I18n.tr("Close Coral")
 
     onClosed: Coral.appOpen = false
     onCloseRequested: Coral.appOpen = false
@@ -109,7 +109,7 @@ AppWindow {
             topPadding: Tokens.space2
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: root.searchText !== "" ? "No conversations match" : "No conversations yet"
+            text: root.searchText !== "" ? I18n.tr("No conversations match") : I18n.tr("No conversations yet")
         },
         Repeater {
             model: root.groups
@@ -181,7 +181,7 @@ AppWindow {
                             anchors.verticalCenter: parent?.verticalCenter
                             visible: (rowItem.hovered || rowItem.confirming) && !rowItem.renaming
                             icon: rowItem.confirming ? "delete_forever" : "delete"
-                            label: rowItem.confirming ? "Delete for good" : "Delete the conversation"
+                            label: rowItem.confirming ? I18n.tr("Delete for good") : I18n.tr("Delete the conversation")
                             color: rowItem.confirming ? Colors.error : Colors.on.surfaceVariant
                             onClicked: rowItem.confirming ? Coral.deleteChat(rowItem.chat.id) : (rowItem.confirming = true)
                         }
@@ -201,7 +201,7 @@ AppWindow {
                             selectionColor: Colors.primaryContainer
                             selectedTextColor: Colors.on.primaryContainer
                             Accessible.role: Accessible.EditableText
-                            Accessible.name: "Rename the conversation"
+                            Accessible.name: I18n.tr("Rename the conversation")
                             onAccepted: {
                                 Coral.renameChat(rowItem.chat.id, text);
                                 rowItem.renaming = false;
@@ -233,7 +233,7 @@ AppWindow {
                 elide: Text.ElideRight
                 style: "settingsTitle"
                 color: Colors.on.surface
-                text: Coral.chat?.title ?? "New conversation"
+                text: Coral.chat?.title ?? I18n.tr("New conversation")
                 Accessible.role: Accessible.Heading
             }
 
@@ -361,7 +361,7 @@ AppWindow {
                 style: "headlineSm"
                 rond: 100
                 color: Colors.on.surface
-                text: "What can I help with?"
+                text: I18n.tr("What can I help with?")
                 Accessible.role: Accessible.Heading
             }
             Flow {
@@ -370,10 +370,10 @@ AppWindow {
                 layoutDirection: Qt.LeftToRight
                 Repeater {
                     model: [
-                        { label: "What can you do in Reef?", ask: "What can you do for me in Reef?" },
-                        { label: "Plan my day", ask: "Help me plan my day. Ask me what I have on first." },
-                        { label: "Write a shell script", ask: "Write a bash script that " },
-                        { label: "Explain a file", attach: true }
+                        { label: I18n.tr("What can you do in Reef?"), ask: I18n.tr("What can you do for me in Reef?") },
+                        { label: I18n.tr("Plan my day"), ask: I18n.tr("Help me plan my day. Ask me what I have on first.") },
+                        { label: I18n.tr("Write a shell script"), ask: I18n.tr("Write a bash script that ") },
+                        { label: I18n.tr("Explain a file"), attach: true }
                     ]
                     PillButton {
                         required property var modelData
@@ -421,7 +421,7 @@ AppWindow {
                 StyledText {
                     style: "titleMd"
                     color: Colors.on.primaryContainer
-                    text: "Drop to attach"
+                    text: I18n.tr("Drop to attach")
                 }
             }
         }
@@ -432,7 +432,7 @@ AppWindow {
             id: modelMenu
             anchors.fill: parent
             z: 100
-            Accessible.name: "Models"
+            Accessible.name: I18n.tr("Models")
             onDismissed: modelButton.forceActiveFocus()
         }
         Connections {
@@ -449,7 +449,7 @@ AppWindow {
         const rows = [{ text: "Default · " + (Coral.target?.model || "the endpoint's first model"), checked: chosen === "" ? true : undefined, run: () => Coral.setModel("") }]
             .concat(Coral.models.map(m => ({ text: m, checked: chosen === m ? true : undefined, run: () => Coral.setModel(m) })));
         if (Coral.models.length === 0)
-            rows.push({ text: "Looking for models…", enabled: false });
+            rows.push({ text: I18n.tr("Looking for models…"), enabled: false });
         return [rows];
     }
     function toggleMenu() {

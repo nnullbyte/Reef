@@ -16,7 +16,7 @@ FocusScope {
     readonly property string subtitle: TaskManager.startup.filter(s => s.enabled).length + " of " + TaskManager.startup.length + " start with the session"
     readonly property Component tool: ToneButton {
         icon: "refresh"
-        label: "Refresh"
+        label: I18n.tr("Refresh")
         onClicked: TaskManager.refreshStartup()
     }
 
@@ -31,7 +31,7 @@ FocusScope {
         boundsBehavior: Flickable.StopAtBounds
         model: root.items
         Accessible.role: Accessible.List
-        Accessible.name: "Startup apps"
+        Accessible.name: I18n.tr("Startup apps")
         delegate: Rectangle {
             id: row
             required property var modelData
@@ -78,7 +78,7 @@ FocusScope {
         anchors.centerIn: parent
         visible: root.items.length === 0
         icon: "rocket_launch"
-        text: TaskManager.startup.length === 0 ? "No startup apps" : "No startup apps match"
+        text: TaskManager.startup.length === 0 ? I18n.tr("No startup apps") : I18n.tr("No startup apps match")
         tint: "primary"
     }
 }

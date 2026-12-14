@@ -19,7 +19,7 @@ Column {
         elide: Text.ElideRight
         style: "bodySm"
         color: root.last?.role === "assistant" ? Colors.on.surface : Colors.on.surfaceVariant
-        text: Coral.status === "thinking" ? "Thinking…" : root.last?.role === "assistant" ? (root.last.error || root.last.text) : ""
+        text: Coral.status === "thinking" ? I18n.tr("Thinking…") : root.last?.role === "assistant" ? (root.last.error || root.last.text) : ""
     }
 
     Rectangle {
@@ -52,7 +52,7 @@ Column {
             font: Type.font("bodyMd")
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Ask Coral"
+            Accessible.name: I18n.tr("Ask Coral")
             Keys.onReturnPressed: {
                 if (text.trim() === "" || Coral.busy)
                     return;
@@ -65,7 +65,7 @@ Column {
                 visible: field.text === ""
                 style: "bodyMd"
                 color: Colors.on.surfaceVariant
-                text: Coral.busy ? "Coral is replying…" : "Ask Coral"
+                text: Coral.busy ? I18n.tr("Coral is replying…") : I18n.tr("Ask Coral")
             }
         }
     }

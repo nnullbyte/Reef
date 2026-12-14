@@ -39,18 +39,18 @@ Column {
     // ── Dive, the game overlay (services/Dive) ──
     SettingsSection {
         width: parent.width
-        title: "Music"
+        title: I18n.tr("Music")
         Row {
             spacing: Tokens.space2
             ToneButton {
                 icon: "library_music"
-                text: "Open Music"
+                text: I18n.tr("Open Music")
                 onClicked: Media.open("albums")
             }
             ToneButton {
                 icon: "create_new_folder"
-                text: "Add a folder"
-                onClicked: FilePicker.open({ title: "Choose a music folder", directory: true }, paths => {
+                text: I18n.tr("Add a folder")
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a music folder"), directory: true }, paths => {
                     const home = Quickshell.env("HOME");
                     const have = Array.from(Config.options.music.folders);
                     const add = paths.map(p => p.replace(new RegExp("^" + home + "(?=/|$)"), "~")).filter(p => !have.includes(p));
@@ -73,13 +73,13 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Color from the album art"
+            text: I18n.tr("Color from the album art")
             checked: Config.options.music.tinted
             onToggled: Config.options.music.tinted = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Visualizer"
+            text: I18n.tr("Visualizer")
             checked: Config.options.music.visualizer
             onToggled: Config.options.music.visualizer = !checked
         }
@@ -87,14 +87,14 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Notes"
+        title: I18n.tr("Notes")
 
         StyledText {
             width: parent.width
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Notes are plain Markdown files in this folder. It can be an Obsidian vault: Reef adds nothing to it."
+            text: I18n.tr("Notes are plain Markdown files in this folder. It can be an Obsidian vault: Reef adds nothing to it.")
         }
         Row {
             width: parent.width
@@ -109,8 +109,8 @@ Column {
             ToneButton {
                 id: chooseNotes
                 icon: "folder_open"
-                text: Notes.hasFolder ? "Change" : "Choose a folder"
-                onClicked: FilePicker.open({ title: "Choose a folder for your notes", directory: true, folder: Notes.home + "/Documents" }, paths => {
+                text: Notes.hasFolder ? I18n.tr("Change") : I18n.tr("Choose a folder")
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a folder for your notes"), directory: true, folder: Notes.home + "/Documents" }, paths => {
                     if (paths.length > 0)
                         Config.options.notes.folder = paths[0];
                 })
@@ -118,49 +118,49 @@ Column {
             ToneButton {
                 id: openNotes
                 icon: "edit_note"
-                text: "Open Notes"
+                text: I18n.tr("Open Notes")
                 onClicked: Notes.open("")
             }
         }
         SwitchRow {
             width: parent.width
-            text: "Show the note's first line in the list"
+            text: I18n.tr("Show the note's first line in the list")
             checked: Config.options.notes.firstLine
             onToggled: Config.options.notes.firstLine = !Config.options.notes.firstLine
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Editor font"
+            text: I18n.tr("Editor font")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Editor font"
-            options: [{ value: "sans", label: "Sans" }, { value: "mono", label: "Mono" }]
+            label: I18n.tr("Editor font")
+            options: [{ value: "sans", label: I18n.tr("Sans") }, { value: "mono", label: I18n.tr("Mono") }]
             current: Config.options.notes.font
             onSelected: v => Config.options.notes.font = v
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Editor text size"
+            text: I18n.tr("Editor text size")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Editor text size"
-            options: [{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]
+            label: I18n.tr("Editor text size")
+            options: [{ value: "small", label: I18n.tr("Small") }, { value: "medium", label: I18n.tr("Medium") }, { value: "large", label: I18n.tr("Large") }]
             current: Config.options.notes.size
             onSelected: v => Config.options.notes.size = v
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Open notes in"
+            text: I18n.tr("Open notes in")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Open notes in"
-            options: [{ value: "edit", label: "Edit" }, { value: "preview", label: "Preview" }, { value: "last", label: "Last used" }]
+            label: I18n.tr("Open notes in")
+            options: [{ value: "edit", label: I18n.tr("Edit") }, { value: "preview", label: I18n.tr("Preview") }, { value: "last", label: I18n.tr("Last used") }]
             current: Config.options.notes.openIn
             onSelected: v => Config.options.notes.openIn = v
         }
@@ -168,7 +168,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Weather"
+        title: I18n.tr("Weather")
 
         StyledText {
             width: parent.width
@@ -187,12 +187,12 @@ Column {
             spacing: Tokens.space2
             ToneButton {
                 icon: "partly_cloudy_day"
-                text: "Open Weather"
+                text: I18n.tr("Open Weather")
                 onClicked: Weather.open("")
             }
             ToneButton {
                 icon: "add"
-                text: "Add a city"
+                text: I18n.tr("Add a city")
                 onClicked: Weather.openSearch()
             }
         }
@@ -200,7 +200,7 @@ Column {
             visible: Weather.cities.length > 0
             width: parent.width
             style: "labelLg"
-            text: "Saved cities"
+            text: I18n.tr("Saved cities")
         }
         Flow {
             visible: Weather.cities.length > 0
@@ -221,12 +221,12 @@ Column {
             visible: Weather.cities.length > 1
             width: parent.width
             style: "labelLg"
-            text: "Shown by the widgets and the lock screen"
+            text: I18n.tr("Shown by the widgets and the lock screen")
         }
         SegmentedButtons {
             visible: Weather.cities.length > 1
             width: parent.width
-            label: "Shown by the widgets and the lock screen"
+            label: I18n.tr("Shown by the widgets and the lock screen")
             options: Weather.cities.map((c, i) => ({ value: String(i), label: c.name }))
             current: String(Weather.homeIndex)
             onSelected: v => Weather.setHome(Number(v))
@@ -234,37 +234,37 @@ Column {
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Temperature"
+            text: I18n.tr("Temperature")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Temperature"
-            options: [{ value: "c", label: "°C" }, { value: "f", label: "°F" }]
+            label: I18n.tr("Temperature")
+            options: [{ value: "c", label: I18n.tr("°C") }, { value: "f", label: I18n.tr("°F") }]
             current: Config.options.home.temperatureUnit
             onSelected: v => Config.options.home.temperatureUnit = v
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Wind"
+            text: I18n.tr("Wind")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Wind"
+            label: I18n.tr("Wind")
             options: [{ value: "kmh", label: "km/h" }, { value: "ms", label: "m/s" }, { value: "mph", label: "mph" }, { value: "kn", label: "knots" }]
             current: Config.options.weather.wind
             onSelected: v => Config.options.weather.wind = v
         }
         SwitchRow {
             width: parent.width
-            text: "Living sky"
-            description: "Clouds, rain and snow move with the weather"
+            text: I18n.tr("Living sky")
+            description: I18n.tr("Clouds, rain and snow move with the weather")
             checked: Config.options.weather.livingSky
             onToggled: Config.options.weather.livingSky = !Config.options.weather.livingSky
         }
         SwitchRow {
             width: parent.width
-            text: "Rain and snow on cards"
+            text: I18n.tr("Rain and snow on cards")
             checked: Config.options.weather.cardEffects
             onToggled: Config.options.weather.cardEffects = !Config.options.weather.cardEffects
         }
@@ -272,26 +272,26 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Photos"
+        title: I18n.tr("Photos")
 
         StyledText {
             width: parent.width
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Albums are the folders inside these. Moving pictures between albums moves the files."
+            text: I18n.tr("Albums are the folders inside these. Moving pictures between albums moves the files.")
         }
         Row {
             spacing: Tokens.space2
             ToneButton {
                 icon: "photo_library"
-                text: "Open Photos"
+                text: I18n.tr("Open Photos")
                 onClicked: Photos.open("")
             }
             ToneButton {
                 icon: "create_new_folder"
-                text: "Add a folder"
-                onClicked: FilePicker.open({ title: "Choose a folder of pictures", directory: true, folder: Photos.home }, paths => {
+                text: I18n.tr("Add a folder")
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a folder of pictures"), directory: true, folder: Photos.home }, paths => {
                     const have = Array.from(Config.options.photos.roots);
                     const add = paths.map(p => p.replace(new RegExp("^" + Photos.home + "(?=/|$)"), "~")).filter(p => !have.includes(p));
                     Config.options.photos.roots = have.concat(add);
@@ -313,14 +313,14 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Include videos"
-            description: "Recordings and other videos, opened in your video player"
+            text: I18n.tr("Include videos")
+            description: I18n.tr("Recordings and other videos, opened in your video player")
             checked: Config.options.photos.videos
             onToggled: Config.options.photos.videos = !Config.options.photos.videos
         }
         SliderRow {
             width: parent.width
-            text: "Thumbnail size"
+            text: I18n.tr("Thumbnail size")
             icon: "photo_size_select_large"
             from: Tokens.photosRowMin / Tokens.zoom
             to: Tokens.photosRowMax / Tokens.zoom
@@ -331,7 +331,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Slideshow"
+            text: I18n.tr("Slideshow")
             icon: "slideshow"
             from: 2
             to: 30
@@ -342,8 +342,8 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Save edits as a copy"
-            description: "Off: Save over is the default (the original goes to the trash)"
+            text: I18n.tr("Save edits as a copy")
+            description: I18n.tr("Off: Save over is the default (the original goes to the trash)")
             checked: Config.options.photos.editCopy
             onToggled: Config.options.photos.editCopy = !Config.options.photos.editCopy
         }
@@ -351,7 +351,7 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Calendar"
+        title: I18n.tr("Calendar")
 
         StyledText {
             width: parent.width
@@ -364,13 +364,13 @@ Column {
             spacing: Tokens.space2
             ToneButton {
                 icon: "calendar_month"
-                text: "Open Calendar"
+                text: I18n.tr("Open Calendar")
                 onClicked: Calendar.open("", "")
             }
             ToneButton {
                 icon: "add"
-                text: "Add a calendar file"
-                onClicked: FilePicker.open({ title: "Choose a calendar file (.ics) or a folder of them", folder: Calendar.home }, paths => {
+                text: I18n.tr("Add a calendar file")
+                onClicked: FilePicker.open({ title: I18n.tr("Choose a calendar file (.ics) or a folder of them"), folder: Calendar.home }, paths => {
                     for (const p of paths)
                         Calendar.addSource(p);
                 })
@@ -378,7 +378,7 @@ Column {
         }
         TextFieldRow {
             width: parent.width
-            text: "Link a calendar address"
+            text: I18n.tr("Link a calendar address")
             placeholder: "https://…/basic.ics"
             value: ""
             onCommitted: v => {
@@ -472,55 +472,55 @@ Column {
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Opens on"
+            text: I18n.tr("Opens on")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Opens on"
-            options: [{ value: "month", label: "Month" }, { value: "week", label: "Week" }, { value: "agenda", label: "Agenda" }]
+            label: I18n.tr("Opens on")
+            options: [{ value: "month", label: I18n.tr("Month") }, { value: "week", label: I18n.tr("Week") }, { value: "agenda", label: I18n.tr("Agenda") }]
             current: Config.options.calendar.view
             onSelected: v => Config.options.calendar.view = v
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "First day of the week"
+            text: I18n.tr("First day of the week")
         }
         SegmentedButtons {
             width: parent.width
-            label: "First day of the week"
-            options: [{ value: "locale", label: "Automatic" }, { value: "monday", label: "Monday" }, { value: "sunday", label: "Sunday" }, { value: "saturday", label: "Saturday" }]
+            label: I18n.tr("First day of the week")
+            options: [{ value: "locale", label: I18n.tr("Automatic") }, { value: "monday", label: I18n.tr("Monday") }, { value: "sunday", label: I18n.tr("Sunday") }, { value: "saturday", label: I18n.tr("Saturday") }]
             current: Config.options.calendar.firstDay
             onSelected: v => Config.options.calendar.firstDay = v
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "New events remind you"
+            text: I18n.tr("New events remind you")
         }
         SegmentedButtons {
             width: parent.width
-            label: "New events remind you"
-            options: [{ value: "-1", label: "Never" }, { value: "0", label: "At start" }, { value: "5", label: "5 min" }, { value: "15", label: "15 min" },
-                { value: "30", label: "30 min" }, { value: "60", label: "1 h" }]
+            label: I18n.tr("New events remind you")
+            options: [{ value: "-1", label: I18n.tr("Never") }, { value: "0", label: I18n.tr("At start") }, { value: "5", label: I18n.tr("5 min") }, { value: "15", label: I18n.tr("15 min") },
+                { value: "30", label: I18n.tr("30 min") }, { value: "60", label: I18n.tr("1 h") }]
             current: String(Config.options.calendar.reminder)
             onSelected: v => Config.options.calendar.reminder = Number(v)
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "New events last"
+            text: I18n.tr("New events last")
         }
         SegmentedButtons {
             width: parent.width
-            label: "New events last"
-            options: [{ value: "15", label: "15 min" }, { value: "30", label: "30 min" }, { value: "45", label: "45 min" }, { value: "60", label: "1 h" }, { value: "120", label: "2 h" }]
+            label: I18n.tr("New events last")
+            options: [{ value: "15", label: I18n.tr("15 min") }, { value: "30", label: I18n.tr("30 min") }, { value: "45", label: I18n.tr("45 min") }, { value: "60", label: I18n.tr("1 h") }, { value: "120", label: I18n.tr("2 h") }]
             current: String(Config.options.calendar.length)
             onSelected: v => Config.options.calendar.length = Number(v)
         }
         SliderRow {
             width: parent.width
-            text: "Week view from"
+            text: I18n.tr("Week view from")
             icon: "wb_twilight"
             from: 0
             to: 23
@@ -535,7 +535,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Week view until"
+            text: I18n.tr("Week view until")
             icon: "bedtime"
             from: 1
             to: 24
@@ -553,34 +553,34 @@ Column {
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Reminders come while the computer is on; ones missed while it was off are sent when Reef starts."
+            text: I18n.tr("Reminders come while the computer is on; ones missed while it was off are sent when Reef starts.")
         }
     }
 
     SettingsSection {
         width: parent.width
-        title: "Clock"
+        title: I18n.tr("Clock")
 
         StyledText {
             width: parent.width
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Alarms ring only while the computer is on: they don't wake it from sleep."
+            text: I18n.tr("Alarms ring only while the computer is on: they don't wake it from sleep.")
         }
         ToneButton {
             icon: "alarm"
-            text: "Open Clock"
+            text: I18n.tr("Open Clock")
             onClicked: Clock.open("")
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Alarm sound"
+            text: I18n.tr("Alarm sound")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Alarm sound"
+            label: I18n.tr("Alarm sound")
             options: Sounds.alarmSounds
             current: Config.options.clock.sound
             onSelected: v => {
@@ -590,7 +590,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Alarm volume"
+            text: I18n.tr("Alarm volume")
             icon: "volume_up"
             from: 0.1
             to: 1
@@ -602,18 +602,18 @@ Column {
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Snooze for"
+            text: I18n.tr("Snooze for")
         }
         SegmentedButtons {
             width: parent.width
-            label: "Snooze for"
-            options: [{ value: "5", label: "5 min" }, { value: "10", label: "10 min" }, { value: "15", label: "15 min" }]
+            label: I18n.tr("Snooze for")
+            options: [{ value: "5", label: I18n.tr("5 min") }, { value: "10", label: I18n.tr("10 min") }, { value: "15", label: I18n.tr("15 min") }]
             current: String(Config.options.clock.snoozeMinutes)
             onSelected: v => Config.options.clock.snoozeMinutes = Number(v)
         }
         SliderRow {
             width: parent.width
-            text: "Ring for"
+            text: I18n.tr("Ring for")
             icon: "notifications_active"
             from: 1
             to: 30
@@ -624,14 +624,14 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Show timers in the Island"
+            text: I18n.tr("Show timers in the Island")
             checked: Config.options.island.activities.timer
             onToggled: Config.options.island.activities.timer = !Config.options.island.activities.timer
         }
         SwitchRow {
             width: parent.width
-            text: "Keep the computer awake while an alarm is on"
-            description: "So it doesn't go to sleep before an alarm rings"
+            text: I18n.tr("Keep the computer awake while an alarm is on")
+            description: I18n.tr("So it doesn't go to sleep before an alarm rings")
             checked: Config.options.clock.keepAwake
             onToggled: Config.options.clock.keepAwake = !Config.options.clock.keepAwake
         }
@@ -639,19 +639,19 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Dive"
+        title: I18n.tr("Dive")
 
         StyledText {
             width: parent.width
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "The game overlay, on Super+G."
+            text: I18n.tr("The game overlay, on Super+G.")
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Cards"
+            text: I18n.tr("Cards")
         }
         Flow {
             width: parent.width
@@ -676,36 +676,36 @@ Column {
             width: parent.width
             height: Tokens.settingsButtonHeight
             neutralColor: Colors.surfaceContainerHighest
-            text: "Put the cards back in their places"
+            text: I18n.tr("Put the cards back in their places")
             onClicked: Dive.resetPlaces()
         }
         StyledText {
             width: parent.width
             style: "labelLg"
-            text: "Game mode"
+            text: I18n.tr("Game mode")
         }
         SwitchRow {
             width: parent.width
-            text: "Do not disturb"
+            text: I18n.tr("Do not disturb")
             checked: Config.options.dive.gameModeDnd
             onToggled: Config.options.dive.gameModeDnd = !Config.options.dive.gameModeDnd
         }
         SwitchRow {
             width: parent.width
-            text: "Keep awake"
+            text: I18n.tr("Keep awake")
             checked: Config.options.dive.gameModeKeepAwake
             onToggled: Config.options.dive.gameModeKeepAwake = !Config.options.dive.gameModeKeepAwake
         }
         SwitchRow {
             width: parent.width
             visible: GameMode.hasPerformanceProfile
-            text: "Performance power profile"
+            text: I18n.tr("Performance power profile")
             checked: Config.options.dive.gameModePerformance
             onToggled: Config.options.dive.gameModePerformance = !Config.options.dive.gameModePerformance
         }
         SwitchRow {
             width: parent.width
-            text: "Turn off animations, blur and shadows"
+            text: I18n.tr("Turn off animations, blur and shadows")
             checked: Config.options.dive.gameModeEffects
             onToggled: Config.options.dive.gameModeEffects = !Config.options.dive.gameModeEffects
         }
@@ -713,7 +713,7 @@ Column {
             width: parent.width
             visible: Object.keys(Config.options.dive.profiles ?? {}).length > 0
             style: "labelLg"
-            text: "Game profiles"
+            text: I18n.tr("Game profiles")
         }
         Repeater {
             model: Object.keys(Config.options.dive.profiles ?? {}).sort()
@@ -735,7 +735,7 @@ Column {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     neutralColor: Colors.surfaceContainerHighest
-                    text: "Forget"
+                    text: I18n.tr("Forget")
                     onClicked: {
                         const all = Object.assign({}, Config.options.dive.profiles);
                         delete all[profileRow.modelData];
@@ -747,15 +747,15 @@ Column {
         SwitchRow {
             width: parent.width
             visible: Dive.hasReplay
-            text: "Replay buffer"
-            description: "Keeps the last moments of the screen in memory so Save the last can keep them"
+            text: I18n.tr("Replay buffer")
+            description: I18n.tr("Keeps the last moments of the screen in memory so Save the last can keep them")
             checked: Config.options.dive.replay
             onToggled: Config.options.dive.replay = !Config.options.dive.replay
         }
         SliderRow {
             width: parent.width
             visible: Dive.hasReplay && Config.options.dive.replay
-            text: "Replay length"
+            text: I18n.tr("Replay length")
             icon: "history"
             from: 10
             to: 120
@@ -766,22 +766,22 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Record with sound"
-            description: "Record in Dive includes what the speakers play"
+            text: I18n.tr("Record with sound")
+            description: I18n.tr("Record in Dive includes what the speakers play")
             checked: Config.options.dive.recordSound
             onToggled: Config.options.dive.recordSound = !Config.options.dive.recordSound
         }
         SwitchRow {
             width: parent.width
-            text: "Break reminder"
-            description: "A reminder after a long stretch of one game"
+            text: I18n.tr("Break reminder")
+            description: I18n.tr("A reminder after a long stretch of one game")
             checked: Config.options.dive.breakReminder
             onToggled: Config.options.dive.breakReminder = !Config.options.dive.breakReminder
         }
         SliderRow {
             width: parent.width
             visible: Config.options.dive.breakReminder
-            text: "Remind me every"
+            text: I18n.tr("Remind me every")
             icon: "self_improvement"
             from: 30
             to: 240
@@ -792,7 +792,7 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Controller"
+            text: I18n.tr("Controller")
             description: Dive.pads === 1 ? "1 controller connected" : Dive.pads + " controllers connected"
             checked: Config.options.dive.controller
             onToggled: Config.options.dive.controller = !Config.options.dive.controller
@@ -801,21 +801,21 @@ Column {
             width: parent.width
             visible: Config.options.dive.controller
             style: "rowLabel"
-            text: "Open Dive with"
+            text: I18n.tr("Open Dive with")
         }
         SegmentedButtons {
             width: parent.width
             visible: Config.options.dive.controller
-            label: "Open Dive with"
-            options: [{ value: "select+start", label: "Select + Start" }, { value: "guide", label: "Guide" }, { value: "select", label: "Select" }, { value: "start", label: "Start" }]
+            label: I18n.tr("Open Dive with")
+            options: [{ value: "select+start", label: I18n.tr("Select + Start") }, { value: "guide", label: I18n.tr("Guide") }, { value: "select", label: I18n.tr("Select") }, { value: "start", label: I18n.tr("Start") }]
             current: Config.options.dive.padOpen
             onSelected: v => Config.options.dive.padOpen = v
         }
         SwitchRow {
             width: parent.width
             visible: Config.options.dive.controller
-            text: "Keep the controller from the game"
-            description: "While Dive is open, the game doesn't see the presses"
+            text: I18n.tr("Keep the controller from the game")
+            description: I18n.tr("While Dive is open, the game doesn't see the presses")
             checked: Config.options.dive.padGrab
             onToggled: Config.options.dive.padGrab = !Config.options.dive.padGrab
         }

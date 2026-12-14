@@ -10,7 +10,7 @@ LockTile {
     readonly property string path: options.path || Config.wallpaperImage
     color: "transparent"
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Photo"
+    Accessible.name: I18n.tr("Photo")
 
     ShapeImage {
         anchors.fill: parent

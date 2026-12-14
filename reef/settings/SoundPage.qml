@@ -22,10 +22,10 @@ Column {
     }
     SettingsSection {
         width: parent.width
-        title: "Microphone"
+        title: I18n.tr("Microphone")
         SwitchRow {
             width: parent.width
-            text: "Mute microphone"
+            text: I18n.tr("Mute microphone")
             checked: Audio.micMuted
             onToggled: Audio.toggleMicMute()
         }
@@ -36,7 +36,7 @@ Column {
                 required property var modelData
                 width: parent.width
                 text: `Headset mode: ${Audio.outputName(modelData.node)}`
-                description: "Turns the headset's microphone on; sound drops to call quality"
+                description: I18n.tr("Turns the headset's microphone on; sound drops to call quality")
                 checked: modelData.headset
                 onToggled: {
                     if (checked)
@@ -48,25 +48,25 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "Switch headsets for their microphone"
-            description: "Choosing a Bluetooth headset as the input turns on headset mode, and choosing another input turns it off"
+            text: I18n.tr("Switch headsets for their microphone")
+            description: I18n.tr("Choosing a Bluetooth headset as the input turns on headset mode, and choosing another input turns it off")
             checked: Config.options.audio.headsetSwitch
             onToggled: Config.options.audio.headsetSwitch = !checked
         }
     }
     SettingsSection {
         width: parent.width
-        title: "Sounds"
+        title: I18n.tr("Sounds")
         SwitchRow {
             width: parent.width
-            text: "Sounds"
+            text: I18n.tr("Sounds")
             checked: root.sounds.enabled
             onToggled: Config.options.sounds.enabled = !checked
         }
         SliderRow {
             width: parent.width
             visible: root.sounds.enabled
-            text: "Sound volume"
+            text: I18n.tr("Sound volume")
             icon: "volume_down"
             from: 0
             to: 100
@@ -94,14 +94,14 @@ Column {
 
     readonly property var sounds: Config.options.sounds
     readonly property var categories: [
-        { key: "lock", label: "Lock and unlock", sample: "lock" },
-        { key: "power", label: "Power actions", sample: "power" },
-        { key: "island", label: "Island opens", sample: "island" },
-        { key: "shelf", label: "Added to the Shelf", sample: "shelf" },
-        { key: "coralListen", label: "Coral listening", sample: "listen" },
-        { key: "coralReply", label: "Coral replied", sample: "reply" },
-        { key: "notification", label: "Notifications", sample: "notification" },
-        { key: "clicks", label: "Clicks", sample: "click-1" },
-        { key: "typing", label: "Typing", sample: "keystroke-1" }
+        { key: "lock", label: I18n.tr("Lock and unlock"), sample: "lock" },
+        { key: "power", label: I18n.tr("Power actions"), sample: "power" },
+        { key: "island", label: I18n.tr("Island opens"), sample: "island" },
+        { key: "shelf", label: I18n.tr("Added to the Shelf"), sample: "shelf" },
+        { key: "coralListen", label: I18n.tr("Coral listening"), sample: "listen" },
+        { key: "coralReply", label: I18n.tr("Coral replied"), sample: "reply" },
+        { key: "notification", label: I18n.tr("Notifications"), sample: "notification" },
+        { key: "clicks", label: I18n.tr("Clicks"), sample: "click-1" },
+        { key: "typing", label: I18n.tr("Typing"), sample: "keystroke-1" }
     ]
 }

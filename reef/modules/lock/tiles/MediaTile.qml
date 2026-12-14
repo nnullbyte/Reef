@@ -14,7 +14,7 @@ LockTile {
     readonly property real art: size === "large" ? innerW * 0.55 : size === "wide" ? innerH : innerW - Tokens.space4
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : "Music, nothing playing"
+    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : I18n.tr("Music, nothing playing")
 
     ShapeImage {
         id: artwork
@@ -37,7 +37,7 @@ LockTile {
         anchors.margins: Tokens.space2
         size: Tokens.lockIslandButton
         icon: Media.playing ? "pause" : "play_arrow"
-        label: Media.playing ? "Pause" : "Play"
+        label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
         selected: true
         selectedColor: Colors.primary
         selectedContentColor: Colors.on.primary
@@ -57,7 +57,7 @@ LockTile {
             elide: Text.ElideRight
             style: "islandTitle"
             color: root.ink
-            text: Media.active ? Media.title : "Nothing playing"
+            text: Media.active ? Media.title : I18n.tr("Nothing playing")
         }
         StyledText {
             width: parent.width
@@ -89,7 +89,7 @@ LockTile {
             CayButton {
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "skip_previous"
-                label: "Previous track"
+                label: I18n.tr("Previous track")
                 contentColor: root.ink
                 filled: false
                 enabled: Media.canGoPrevious
@@ -99,7 +99,7 @@ LockTile {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.lockIslandButton
                 icon: Media.playing ? "pause" : "play_arrow"
-                label: Media.playing ? "Pause" : "Play"
+                label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
                 selected: true
                 selectedColor: Colors.primary
                 selectedContentColor: Colors.on.primary
@@ -108,7 +108,7 @@ LockTile {
             CayButton {
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "skip_next"
-                label: "Next track"
+                label: I18n.tr("Next track")
                 contentColor: root.ink
                 filled: false
                 enabled: Media.canGoNext

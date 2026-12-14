@@ -115,7 +115,7 @@ Item {
         iconSize: Tokens.iconSm
         filled: false
         contentColor: Colors.on.islandVariant
-        label: "Bar and Island settings"
+        label: I18n.tr("Bar and Island settings")
         onClicked: {
             IslandState.close();
             Actions.openSettings("island");

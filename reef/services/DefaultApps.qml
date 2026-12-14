@@ -14,15 +14,15 @@ Singleton {
     id: root
 
     readonly property var kinds: [
-        { id: "browser", label: "Web browser", icon: "language", mimes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html"], categories: ["WebBrowser"] },
-        { id: "files", label: "Files", icon: "folder", mimes: ["inode/directory"], categories: ["FileManager"] },
-        { id: "terminal", label: "Terminal", icon: "terminal", mimes: [], categories: ["TerminalEmulator"] },
-        { id: "mail", label: "Email", icon: "mail", mimes: ["x-scheme-handler/mailto"], categories: ["Email"] },
-        { id: "text", label: "Text editor", icon: "edit_note", mimes: ["text/plain"], categories: ["TextEditor"] },
-        { id: "images", label: "Images", icon: "image", mimes: ["image/png", "image/jpeg", "image/webp", "image/gif"], categories: [] },
-        { id: "video", label: "Videos", icon: "movie", mimes: ["video/mp4", "video/x-matroska", "video/webm"], categories: [] },
-        { id: "music", label: "Music", icon: "music_note", mimes: ["audio/mpeg", "audio/flac", "audio/ogg"], categories: [] },
-        { id: "pdf", label: "PDF documents", icon: "picture_as_pdf", mimes: ["application/pdf"], categories: [] }
+        { id: "browser", label: I18n.tr("Web browser"), icon: "language", mimes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html"], categories: ["WebBrowser"] },
+        { id: "files", label: I18n.tr("Files"), icon: "folder", mimes: ["inode/directory"], categories: ["FileManager"] },
+        { id: "terminal", label: I18n.tr("Terminal"), icon: "terminal", mimes: [], categories: ["TerminalEmulator"] },
+        { id: "mail", label: I18n.tr("Email"), icon: "mail", mimes: ["x-scheme-handler/mailto"], categories: ["Email"] },
+        { id: "text", label: I18n.tr("Text editor"), icon: "edit_note", mimes: ["text/plain"], categories: ["TextEditor"] },
+        { id: "images", label: I18n.tr("Images"), icon: "image", mimes: ["image/png", "image/jpeg", "image/webp", "image/gif"], categories: [] },
+        { id: "video", label: I18n.tr("Videos"), icon: "movie", mimes: ["video/mp4", "video/x-matroska", "video/webm"], categories: [] },
+        { id: "music", label: I18n.tr("Music"), icon: "music_note", mimes: ["audio/mpeg", "audio/flac", "audio/ogg"], categories: [] },
+        { id: "pdf", label: I18n.tr("PDF documents"), icon: "picture_as_pdf", mimes: ["application/pdf"], categories: [] }
     ]
 
     // kind id → desktop entry id (no ".desktop"), "" when none is set.

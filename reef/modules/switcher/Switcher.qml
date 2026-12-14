@@ -177,7 +177,7 @@ PanelWindow {
         scale: 0.92 + 0.08 * grow.value
 
         Accessible.role: Accessible.List
-        Accessible.name: "Windows"
+        Accessible.name: I18n.tr("Windows")
 
         ListView {
             id: list

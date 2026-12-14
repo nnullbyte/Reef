@@ -17,8 +17,8 @@ Column {
 
     SegmentedButtons {
         width: parent.width
-        label: "Sort tasks by"
-        options: [{ value: "cpu", label: "CPU" }, { value: "memory", label: "Memory" }]
+        label: I18n.tr("Sort tasks by")
+        options: [{ value: "cpu", label: I18n.tr("CPU") }, { value: "memory", label: I18n.tr("Memory") }]
         current: Tasks.sort
         onSelected: v => Tasks.sort = v
     }
@@ -46,12 +46,12 @@ Column {
             Row {
                 spacing: Tokens.space2
                 ToneButton {
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     neutralColor: Colors.surfaceContainerLow
                     onClicked: root.confirm = null
                 }
                 ToneButton {
-                    text: "Force quit"
+                    text: I18n.tr("Force quit")
                     tone: "accent"
                     onClicked: {
                         Tasks.forceQuit(root.confirm.pid);

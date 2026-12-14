@@ -19,7 +19,7 @@ Grid {
         stacked: true
         textStyle: "labelSm"
         icon: "photo_camera"
-        text: "Screenshot"
+        text: I18n.tr("Screenshot")
         onClicked: Dive.screenshot()
     }
     ToneButton {
@@ -30,8 +30,8 @@ Grid {
         textStyle: "labelSm"
         tone: Recording.active ? "error" : "neutral"
         icon: Recording.active ? "stop_circle" : "videocam"
-        text: Recording.active ? Recording.text : "Record"
-        label: Recording.active ? "Stop recording, " + Recording.text : "Record the screen"
+        text: Recording.active ? Recording.text : I18n.tr("Record")
+        label: Recording.active ? I18n.tr("Stop recording, ") + Recording.text : I18n.tr("Record the screen")
         onClicked: Dive.record()
     }
     ToneButton {
@@ -42,8 +42,8 @@ Grid {
         stacked: true
         textStyle: "labelSm"
         icon: "history"
-        text: Dive.replayOn ? "Last " + Dive.options.replaySeconds + " s" : "Replay"
-        label: Dive.replayOn ? "Save the last " + Dive.options.replaySeconds + " seconds" : "Start the replay buffer"
+        text: Dive.replayOn ? I18n.tr("Last ") + Dive.options.replaySeconds + " s" : I18n.tr("Replay")
+        label: Dive.replayOn ? I18n.tr("Save the last ") + Dive.options.replaySeconds + " seconds" : I18n.tr("Start the replay buffer")
         onClicked: Dive.replayOn ? Dive.saveReplay() : Dive.options.replay = true
     }
     ToneButton {
@@ -54,8 +54,8 @@ Grid {
         textStyle: "labelSm"
         tone: Audio.micMuted ? "error" : "neutral"
         icon: Audio.micMuted ? "mic_off" : "mic"
-        text: Audio.micMuted ? "Mic off" : "Mic on"
-        label: Audio.micMuted ? "Unmute the microphone" : "Mute the microphone"
+        text: Audio.micMuted ? I18n.tr("Mic off") : I18n.tr("Mic on")
+        label: Audio.micMuted ? I18n.tr("Unmute the microphone") : I18n.tr("Mute the microphone")
         onClicked: Audio.toggleMicMute()
     }
 }

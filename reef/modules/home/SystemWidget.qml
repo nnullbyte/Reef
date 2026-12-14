@@ -105,13 +105,13 @@ Rectangle {
         Stat {
             id: cpu
             icon: "memory"
-            label: "CPU"
+            label: I18n.tr("CPU")
             value: root.temps && SystemStats.hasCpuTemp ? SystemStats.cpuTempText : SystemStats.cpuText
             fraction: root.temps && SystemStats.hasCpuTemp ? SystemStats.cpuTemp / 100 : SystemStats.cpu
         }
         Stat {
             icon: "memory_alt"
-            label: "RAM"
+            label: I18n.tr("RAM")
             value: SystemStats.memText
             fraction: SystemStats.mem
         }
@@ -119,7 +119,7 @@ Rectangle {
             id: gpu
             visible: root.showGpu
             icon: "developer_board"
-            label: "GPU"
+            label: I18n.tr("GPU")
             value: !root.temps && SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : SystemStats.gpuText
             fraction: !root.temps && SystemStats.hasGpuUsage ? SystemStats.gpuUsage : SystemStats.gpuTemp / 100
         }

@@ -21,7 +21,7 @@ Item {
         x: Tokens.space12
         style: "titleMdEmphasized"
         color: Colors.on.surfaceVariant
-        text: GameLibrary.loading ? "Looking for games…" : GameLibrary.query !== "" ? "Results" : "Recently played"
+        text: GameLibrary.loading ? I18n.tr("Looking for games…") : GameLibrary.query !== "" ? I18n.tr("Results") : I18n.tr("Recently played")
     }
 
     StyledText {
@@ -29,7 +29,7 @@ Item {
         visible: !GameLibrary.loading && GameLibrary.shown.length === 0
         style: "bodyLg"
         color: Colors.on.surfaceVariant
-        text: GameLibrary.query !== "" ? "No games match" : "No installed games"
+        text: GameLibrary.query !== "" ? I18n.tr("No games match") : I18n.tr("No installed games")
     }
 
     // Each cover sits in the middle of its cell, so the chosen one's lift and ring stay
@@ -52,7 +52,7 @@ Item {
         model: GameLibrary.shown
         activeFocusOnTab: true
         Accessible.role: Accessible.List
-        Accessible.name: "Games"
+        Accessible.name: I18n.tr("Games")
         Keys.onReturnPressed: GameLibrary.play(root.game)
         Keys.onSpacePressed: GameLibrary.play(root.game)
         Keys.onPressed: event => {
@@ -193,7 +193,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             height: Tokens.settingsButtonHeight
             icon: "play_arrow"
-            text: "Play"
+            text: I18n.tr("Play")
             label: "Play " + (root.game?.name ?? "")
             tone: "accent"
             textStyle: "labelLg"

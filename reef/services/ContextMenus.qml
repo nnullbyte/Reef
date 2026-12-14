@@ -73,7 +73,7 @@ Singleton {
         root.screen = screen;
         root.model = model;
         root.header = opts.header ?? null;
-        root.name = opts.name ?? opts.header?.title ?? "Menu";
+        root.name = opts.name ?? opts.header?.title ?? I18n.tr("Menu");
         root.side = opts.side ?? "below";
         root.anchorRect = rect;
         root._onClosed = opts.onClosed ?? null;

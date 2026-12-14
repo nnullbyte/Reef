@@ -36,13 +36,13 @@ Item {
             spacing: Tokens.space1
             ToneButton {
                 icon: Countdown.paused ? "play_arrow" : "pause"
-                label: Countdown.paused ? "Resume the timer" : "Pause the timer"
+                label: Countdown.paused ? I18n.tr("Resume the timer") : I18n.tr("Pause the timer")
                 filled: true
                 onClicked: Countdown.toggle()
             }
             ToneButton {
                 icon: "close"
-                label: "Cancel the timer"
+                label: I18n.tr("Cancel the timer")
                 onClicked: Countdown.cancel()
             }
         }

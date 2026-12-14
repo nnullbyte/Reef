@@ -306,7 +306,7 @@ Singleton {
                 root.cancel();
             } else {
                 root.cancel();
-                Toasts.show({ text: "I didn't hear anything", icon: "hearing" });
+                Toasts.show({ text: I18n.tr("I didn't hear anything"), icon: "hearing" });
             }
         }
     }
@@ -388,7 +388,7 @@ Singleton {
             // Punctuation alone ("." from a cough) isn't something said.
             if (!/[0-9A-Za-z\u00C0-\u024F]/.test(text)) {
                 root.cancel();
-                Toasts.show({ text: "I didn't catch that", icon: "hearing" });
+                Toasts.show({ text: I18n.tr("I didn't catch that"), icon: "hearing" });
                 return;
             }
             root.transcript = text;

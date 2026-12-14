@@ -114,7 +114,7 @@ PanelWindow {
         opacity: fade.value
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: "Authentication required"
+        Accessible.name: I18n.tr("Authentication required")
 
         RectangularShadow {
             anchors.fill: card
@@ -160,7 +160,7 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 style: "dialogTitle"
-                text: "Authentication required"
+                text: I18n.tr("Authentication required")
             }
 
             StyledText {
@@ -253,7 +253,7 @@ PanelWindow {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: root.detailsOpen ? "Hide details" : "Details"
+                Accessible.name: root.detailsOpen ? I18n.tr("Hide details") : I18n.tr("Details")
                 Keys.onReturnPressed: root.detailsOpen = !root.detailsOpen
                 Keys.onSpacePressed: root.detailsOpen = !root.detailsOpen
 
@@ -272,7 +272,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         style: "chipLabel"
                         color: Colors.primary
-                        text: "Details"
+                        text: I18n.tr("Details")
                     }
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter
@@ -304,12 +304,12 @@ PanelWindow {
 
                 PillButton {
                     width: (parent.width - parent.spacing) / 2
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     onClicked: root.cancel()
                 }
                 PillButton {
                     width: (parent.width - parent.spacing) / 2
-                    text: "Authenticate"
+                    text: I18n.tr("Authenticate")
                     accent: true
                     enabledState: field.text !== "" && !field.busy
                     onClicked: root.authenticate()

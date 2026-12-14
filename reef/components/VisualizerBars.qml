@@ -55,7 +55,7 @@ Item {
     }
 
     Accessible.role: Accessible.Animation
-    Accessible.name: "Audio visualizer"
+    Accessible.name: I18n.tr("Audio visualizer")
 
     // The springing levels, read by every style.
     Repeater {

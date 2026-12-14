@@ -36,7 +36,7 @@ Column {
     // ── default apps ──
     SettingsSection {
         width: parent.width
-        title: "Default apps"
+        title: I18n.tr("Default apps")
 
         Repeater {
             model: DefaultApps.kinds
@@ -97,7 +97,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             style: "segmentLabel"
                             color: Colors.on.surfaceVariant
-                            text: kindRow.chosen?.name ?? (DefaultApps.loading ? "" : "Not set")
+                            text: kindRow.chosen?.name ?? (DefaultApps.loading ? "" : I18n.tr("Not set"))
                         }
                         Icon {
                             anchors.verticalCenter: parent.verticalCenter
@@ -125,7 +125,7 @@ Column {
                         visible: kindRow.open && DefaultApps.candidates(kindRow.modelData.id).length === 0
                         style: "bodyMd"
                         color: Colors.on.surfaceVariant
-                        text: "No installed app opens these"
+                        text: I18n.tr("No installed app opens these")
                     }
                     Repeater {
                         model: kindRow.open ? DefaultApps.candidates(kindRow.modelData.id) : []
@@ -186,13 +186,13 @@ Column {
     // ── the Dock ──
     SettingsSection {
         width: parent.width
-        title: "Dock"
+        title: I18n.tr("Dock")
 
         StyledText {
             visible: Apps.pinnedIds.length === 0
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "No pinned apps"
+            text: I18n.tr("No pinned apps")
         }
         Repeater {
             model: Apps.pinnedIds
@@ -256,7 +256,7 @@ Column {
     // ── every app ──
     SettingsSection {
         width: parent.width
-        title: "Apps in search"
+        title: I18n.tr("Apps in search")
 
         // Filter
         Rectangle {
@@ -289,7 +289,7 @@ Column {
                 font: Type.font("segmentLabel", undefined, QsWindow.window?.textScale ?? 1)
                 activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Filter apps"
+                Accessible.name: I18n.tr("Filter apps")
                 onTextChanged: root.filter = text
 
                 StyledText {
@@ -297,7 +297,7 @@ Column {
                     visible: filterInput.text === ""
                     style: "segmentLabel"
                     color: Colors.on.surfaceVariant
-                    text: "Filter apps"
+                    text: I18n.tr("Filter apps")
                 }
             }
         }
@@ -337,7 +337,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "keep"
                         selected: appRow.pinned
-                        label: (appRow.pinned ? "Unpin " : "Pin ") + appRow.modelData.name + (appRow.pinned ? " from the Dock" : " to the Dock")
+                        label: (appRow.pinned ? I18n.tr("Unpin ") : I18n.tr("Pin ")) + appRow.modelData.name + (appRow.pinned ? " from the Dock" : " to the Dock")
                         onClicked: Apps.togglePin(appRow.modelData.id)
                     }
                     Switch {

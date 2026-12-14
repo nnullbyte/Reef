@@ -44,7 +44,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 style: "titleMdEmphasized"
                 color: Colors.on.island
-                text: "Shelf"
+                text: I18n.tr("Shelf")
                 Accessible.role: Accessible.Heading
             }
             StyledText {
@@ -59,7 +59,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: Shelf.count > 0
-            text: "Clear"
+            text: I18n.tr("Clear")
             onClicked: Shelf.clear()
         }
     }
@@ -87,7 +87,7 @@ Column {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: isText ? "Text: " + item.text : item.name
+                Accessible.name: isText ? I18n.tr("Text: ") + item.text : item.name
                 Keys.onReturnPressed: root.open(item)
                 Keys.onSpacePressed: root.open(item)
                 Keys.onDeletePressed: Shelf.remove(index)
@@ -129,10 +129,10 @@ Column {
                         const it = tile.item, i = tile.index;
                         const text = it.kind === "text";
                         ContextMenus.showAt(tile, eventPoint.position.x, eventPoint.position.y, [
-                            [{ icon: "open_in_new", text: text ? "Copy text" : "Open", run: () => root.open(it) }]
-                                .concat(text ? [] : [{ icon: "folder_open", text: "Open folder", run: () => Quickshell.execDetached(["xdg-open", it.path.replace(/\/[^/]*$/, "") || "/"]) }]),
-                            text ? [] : [{ icon: "content_copy", text: "Copy path", run: () => Quickshell.clipboardText = it.path }],
-                            [{ icon: "delete", text: "Remove", danger: true, run: () => Shelf.remove(i) }]
+                            [{ icon: "open_in_new", text: text ? I18n.tr("Copy text") : I18n.tr("Open"), run: () => root.open(it) }]
+                                .concat(text ? [] : [{ icon: "folder_open", text: I18n.tr("Open folder"), run: () => Quickshell.execDetached(["xdg-open", it.path.replace(/\/[^/]*$/, "") || "/"]) }]),
+                            text ? [] : [{ icon: "content_copy", text: I18n.tr("Copy path"), run: () => Quickshell.clipboardText = it.path }],
+                            [{ icon: "delete", text: I18n.tr("Remove"), danger: true, run: () => Shelf.remove(i) }]
                         ], { name: (it.name || it.text || "Shelf item") + " menu" });
                     }
                 }
@@ -206,7 +206,7 @@ Column {
                     iconSize: Tokens.iconSm
                     icon: "close"
                     filled: false
-                    label: "Remove from the Shelf"
+                    label: I18n.tr("Remove from the Shelf")
                     opacity: hover.hovered || activeFocus ? 1 : 0
                     color: Colors.islandContainerHigh
                     contentColor: Colors.on.islandVariant
@@ -220,7 +220,7 @@ Column {
             width: root.cell
             height: Tokens.shelfTileHeight
             Accessible.role: Accessible.StaticText
-            Accessible.name: "Drop to add"
+            Accessible.name: I18n.tr("Drop to add")
 
             ShapeItem {
                 anchors.fill: parent
@@ -255,7 +255,7 @@ Column {
                     anchors.horizontalCenter: parent.horizontalCenter
                     style: "bodySm"
                     color: Colors.islandAccent
-                    text: "Drop to add"
+                    text: I18n.tr("Drop to add")
                 }
             }
         }

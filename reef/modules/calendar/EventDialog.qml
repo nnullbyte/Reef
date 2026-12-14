@@ -172,11 +172,11 @@ Item {
     }
     function repeatText(kind) {
         switch (kind) {
-        case "never": return "Never";
-        case "daily": return "Every day";
-        case "weekly": return "Every week on " + dayNames[start.getDay()];
-        case "monthly": return "Every month";
-        case "yearly": return "Every year";
+        case "never": return I18n.tr("Never");
+        case "daily": return I18n.tr("Every day");
+        case "weekly": return I18n.tr("Every week on ") + dayNames[start.getDay()];
+        case "monthly": return I18n.tr("Every month");
+        case "yearly": return I18n.tr("Every year");
         }
         const unit = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" }[freq];
         let t = interval > 1 ? `Every ${interval} ${unit}s` : `Every ${unit}`;
@@ -274,7 +274,7 @@ Item {
         opacity: shown.value
 
         Accessible.role: Accessible.Dialog
-        Accessible.name: root.readOnly ? "Event" : root.occurrence ? "Edit event" : "New event"
+        Accessible.name: root.readOnly ? I18n.tr("Event") : root.occurrence ? I18n.tr("Edit event") : I18n.tr("New event")
 
         RectangularShadow {
             anchors.fill: card
@@ -335,24 +335,24 @@ Item {
                             onTextEdited: root.title = text
                             activeFocusOnTab: true
                             Accessible.role: Accessible.EditableText
-                            Accessible.name: "Title"
+                            Accessible.name: I18n.tr("Title")
                             Keys.onReturnPressed: root.save()
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: titleInput.text === ""
                                 style: "titleMd"
                                 color: Colors.on.surfaceVariant
-                                text: "Title"
+                                text: I18n.tr("Title")
                             }
                         }
                     }
 
                     // All day
                     FieldRow {
-                        label: "All day"
+                        label: I18n.tr("All day")
                         Switch {
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "All day"
+                            label: I18n.tr("All day")
                             checked: root.allDay
                             enabled: !root.readOnly
                             onToggled: {
@@ -370,10 +370,10 @@ Item {
                     }
 
                     FieldRow {
-                        label: "Starts"
+                        label: I18n.tr("Starts")
                         PickField {
                             mode: "date"
-                            label: "Start date"
+                            label: I18n.tr("Start date")
                             value: root.start
                             readOnly: root.readOnly
                             onPicked: v => root.setStart(v)
@@ -381,17 +381,17 @@ Item {
                         PickField {
                             visible: !root.allDay
                             mode: "time"
-                            label: "Start time"
+                            label: I18n.tr("Start time")
                             value: root.start
                             readOnly: root.readOnly
                             onPicked: v => root.setStart(v)
                         }
                     }
                     FieldRow {
-                        label: "Ends"
+                        label: I18n.tr("Ends")
                         PickField {
                             mode: "date"
-                            label: "End date"
+                            label: I18n.tr("End date")
                             value: root.end
                             readOnly: root.readOnly
                             onPicked: v => root.setEnd(v)
@@ -399,7 +399,7 @@ Item {
                         PickField {
                             visible: !root.allDay
                             mode: "time"
-                            label: "End time"
+                            label: I18n.tr("End time")
                             value: root.end
                             readOnly: root.readOnly
                             onPicked: v => root.setEnd(v)
@@ -408,7 +408,7 @@ Item {
 
                     // Repeat
                     FieldRow {
-                        label: "Repeat"
+                        label: I18n.tr("Repeat")
                         ToneButton {
                             id: repeatButton
                             width: Math.min(implicitWidth, column.width - Tokens.calendarFieldLabel - Tokens.space3)
@@ -432,11 +432,11 @@ Item {
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 style: "bodyLg"
-                                text: "Every"
+                                text: I18n.tr("Every")
                             }
                             CountField {
                                 value: root.interval
-                                label: "Repeat every"
+                                label: I18n.tr("Repeat every")
                                 onPicked: v => {
                                     root.interval = v;
                                     root.repeatTouched = true;
@@ -445,7 +445,7 @@ Item {
                         }
                         SegmentedButtons {
                             width: parent.width
-                            label: "Repeat unit"
+                            label: I18n.tr("Repeat unit")
                             options: [{ value: "DAILY", label: root.interval > 1 ? "days" : "day" }, { value: "WEEKLY", label: root.interval > 1 ? "weeks" : "week" },
                                 { value: "MONTHLY", label: root.interval > 1 ? "months" : "month" }, { value: "YEARLY", label: root.interval > 1 ? "years" : "year" }]
                             current: root.freq
@@ -500,8 +500,8 @@ Item {
                         }
                         SegmentedButtons {
                             width: parent.width
-                            label: "Repeat ends"
-                            options: [{ value: "never", label: "Forever" }, { value: "until", label: "Until" }, { value: "count", label: "Times" }]
+                            label: I18n.tr("Repeat ends")
+                            options: [{ value: "never", label: I18n.tr("Forever") }, { value: "until", label: I18n.tr("Until") }, { value: "count", label: I18n.tr("Times") }]
                             current: root.ending
                             onSelected: v => {
                                 root.ending = v;
@@ -511,7 +511,7 @@ Item {
                         PickField {
                             visible: root.ending === "until"
                             mode: "date"
-                            label: "Repeat until"
+                            label: I18n.tr("Repeat until")
                             value: root.until
                             onPicked: v => {
                                 root.until = v;
@@ -521,7 +521,7 @@ Item {
                         CountField {
                             visible: root.ending === "count"
                             value: root.count
-                            label: "Number of times"
+                            label: I18n.tr("Number of times")
                             onPicked: v => {
                                 root.count = v;
                                 root.repeatTouched = true;
@@ -531,7 +531,7 @@ Item {
 
                     // Reminders
                     FieldRow {
-                        label: "Reminder"
+                        label: I18n.tr("Reminder")
                         visible: !root.readOnly || root.alarms.length > 0
                         Flow {
                             width: column.width - Tokens.calendarFieldLabel - Tokens.space3
@@ -545,7 +545,7 @@ Item {
                                     tone: "secondary"
                                     icon: root.readOnly ? "notifications" : "close"
                                     text: Calendar.reminderText(modelData)
-                                    label: root.readOnly ? Calendar.reminderText(modelData) : "Remove the reminder " + Calendar.reminderText(modelData)
+                                    label: root.readOnly ? Calendar.reminderText(modelData) : I18n.tr("Remove the reminder ") + Calendar.reminderText(modelData)
                                     onClicked: {
                                         if (!root.readOnly)
                                             root.alarms = root.alarms.filter((a, i) => i !== index);
@@ -557,8 +557,8 @@ Item {
                                 visible: !root.readOnly && root.reminderChoices.length > 0
                                 height: Tokens.settingsButtonHeight - Tokens.space1
                                 icon: "add"
-                                text: "Add"
-                                label: "Add a reminder"
+                                text: I18n.tr("Add")
+                                label: I18n.tr("Add a reminder")
                                 neutralColor: Colors.surfaceContainerHighest
                                 onClicked: reminderMenu.toggle()
                             }
@@ -567,7 +567,7 @@ Item {
 
                     // Calendar
                     FieldRow {
-                        label: "Calendar"
+                        label: I18n.tr("Calendar")
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Tokens.eventDot * 2
@@ -586,7 +586,7 @@ Item {
                             name: "lock"
                             size: Tokens.iconSm
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: "Read-only"
+                            Accessible.name: I18n.tr("Read-only")
                         }
                     }
 
@@ -594,7 +594,7 @@ Item {
                     TextBox {
                         width: parent.width
                         icon: "location_on"
-                        placeholder: "Place"
+                        placeholder: I18n.tr("Place")
                         text: root.place
                         readOnly: root.readOnly
                         visible: !root.readOnly || root.place !== ""
@@ -603,7 +603,7 @@ Item {
                     TextBox {
                         width: parent.width
                         icon: "notes"
-                        placeholder: "Notes"
+                        placeholder: I18n.tr("Notes")
                         multiline: true
                         text: root.notes
                         readOnly: root.readOnly
@@ -623,7 +623,7 @@ Item {
                             height: Tokens.settingsButtonHeight
                             tone: "error"
                             icon: "delete"
-                            text: "Delete"
+                            text: I18n.tr("Delete")
                             onClicked: root.remove()
                         }
                         Row {
@@ -632,7 +632,7 @@ Item {
                             spacing: Tokens.space2
                             ToneButton {
                                 height: Tokens.settingsButtonHeight
-                                text: root.readOnly ? "Close" : "Cancel"
+                                text: root.readOnly ? I18n.tr("Close") : I18n.tr("Cancel")
                                 neutralColor: Colors.surfaceContainerHighest
                                 onClicked: root.close()
                             }
@@ -641,7 +641,7 @@ Item {
                                 height: Tokens.settingsButtonHeight
                                 tone: "accent"
                                 icon: "content_copy"
-                                text: "Copy to Personal"
+                                text: I18n.tr("Copy to Personal")
                                 onClicked: {
                                     Calendar.copyToPersonal(root.occurrence);
                                     root.close();
@@ -651,7 +651,7 @@ Item {
                                 visible: !root.readOnly
                                 height: Tokens.settingsButtonHeight
                                 tone: "accent"
-                                text: "Save"
+                                text: I18n.tr("Save")
                                 onClicked: root.save()
                             }
                         }
@@ -662,7 +662,7 @@ Item {
                         spacing: Tokens.space2
                         StyledText {
                             style: "titleMd"
-                            text: root.asking === "delete" ? "Delete which events?" : "Change which events?"
+                            text: root.asking === "delete" ? I18n.tr("Delete which events?") : I18n.tr("Change which events?")
                             Accessible.role: Accessible.Heading
                         }
                         Flow {
@@ -671,24 +671,24 @@ Item {
                             ToneButton {
                                 height: Tokens.settingsButtonHeight
                                 tone: root.asking === "delete" ? "error" : "primary"
-                                text: "This event"
+                                text: I18n.tr("This event")
                                 onClicked: root.answer("this")
                             }
                             ToneButton {
                                 height: Tokens.settingsButtonHeight
                                 tone: root.asking === "delete" ? "error" : "primary"
-                                text: "This and later"
+                                text: I18n.tr("This and later")
                                 onClicked: root.answer("later")
                             }
                             ToneButton {
                                 height: Tokens.settingsButtonHeight
                                 tone: root.asking === "delete" ? "error" : "primary"
-                                text: "All events"
+                                text: I18n.tr("All events")
                                 onClicked: root.answer("all")
                             }
                             ToneButton {
                                 height: Tokens.settingsButtonHeight
-                                text: "Cancel"
+                                text: I18n.tr("Cancel")
                                 neutralColor: Colors.surfaceContainerHighest
                                 onClicked: root.asking = ""
                             }
@@ -700,7 +700,7 @@ Item {
             ChoiceMenu {
                 id: repeatMenu
                 anchor: repeatButton
-                label: "Repeat"
+                label: I18n.tr("Repeat")
                 options: ["never", "daily", "weekly", "monthly", "yearly", "custom"].map(k => ({
                     value: k, checked: root.repeat === k, label: k === "custom" ? "Custom…" : root.repeatText(k)
                 }))
@@ -718,7 +718,7 @@ Item {
             ChoiceMenu {
                 id: reminderMenu
                 anchor: addReminder
-                label: "Add a reminder"
+                label: I18n.tr("Add a reminder")
                 options: root.reminderChoices.map(m => ({ value: m, label: Calendar.reminderText(m), checked: false }))
                 onChosen: v => root.alarms = root.alarms.concat([v]).sort((a, b) => a - b)
             }

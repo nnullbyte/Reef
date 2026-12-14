@@ -145,7 +145,7 @@ Rectangle {
                 selectedTextColor: Colors.on.primaryContainer
                 focus: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Ask Coral"
+                Accessible.name: I18n.tr("Ask Coral")
                 onCursorRectangleChanged: scroller.follow()
                 Keys.onPressed: event => {
                     if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
@@ -158,7 +158,7 @@ Rectangle {
                     visible: input.text === ""
                     style: "bodyLg"
                     color: Colors.on.surfaceVariant
-                    text: Coral.messages.length > 0 ? "Ask a follow-up…" : "Ask Coral…"
+                    text: Coral.messages.length > 0 ? I18n.tr("Ask a follow-up…") : I18n.tr("Ask Coral…")
                 }
             }
         }
@@ -171,7 +171,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.coralButton
                 icon: "attach_file"
-                label: "Attach files"
+                label: I18n.tr("Attach files")
                 onClicked: root.attachRequested()
             }
             Row {
@@ -182,7 +182,7 @@ Rectangle {
                     visible: CoralVoice.available
                     size: Tokens.coralButton
                     icon: "mic"
-                    label: "Speak"
+                    label: I18n.tr("Speak")
                     onClicked: CoralVoice.start()
                 }
                 CoralToolButton {
@@ -190,7 +190,7 @@ Rectangle {
                     radius: Tokens.radiusMd
                     icon: Coral.busy ? "stop" : "arrow_upward"
                     filled: true
-                    label: Coral.busy ? "Stop" : "Send"
+                    label: Coral.busy ? I18n.tr("Stop") : I18n.tr("Send")
                     enabledState: Coral.busy || root.canSend
                     fill: Colors.primary
                     color: Colors.on.primary

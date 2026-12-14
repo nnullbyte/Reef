@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.services
 
 // The M3 Expressive shape library (DESIGN.md §4), as polar radius functions.
 //
@@ -42,15 +43,15 @@ Singleton {
     // DESIGN.md §4 / Lock mockup: the sequence typed password characters take.
     // The shapes Settings offers for the clock and the Pearl, in order.
     readonly property var choices: [
-        { value: "circle", label: "Circle" },
-        { value: "squircle", label: "Squircle" },
-        { value: "cookie4", label: "Cookie" },
-        { value: "cookie9", label: "Scallop" },
-        { value: "cookie12", label: "Gear" },
-        { value: "sunny", label: "Sunny" },
-        { value: "flower", label: "Flower" },
-        { value: "clover8", label: "Clover" },
-        { value: "pentagon", label: "Pentagon" }
+        { value: "circle", label: I18n.tr("Circle") },
+        { value: "squircle", label: I18n.tr("Squircle") },
+        { value: "cookie4", label: I18n.tr("Cookie") },
+        { value: "cookie9", label: I18n.tr("Scallop") },
+        { value: "cookie12", label: I18n.tr("Gear") },
+        { value: "sunny", label: I18n.tr("Sunny") },
+        { value: "flower", label: I18n.tr("Flower") },
+        { value: "clover8", label: I18n.tr("Clover") },
+        { value: "pentagon", label: I18n.tr("Pentagon") }
     ]
 
     readonly property var passwordSequence: ["circle", "cookie4", "clover4", "sunny", "flower", "pentagon", "gem", "cookie6", "cookie9", "verySunny"]

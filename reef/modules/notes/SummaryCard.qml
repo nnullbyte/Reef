@@ -44,14 +44,14 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "titleMdEmphasized"
                     color: Colors.on.tertiaryContainer
-                    text: "Coral's summary"
+                    text: I18n.tr("Coral's summary")
                 }
             }
             CayButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "close"
-                label: root.busy ? "Stop and close the summary" : "Close the summary"
+                label: root.busy ? I18n.tr("Stop and close the summary") : I18n.tr("Close the summary")
                 contentColor: Colors.on.tertiaryContainer
                 onClicked: Notes.closeSummary()
             }
@@ -62,7 +62,7 @@ Rectangle {
             visible: root.busy && root.body === ""
             spacing: Tokens.space1
             Accessible.role: Accessible.StaticText
-            Accessible.name: "Coral is summarizing"
+            Accessible.name: I18n.tr("Coral is summarizing")
             Repeater {
                 model: 3
                 Rectangle {
@@ -108,14 +108,14 @@ Rectangle {
             visible: !root.busy && root.body !== ""
             spacing: Tokens.space2
             ToneButton {
-                text: "Insert at top"
+                text: I18n.tr("Insert at top")
                 fill: Qt.alpha(Colors.on.tertiaryContainer, 0.14)
                 content: Colors.on.tertiaryContainer
                 onClicked: root.insertRequested(root.body)
             }
             ToneButton {
                 icon: "content_copy"
-                text: "Copy"
+                text: I18n.tr("Copy")
                 fill: Qt.alpha(Colors.on.tertiaryContainer, 0.14)
                 content: Colors.on.tertiaryContainer
                 onClicked: Notes.copyText(root.body)

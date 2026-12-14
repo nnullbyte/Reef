@@ -32,10 +32,10 @@ Cay {
     }
 
     readonly property var buttons: [
-        { icon: "keep", label: ActiveWindow.pinned ? "Unpin" : "Pin", on: ActiveWindow.pinned, run: () => ActiveWindow.togglePin() },
-        { icon: "picture_in_picture_alt", label: ActiveWindow.floating ? "Tile" : "Float", on: ActiveWindow.floating, run: () => ActiveWindow.toggleFloating() },
-        { icon: ActiveWindow.fullscreen ? "close_fullscreen" : "open_in_full", label: ActiveWindow.fullscreen ? "Exit fullscreen" : "Fullscreen", on: ActiveWindow.fullscreen, run: () => ActiveWindow.toggleFullscreen() },
-        { icon: "close", label: "Close window", on: false, run: () => ActiveWindow.close() }
+        { icon: "keep", label: ActiveWindow.pinned ? I18n.tr("Unpin") : I18n.tr("Pin"), on: ActiveWindow.pinned, run: () => ActiveWindow.togglePin() },
+        { icon: "picture_in_picture_alt", label: ActiveWindow.floating ? I18n.tr("Tile") : I18n.tr("Float"), on: ActiveWindow.floating, run: () => ActiveWindow.toggleFloating() },
+        { icon: ActiveWindow.fullscreen ? "close_fullscreen" : "open_in_full", label: ActiveWindow.fullscreen ? I18n.tr("Exit fullscreen") : I18n.tr("Fullscreen"), on: ActiveWindow.fullscreen, run: () => ActiveWindow.toggleFullscreen() },
+        { icon: "close", label: I18n.tr("Close window"), on: false, run: () => ActiveWindow.close() }
     ]
 
     Grid {

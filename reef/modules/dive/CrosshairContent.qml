@@ -12,8 +12,8 @@ Column {
 
     SegmentedButtons {
         width: parent.width
-        label: "Crosshair shape"
-        options: [{ value: "dot", label: "Dot" }, { value: "cross", label: "Cross" }, { value: "circle", label: "Circle" }, { value: "t", label: "T" }]
+        label: I18n.tr("Crosshair shape")
+        options: [{ value: "dot", label: I18n.tr("Dot") }, { value: "cross", label: I18n.tr("Cross") }, { value: "circle", label: I18n.tr("Circle") }, { value: "t", label: I18n.tr("T") }]
         current: Dive.crosshair.shape
         onSelected: v => Dive.setCrosshair({ shape: v })
     }
@@ -54,7 +54,7 @@ Column {
     }
     SliderRow {
         width: parent.width
-        text: "Size"
+        text: I18n.tr("Size")
         icon: "filter_center_focus"
         from: 0.5
         to: 3

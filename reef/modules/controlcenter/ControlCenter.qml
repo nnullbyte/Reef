@@ -184,7 +184,7 @@ PanelWindow {
             color: Colors.chrome(Colors.surfaceContainerLow)
 
             Accessible.role: Accessible.Pane
-            Accessible.name: "Control center"
+            Accessible.name: I18n.tr("Control center")
 
             Loader {
                 anchors.fill: parent
@@ -204,12 +204,12 @@ PanelWindow {
                         visible: !root.editing
                         width: parent.width
                         height: parent.height - togglesCard.height - slidersCard.height - parent.spacing * 2
-                        title: Notifications.count === 0 ? "Notifications"
+                        title: Notifications.count === 0 ? I18n.tr("Notifications")
                             : Notifications.count === 1 ? "1 notification" : `${Notifications.count} notifications`
                         header: [
                             Chip {
                                 visible: Notifications.count > 0
-                                text: "Clear all"
+                                text: I18n.tr("Clear all")
                                 onClicked: Notifications.clearAll()
                             }
                         ]
@@ -244,7 +244,7 @@ PanelWindow {
                                 visible: Notifications.count === 0
                                 style: "bodyMd"
                                 color: Colors.on.surfaceVariant
-                                text: Notifications.dnd ? "Do not disturb is on" : "No notifications"
+                                text: Notifications.dnd ? I18n.tr("Do not disturb is on") : I18n.tr("No notifications")
                             }
                         }
                     }
@@ -254,18 +254,18 @@ PanelWindow {
                         id: togglesCard
                         visible: !root.editing
                         width: parent.width
-                        title: "Quick toggles"
+                        title: I18n.tr("Quick toggles")
                         // Edit mode (its Control center section edits the tiles); Settings; the
                         // power actions (the panel closes and the Navigator re-forms into them).
                         header: [
                             CayButton {
                                 icon: "dashboard_customize"
-                                label: "Edit home"
+                                label: I18n.tr("Edit home")
                                 onClicked: PanelState.open("editMode", (root.modelData?.name ?? ""))
                             },
                             CayButton {
                                 icon: "settings"
-                                label: "Settings"
+                                label: I18n.tr("Settings")
                                 onClicked: {
                                     PanelState.closeAll();
                                     Actions.openSettings("");
@@ -273,7 +273,7 @@ PanelWindow {
                             },
                             CayButton {
                                 icon: "power_settings_new"
-                                label: "Power actions"
+                                label: I18n.tr("Power actions")
                                 onClicked: PanelState.open("power", (root.modelData?.name ?? ""))
                             }
                         ]
@@ -323,7 +323,7 @@ PanelWindow {
                         ExpressiveSlider {
                             width: parent.width
                             icon: Audio.icon
-                            label: "Volume"
+                            label: I18n.tr("Volume")
                             value: Audio.muted ? 0 : Audio.volume
                             onMoved: v => Audio.setVolume(v)
                         }
@@ -331,7 +331,7 @@ PanelWindow {
                             width: parent.width
                             visible: Brightness.available
                             icon: "light_mode"
-                            label: "Brightness"
+                            label: I18n.tr("Brightness")
                             value: Brightness.level
                             onMoved: v => Brightness.set(v)
                         }
@@ -354,15 +354,15 @@ PanelWindow {
 
                             Card {
                                 width: parent.width
-                                title: "Edit tiles"
+                                title: I18n.tr("Edit tiles")
                                 header: [
                                     Chip {
-                                        text: "Reset"
+                                        text: I18n.tr("Reset")
                                         onClicked: QuickTiles.reset()
                                     },
                                     Chip {
                                         tone: "accent"
-                                        text: "Done"
+                                        text: I18n.tr("Done")
                                         onClicked: PanelState.editSection = ""
                                     }
                                 ]
@@ -375,7 +375,7 @@ PanelWindow {
                             Card {
                                 width: parent.width
                                 visible: QuickTiles.hidden.length > 0
-                                title: "Add tiles"
+                                title: I18n.tr("Add tiles")
 
                                 Flow {
                                     width: parent.width

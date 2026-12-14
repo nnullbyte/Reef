@@ -25,7 +25,7 @@ Cay {
     rightPadding: vertical ? Tokens.cayPaddingTight : Tokens.space1
 
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Background apps"
+    Accessible.name: I18n.tr("Background apps")
 
     Grid {
         id: icons
@@ -183,7 +183,7 @@ Cay {
     readonly property var trayModel: {
         const groups = [[]];
         if (menuStack.length > 1 || (menuKind === "list" && menuStack.length > 0))
-            groups[0].push({ icon: "arrow_back", text: "Back", keepOpen: true, run: () => root.back() });
+            groups[0].push({ icon: "arrow_back", text: I18n.tr("Back"), keepOpen: true, run: () => root.back() });
         for (const e of entries) {
             const g = groups[groups.length - 1];
             if (e.kind === "app") {

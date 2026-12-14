@@ -9,7 +9,7 @@ MusicSurface {
     id: root
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: "Lyrics"
+    Accessible.name: I18n.tr("Lyrics")
 
     LyricsView {
         anchors.fill: parent

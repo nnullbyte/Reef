@@ -117,7 +117,7 @@ Singleton {
             kind: a.id === "reef-coral" ? "coral" : "app",
             entryId: entry ? a.id : "",
             title: a.name,
-            subtitle: "Reef",
+            subtitle: I18n.tr("Reef"),
             icon: a.icon,
             iconSource: "",
             run: a.run
@@ -179,38 +179,38 @@ Singleton {
     }
 
     readonly property var settingsIndex: [
-        { title: "Wi-Fi", path: "Network", icon: "wifi", keys: "network internet wireless", run: () => Actions.run("wifiMenu") },
-        { title: "Bluetooth", path: "Bluetooth", icon: "bluetooth", keys: "devices headphones pair", run: () => Actions.run("bluetoothMenu") },
-        { title: "Sound output", path: "Sound", icon: "speaker", keys: "audio speakers headphones volume", run: () => Actions.run("audioOutput") },
-        { title: "Calendar", path: "Calendar", icon: "calendar_month", keys: "events date", run: () => Actions.run("calendar") },
-        { title: "Do not disturb", path: "Notifications", icon: "do_not_disturb_on", keys: "dnd quiet silence notifications", on: Notifications.dnd, run: () => Notifications.setDnd(!Notifications.dnd) },
-        { title: "Night light", path: "Displays", icon: "nightlight", keys: "warm blue light screen", on: NightLight.enabled, run: () => NightLight.toggle() },
-        { title: "Mute microphone", path: "Sound", icon: "mic_off", keys: "mic input", on: Audio.micMuted, run: () => Audio.toggleMicMute() },
-        { title: "Keep awake", path: "Power & performance", icon: "coffee", keys: "sleep idle caffeine", on: KeepAwake.active, run: () => KeepAwake.toggle(0) },
-        { title: "Focus session", path: "Focus", icon: "self_improvement", keys: "pomodoro work", on: Focus.active, run: () => Focus.active ? Focus.stop() : Focus.start(0) },
-        { title: "Dark theme", path: "Look", icon: "dark_mode", keys: "theme appearance", on: Config.options.look.theme === "dark", run: () => root.setTheme("dark") },
-        { title: "Light theme", path: "Look", icon: "light_mode", keys: "theme appearance", on: Config.options.look.theme === "light", run: () => root.setTheme("light") },
-        { title: "Automatic theme", path: "Look", icon: "brightness_auto", keys: "theme appearance auto schedule", on: Config.options.look.theme === "auto", run: () => root.setTheme("auto") },
-        { title: "Font", path: "Look", icon: "font_download", keys: "font typeface type text space mono grotesk google sans family", run: () => Actions.openSettings("look") },
-        { title: "Click sounds", path: "Sound", icon: "keyboard", keys: "click clicks mechanical keyboard typing sounds switch thock", on: Config.options.sounds.clicks, run: () => Config.options.sounds.clicks = !Config.options.sounds.clicks },
-        { title: "Visualizer under the bar", path: "Home & widgets", icon: "graphic_eq", keys: "cava visualizer audio bars spectrum music", on: Config.options.visualizer.underBar, run: () => Config.options.visualizer.underBar = !Config.options.visualizer.underBar },
-        { title: "Monochrome colors", path: "Look", icon: "contrast", keys: "colorfulness scheme gray black white", on: Config.options.look.colorfulness === "monochrome", run: () => root.setColorfulness("monochrome") },
-        { title: "Neutral colors", path: "Look", icon: "palette", keys: "colorfulness scheme gray", on: Config.options.look.colorfulness === "neutral", run: () => root.setColorfulness("neutral") },
-        { title: "Tinted colors", path: "Look", icon: "palette", keys: "colorfulness scheme", on: Config.options.look.colorfulness === "tinted", run: () => root.setColorfulness("tinted") },
-        { title: "Vivid colors", path: "Look", icon: "palette", keys: "colorfulness scheme vibrant", on: Config.options.look.colorfulness === "vivid", run: () => root.setColorfulness("vivid") },
-        { title: "Deep colors", path: "Look", icon: "palette", keys: "colorfulness scheme rich saturated wallpaper", on: Config.options.look.colorfulness === "deep", run: () => root.setColorfulness("deep") },
-        { title: "Color palette", path: "Look", icon: "format_paint", keys: "gruvbox catppuccin nord tokyo night rose pine everforest solarized dracula theme scheme", run: () => Actions.openSettings("look") },
-        { title: "Default apps", path: "Apps", icon: "apps", keys: "browser terminal file manager editor mail open with", run: () => Actions.openSettings("apps") },
-        { title: "Clock widget", path: "Widgets", icon: "schedule", keys: "analog face numbers shape seconds home", run: () => Actions.openSettings("widgets") },
-        { title: "Reduce motion", path: "Accessibility", icon: "animation", keys: "animations accessibility", on: Config.options.motion.reduceMotion, run: () => Config.options.motion.reduceMotion = !Config.options.motion.reduceMotion },
-        { title: "Island peek on hover", path: "Island", icon: "visibility", keys: "island hover", on: Config.options.island.peek, run: () => Config.options.island.peek = !Config.options.island.peek },
-        { title: "Status menus on hover", path: "Bars", icon: "ads_click", keys: "status bar quick menus", on: Config.options.bar.statusMenusOnHover, run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
-        { title: "Panels push the bar", path: "Bars", icon: "width", keys: "control center tide", on: Config.options.bar.panelsPushBar, run: () => Config.options.bar.panelsPushBar = !Config.options.bar.panelsPushBar },
-        { title: "Volume and brightness OSD", path: "Notifications", icon: "tune", keys: "osd overlay", on: Config.options.osd.enabled, run: () => Config.options.osd.enabled = !Config.options.osd.enabled },
-        { title: "Performance mode", path: "Power & performance", icon: "speed", keys: "battery saver fast lighter effects blur", on: Performance.active, run: () => Config.options.performance.mode = Performance.active ? "off" : "on" },
-        { title: "Live window thumbnails", path: "Power & performance", icon: "preview", keys: "overview switcher alt tab", on: Config.options.performance.liveThumbnails, run: () => Config.options.performance.liveThumbnails = !Config.options.performance.liveThumbnails },
-        { title: "Search files", path: "Search", icon: "folder_open", keys: "find documents home", on: Config.options.search.files, run: () => Config.options.search.files = !Config.options.search.files },
-        { title: "Toasts", path: "Notifications", icon: "chat_info", keys: "popups messages", on: Config.options.toasts.enabled, run: () => Config.options.toasts.enabled = !Config.options.toasts.enabled }
+        { title: I18n.tr("Wi-Fi"), path: "Network", icon: "wifi", keys: "network internet wireless", run: () => Actions.run("wifiMenu") },
+        { title: I18n.tr("Bluetooth"), path: "Bluetooth", icon: "bluetooth", keys: "devices headphones pair", run: () => Actions.run("bluetoothMenu") },
+        { title: I18n.tr("Sound output"), path: "Sound", icon: "speaker", keys: "audio speakers headphones volume", run: () => Actions.run("audioOutput") },
+        { title: I18n.tr("Calendar"), path: "Calendar", icon: "calendar_month", keys: "events date", run: () => Actions.run("calendar") },
+        { title: I18n.tr("Do not disturb"), path: "Notifications", icon: "do_not_disturb_on", keys: "dnd quiet silence notifications", on: Notifications.dnd, run: () => Notifications.setDnd(!Notifications.dnd) },
+        { title: I18n.tr("Night light"), path: "Displays", icon: "nightlight", keys: "warm blue light screen", on: NightLight.enabled, run: () => NightLight.toggle() },
+        { title: I18n.tr("Mute microphone"), path: "Sound", icon: "mic_off", keys: "mic input", on: Audio.micMuted, run: () => Audio.toggleMicMute() },
+        { title: I18n.tr("Keep awake"), path: "Power & performance", icon: "coffee", keys: "sleep idle caffeine", on: KeepAwake.active, run: () => KeepAwake.toggle(0) },
+        { title: I18n.tr("Focus session"), path: "Focus", icon: "self_improvement", keys: "pomodoro work", on: Focus.active, run: () => Focus.active ? Focus.stop() : Focus.start(0) },
+        { title: I18n.tr("Dark theme"), path: "Look", icon: "dark_mode", keys: "theme appearance", on: Config.options.look.theme === "dark", run: () => root.setTheme("dark") },
+        { title: I18n.tr("Light theme"), path: "Look", icon: "light_mode", keys: "theme appearance", on: Config.options.look.theme === "light", run: () => root.setTheme("light") },
+        { title: I18n.tr("Automatic theme"), path: "Look", icon: "brightness_auto", keys: "theme appearance auto schedule", on: Config.options.look.theme === "auto", run: () => root.setTheme("auto") },
+        { title: I18n.tr("Font"), path: "Look", icon: "font_download", keys: "font typeface type text space mono grotesk google sans family", run: () => Actions.openSettings("look") },
+        { title: I18n.tr("Click sounds"), path: "Sound", icon: "keyboard", keys: "click clicks mechanical keyboard typing sounds switch thock", on: Config.options.sounds.clicks, run: () => Config.options.sounds.clicks = !Config.options.sounds.clicks },
+        { title: I18n.tr("Visualizer under the bar"), path: "Home & widgets", icon: "graphic_eq", keys: "cava visualizer audio bars spectrum music", on: Config.options.visualizer.underBar, run: () => Config.options.visualizer.underBar = !Config.options.visualizer.underBar },
+        { title: I18n.tr("Monochrome colors"), path: "Look", icon: "contrast", keys: "colorfulness scheme gray black white", on: Config.options.look.colorfulness === "monochrome", run: () => root.setColorfulness("monochrome") },
+        { title: I18n.tr("Neutral colors"), path: "Look", icon: "palette", keys: "colorfulness scheme gray", on: Config.options.look.colorfulness === "neutral", run: () => root.setColorfulness("neutral") },
+        { title: I18n.tr("Tinted colors"), path: "Look", icon: "palette", keys: "colorfulness scheme", on: Config.options.look.colorfulness === "tinted", run: () => root.setColorfulness("tinted") },
+        { title: I18n.tr("Vivid colors"), path: "Look", icon: "palette", keys: "colorfulness scheme vibrant", on: Config.options.look.colorfulness === "vivid", run: () => root.setColorfulness("vivid") },
+        { title: I18n.tr("Deep colors"), path: "Look", icon: "palette", keys: "colorfulness scheme rich saturated wallpaper", on: Config.options.look.colorfulness === "deep", run: () => root.setColorfulness("deep") },
+        { title: I18n.tr("Color palette"), path: "Look", icon: "format_paint", keys: "gruvbox catppuccin nord tokyo night rose pine everforest solarized dracula theme scheme", run: () => Actions.openSettings("look") },
+        { title: I18n.tr("Default apps"), path: "Apps", icon: "apps", keys: "browser terminal file manager editor mail open with", run: () => Actions.openSettings("apps") },
+        { title: I18n.tr("Clock widget"), path: "Widgets", icon: "schedule", keys: "analog face numbers shape seconds home", run: () => Actions.openSettings("widgets") },
+        { title: I18n.tr("Reduce motion"), path: "Accessibility", icon: "animation", keys: "animations accessibility", on: Config.options.motion.reduceMotion, run: () => Config.options.motion.reduceMotion = !Config.options.motion.reduceMotion },
+        { title: I18n.tr("Island peek on hover"), path: "Island", icon: "visibility", keys: "island hover", on: Config.options.island.peek, run: () => Config.options.island.peek = !Config.options.island.peek },
+        { title: I18n.tr("Status menus on hover"), path: "Bars", icon: "ads_click", keys: "status bar quick menus", on: Config.options.bar.statusMenusOnHover, run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
+        { title: I18n.tr("Panels push the bar"), path: "Bars", icon: "width", keys: "control center tide", on: Config.options.bar.panelsPushBar, run: () => Config.options.bar.panelsPushBar = !Config.options.bar.panelsPushBar },
+        { title: I18n.tr("Volume and brightness OSD"), path: "Notifications", icon: "tune", keys: "osd overlay", on: Config.options.osd.enabled, run: () => Config.options.osd.enabled = !Config.options.osd.enabled },
+        { title: I18n.tr("Performance mode"), path: "Power & performance", icon: "speed", keys: "battery saver fast lighter effects blur", on: Performance.active, run: () => Config.options.performance.mode = Performance.active ? "off" : "on" },
+        { title: I18n.tr("Live window thumbnails"), path: "Power & performance", icon: "preview", keys: "overview switcher alt tab", on: Config.options.performance.liveThumbnails, run: () => Config.options.performance.liveThumbnails = !Config.options.performance.liveThumbnails },
+        { title: I18n.tr("Search files"), path: "Search", icon: "folder_open", keys: "find documents home", on: Config.options.search.files, run: () => Config.options.search.files = !Config.options.search.files },
+        { title: I18n.tr("Toasts"), path: "Notifications", icon: "chat_info", keys: "popups messages", on: Config.options.toasts.enabled, run: () => Config.options.toasts.enabled = !Config.options.toasts.enabled }
     ]
 
     readonly property var settings: {
@@ -234,26 +234,26 @@ Singleton {
     // ── commands ────────────────────────────────────────────────
     // A short list with names people use. `on` marks the toggles.
     readonly property var commandIndex: [
-        { title: "Settings", icon: "settings", keys: "preferences options", run: () => Actions.run("settings") },
-        { title: "Edit home", icon: "dashboard_customize", keys: "widgets edit mode customize desktop", run: () => Actions.run("editMode") },
-        { title: "Control center", icon: "toggle_on", keys: "quick settings notifications", run: () => Actions.run("controlCenter") },
-        { title: "Workspace overview", icon: "grid_view", keys: "workspaces windows expose", run: () => Actions.run("overview") },
-        { title: "Ask Coral", icon: "graphic_eq", keys: "assistant ai voice", run: () => Actions.run("coral") },
-        { title: "Take a screenshot", icon: "screenshot_region", keys: "capture region print", run: () => Actions.run("screenshot") },
+        { title: I18n.tr("Settings"), icon: "settings", keys: "preferences options", run: () => Actions.run("settings") },
+        { title: I18n.tr("Edit home"), icon: "dashboard_customize", keys: "widgets edit mode customize desktop", run: () => Actions.run("editMode") },
+        { title: I18n.tr("Control center"), icon: "toggle_on", keys: "quick settings notifications", run: () => Actions.run("controlCenter") },
+        { title: I18n.tr("Workspace overview"), icon: "grid_view", keys: "workspaces windows expose", run: () => Actions.run("overview") },
+        { title: I18n.tr("Ask Coral"), icon: "graphic_eq", keys: "assistant ai voice", run: () => Actions.run("coral") },
+        { title: I18n.tr("Take a screenshot"), icon: "screenshot_region", keys: "capture region print", run: () => Actions.run("screenshot") },
         { title: Recording.active ? "Stop recording" : "Record the screen", icon: Recording.active ? "stop_circle" : "screen_record", keys: "video capture recording", run: () => Actions.run("record") },
-        { title: "Pick a color", icon: "colorize", keys: "eyedropper picker hex", run: () => Actions.run("colorPicker") },
-        { title: "Clipboard history", icon: "content_paste", keys: "copy paste", run: () => Actions.run("clipboard") },
-        { title: "Emoji", icon: "mood", keys: "emoticons symbols", run: () => Actions.run("emoji") },
-        { title: "Do not disturb", icon: "do_not_disturb_on", keys: "dnd quiet silence", on: Notifications.dnd, run: () => Actions.run("dnd") },
-        { title: "Night light", icon: "nightlight", keys: "warm blue light", on: NightLight.enabled, run: () => Actions.run("nightLight") },
-        { title: "Dark theme", icon: "dark_mode", keys: "light theme appearance", on: Colors.dark, run: () => Actions.run("darkMode") },
-        { title: "Keep awake", icon: "coffee", keys: "caffeine idle", on: KeepAwake.active, run: () => Actions.run("keepAwake") },
-        { title: "Focus session", icon: "self_improvement", keys: "pomodoro work", on: Focus.active, run: () => Actions.run("focus") },
-        { title: "Next keyboard layout", icon: "keyboard", keys: "language input switch", run: () => Actions.run("keyboardNext") },
-        { title: "New colors from the wallpaper", icon: "palette", keys: "scheme regenerate", run: () => Actions.run("scheme") },
-        { title: "Keyboard shortcuts", icon: "keyboard_command_key", keys: "keybinds hotkeys", run: () => Actions.run("shortcuts") },
-        { title: "Lock", icon: "lock", keys: "screen", run: () => Actions.run("lock") },
-        { title: "Power off, restart, sleep", icon: "power_settings_new", keys: "shutdown reboot suspend log out", run: () => Actions.run("power") }
+        { title: I18n.tr("Pick a color"), icon: "colorize", keys: "eyedropper picker hex", run: () => Actions.run("colorPicker") },
+        { title: I18n.tr("Clipboard history"), icon: "content_paste", keys: "copy paste", run: () => Actions.run("clipboard") },
+        { title: I18n.tr("Emoji"), icon: "mood", keys: "emoticons symbols", run: () => Actions.run("emoji") },
+        { title: I18n.tr("Do not disturb"), icon: "do_not_disturb_on", keys: "dnd quiet silence", on: Notifications.dnd, run: () => Actions.run("dnd") },
+        { title: I18n.tr("Night light"), icon: "nightlight", keys: "warm blue light", on: NightLight.enabled, run: () => Actions.run("nightLight") },
+        { title: I18n.tr("Dark theme"), icon: "dark_mode", keys: "light theme appearance", on: Colors.dark, run: () => Actions.run("darkMode") },
+        { title: I18n.tr("Keep awake"), icon: "coffee", keys: "caffeine idle", on: KeepAwake.active, run: () => Actions.run("keepAwake") },
+        { title: I18n.tr("Focus session"), icon: "self_improvement", keys: "pomodoro work", on: Focus.active, run: () => Actions.run("focus") },
+        { title: I18n.tr("Next keyboard layout"), icon: "keyboard", keys: "language input switch", run: () => Actions.run("keyboardNext") },
+        { title: I18n.tr("New colors from the wallpaper"), icon: "palette", keys: "scheme regenerate", run: () => Actions.run("scheme") },
+        { title: I18n.tr("Keyboard shortcuts"), icon: "keyboard_command_key", keys: "keybinds hotkeys", run: () => Actions.run("shortcuts") },
+        { title: I18n.tr("Lock"), icon: "lock", keys: "screen", run: () => Actions.run("lock") },
+        { title: I18n.tr("Power off, restart, sleep"), icon: "power_settings_new", keys: "shutdown reboot suspend log out", run: () => Actions.run("power") }
     ]
 
     readonly property var commands: {
@@ -269,7 +269,7 @@ Singleton {
             .map(x => ({
                 kind: "command",
                 title: x.c.title,
-                subtitle: x.c.on === undefined ? "Command" : x.c.on ? "On" : "Off",
+                subtitle: x.c.on === undefined ? I18n.tr("Command") : x.c.on ? I18n.tr("On") : I18n.tr("Off"),
                 icon: x.c.icon,
                 iconSource: "",
                 run: x.c.run
@@ -347,8 +347,8 @@ Singleton {
             + 'case $t in wezterm) exec wezterm start -- sh -c "$c";; gnome-terminal) exec gnome-terminal -- sh -c "$c";; *) exec $t -e sh -c "$c";; esac; done', "reef-run", keep]);
     }
     readonly property var run: runText === "" ? [] : [
-        { kind: "run", title: runText, subtitle: "Run", icon: "play_arrow", iconSource: "", run: (c => () => root.runCommand(c, false))(runText) },
-        { kind: "run", title: runText, subtitle: "Run in a terminal", icon: "terminal", iconSource: "", run: (c => () => root.runCommand(c, true))(runText) }
+        { kind: "run", title: runText, subtitle: I18n.tr("Run"), icon: "play_arrow", iconSource: "", run: (c => () => root.runCommand(c, false))(runText) },
+        { kind: "run", title: runText, subtitle: I18n.tr("Run in a terminal"), icon: "terminal", iconSource: "", run: (c => () => root.runCommand(c, true))(runText) }
     ]
 
     // ── files ───────────────────────────────────────────────────
@@ -449,7 +449,7 @@ Singleton {
     readonly property var coral: !active || special || q === "" || localResult !== null ? [] : [{
         kind: "coral",
         title: `Ask Coral about “${text}”`,
-        subtitle: "Answers in the Island",
+        subtitle: I18n.tr("Answers in the Island"),
         icon: "",
         iconSource: "",
         run: (question => () => {
@@ -460,13 +460,13 @@ Singleton {
 
     // ── together ────────────────────────────────────────────────
     readonly property var sections: [
-        { title: "Calculator", items: calculator },
-        { title: "Run", items: run },
-        { title: "Apps", items: apps },
-        { title: "Commands", items: commands },
-        { title: "Settings", items: settings },
-        { title: "Notes", items: notes },
-        { title: "Files", items: files },
+        { title: I18n.tr("Calculator"), items: calculator },
+        { title: I18n.tr("Run"), items: run },
+        { title: I18n.tr("Apps"), items: apps },
+        { title: I18n.tr("Commands"), items: commands },
+        { title: I18n.tr("Settings"), items: settings },
+        { title: I18n.tr("Notes"), items: notes },
+        { title: I18n.tr("Files"), items: files },
         { title: "Coral", items: coral }
     ].filter(s => s.items.length > 0)
 

@@ -2,6 +2,7 @@ import QtQuick
 import qs.theme
 import qs.components
 import qs.modules.menus
+import qs.services
 
 // Calendar home widget: the calendar quick menu's month grid and next event on a
 // surface-container-high radius-xl card (same card as the system widget).
@@ -19,7 +20,7 @@ Rectangle {
     color: Colors.surfaceContainerHigh
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: "Calendar"
+    Accessible.name: I18n.tr("Calendar")
 
     CalendarMenu {
         id: month

@@ -26,7 +26,7 @@ Row {
     readonly property string firstName: Lock.displayName.split(" ")[0] ?? ""
     readonly property string greeting: {
         const h = Time.now.getHours();
-        const part = h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 18 ? "Good afternoon" : "Good evening";
+        const part = h >= 5 && h < 12 ? I18n.tr("Good morning") : h >= 12 && h < 18 ? I18n.tr("Good afternoon") : I18n.tr("Good evening");
         return firstName !== "" ? part + ", " + firstName : part;
     }
     readonly property string icon: kind === "weather" && Weather.ready ? Weather.icon

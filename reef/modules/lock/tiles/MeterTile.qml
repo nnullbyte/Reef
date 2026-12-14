@@ -28,17 +28,17 @@ LockTile {
     readonly property var info: {
         switch (kind) {
         case "memory":
-            return { label: "RAM", value: SystemStats.mem, text: SystemStats.memPercentText, sub: SystemStats.memText };
+            return { label: I18n.tr("RAM"), value: SystemStats.mem, text: SystemStats.memPercentText, sub: SystemStats.memText };
         case "temperature":
-            return { label: "Temp", value: SystemStats.hasCpuTemp ? Math.min(1, SystemStats.cpuTemp / 100) : 0, text: SystemStats.hasCpuTemp ? Math.round(SystemStats.cpuTemp) + "°" : "–", sub: SystemStats.hasGpu ? "GPU " + SystemStats.gpuText : "CPU" };
+            return { label: I18n.tr("Temp"), value: SystemStats.hasCpuTemp ? Math.min(1, SystemStats.cpuTemp / 100) : 0, text: SystemStats.hasCpuTemp ? Math.round(SystemStats.cpuTemp) + "°" : "–", sub: SystemStats.hasGpu ? I18n.tr("GPU ") + SystemStats.gpuText : "CPU" };
         case "storage":
-            return { label: "Disk", value: SystemStats.disk, text: Math.round(SystemStats.disk * 100) + "%", sub: SystemStats.size(SystemStats.diskUsed) + " / " + SystemStats.size(SystemStats.diskTotal) };
+            return { label: I18n.tr("Disk"), value: SystemStats.disk, text: Math.round(SystemStats.disk * 100) + "%", sub: SystemStats.size(SystemStats.diskUsed) + " / " + SystemStats.size(SystemStats.diskTotal) };
         case "battery":
             return Battery.present
-                ? { label: "Battery", value: Battery.level, text: Battery.percent, sub: Battery.charging ? "Charging" : Battery.full ? "Full" : "On battery" }
-                : { label: "Battery", value: 0, text: "–", sub: "No battery" };
+                ? { label: I18n.tr("Battery"), value: Battery.level, text: Battery.percent, sub: Battery.charging ? I18n.tr("Charging") : Battery.full ? I18n.tr("Full") : I18n.tr("On battery") }
+                : { label: I18n.tr("Battery"), value: 0, text: "–", sub: I18n.tr("No battery") };
         }
-        return { label: "CPU", value: SystemStats.cpu, text: SystemStats.cpuText, sub: SystemStats.hasGpuUsage ? "GPU " + SystemStats.gpuUsageText : "" };
+        return { label: I18n.tr("CPU"), value: SystemStats.cpu, text: SystemStats.cpuText, sub: SystemStats.hasGpuUsage ? I18n.tr("GPU ") + SystemStats.gpuUsageText : "" };
     }
     readonly property bool warn: kind === "battery" ? Battery.low : info.value >= 0.9
 

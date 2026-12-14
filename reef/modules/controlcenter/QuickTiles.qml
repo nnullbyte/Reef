@@ -111,21 +111,21 @@ Singleton {
 
     function label(id) {
         switch (id) {
-        case "wifi": return Network.wired ? "Ethernet" : "Wi-Fi";
-        case "bluetooth": return "Bluetooth";
-        case "dnd": return "Do not disturb";
-        case "nightLight": return "Night light";
-        case "darkMode": return "Dark theme";
-        case "screenshot": return "Screenshot";
-        case "record": return "Screen record";
-        case "micMute": return "Mute microphone";
-        case "keepAwake": return "Keep awake";
-        case "focus": return "Focus";
-        case "powerSaver": return "Power saver";
-        case "performance": return "Performance mode";
-        case "colorPicker": return "Color picker";
-        case "keyboard": return "Keyboard";
-        case "airplane": return "Airplane mode";
+        case "wifi": return Network.wired ? I18n.tr("Ethernet") : I18n.tr("Wi-Fi");
+        case "bluetooth": return I18n.tr("Bluetooth");
+        case "dnd": return I18n.tr("Do not disturb");
+        case "nightLight": return I18n.tr("Night light");
+        case "darkMode": return I18n.tr("Dark theme");
+        case "screenshot": return I18n.tr("Screenshot");
+        case "record": return I18n.tr("Screen record");
+        case "micMute": return I18n.tr("Mute microphone");
+        case "keepAwake": return I18n.tr("Keep awake");
+        case "focus": return I18n.tr("Focus");
+        case "powerSaver": return I18n.tr("Power saver");
+        case "performance": return I18n.tr("Performance mode");
+        case "colorPicker": return I18n.tr("Color picker");
+        case "keyboard": return I18n.tr("Keyboard");
+        case "airplane": return I18n.tr("Airplane mode");
         case "coral": return "Coral";
         }
         return "";
@@ -135,20 +135,20 @@ Singleton {
         switch (id) {
         case "wifi": return Network.shortLabel;
         case "bluetooth": return BluetoothState.label;
-        case "keepAwake": return KeepAwake.active ? (KeepAwake.until > 0 ? `${KeepAwake.text} left` : "On") : "Off";
-        case "focus": return Focus.active ? `${Focus.phase === "focus" ? "Focus" : "Break"} · ${Focus.text}` : `${Config.options.focus.focusMinutes} min`;
+        case "keepAwake": return KeepAwake.active ? (KeepAwake.until > 0 ? `${KeepAwake.text} left` : "On") : I18n.tr("Off");
+        case "focus": return Focus.active ? `${Focus.phase === "focus" ? I18n.tr("Focus") : I18n.tr("Break")} · ${Focus.text}` : `${Config.options.focus.focusMinutes} min`;
         case "record": return Recording.active ? Recording.text : "Off";
-        case "darkMode": return Config.options.look.theme === "auto" ? "Automatic" : checked(id) ? "On" : "Off";
+        case "darkMode": return Config.options.look.theme === "auto" ? I18n.tr("Automatic") : checked(id) ? I18n.tr("On") : I18n.tr("Off");
         case "keyboard": return Keyboard.layout || "Layout";
-        case "coral": return "Ask by voice";
-        case "colorPicker": return ColorPicker.hasColor ? ColorPicker.hex(ColorPicker.current) : "From the screen";
+        case "coral": return I18n.tr("Ask by voice");
+        case "colorPicker": return ColorPicker.hasColor ? ColorPicker.hex(ColorPicker.current) : I18n.tr("From the screen");
         case "dnd":
         case "nightLight":
         case "micMute":
         case "powerSaver":
         case "performance":
         case "airplane":
-            return checked(id) ? "On" : "Off";
+            return checked(id) ? I18n.tr("On") : I18n.tr("Off");
         }
         return "";
     }

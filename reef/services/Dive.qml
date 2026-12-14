@@ -101,7 +101,7 @@ Singleton {
     function formatPlayed(ms) {
         const min = Math.floor(ms / 60000);
         if (min < 1)
-            return "Just started";
+            return I18n.tr("Just started");
         const h = Math.floor(min / 60), m = min % 60;
         return h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
     }

@@ -47,7 +47,7 @@ GlassCard {
         const out = [];
         const off = reading.offset;
         hours.forEach((h, i) => out.push({
-            time: h.time, kind: "hour", label: i === 0 ? "Now" : W.hourText(h.time, off, twelve),
+            time: h.time, kind: "hour", label: i === 0 ? I18n.tr("Now") : W.hourText(h.time, off, twelve),
             icon: W.icon(h.code, !h.day), temp: Weather.temp(i === 0 ? reading.current.tempC : h.tempC),
             note: h.pop > 20 ? h.pop + "%" : "",
             name: (i === 0 ? "Now" : W.hhmm(h.time, off, twelve)) + ", " + Weather.temp(h.tempC) + ", " + W.description(h.code) + (h.pop > 20 ? ", " + h.pop + "% chance of rain" : "")
@@ -60,7 +60,7 @@ GlassCard {
                 const h = hours.find(x => x.time <= t && x.time + 3600000 > t);
                 out.push({
                     time: t, kind: kind, label: W.hhmm(t, off, twelve), icon: "wb_twilight",
-                    temp: h ? Weather.temp(h.tempC) : "", note: kind === "sunrise" ? "Sunrise" : "Sunset",
+                    temp: h ? Weather.temp(h.tempC) : "", note: kind === "sunrise" ? I18n.tr("Sunrise") : I18n.tr("Sunset"),
                     name: (kind === "sunrise" ? "Sunrise at " : "Sunset at ") + W.hhmm(t, off, twelve)
                 });
             }

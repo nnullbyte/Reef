@@ -105,7 +105,7 @@ Item {
             text: root.timer.name
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Timer name"
+            Accessible.name: I18n.tr("Timer name")
             onEditingFinished: if (text !== root.timer.name) Countdown.rename(root.timer.id, text)
             Rectangle {
                 anchors.fill: parent
@@ -173,7 +173,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     style: root.done ? "labelLg" : "bodyMd"
                     color: root.inkVariant
-                    text: root.done ? "Done" : root.running ? "of " + root.totalText : "Paused"
+                    text: root.done ? I18n.tr("Done") : root.running ? "of " + root.totalText : I18n.tr("Paused")
                 }
             }
         }
@@ -184,7 +184,7 @@ Item {
             spacing: Tokens.space2
             ToneButton {
                 icon: root.done ? "stop" : root.running ? "pause" : "play_arrow"
-                label: root.done ? "Stop " + root.timer.name : root.running ? "Pause " + root.timer.name : "Start " + root.timer.name
+                label: root.done ? I18n.tr("Stop ") + root.timer.name : root.running ? I18n.tr("Pause ") + root.timer.name : "Start " + root.timer.name
                 tone: root.done || root.running ? "neutral" : "accent"
                 neutralColor: root.done ? Colors.on.tertiaryContainer : Colors.surfaceContainerHighest
                 content: root.done ? Colors.tertiaryContainer : tone === "accent" ? Colors.on.primary : Colors.on.surface
@@ -200,7 +200,7 @@ Item {
                 }
             }
             ToneButton {
-                text: "+1 min"
+                text: I18n.tr("+1 min")
                 label: "Add a minute to " + root.timer.name
                 neutralColor: root.done ? Qt.alpha(Colors.on.tertiaryContainer, 0.16) : Colors.surfaceContainerHighest
                 content: root.done ? Colors.on.tertiaryContainer : Colors.on.surface
@@ -214,7 +214,7 @@ Item {
             ToneButton {
                 visible: !root.done
                 icon: root.full ? "delete" : "replay"
-                label: root.full ? "Remove " + root.timer.name : "Reset " + root.timer.name
+                label: root.full ? I18n.tr("Remove ") + root.timer.name : "Reset " + root.timer.name
                 neutralColor: Colors.surfaceContainerHighest
                 onClicked: root.full ? Countdown.remove(root.timer.id) : Countdown.reset(root.timer.id)
             }

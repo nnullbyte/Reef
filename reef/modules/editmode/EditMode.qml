@@ -353,7 +353,7 @@ PanelWindow {
         index: 0
         key: "home"
         icon: "widgets"
-        label: "Home widgets"
+        label: I18n.tr("Home widgets")
         body: homeBody
     }
     EditIsland {
@@ -361,16 +361,16 @@ PanelWindow {
         index: 1
         key: "controlCenter"
         icon: "tune"
-        label: "Control center"
+        label: I18n.tr("Control center")
     }
     EditIsland {
         id: barIsland
         index: 2
         key: "bar"
         icon: ({ bottom: "bottom_panel_open", top: "top_panel_open", left: "left_panel_open", right: "right_panel_open" })[root.barEdge] ?? "bottom_panel_open"
-        label: "Bars"
+        label: I18n.tr("Bars")
         // Open, its name is the tray tile pointed at.
-        openLabel: root.trayHot !== "" ? root.trayHot : "Bars"
+        openLabel: root.trayHot !== "" ? root.trayHot : I18n.tr("Bars")
         openNameWidth: barNames.implicitWidth
         body: barBody
         // Bars to add and the settings for every bar, beside its name.
@@ -381,9 +381,9 @@ PanelWindow {
         index: 3
         key: "wallpaper"
         icon: "wallpaper"
-        label: "Wallpaper"
+        label: I18n.tr("Wallpaper")
         // Open, its name is the selected picture's.
-        openLabel: root.wallpaperName !== "" ? root.wallpaperName : "Wallpaper"
+        openLabel: root.wallpaperName !== "" ? root.wallpaperName : I18n.tr("Wallpaper")
         body: wallpaperBody
         stacked: true
     }
@@ -391,7 +391,7 @@ PanelWindow {
         id: settingsIsland
         index: 4
         icon: "settings"
-        label: "Settings"
+        label: I18n.tr("Settings")
         onActivated: {
             const page = root.settingsPage;
             PanelState.closeAll();
@@ -402,7 +402,7 @@ PanelWindow {
         id: doneIsland
         index: 5
         icon: "check"
-        label: "Done"
+        label: I18n.tr("Done")
         accent: true
         onActivated: PanelState.closeAll()
     }
@@ -832,7 +832,7 @@ PanelWindow {
                 }
                 SegmentedButtons {
                     width: parent.width
-                    label: "Size"
+                    label: I18n.tr("Size")
                     options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
                     current: hoverCard.size
                     onSelected: v => hoverCard.size = v
@@ -892,7 +892,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: (Home.labels[shown?.kind] ?? "Widget") + " settings"
+        Accessible.name: (Home.labels[shown?.kind] ?? I18n.tr("Widget")) + " settings"
 
         RectangularShadow {
             anchors.fill: parent
@@ -943,12 +943,12 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Tokens.space1
                         Chip {
-                            text: "Remove"
+                            text: I18n.tr("Remove")
                             onClicked: Home.remove(root.screenName, selectedCard.shown.id)
                         }
                         Chip {
                             tone: "accent"
-                            text: "Close"
+                            text: I18n.tr("Close")
                             onClicked: Home.select("", "")
                         }
                     }
@@ -956,7 +956,7 @@ PanelWindow {
 
                 SegmentedButtons {
                     width: parent.width
-                    label: "Size"
+                    label: I18n.tr("Size")
                     options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
                     // A freely resized widget (its corner handle) is none of the three.
                     current: selectedCard.shown?.width > 0 ? "" : selectedCard.shown?.size ?? "medium"
@@ -1055,14 +1055,14 @@ PanelWindow {
     readonly property var otherScreens: Quickshell.screens.map(s => s.name).filter(n => n !== screenName)
     // The settings for every bar (each bar's own are in its card).
     readonly property var barToggles: [
-        { icon: "ads_click", label: "Status menus on hover", on: Config.options.bar.statusMenusOnHover,
+        { icon: "ads_click", label: I18n.tr("Status menus on hover"), on: Config.options.bar.statusMenusOnHover,
             run: () => Config.options.bar.statusMenusOnHover = !Config.options.bar.statusMenusOnHover },
         // Off, with a warning, while a bar has no room to move aside (the setting is kept).
-        { icon: "width", label: "Panels push the bar", on: Config.options.bar.panelsPushBar && !BarCays.pushBlocked,
-            warning: BarCays.pushBlocked ? "Not enough room on the bar" : "",
+        { icon: "width", label: I18n.tr("Panels push the bar"), on: Config.options.bar.panelsPushBar && !BarCays.pushBlocked,
+            warning: BarCays.pushBlocked ? I18n.tr("Not enough room on the bar") : "",
             run: () => Config.options.bar.panelsPushBar = !Config.options.bar.panelsPushBar }
     ].concat(otherScreens.length > 0 ? [
-        { icon: "desktop_windows", label: "Bar on other monitors", on: otherScreens.every(n => Config.monitor(n).showBar),
+        { icon: "desktop_windows", label: I18n.tr("Bar on other monitors"), on: otherScreens.every(n => Config.monitor(n).showBar),
             run: () => {
                 const on = !otherScreens.every(n => Config.monitor(n).showBar);
                 for (const n of otherScreens)
@@ -1169,7 +1169,7 @@ PanelWindow {
                 spacing: Tokens.space2_5
                 StyledText {
                     style: "cardTitle"
-                    text: "Cays"
+                    text: I18n.tr("Cays")
                 }
                 Grid {
                     id: paletteGrid
@@ -1356,7 +1356,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: (isIsland ? "Island" : BarLayout.nameOf(shown)) + " settings"
+        Accessible.name: (isIsland ? I18n.tr("Island") : BarLayout.nameOf(shown)) + " settings"
 
         RectangularShadow {
             anchors.fill: parent
@@ -1402,13 +1402,13 @@ PanelWindow {
                         x: barCardIcon.width + Tokens.space2
                         anchors.verticalCenter: parent.verticalCenter
                         style: "cardTitle"
-                        text: barCard.isIsland ? "Island" : BarLayout.nameOf(barCard.shown)
+                        text: barCard.isIsland ? I18n.tr("Island") : BarLayout.nameOf(barCard.shown)
                     }
                     Chip {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         tone: "accent"
-                        text: "Close"
+                        text: I18n.tr("Close")
                         onClicked: {
                             if (root.islandCard)
                                 root.islandCard = false;

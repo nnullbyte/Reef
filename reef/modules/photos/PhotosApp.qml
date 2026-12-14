@@ -19,11 +19,11 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Photos"
-    closeLabel: "Close Photos"
+    title: I18n.tr("Photos")
+    closeLabel: I18n.tr("Close Photos")
     designWidth: Tokens.photosAppWidth
-    searchPlaceholder: "Search photos"
-    actionText: "New album"
+    searchPlaceholder: I18n.tr("Search photos")
+    actionText: I18n.tr("New album")
     actionIcon: "create_new_folder"
 
     onClosed: Photos.close()
@@ -114,16 +114,16 @@ AppWindow {
 
     // ── sidebar ──
     readonly property var libraryRows: [
-        { id: "all", icon: "photo_library", text: "All photos", count: Photos.files.length },
-        { id: "screenshots", icon: "screenshot_monitor", text: "Screenshots", count: Photos.count(Photos.screenshots) },
-        { id: "recordings", icon: "videocam", text: "Recordings", count: Photos.count(Photos.recordings) }
+        { id: "all", icon: "photo_library", text: I18n.tr("All photos"), count: Photos.files.length },
+        { id: "screenshots", icon: "screenshot_monitor", text: I18n.tr("Screenshots"), count: Photos.count(Photos.screenshots) },
+        { id: "recordings", icon: "videocam", text: I18n.tr("Recordings"), count: Photos.count(Photos.recordings) }
     ]
     navItems: [
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Library"
+            Accessible.name: I18n.tr("Library")
             Repeater {
                 model: root.libraryRows
                 AppNavRow {
@@ -157,14 +157,14 @@ AppWindow {
             leftPadding: Tokens.space3
             style: "settingsSection"
             color: Colors.on.surfaceVariant
-            text: "Albums"
+            text: I18n.tr("Albums")
             Accessible.role: Accessible.Heading
         },
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Albums"
+            Accessible.name: I18n.tr("Albums")
             Repeater {
                 model: Photos.albums
                 DropArea {
@@ -227,7 +227,7 @@ AppWindow {
                             name: drop.modelData.open ? "expand_more" : "chevron_right"
                             size: Tokens.iconMd
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: drop.modelData.open ? "Open" : "Has albums inside"
+                            Accessible.name: drop.modelData.open ? I18n.tr("Open") : I18n.tr("Has albums inside")
                         }
                     }
                 }
@@ -257,7 +257,7 @@ AppWindow {
             color: Colors.secondaryContainer
             clip: true
             Accessible.role: Accessible.ToolBar
-            Accessible.name: "Selection"
+            Accessible.name: I18n.tr("Selection")
             Row {
                 id: actionRow
                 x: Tokens.space5
@@ -272,7 +272,7 @@ AppWindow {
                 }
                 ToneButton {
                     icon: "content_copy"
-                    text: "Copy"
+                    text: I18n.tr("Copy")
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerLow
                     enabled: Photos.selected.length > 0
@@ -280,7 +280,7 @@ AppWindow {
                 }
                 ToneButton {
                     icon: "shelves"
-                    text: "Add to Shelf"
+                    text: I18n.tr("Add to Shelf")
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerLow
                     enabled: Photos.selected.length > 0
@@ -289,7 +289,7 @@ AppWindow {
                 ToneButton {
                     id: moveButton
                     icon: "drive_file_move"
-                    text: "Move to album…"
+                    text: I18n.tr("Move to album…")
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerLow
                     enabled: Photos.selected.length > 0
@@ -297,7 +297,7 @@ AppWindow {
                 }
                 ToneButton {
                     icon: "delete"
-                    text: "Trash"
+                    text: I18n.tr("Trash")
                     tone: "error"
                     height: Tokens.settingsButtonHeight
                     enabled: Photos.selected.length > 0
@@ -305,7 +305,7 @@ AppWindow {
                 }
                 ToneButton {
                     icon: "close"
-                    label: "Stop selecting"
+                    label: I18n.tr("Stop selecting")
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerLow
                     onClicked: Photos.clearSelection()
@@ -324,7 +324,7 @@ AppWindow {
                 width: Math.min(implicitWidth, parent.width * 0.6)
                 elide: Text.ElideRight
                 style: "settingsTitle"
-                text: Photos.query.trim() !== "" ? "Search" : Photos.title
+                text: Photos.query.trim() !== "" ? I18n.tr("Search") : Photos.title
                 Accessible.role: Accessible.Heading
             }
             StyledText {
@@ -336,7 +336,7 @@ AppWindow {
                 text: {
                     const n = Photos.shown.length;
                     const what = n === 1 ? "1 picture" : n.toLocaleString(Qt.locale(), "f", 0) + " pictures";
-                    return Photos.loading && !Photos.loaded ? "Looking for pictures…"
+                    return Photos.loading && !Photos.loaded ? I18n.tr("Looking for pictures…")
                         : Photos.view === "album" && Photos.query === "" ? what + " · " + Photos.album.replace(Photos.home, "~") : what;
                 }
             }
@@ -351,30 +351,30 @@ AppWindow {
             spacing: Tokens.space2
             ToneButton {
                 icon: "zoom_out"
-                label: "Smaller pictures"
+                label: I18n.tr("Smaller pictures")
                 enabled: Config.options.photos.row * Tokens.zoom > Tokens.photosRowMin + 1
                 onClicked: root.zoomGrid(-1)
             }
             ToneButton {
                 icon: "zoom_in"
-                label: "Larger pictures"
+                label: I18n.tr("Larger pictures")
                 enabled: Config.options.photos.row * Tokens.zoom < Tokens.photosRowMax - 1
                 onClicked: root.zoomGrid(1)
             }
             ToneButton {
                 visible: Photos.view === "album"
                 icon: "edit"
-                label: "Rename album"
+                label: I18n.tr("Rename album")
                 onClicked: root.renameAlbum(Photos.album)
             }
             ToneButton {
                 icon: "check_circle"
-                text: "Select"
+                text: I18n.tr("Select")
                 onClicked: Photos.selecting = true
             }
             ToneButton {
                 icon: "slideshow"
-                label: "Slideshow"
+                label: I18n.tr("Slideshow")
                 enabled: Photos.shown.some(f => f.kind === "image")
                 onClicked: {
                     const first = Photos.shown.find(f => f.kind === "image");
@@ -400,7 +400,7 @@ AppWindow {
         anchors.centerIn: parent
         icon: "photo_library"
         tint: "primary"
-        text: "Looking for pictures"
+        text: I18n.tr("Looking for pictures")
     }
 
     // ── Move to album… ──
@@ -422,7 +422,7 @@ AppWindow {
         radius: Tokens.radiusLg
         color: Colors.surfaceContainerHighest
         Accessible.role: Accessible.PopupMenu
-        Accessible.name: "Move to album"
+        Accessible.name: I18n.tr("Move to album")
         onOpenChanged: if (open) Qt.callLater(() => moveList.itemAtIndex(0)?.forceActiveFocus())
         ListView {
             id: moveList

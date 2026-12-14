@@ -63,7 +63,7 @@ Rectangle {
     radius: Tokens.radiusXl
     color: Colors.surfaceContainerHigh
     Accessible.role: Accessible.Grouping
-    Accessible.name: "Windowed password"
+    Accessible.name: I18n.tr("Windowed password")
 
     Column {
         id: column
@@ -170,12 +170,12 @@ Rectangle {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Your window"
+                text: I18n.tr("Your window")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Your window's alignment"
-                options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }, { value: "right", label: "Right" }]
+                label: I18n.tr("Your window's alignment")
+                options: [{ value: "left", label: I18n.tr("Left") }, { value: "center", label: I18n.tr("Center") }, { value: "right", label: I18n.tr("Right") }]
                 current: root.align
                 onSelected: v => Config.options.lock.windowAlign = v
             }
@@ -200,7 +200,7 @@ Rectangle {
                     width: parent.width - tileButtons.width - Tokens.space2
                     icon: LockWidgets.icons[parent.parent.entry?.kind] ?? "widgets"
                     title: parent.parent.label
-                    subtitle: (root.targetSide === "left" ? "Left" : "Right") + " window"
+                    subtitle: (root.targetSide === "left" ? I18n.tr("Left") : I18n.tr("Right")) + " window"
                 }
                 Row {
                     id: tileButtons
@@ -245,7 +245,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 style: "bodyMd"
                 color: Colors.error
-                text: "It doesn't fit in this window; make it or the others smaller."
+                text: I18n.tr("It doesn't fit in this window; make it or the others smaller.")
             }
             SegmentedButtons {
                 readonly property var info: parent
@@ -261,7 +261,7 @@ Rectangle {
             PillButton {
                 readonly property var info: parent
                 visible: info.entry?.kind === "photo"
-                text: info.entry?.options?.path ? "Change picture" : "Choose picture"
+                text: info.entry?.options?.path ? I18n.tr("Change picture") : I18n.tr("Choose picture")
                 onClicked: {
                     const side = root.targetSide, i = info.index;
                     FilePicker.open({ title: "Choose a picture", images: true },
@@ -288,7 +288,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 style: "bodyMd"
                 color: Colors.error
-                text: parent.dropped === 1 ? "One widget doesn't fit; make some smaller." : parent.dropped + " widgets don't fit; make some smaller."
+                text: parent.dropped === 1 ? I18n.tr("One widget doesn't fit; make some smaller.") : parent.dropped + " widgets don't fit; make some smaller."
             }
             Flow {
                 width: parent.width

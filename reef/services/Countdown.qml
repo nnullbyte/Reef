@@ -30,7 +30,7 @@ Singleton {
     readonly property bool paused: current?.state === "paused"
     readonly property real total: current?.total ?? 0
     readonly property real remaining: current ? remainingOf(current) : 0
-    readonly property string label: current?.name ?? "Timer"
+    readonly property string label: current?.name ?? I18n.tr("Timer")
     readonly property real progress: total > 0 ? 1 - remaining / total : 0
     readonly property string text: format(remaining)
     // Running or paused ones (the Island's badge counts the others).

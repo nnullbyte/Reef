@@ -653,7 +653,7 @@ Singleton {
         if (_status === 401)
             return "it didn't accept the key. Save one in Settings → Coral.";
         if (_status >= 400)
-            return "The endpoint answered " + _status + ".";
+            return I18n.tr("The endpoint answered ") + _status + ".";
         return _junk.trim().split("\n")[0] || "No reply.";
     }
 
@@ -670,7 +670,7 @@ Singleton {
             return;
         }
         if (empty)
-            _setReply({ text: `I couldn't reach ${base(target.endpoint)}: ${_errorText()}`, error: true, actions: [{ label: "Open Settings", id: "settings", value: "coral" }] });
+            _setReply({ text: `I couldn't reach ${base(target.endpoint)}: ${_errorText()}`, error: true, actions: [{ label: I18n.tr("Open Settings"), id: "settings", value: "coral" }] });
         else if (!_watching)
             unread = true;
         if (!empty && !_stopping)

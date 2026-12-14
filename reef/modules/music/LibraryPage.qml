@@ -35,10 +35,10 @@ Item {
         anchors.centerIn: parent
         visible: MusicLibrary.loaded && MusicLibrary.tracks.length === 0
         icon: "library_music"
-        text: MusicLibrary.folders.length === 0 ? "No music folders" : "No music in your folders"
+        text: MusicLibrary.folders.length === 0 ? I18n.tr("No music folders") : I18n.tr("No music in your folders")
         tint: "tertiary"
-        buttonText: "Add a folder"
-        onClicked: FilePicker.open({ title: "Choose a music folder", directory: true }, paths => {
+        buttonText: I18n.tr("Add a folder")
+        onClicked: FilePicker.open({ title: I18n.tr("Choose a music folder"), directory: true }, paths => {
             const home = Quickshell.env("HOME");
             const have = Array.from(Config.options.music.folders);
             const add = paths.map(p => p.replace(new RegExp("^" + home + "(?=/|$)"), "~")).filter(p => !have.includes(p));
@@ -60,7 +60,7 @@ Item {
         header: (root.page === "album" || root.page === "artist") ? detailHeader : null
         footer: Item { width: 1; height: Tokens.space6 }
         Accessible.role: Accessible.List
-        Accessible.name: "Songs"
+        Accessible.name: I18n.tr("Songs")
         delegate: SongRow {
             required property var modelData
             required property int index
@@ -118,13 +118,13 @@ Item {
                     spacing: Tokens.space2
                     ToneButton {
                         icon: "play_arrow"
-                        text: "Play"
+                        text: I18n.tr("Play")
                         tone: "accent"
                         onClicked: MusicLibrary.play(root.songs, 0)
                     }
                     ToneButton {
                         icon: "shuffle"
-                        text: "Shuffle"
+                        text: I18n.tr("Shuffle")
                         tone: "secondary"
                         onClicked: MusicLibrary.shuffle(root.songs)
                     }
@@ -146,11 +146,11 @@ Item {
         cellWidth: width / columns
         // The cover, then its two lines (measured, so the window's text scale counts).
         cellHeight: cellWidth - Tokens.space4 + Tokens.space2 * 3 + measureTitle.height + measureArtist.height + Tokens.space3
-        StyledText { id: measureTitle; visible: false; style: "titleMd"; text: "Ag" }
-        StyledText { id: measureArtist; visible: false; style: "bodyMd"; text: "Ag" }
+        StyledText { id: measureTitle; visible: false; style: "titleMd"; text: I18n.tr("Ag") }
+        StyledText { id: measureArtist; visible: false; style: "bodyMd"; text: I18n.tr("Ag") }
         model: visible ? root.albums : []
         Accessible.role: Accessible.List
-        Accessible.name: "Albums"
+        Accessible.name: I18n.tr("Albums")
         delegate: Item {
             id: tile
             required property var modelData
@@ -218,7 +218,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         model: visible ? root.artists : []
         Accessible.role: Accessible.List
-        Accessible.name: "Artists"
+        Accessible.name: I18n.tr("Artists")
         delegate: Item {
             id: artistRow
             required property var modelData

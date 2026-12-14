@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.theme
+import qs.services
 
 // M3 Expressive wavy progress (the Island's Now tab).
 // The played part is a wave that travels while `playing` and flattens when paused;
@@ -26,7 +27,7 @@ Item {
 
     implicitHeight: Tokens.waveHeight
     Accessible.role: Accessible.Slider
-    Accessible.name: "Playback position"
+    Accessible.name: I18n.tr("Playback position")
 
     readonly property real _stroke: Tokens.waveStroke
     readonly property real _inset: _stroke / 2

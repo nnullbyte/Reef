@@ -38,7 +38,7 @@ Item {
         return ({ scratchpad: "sticky_note_2", music: "music_note", messaging: "forum", sysmon: "monitoring" })[name] ?? "layers";
     }
     function specialLabel(name) {
-        return ({ scratchpad: "Scratchpad", music: "Music", messaging: "Messaging", sysmon: "System monitor" })[name]
+        return ({ scratchpad: I18n.tr("Scratchpad"), music: I18n.tr("Music"), messaging: I18n.tr("Messaging"), sysmon: I18n.tr("System monitor") })[name]
             ?? name.charAt(0).toUpperCase() + name.slice(1);
     }
 
@@ -180,7 +180,7 @@ Item {
         visible: opacity > 0.01
         scale: Motion.reduceMotion ? 1 : 0.9 + 0.1 * root.specialsT
         Accessible.role: Accessible.List
-        Accessible.name: "Special workspaces"
+        Accessible.name: I18n.tr("Special workspaces")
 
         Repeater {
             model: Workspaces.specials

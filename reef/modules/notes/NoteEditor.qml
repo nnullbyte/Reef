@@ -162,29 +162,29 @@ Item {
         };
         const model = [
             [
-                { label: "Text style", buttons: [
-                        { icon: "format_bold", label: "Bold", selected: !!marks["**"], run: () => mark("**") },
-                        { icon: "format_italic", label: "Italic", selected: !!marks["*"], run: () => mark("*") },
-                        { icon: "format_strikethrough", label: "Strikethrough", selected: !!marks["~~"], run: () => mark("~~") },
-                        { icon: "code", label: "Code", selected: !!marks["`"], run: () => mark("`") },
-                        { icon: "link", label: "Link", run: () => linkIt() }
+                { label: I18n.tr("Text style"), buttons: [
+                        { icon: "format_bold", label: I18n.tr("Bold"), selected: !!marks["**"], run: () => mark("**") },
+                        { icon: "format_italic", label: I18n.tr("Italic"), selected: !!marks["*"], run: () => mark("*") },
+                        { icon: "format_strikethrough", label: I18n.tr("Strikethrough"), selected: !!marks["~~"], run: () => mark("~~") },
+                        { icon: "code", label: I18n.tr("Code"), selected: !!marks["`"], run: () => mark("`") },
+                        { icon: "link", label: I18n.tr("Link"), run: () => linkIt() }
                     ] },
-                { segmented: { label: "Line style", current: ["p", "h1", "h2", "h3"].includes(block) ? block : "", closes: true,
-                        options: [{ value: "p", label: "Text" }, { value: "h1", label: "H1" }, { value: "h2", label: "H2" }, { value: "h3", label: "H3" }],
+                { segmented: { label: I18n.tr("Line style"), current: ["p", "h1", "h2", "h3"].includes(block) ? block : "", closes: true,
+                        options: [{ value: "p", label: I18n.tr("Text") }, { value: "h1", label: I18n.tr("H1") }, { value: "h2", label: I18n.tr("H2") }, { value: "h3", label: I18n.tr("H3") }],
                         select: v => root.block(v) } }
             ],
             [
-                { icon: "format_list_bulleted", text: "Bulleted list", checked: block === "bullet" ? true : undefined, run: () => root.block("bullet") },
-                { icon: "format_list_numbered", text: "Numbered list", checked: block === "number" ? true : undefined, run: () => root.block("number") },
-                { icon: "checklist", text: "Checklist", checked: block === "task" ? true : undefined, run: () => root.block("task") },
-                { icon: "format_quote", text: "Quote", checked: block === "quote" ? true : undefined, run: () => root.block("quote") },
-                { icon: "code_blocks", text: "Code block", run: () => fence() }
+                { icon: "format_list_bulleted", text: I18n.tr("Bulleted list"), checked: block === "bullet" ? true : undefined, run: () => root.block("bullet") },
+                { icon: "format_list_numbered", text: I18n.tr("Numbered list"), checked: block === "number" ? true : undefined, run: () => root.block("number") },
+                { icon: "checklist", text: I18n.tr("Checklist"), checked: block === "task" ? true : undefined, run: () => root.block("task") },
+                { icon: "format_quote", text: I18n.tr("Quote"), checked: block === "quote" ? true : undefined, run: () => root.block("quote") },
+                { icon: "code_blocks", text: I18n.tr("Code block"), run: () => fence() }
             ],
             [
-                { icon: "content_cut", text: "Cut", enabled: sel, run: clip("cut") },
-                { icon: "content_copy", text: "Copy", enabled: sel, run: clip("copy") },
-                { icon: "content_paste", text: "Paste", enabled: edit.canPaste, run: clip("paste") },
-                { icon: "select_all", text: "Select all", run: clip("selectAll") }
+                { icon: "content_cut", text: I18n.tr("Cut"), enabled: sel, run: clip("cut") },
+                { icon: "content_copy", text: I18n.tr("Copy"), enabled: sel, run: clip("copy") },
+                { icon: "content_paste", text: I18n.tr("Paste"), enabled: edit.canPaste, run: clip("paste") },
+                { icon: "select_all", text: I18n.tr("Select all"), run: clip("selectAll") }
             ]
         ];
         popupKind = "format";
@@ -196,12 +196,12 @@ Item {
         popupKind = "more";
         popup.show([
             [
-                { icon: "edit", text: "Rename", run: () => root.startRename() },
-                { icon: "folder_open", text: "Show in Files", run: () => Notes.showInFiles(root.path) },
-                { icon: "content_copy", text: "Copy as text", run: () => Notes.copyText(root.plain) }
+                { icon: "edit", text: I18n.tr("Rename"), run: () => root.startRename() },
+                { icon: "folder_open", text: I18n.tr("Show in Files"), run: () => Notes.showInFiles(root.path) },
+                { icon: "content_copy", text: I18n.tr("Copy as text"), run: () => Notes.copyText(root.plain) }
             ],
             [
-                { icon: "delete", text: "Move to trash", danger: true, run: () => {
+                { icon: "delete", text: I18n.tr("Move to trash"), danger: true, run: () => {
                         file.flush(root.plain);
                         Notes.trash(root.path);
                     } }
@@ -308,7 +308,7 @@ Item {
                 selectedTextColor: Colors.on.primary
                 clip: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Rename the note"
+                Accessible.name: I18n.tr("Rename the note")
                 onAccepted: {
                     // Written first and waited for, so nothing lands at the old name after the move.
                     saveTimer.stop();
@@ -339,7 +339,7 @@ Item {
                     Time.now;
                     const n = Notes.note(root.path);
                     const when = Math.max(n?.mtime ?? 0, file.savedAt);
-                    const state = file.failed ? "Not saved" : file.saving || root.dirty ? "Saving…" : "Saved";
+                    const state = file.failed ? I18n.tr("Not saved") : file.saving || root.dirty ? I18n.tr("Saving…") : I18n.tr("Saved");
                     return (when > 0 ? "· Edited " + Notes.ago(when) + " · " : "· ") + state;
                 }
             }
@@ -354,15 +354,15 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
                 icon: "push_pin"
-                label: Notes.isPinned(root.path) ? "Unpin " + root.name : "Pin " + root.name
+                label: Notes.isPinned(root.path) ? I18n.tr("Unpin ") + root.name : "Pin " + root.name
                 selected: Notes.isPinned(root.path)
                 onClicked: Notes.togglePin(root.path)
             }
             ToneButton {
                 icon: "auto_awesome"
                 // Icon only when the pane is narrow.
-                text: header.width > Tokens.notesListWidth * 1.5 ? "Summarize with Coral" : ""
-                label: "Summarize with Coral"
+                text: header.width > Tokens.notesListWidth * 1.5 ? I18n.tr("Summarize with Coral") : ""
+                label: I18n.tr("Summarize with Coral")
                 tone: "neutral"
                 fill: Colors.tertiaryContainer
                 content: Colors.on.tertiaryContainer
@@ -372,7 +372,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
                 icon: root.preview ? "edit" : "visibility"
-                label: root.preview ? "Edit " + root.name : "Preview " + root.name
+                label: root.preview ? I18n.tr("Edit ") + root.name : "Preview " + root.name
                 selected: root.preview
                 onClicked: root.togglePreview()
             }
@@ -446,7 +446,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         style: "labelLg"
                         color: Colors.on.secondaryContainer
-                        text: "Changed outside Reef"
+                        text: I18n.tr("Changed outside Reef")
                     }
                 }
                 Row {
@@ -455,15 +455,15 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Tokens.space2
                     ToneButton {
-                        text: "Reload"
-                        label: "Reload the version from outside Reef"
+                        text: I18n.tr("Reload")
+                        label: I18n.tr("Reload the version from outside Reef")
                         fill: Colors.surface
                         content: Colors.on.surface
                         onClicked: root.reloadTheirs()
                     }
                     ToneButton {
-                        text: "Keep mine"
-                        label: "Keep my version; the other goes to the trash"
+                        text: I18n.tr("Keep mine")
+                        label: I18n.tr("Keep my version; the other goes to the trash")
                         tone: "accent"
                         onClicked: root.keepMine()
                     }

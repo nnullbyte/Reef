@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // The body of one quick menu, by name. Shared by its two homes: the Status cay that
 // grows into it and the card floating inside the control center (PanelState).
@@ -15,7 +16,7 @@ Loader {
     property real minHeight: 0
     // The menu is busy (typing a Wi-Fi password): don't close it on hover-out.
     readonly property bool holdOpen: item?.holdOpen ?? false
-    readonly property string title: ({ calendar: "Calendar", wifi: "Wi-Fi", bluetooth: "Bluetooth", audio: "Audio output", battery: "Battery" })[menu] ?? ""
+    readonly property string title: ({ calendar: I18n.tr("Calendar"), wifi: I18n.tr("Wi-Fi"), bluetooth: I18n.tr("Bluetooth"), audio: I18n.tr("Audio output"), battery: I18n.tr("Battery") })[menu] ?? ""
 
     sourceComponent: ({ calendar: calendarMenu, wifi: wifiMenu, bluetooth: bluetoothMenu, audio: audioMenu, battery: batteryMenu })[menu] ?? null
 

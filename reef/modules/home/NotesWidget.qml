@@ -86,7 +86,7 @@ Rectangle {
         elide: Text.ElideRight
         style: "labelLg"
         color: root.ink
-        text: root.notePath !== "" ? Notes.nameOf(root.notePath) : !Notes.hasFolder ? "Choose a notes folder" : "Pin a note in Notes"
+        text: root.notePath !== "" ? Notes.nameOf(root.notePath) : !Notes.hasFolder ? I18n.tr("Choose a notes folder") : I18n.tr("Pin a note in Notes")
     }
     CayButton {
         id: openButton
@@ -97,7 +97,7 @@ Rectangle {
         size: Tokens.iconSm + Tokens.space3
         iconSize: Tokens.iconSm
         icon: "open_in_new"
-        label: "Open in Notes"
+        label: I18n.tr("Open in Notes")
         contentColor: root.ink
         onClicked: {
             root.save();
@@ -129,7 +129,7 @@ Rectangle {
             selectByMouse: true
             activeFocusOnTab: root.interactive
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Note"
+            Accessible.name: I18n.tr("Note")
             onTextChanged: if (activeFocus) saveTimer.restart()
             onActiveFocusChanged: {
                 Home.typingNote = activeFocus;
@@ -151,7 +151,7 @@ Rectangle {
             style: "bodyMd"
             color: root.ink
             opacity: Tokens.widgetSecondaryOpacity
-            text: "Note"
+            text: I18n.tr("Note")
         }
     }
 }

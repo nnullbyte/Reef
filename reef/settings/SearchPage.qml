@@ -86,10 +86,10 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Tools"
+        title: I18n.tr("Tools")
         SliderRow {
             width: parent.width
-            text: "Clipboard history"
+            text: I18n.tr("Clipboard history")
             icon: "content_paste"
             from: 50
             to: 1000
@@ -103,47 +103,47 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Search position"
+                text: I18n.tr("Search position")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Search position"
-                options: [{ value: "navigator", label: "From the bar" }, { value: "center", label: "Center" }]
+                label: I18n.tr("Search position")
+                options: [{ value: "navigator", label: I18n.tr("From the bar") }, { value: "center", label: I18n.tr("Center") }]
                 current: Config.options.search.position
                 onSelected: v => Config.options.search.position = v
             }
         }
         SwitchRow {
             width: parent.width
-            text: "Search files"
-            description: "Search looks for files in your home folder."
+            text: I18n.tr("Search files")
+            description: I18n.tr("Search looks for files in your home folder.")
             checked: Config.options.search.files
             onToggled: Config.options.search.files = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Calculator in search"
-            description: "Math is worked out as you type; start with = for units and functions (qalc)."
+            text: I18n.tr("Calculator in search")
+            description: I18n.tr("Math is worked out as you type; start with = for units and functions (qalc).")
             checked: Config.options.search.calculator
             onToggled: Config.options.search.calculator = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Run commands from search"
-            description: "Start with > to run a command."
+            text: I18n.tr("Run commands from search")
+            description: I18n.tr("Start with > to run a command.")
             checked: Config.options.search.run
             onToggled: Config.options.search.run = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Commands in search"
-            description: "Matching commands appear with every search; / lists them all."
+            text: I18n.tr("Commands in search")
+            description: I18n.tr("Matching commands appear with every search; / lists them all.")
             checked: Config.options.search.commands
             onToggled: Config.options.search.commands = !checked
         }
         SliderRow {
             width: parent.width
-            text: "Focus session"
+            text: I18n.tr("Focus session")
             icon: "self_improvement"
             from: 5
             to: 90
@@ -154,7 +154,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Break"
+            text: I18n.tr("Break")
             icon: "coffee"
             from: 1
             to: 30

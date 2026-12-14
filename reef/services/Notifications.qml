@@ -157,7 +157,7 @@ Singleton {
                 Sounds.play("notification");
             // No monitor shows the Island: a toast instead, opening the control center.
             if (Monitors.showing("island") === "") {
-                Toasts.show({ text: n.summary !== "" ? `${n.appName}: ${n.summary}` : n.appName, icon: "notifications", action: "Show", onAction: () => Actions.run("controlCenter") });
+                Toasts.show({ text: n.summary !== "" ? `${n.appName}: ${n.summary}` : n.appName, icon: "notifications", action: I18n.tr("Show"), onAction: () => Actions.run("controlCenter") });
                 return;
             }
             if (root.popup)

@@ -222,7 +222,7 @@ Item {
             interactive: !root.dragging
             activeFocusOnTab: true
             Accessible.role: Accessible.Table
-            Accessible.name: "Hours"
+            Accessible.name: I18n.tr("Hours")
             Keys.onUpPressed: contentY = Math.max(0, contentY - root.hour)
             Keys.onDownPressed: contentY = Math.min(contentHeight - height, contentY + root.hour)
 

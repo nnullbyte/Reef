@@ -122,7 +122,7 @@ Item {
                     selectedTextColor: Colors.on.primary
                     activeFocusOnTab: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Album name"
+                    Accessible.name: I18n.tr("Album name")
                     Keys.onReturnPressed: root.accept()
                     Keys.onEscapePressed: root.close()
                     StyledText {
@@ -130,7 +130,7 @@ Item {
                         visible: field.text === ""
                         style: "bodyLg"
                         color: Colors.on.surfaceVariant
-                        text: "Album name"
+                        text: I18n.tr("Album name")
                     }
                 }
             }
@@ -138,7 +138,7 @@ Item {
                 anchors.right: parent.right
                 spacing: Tokens.space2
                 ToneButton {
-                    text: "Cancel"
+                    text: I18n.tr("Cancel")
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: root.close()
                 }

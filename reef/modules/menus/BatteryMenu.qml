@@ -27,7 +27,7 @@ Column {
 
     StyledText {
         style: "cardTitle"
-        text: "Battery"
+        text: I18n.tr("Battery")
     }
 
     Row {
@@ -73,14 +73,14 @@ Column {
         visible: Battery.powerSaverAvailable
         style: "labelMd"
         color: Colors.on.surfaceVariant
-        text: "Power mode"
+        text: I18n.tr("Power mode")
     }
     SegmentedButtons {
         visible: Battery.powerSaverAvailable
         width: parent.width
-        label: "Power mode"
-        options: [{ value: "saver", label: "Saver" }, { value: "balanced", label: "Balanced" }]
-            .concat(Battery.hasPerformance ? [{ value: "performance", label: "Performance" }] : [])
+        label: I18n.tr("Power mode")
+        options: [{ value: "saver", label: I18n.tr("Saver") }, { value: "balanced", label: I18n.tr("Balanced") }]
+            .concat(Battery.hasPerformance ? [{ value: "performance", label: I18n.tr("Performance") }] : [])
         current: Battery.profile
         onSelected: v => Battery.setProfile(v)
     }
@@ -94,7 +94,7 @@ Column {
 
     MenuButton {
         width: parent.width
-        text: "Power settings"
+        text: I18n.tr("Power settings")
         onClicked: {
             // Act first: closing unloads this menu, and its handler with it.
             Actions.openSettings("power");

@@ -29,7 +29,7 @@ Item {
     TextMetrics {
         id: metrics
         font: input.font
-        text: root.mode === "date" ? "Wed 30 Sep" : "00:00 AM"
+        text: root.mode === "date" ? I18n.tr("Wed 30 Sep") : "00:00 AM"
     }
 
     function step(d) {

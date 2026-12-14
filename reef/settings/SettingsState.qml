@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.services
 
 // The Settings app's state: whether its window is open and which page it shows.
 // Opened with the `settings` action (`qs -p ./reef ipc call reef settings [page]`), the
@@ -13,35 +14,36 @@ Singleton {
     property string query: ""
 
     readonly property var pages: [
-        { id: "look", title: "Look", icon: "palette" },
-        { id: "displays", title: "Displays", icon: "monitor" },
-        { id: "bar", title: "Bars", icon: "dock_to_bottom" },
-        { id: "island", title: "Island", icon: "pill" },
-        { id: "notifications", title: "Notifications", icon: "notifications" },
-        { id: "search", title: "Search & tools", icon: "search" },
-        { id: "apps", title: "Apps", icon: "apps" },
-        { id: "reefapps", title: "Reef apps", icon: "grid_view" },
-        { id: "presets", title: "Presets", icon: "bookmarks" },
-        { id: "widgets", title: "Widgets", icon: "widgets" },
-        { id: "lock", title: "Lock screen", icon: "lock" },
-        { id: "user", title: "You", icon: "account_circle" },
-        { id: "sound", title: "Sound", icon: "volume_up" },
-        { id: "network", title: "Network", icon: "wifi" },
-        { id: "bluetooth", title: "Bluetooth", icon: "bluetooth" },
+        { id: "look", title: I18n.tr("Look"), icon: "palette" },
+        { id: "displays", title: I18n.tr("Displays"), icon: "monitor" },
+        { id: "bar", title: I18n.tr("Bars"), icon: "dock_to_bottom" },
+        { id: "island", title: I18n.tr("Island"), icon: "pill" },
+        { id: "notifications", title: I18n.tr("Notifications"), icon: "notifications" },
+        { id: "search", title: I18n.tr("Search & tools"), icon: "search" },
+        { id: "apps", title: I18n.tr("Apps"), icon: "apps" },
+        { id: "reefapps", title: I18n.tr("Reef apps"), icon: "grid_view" },
+        { id: "presets", title: I18n.tr("Presets"), icon: "bookmarks" },
+        { id: "widgets", title: I18n.tr("Widgets"), icon: "widgets" },
+        { id: "lock", title: I18n.tr("Lock screen"), icon: "lock" },
+        { id: "user", title: I18n.tr("You"), icon: "account_circle" },
+        { id: "sound", title: I18n.tr("Sound"), icon: "volume_up" },
+        { id: "network", title: I18n.tr("Network"), icon: "wifi" },
+        { id: "bluetooth", title: I18n.tr("Bluetooth"), icon: "bluetooth" },
         { id: "coral", title: "Coral", icon: "graphic_eq" },
-        { id: "keyboard", title: "Keyboard & shortcuts", icon: "keyboard" },
-        { id: "power", title: "Power & performance", icon: "bolt" },
-        { id: "accessibility", title: "Accessibility", icon: "accessibility_new" },
-        { id: "about", title: "About", icon: "info" }
+        { id: "keyboard", title: I18n.tr("Keyboard & shortcuts"), icon: "keyboard" },
+        { id: "power", title: I18n.tr("Power & performance"), icon: "bolt" },
+        { id: "accessibility", title: I18n.tr("Accessibility"), icon: "accessibility_new" },
+        { id: "language", title: I18n.tr("Language"), icon: "language" },
+        { id: "about", title: I18n.tr("About"), icon: "info" }
     ]
 
     // The sidebar's groups, Pixel-style: each a card of rows, its icons in one tint.
     readonly property var categories: [
-        { title: "Personalize", tint: "primary", pages: ["look", "widgets", "bar", "island", "lock", "presets"] },
-        { title: "Connections", tint: "tertiary", pages: ["network", "bluetooth"] },
-        { title: "Device", tint: "secondary", pages: ["displays", "sound", "keyboard", "power"] },
-        { title: "Apps & Coral", tint: "primary", pages: ["apps", "reefapps", "notifications", "search", "coral"] },
-        { title: "System", tint: "secondary", pages: ["user", "accessibility", "about"] }
+        { title: I18n.tr("Personalize"), tint: "primary", pages: ["look", "widgets", "bar", "island", "lock", "presets"] },
+        { title: I18n.tr("Connections"), tint: "tertiary", pages: ["network", "bluetooth"] },
+        { title: I18n.tr("Device"), tint: "secondary", pages: ["displays", "sound", "keyboard", "power"] },
+        { title: I18n.tr("Apps & Coral"), tint: "primary", pages: ["apps", "reefapps", "notifications", "search", "coral"] },
+        { title: I18n.tr("System"), tint: "secondary", pages: ["user", "accessibility", "language", "about"] }
     ]
     function pageById(id) {
         return pages.find(p => p.id === id) ?? null;
@@ -153,6 +155,7 @@ Singleton {
         ["coral", "Model", "llm"],
         ["coral", "Voice", "speech"],
         ["keyboard", "Shortcuts", "keybinds keys"],
+        ["language", "Language", "translation spanish español english idioma locale region"],
         ["keyboard", "Keyboard layouts", "language add remove switch super space"],
         ["power", "Authentication dialog", "polkit"],
         ["power", "Low battery", "battery level"],

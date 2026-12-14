@@ -89,7 +89,7 @@ Singleton {
     readonly property real tempC: _summary?.tempC ?? 0
     readonly property real tempF: _summary?.tempF ?? 0
     readonly property int code: _summary?.code ?? 0
-    readonly property string description: _summary?.description ?? (cities.length === 0 ? "Add a city" : error)
+    readonly property string description: _summary?.description ?? (cities.length === 0 ? I18n.tr("Add a city") : error)
     readonly property string place: homeCity?.name ?? ""
     readonly property bool night: _summary?.night ?? false
     readonly property real feelsC: _summary?.feelsC ?? 0
@@ -292,7 +292,7 @@ Singleton {
             return "ok";
         }
         if (!W.scenes().includes(scene))
-            return "Scenes: " + W.scenes().join(", ") + ", or off";
+            return I18n.tr("Scenes: ") + W.scenes().join(", ") + ", or off";
         let minutes = -1;
         const m = String(time ?? "").match(/^(\d{1,2}):(\d{2})$/);
         if (m)

@@ -30,13 +30,13 @@ Column {
 
     StyledText {
         style: "cardTitle"
-        text: "Sound"
+        text: I18n.tr("Sound")
     }
 
     ExpressiveSlider {
         width: parent.width
         icon: Audio.icon
-        label: "Volume"
+        label: I18n.tr("Volume")
         value: Audio.muted ? 0 : Audio.volume
         onMoved: v => Audio.setVolume(v)
     }
@@ -44,7 +44,7 @@ Column {
     StyledText {
         style: "labelMd"
         color: Colors.on.surfaceVariant
-        text: "Output"
+        text: I18n.tr("Output")
     }
 
     Column {
@@ -70,7 +70,7 @@ Column {
         visible: Audio.inputs.length + Audio.silentHeadsets.length > 0
         style: "labelMd"
         color: Colors.on.surfaceVariant
-        text: "Input"
+        text: I18n.tr("Input")
     }
 
     Column {
@@ -85,7 +85,7 @@ Column {
                 width: root.width
                 icon: bt ? "headset_mic" : "mic"
                 title: Audio.outputName(modelData)
-                subtitle: bt ? (Audio.inHeadsetMode(Audio.deviceOf(modelData)) ? "Headset mode" : "Switches to headset mode") : ""
+                subtitle: bt ? (Audio.inHeadsetMode(Audio.deviceOf(modelData)) ? I18n.tr("Headset mode") : I18n.tr("Switches to headset mode")) : ""
                 selected: Audio.source === modelData
                 trailingIcon: selected ? "check" : ""
                 onClicked: Audio.setInput(modelData)
@@ -99,7 +99,7 @@ Column {
                 width: root.width
                 icon: "headset_mic"
                 title: Audio.outputName(modelData.node)
-                subtitle: "Switches to headset mode"
+                subtitle: I18n.tr("Switches to headset mode")
                 onClicked: Audio.useHeadsetMic(modelData.device)
             }
         }
@@ -114,7 +114,7 @@ Column {
 
     MenuButton {
         width: parent.width
-        text: root.inSettings ? "Volume mixer" : "Sound settings"
+        text: root.inSettings ? I18n.tr("Volume mixer") : I18n.tr("Sound settings")
         onClicked: {
             // Act first: closing unloads this menu, and its handler with it.
             if (root.inSettings)

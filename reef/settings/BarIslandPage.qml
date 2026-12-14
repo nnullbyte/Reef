@@ -80,14 +80,14 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Bars"
+        title: I18n.tr("Bars")
         // The components (BarLayout): pick one to edit it and its cays; add more from a preset.
         Column {
             width: parent.width
             spacing: Tokens.space2
             SegmentedButtons {
                 width: parent.width
-                label: "Bar to edit"
+                label: I18n.tr("Bar to edit")
                 options: BarLayout.ids.map(id => ({ value: id, label: BarLayout.nameOf(id) }))
                 current: BarCays.targetId
                 onSelected: v => BarCays.target = v
@@ -116,7 +116,7 @@ Column {
             spacing: Tokens.space3
             StyledText {
                 style: "rowLabel"
-                text: "Cays"
+                text: I18n.tr("Cays")
             }
             Flickable {
                 width: parent.width
@@ -142,37 +142,37 @@ Column {
         }
         SwitchRow {
             width: parent.width
-            text: "List special workspaces"
-            description: "While one is shown, the workspace numbers blur behind the special workspaces and their apps."
+            text: I18n.tr("List special workspaces")
+            description: I18n.tr("While one is shown, the workspace numbers blur behind the special workspaces and their apps.")
             checked: root.bar.specialWorkspaces
             onToggled: Config.options.bar.specialWorkspaces = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Bluetooth in the Status cay"
+            text: I18n.tr("Bluetooth in the Status cay")
             checked: root.bar.statusBluetooth
             onToggled: Config.options.bar.statusBluetooth = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Status menus on hover"
-            description: "Off: click a Status item to open its menu."
+            text: I18n.tr("Status menus on hover")
+            description: I18n.tr("Off: click a Status item to open its menu.")
             checked: root.bar.statusMenusOnHover
             onToggled: Config.options.bar.statusMenusOnHover = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Panels push the bar"
+            text: I18n.tr("Panels push the bar")
             // Kept as set, but off while a bar has no room to move aside (not dimmed, so the
             // warning keeps its contrast; toggling waits until there's room).
-            description: BarCays.pushBlocked ? "Not enough room on the bar." : ""
+            description: BarCays.pushBlocked ? I18n.tr("Not enough room on the bar.") : ""
             descriptionColor: Colors.error
             checked: root.bar.panelsPushBar && !BarCays.pushBlocked
             onToggled: if (!BarCays.pushBlocked) Config.options.bar.panelsPushBar = !checked
         }
         SliderRow {
             width: parent.width
-            text: "Workspaces"
+            text: I18n.tr("Workspaces")
             icon: "grid_view"
             from: 1
             to: 10
@@ -185,11 +185,11 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Clock format"
+                text: I18n.tr("Clock format")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Clock format"
+                label: I18n.tr("Clock format")
                 options: [{ value: "hh:mm", label: "24-hour" }, { value: "h:mm AP", label: "12-hour" }]
                 current: root.bar.clockFormat
                 onSelected: v => Config.options.bar.clockFormat = v
@@ -199,40 +199,40 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Cays"
+        title: I18n.tr("Cays")
         Column {
             width: parent.width
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Clock cay shows"
+                text: I18n.tr("Clock cay shows")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Clock cay shows"
-                options: [{ value: "time", label: "Time" }, { value: "date", label: "Date" }, { value: "both", label: "Both" }]
+                label: I18n.tr("Clock cay shows")
+                options: [{ value: "time", label: I18n.tr("Time") }, { value: "date", label: I18n.tr("Date") }, { value: "both", label: I18n.tr("Both") }]
                 current: root.bar.clockShow
                 onSelected: v => Config.options.bar.clockShow = v
             }
         }
         SwitchRow {
             width: parent.width
-            text: "Window title in the Window cay"
-            description: "Off: only the app's name."
+            text: I18n.tr("Window title in the Window cay")
+            description: I18n.tr("Off: only the app's name.")
             checked: root.bar.helmSecondary
             onToggled: Config.options.bar.helmSecondary = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Magnify apps on hover"
-            description: "In the Apps cay: the app under the pointer grows, and its neighbours a little."
+            text: I18n.tr("Magnify apps on hover")
+            description: I18n.tr("In the Apps cay: the app under the pointer grows, and its neighbours a little.")
             checked: root.bar.dockMagnify
             onToggled: Config.options.bar.dockMagnify = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Charge beside the battery"
-            description: "In the Battery cay."
+            text: I18n.tr("Charge beside the battery")
+            description: I18n.tr("In the Battery cay.")
             checked: root.bar.batteryPercent
             onToggled: Config.options.bar.batteryPercent = !checked
         }
@@ -241,11 +241,11 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Date format"
+                text: I18n.tr("Date format")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Date format"
+                label: I18n.tr("Date format")
                 options: [{ value: "ddd d MMM", label: Qt.formatDate(Time.now, "ddd d MMM") }, { value: "d MMM", label: Qt.formatDate(Time.now, "d MMM") },
                     { value: "dddd d MMMM", label: Qt.formatDate(Time.now, "dddd d MMMM") }, { value: "dd/MM", label: Qt.formatDate(Time.now, "dd/MM") }]
                 current: root.bar.dateFormat
@@ -254,7 +254,7 @@ Column {
         }
         SliderRow {
             width: parent.width
-            text: "Apps shown in the Tray"
+            text: I18n.tr("Apps shown in the Tray")
             icon: "apps"
             from: 1
             to: 8
@@ -267,7 +267,7 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "System Monitor shows"
+                text: I18n.tr("System Monitor shows")
             }
             Flow {
                 width: parent.width
@@ -294,7 +294,7 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "Toggles (up to five)"
+                text: I18n.tr("Toggles (up to five)")
             }
             Flow {
                 width: parent.width
@@ -320,22 +320,22 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Now Playing"
+        title: I18n.tr("Now Playing")
         SwitchRow {
             width: parent.width
-            text: "Media"
+            text: I18n.tr("Media")
             checked: root.bar.spotlight.media
             onToggled: Config.options.bar.spotlight.media = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Timer and stopwatch"
+            text: I18n.tr("Timer and stopwatch")
             checked: root.bar.spotlight.timers
             onToggled: Config.options.bar.spotlight.timers = !checked
         }
         SwitchRow {
             width: parent.width
-            text: "Today's next event"
+            text: I18n.tr("Today's next event")
             checked: root.bar.spotlight.events
             onToggled: Config.options.bar.spotlight.events = !checked
         }
@@ -344,12 +344,12 @@ Column {
             spacing: Tokens.space2
             StyledText {
                 style: "rowLabel"
-                text: "When nothing else is on"
+                text: I18n.tr("When nothing else is on")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "When nothing else is on"
-                options: [{ value: "weather", label: "Weather" }, { value: "system", label: "System" }, { value: "none", label: "Nothing" }]
+                label: I18n.tr("When nothing else is on")
+                options: [{ value: "weather", label: I18n.tr("Weather") }, { value: "system", label: I18n.tr("System") }, { value: "none", label: I18n.tr("Nothing") }]
                 current: root.bar.spotlight.fallback
                 onSelected: v => Config.options.bar.spotlight.fallback = v
             }
@@ -360,12 +360,12 @@ Column {
             visible: root.bar.spotlight.fallback === "system"
             StyledText {
                 style: "rowLabel"
-                text: "System shows"
+                text: I18n.tr("System shows")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "System shows"
-                options: [{ value: "usage", label: "Usage" }, { value: "temperature", label: "Temperature" }]
+                label: I18n.tr("System shows")
+                options: [{ value: "usage", label: I18n.tr("Usage") }, { value: "temperature", label: I18n.tr("Temperature") }]
                 current: root.bar.spotlight.system
                 onSelected: v => Config.options.bar.spotlight.system = v
             }

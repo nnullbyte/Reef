@@ -67,7 +67,7 @@ LockTile {
             anchors.verticalCenter: parent.verticalCenter
             style: "labelMd"
             color: Colors.on.surfaceVariant
-            text: "Net"
+            text: I18n.tr("Net")
         }
     }
     // Small: under the name; wide: at the right.

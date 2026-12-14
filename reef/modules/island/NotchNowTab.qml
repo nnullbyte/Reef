@@ -37,22 +37,22 @@ Item {
             controlCenter: "tune"
         })
     readonly property var shortcutNames: ({
-            screenshot: "Screenshot",
-            screenshotScreen: "Whole screen",
-            screenshotWindow: "Window shot",
-            colorPicker: "Color picker",
-            record: "Record",
-            emoji: "Emoji",
-            clipboard: "Clipboard",
-            calculator: "Calculator",
-            dnd: "Do not disturb",
-            nightLight: "Night light",
-            micMute: "Mute mic",
-            keepAwake: "Keep awake",
-            lock: "Lock",
-            overview: "Overview",
-            search: "Search",
-            controlCenter: "Controls"
+            screenshot: I18n.tr("Screenshot"),
+            screenshotScreen: I18n.tr("Whole screen"),
+            screenshotWindow: I18n.tr("Window shot"),
+            colorPicker: I18n.tr("Color picker"),
+            record: I18n.tr("Record"),
+            emoji: I18n.tr("Emoji"),
+            clipboard: I18n.tr("Clipboard"),
+            calculator: I18n.tr("Calculator"),
+            dnd: I18n.tr("Do not disturb"),
+            nightLight: I18n.tr("Night light"),
+            micMute: I18n.tr("Mute mic"),
+            keepAwake: I18n.tr("Keep awake"),
+            lock: I18n.tr("Lock"),
+            overview: I18n.tr("Overview"),
+            search: I18n.tr("Search"),
+            controlCenter: I18n.tr("Controls")
         })
     readonly property var shortcuts: Array.from(Config.options.island.notchShortcuts).filter(s => shortcutIcons[s] !== undefined).slice(0, 2)
 
@@ -127,7 +127,7 @@ Item {
                     style: "titleMdEmphasized"
                     color: Colors.on.island
                     elide: Text.ElideRight
-                    text: Media.active ? Media.title : "Nothing playing"
+                    text: Media.active ? Media.title : I18n.tr("Nothing playing")
                 }
                 StyledText {
                     width: parent.width
@@ -155,7 +155,7 @@ Item {
                         color: "transparent"
                         icon: "skip_previous"
                         enabledState: Media.canGoPrevious
-                        label: "Previous"
+                        label: I18n.tr("Previous")
                         onClicked: Media.previous()
                     }
                     IslandButton {
@@ -167,7 +167,7 @@ Item {
                         contentColor: Colors.on.islandAccent
                         icon: Media.playing ? "pause" : "play_arrow"
                         enabledState: Media.active
-                        label: Media.playing ? "Pause" : "Play"
+                        label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")
                         onClicked: Media.togglePlaying()
                     }
                     IslandButton {
@@ -177,7 +177,7 @@ Item {
                         color: "transparent"
                         icon: "skip_next"
                         enabledState: Media.canGoNext
-                        label: "Next"
+                        label: I18n.tr("Next")
                         onClicked: Media.next()
                     }
                 }
@@ -274,7 +274,7 @@ Item {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Talk to Coral"
+            Accessible.name: I18n.tr("Talk to Coral")
             Keys.onReturnPressed: talk()
             Keys.onSpacePressed: talk()
             function talk() {

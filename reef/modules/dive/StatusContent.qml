@@ -17,10 +17,10 @@ Row {
     readonly property var controller: UPower.devices.values.find(d => d.type === UPowerDeviceType.GamingInput) ?? null
     readonly property var headset: UPower.devices.values.find(d => d.type === UPowerDeviceType.Headset || d.type === UPowerDeviceType.Headphones) ?? null
     readonly property var items: [
-        { label: "Clock", icon: "", value: Time.time },
-        { label: "Play time", icon: "", value: Dive.playStart > 0 ? Dive.formatPlayed(Dive.now - Dive.playStart) : "–" },
-        root.controller ? { label: "Controller", icon: "stadia_controller", value: level(root.controller) } : null,
-        root.headset ? { label: "Headset", icon: "headphones", value: level(root.headset) } : null
+        { label: I18n.tr("Clock"), icon: "", value: Time.time },
+        { label: I18n.tr("Play time"), icon: "", value: Dive.playStart > 0 ? Dive.formatPlayed(Dive.now - Dive.playStart) : "–" },
+        root.controller ? { label: I18n.tr("Controller"), icon: "stadia_controller", value: level(root.controller) } : null,
+        root.headset ? { label: I18n.tr("Headset"), icon: "headphones", value: level(root.headset) } : null
     ].filter(i => i)
 
     Repeater {

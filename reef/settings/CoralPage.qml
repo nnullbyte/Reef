@@ -13,7 +13,7 @@ Column {
     spacing: Tokens.settingsGap
 
     readonly property var coral: Config.options.coral
-    readonly property var where: [{ value: "local", label: "This computer" }, { value: "cloud", label: "Cloud" }]
+    readonly property var where: [{ value: "local", label: I18n.tr("This computer") }, { value: "cloud", label: I18n.tr("Cloud") }]
 
     component Choice: Column {
         id: choice
@@ -38,19 +38,19 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Where Coral runs"
+        title: I18n.tr("Where Coral runs")
         Choice {
-            text: "Chat"
+            text: I18n.tr("Chat")
             current: root.coral.chat
             onSelected: v => Config.options.coral.chat = v
         }
         Choice {
-            text: "Listening (speech to text)"
+            text: I18n.tr("Listening (speech to text)")
             current: root.coral.listen
             onSelected: v => Config.options.coral.listen = v
         }
         Choice {
-            text: "Speaking (text to speech)"
+            text: I18n.tr("Speaking (text to speech)")
             current: root.coral.speech
             onSelected: v => Config.options.coral.speech = v
         }
@@ -58,10 +58,10 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Cloud"
+        title: I18n.tr("Cloud")
         TextFieldRow {
             width: parent.width
-            text: "Endpoint"
+            text: I18n.tr("Endpoint")
             placeholder: "https://api.groq.com/openai/v1"
             value: root.coral.cloud.endpoint
             onCommitted: v => Config.options.coral.cloud.endpoint = Coral.base(v)
@@ -70,7 +70,7 @@ Column {
             id: keyField
             width: parent.width
             secret: true
-            text: Coral.hasKey ? "API key (saved; type a new one to replace it)" : "API key"
+            text: Coral.hasKey ? I18n.tr("API key (saved; type a new one to replace it)") : I18n.tr("API key")
             placeholder: Coral.hasKey ? "••••••••" : "gsk_…"
             value: ""
             onCommitted: v => {
@@ -81,13 +81,13 @@ Column {
         }
         PillButton {
             visible: Coral.hasKey
-            text: "Forget the key"
+            text: I18n.tr("Forget the key")
             onClicked: Coral.saveKey("")
         }
         TextFieldRow {
             width: parent.width
-            text: "Or read the key from this environment variable"
-            placeholder: "GROQ_API_KEY"
+            text: I18n.tr("Or read the key from this environment variable")
+            placeholder: I18n.tr("GROQ_API_KEY")
             value: root.coral.cloud.keyEnv
             onCommitted: v => {
                 Config.options.coral.cloud.keyEnv = v.trim();
@@ -96,28 +96,28 @@ Column {
         }
         TextFieldRow {
             width: parent.width
-            text: "Chat model"
+            text: I18n.tr("Chat model")
             placeholder: "openai/gpt-oss-120b"
             value: root.coral.cloud.model
             onCommitted: v => Config.options.coral.cloud.model = v.trim()
         }
         TextFieldRow {
             width: parent.width
-            text: "Speech-to-text model"
+            text: I18n.tr("Speech-to-text model")
             placeholder: "whisper-large-v3-turbo"
             value: root.coral.cloud.listenModel
             onCommitted: v => Config.options.coral.cloud.listenModel = v.trim()
         }
         TextFieldRow {
             width: parent.width
-            text: "Text-to-speech model"
+            text: I18n.tr("Text-to-speech model")
             placeholder: "canopylabs/orpheus-v1-english"
             value: root.coral.cloud.speechModel
             onCommitted: v => Config.options.coral.cloud.speechModel = v.trim()
         }
         TextFieldRow {
             width: parent.width
-            text: "Cloud voice"
+            text: I18n.tr("Cloud voice")
             placeholder: "troy"
             value: root.coral.cloud.speechVoice
             onCommitted: v => Config.options.coral.cloud.speechVoice = v.trim()
@@ -126,18 +126,18 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "This computer"
+        title: I18n.tr("This computer")
         TextFieldRow {
             width: parent.width
-            text: "Local server"
+            text: I18n.tr("Local server")
             placeholder: "http://localhost:11434/v1"
             value: root.coral.local.endpoint
             onCommitted: v => Config.options.coral.local.endpoint = Coral.base(v)
         }
         TextFieldRow {
             width: parent.width
-            text: "Local model"
-            placeholder: "The server's first model"
+            text: I18n.tr("Local model")
+            placeholder: I18n.tr("The server's first model")
             value: root.coral.local.model
             onCommitted: v => Config.options.coral.local.model = v.trim()
         }
@@ -145,35 +145,35 @@ Column {
 
     SettingsSection {
         width: parent.width
-        title: "Conversation"
+        title: I18n.tr("Conversation")
         SwitchRow {
             width: parent.width
-            text: "Offer actions"
-            description: "Buttons under a reply that change a setting or open something. They run only when pressed."
+            text: I18n.tr("Offer actions")
+            description: I18n.tr("Buttons under a reply that change a setting or open something. They run only when pressed.")
             checked: root.coral.actions
             onToggled: Config.options.coral.actions = !checked
         }
         PillButton {
-            text: "Ask Coral"
+            text: I18n.tr("Ask Coral")
             onClicked: Actions.islandRequested("coral")
         }
     }
 
     SettingsSection {
         width: parent.width
-        title: "Voice"
+        title: I18n.tr("Voice")
         SwitchRow {
             width: parent.width
-            text: "Voice"
-            description: "Talk to Coral with Super+A and hear it answer."
+            text: I18n.tr("Voice")
+            description: I18n.tr("Talk to Coral with Super+A and hear it answer.")
             checked: root.coral.voice
             onToggled: Config.options.coral.voice = !checked
         }
         SwitchRow {
             width: parent.width
             visible: root.coral.voice
-            text: "Speak replies"
-            description: Object.keys(CoralVoice.voices).length > 0 ? "Local voices: " + Object.keys(CoralVoice.voices).join(", ") + "." : ""
+            text: I18n.tr("Speak replies")
+            description: Object.keys(CoralVoice.voices).length > 0 ? I18n.tr("Local voices: ") + Object.keys(CoralVoice.voices).join(", ") + "." : ""
             checked: root.coral.speak
             onToggled: Config.options.coral.speak = !checked
         }
@@ -184,12 +184,12 @@ Column {
             StyledText {
                 width: parent.width
                 style: "rowLabel"
-                text: "Listening language"
+                text: I18n.tr("Listening language")
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Listening language"
-                options: [{ value: "auto", label: "Detect" }, { value: "es", label: "Español" }, { value: "en", label: "English" }]
+                label: I18n.tr("Listening language")
+                options: [{ value: "auto", label: I18n.tr("Detect") }, { value: "es", label: I18n.tr("Español") }, { value: "en", label: I18n.tr("English") }]
                 current: root.coral.listenLanguage
                 onSelected: v => Config.options.coral.listenLanguage = v
             }
@@ -197,22 +197,22 @@ Column {
         SwitchRow {
             width: parent.width
             visible: root.coral.voice
-            text: "Keep listening after a reply"
-            description: "A few seconds for a follow-up, then the Pearl folds away and the reply waits on the Island."
+            text: I18n.tr("Keep listening after a reply")
+            description: I18n.tr("A few seconds for a follow-up, then the Pearl folds away and the reply waits on the Island.")
             checked: root.coral.followUp
             onToggled: Config.options.coral.followUp = !checked
         }
         SwitchRow {
             width: parent.width
             visible: root.coral.voice
-            text: "Wake word"
-            description: "Say “Hey Coral” or “Oye Coral”. The microphone stays on while this is on."
+            text: I18n.tr("Wake word")
+            description: I18n.tr("Say “Hey Coral” or “Oye Coral”. The microphone stays on while this is on.")
             checked: root.coral.wake
             onToggled: Config.options.coral.wake = !checked
         }
         Choice {
             visible: root.coral.voice && root.coral.wake
-            text: "Listen for it on"
+            text: I18n.tr("Listen for it on")
             current: root.coral.wakeWith
             onSelected: v => Config.options.coral.wakeWith = v
         }
@@ -222,7 +222,7 @@ Column {
             wrapMode: Text.Wrap
             style: "bodySm"
             color: Colors.on.surfaceVariant
-            text: CoralWake.missing !== "" ? "Wake word needs " + CoralWake.missing + "."
+            text: CoralWake.missing !== "" ? I18n.tr("Wake word needs ") + CoralWake.missing + "."
                 : root.coral.wakeWith === "cloud" ? "Each short burst of speech near the microphone is sent to " + Coral.base(root.coral.cloud.endpoint).replace(/^https?:\/\//, "") + " to check for the phrase."
                 : "Checked on this computer with whisper's tiny model."
         }
@@ -236,7 +236,7 @@ Column {
         }
         PillButton {
             visible: root.coral.voice
-            text: "Look again"
+            text: I18n.tr("Look again")
             onClicked: {
                 CoralVoice.rescan();
                 Coral.checkKey();

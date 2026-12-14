@@ -86,11 +86,12 @@ Four independent changes. Each is a setting, a doc update and a mockup check.
 - **Done so far (M24):** `reef/scripts/measure-memory.py` (in `scripts/`, next to the other helpers). First measurement 545 MB PSS idle. Apps were already lazy and every cay costs under 1 MB, so 1–2 above weren't the cost: one render thread and GPU context per window was. The basic render loop (`//@ pragma DefaultEnv QSG_RENDER_LOOP=basic` in `shell.qml`) brings idle to 430 MB (−21 %), with smoother frames under load. A paused video wallpaper is unloaded (−80 MB while paused). `MALLOC_ARENA_MAX` didn't help. Still open: the ~70 MB not given back after opening every app once (mostly Qt's caches).
 
 ### 4.2 Languages
-- **Answer today: no.** Reef is English only; no string is wrapped in `qsTr()`.
+- **Before M24: no.** Reef was English only.
 - Phase A: check the installed Quickshell for translation loading (`Qt.uiLanguage`, a `QTranslator` hook). If it has none, use a small `I18n` singleton that loads `reef/i18n/<lang>.json` and a `tr("…")` function, with English as the key.
 - Phase B: wrap every user-facing string (thousands, across `modules/` and `settings/`). Do it area by area, with a CI check that flags new unwrapped strings.
 - Phase C: plurals, dates/times through `Qt.locale()`, right-to-left layout check, and the first translation (Spanish is the obvious first one to test with).
 - Settings → Language and region. The docs site stays English.
+- **Done (M24):** the `I18n` singleton (JSON, live switching), Phase B by `scripts/i18n.py` wrap passes (~1,900 strings in place), Spanish complete for what's wrapped, Settings → Language. Left: strings built with `+` or templates (move to `I18n.tr("%1 windows", n)`), plurals, dates through `Qt.locale()`, the login screen, and a CI run of `i18n.py check`.
 
 ---
 

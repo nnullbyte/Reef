@@ -56,7 +56,7 @@ Singleton {
     }
     readonly property int alarmsOn: alarms.filter(a => a.on).length
     // "Next alarm in 7 h 19 min" or "No alarms on".
-    readonly property string nextText: nextAlarm ? "Next alarm in " + until(nextAlarm.next) : "No alarms on"
+    readonly property string nextText: nextAlarm ? I18n.tr("Next alarm in ") + until(nextAlarm.next) : I18n.tr("No alarms on")
 
     function until(ms) {
         const min = Math.max(1, Math.round((ms - Date.now()) / 60000));
@@ -74,13 +74,13 @@ Singleton {
     function daysText(days) {
         const on = (days ?? []).map((v, i) => v ? i : -1).filter(i => i >= 0);
         if (on.length === 0)
-            return "Once";
+            return I18n.tr("Once");
         if (on.length === 7)
-            return "Every day";
+            return I18n.tr("Every day");
         if (on.join() === "0,1,2,3,4")
-            return "Weekdays";
+            return I18n.tr("Weekdays");
         if (on.join() === "5,6")
-            return "Weekends";
+            return I18n.tr("Weekends");
         return on.map(i => dayNames[i]).join(", ");
     }
 
@@ -271,7 +271,7 @@ Singleton {
         target: Countdown
         function onFinished(id) {
             const t = Countdown.find(id);
-            root.ring("timer", id, t?.name ?? "Timer", "00:00");
+            root.ring("timer", id, t?.name ?? I18n.tr("Timer"), "00:00");
         }
     }
 

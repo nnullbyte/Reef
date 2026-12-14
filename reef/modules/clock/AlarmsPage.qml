@@ -53,7 +53,7 @@ Flickable {
             wrapMode: Text.WordWrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: "Alarms ring only while the computer is on. They don't wake it from sleep."
+            text: I18n.tr("Alarms ring only while the computer is on. They don't wake it from sleep.")
         }
     }
 
@@ -63,6 +63,6 @@ Flickable {
         visible: Clock.alarms.length === 0
         anchors.centerIn: parent
         icon: "alarm"
-        text: "No alarms"
+        text: I18n.tr("No alarms")
     }
 }

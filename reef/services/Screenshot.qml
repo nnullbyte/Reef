@@ -62,7 +62,7 @@ Singleton {
             root.busy = false;
             if (code === 0) {
                 root.taken(path);
-                Toasts.show({ text: "Screenshot copied", icon: "screenshot_region", action: "Open", onAction: () => Quickshell.execDetached(["xdg-open", shot.path]) });
+                Toasts.show({ text: I18n.tr("Screenshot copied"), icon: "screenshot_region", action: I18n.tr("Open"), onAction: () => Quickshell.execDetached(["xdg-open", shot.path]) });
             }
         }
     }

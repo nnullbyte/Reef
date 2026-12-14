@@ -43,7 +43,7 @@ Item {
             height: Tokens.appTool
             activeFocusOnTab: !open
             Accessible.role: open ? Accessible.Grouping : Accessible.Button
-            Accessible.name: open ? "Search for a city" : "Add city"
+            Accessible.name: open ? I18n.tr("Search for a city") : I18n.tr("Add city")
             Keys.onReturnPressed: root.action()
             Keys.onSpacePressed: root.action()
 
@@ -103,7 +103,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "labelMd"
                     color: Colors.on.primary
-                    text: "Add city"
+                    text: I18n.tr("Add city")
                 }
             }
             MouseArea {
@@ -143,7 +143,7 @@ Item {
                     selectedTextColor: Colors.on.primary
                     clip: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Search for a city"
+                    Accessible.name: I18n.tr("Search for a city")
                     onTextChanged: root.query = text
                     Keys.onReturnPressed: if (Clock.results.length > 0) root.pick(Clock.results[0])
                     Keys.onDownPressed: places.itemAt(0)?.forceActiveFocus()
@@ -154,7 +154,7 @@ Item {
                         visible: parent.text === ""
                         style: "bodyLg"
                         color: Colors.on.surfaceVariant
-                        text: "Search for a city"
+                        text: I18n.tr("Search for a city")
                     }
                 }
                 CayButton {
@@ -164,7 +164,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     enabled: morph.open
                     icon: "close"
-                    label: "Stop adding a city"
+                    label: I18n.tr("Stop adding a city")
                     onClicked: root.back()
                 }
             }
@@ -195,7 +195,7 @@ Item {
                         bottomPadding: Tokens.space2
                         style: "bodyMd"
                         color: Colors.on.surfaceVariant
-                        text: "No places found"
+                        text: I18n.tr("No places found")
                     }
                     Repeater {
                         id: places
@@ -300,12 +300,12 @@ Item {
                         readonly property int diff: local ? 0 : offset + new Date(root.nowMs).getTimezoneOffset()
                         readonly property string relation: {
                             if (local || !time)
-                                return local ? "This computer" : "";
+                                return local ? I18n.tr("This computer") : "";
                             const a = new Date(time.getFullYear(), time.getMonth(), time.getDate());
                             const b = new Date(Time.now.getFullYear(), Time.now.getMonth(), Time.now.getDate());
-                            const day = a > b ? "Tomorrow" : a < b ? "Yesterday" : "";
+                            const day = a > b ? I18n.tr("Tomorrow") : a < b ? I18n.tr("Yesterday") : "";
                             const h = Math.floor(Math.abs(diff) / 60), m = Math.abs(diff) % 60;
-                            const d = diff === 0 ? "Same time" : (diff > 0 ? "+" : "−") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "") + " h";
+                            const d = diff === 0 ? I18n.tr("Same time") : (diff > 0 ? "+" : "−") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "") + " h";
                             return day ? day + " · " + d : d;
                         }
                         readonly property var sun: isNaN(offset) ? null : Clock.sunHours(modelData.lat, modelData.lon, offset, time ?? undefined)

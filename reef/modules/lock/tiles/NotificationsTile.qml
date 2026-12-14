@@ -39,7 +39,7 @@ LockTile {
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 style: "labelLg"
-                text: root.wide ? "Notifications" : "Alerts"
+                text: root.wide ? I18n.tr("Notifications") : I18n.tr("Alerts")
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -65,7 +65,7 @@ LockTile {
                 size: Tokens.lockIslandChip
                 iconSize: Tokens.iconSm
                 icon: "notifications_off"
-                label: Notifications.dnd ? "Turn off Silent" : "Silent"
+                label: Notifications.dnd ? I18n.tr("Turn off Silent") : I18n.tr("Silent")
                 selected: Notifications.dnd
                 filled: Notifications.dnd
                 onClicked: Notifications.setDnd(!Notifications.dnd)
@@ -75,7 +75,7 @@ LockTile {
                 size: Tokens.lockIslandChip
                 iconSize: Tokens.iconSm
                 icon: "clear_all"
-                label: "Clear notifications"
+                label: I18n.tr("Clear notifications")
                 filled: false
                 onClicked: Notifications.clearAll()
             }
@@ -141,7 +141,7 @@ LockTile {
                         elide: Text.ElideRight
                         style: "bodySm"
                         color: Colors.on.surfaceVariant
-                        text: root.content ? (row.modelData.appName || "App") + " · " + Notifications.ago(row.modelData, root.now) : "New notification"
+                        text: root.content ? (row.modelData.appName || "App") + " · " + Notifications.ago(row.modelData, root.now) : I18n.tr("New notification")
                     }
                 }
             }
@@ -163,7 +163,7 @@ LockTile {
             anchors.horizontalCenter: parent.horizontalCenter
             style: "bodySm"
             color: Colors.on.surfaceVariant
-            text: "All caught up"
+            text: I18n.tr("All caught up")
         }
     }
 }

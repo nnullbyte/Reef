@@ -96,7 +96,7 @@ Singleton {
 
     function format(v) {
         if (!isFinite(v))
-            return v > 0 ? "∞" : v < 0 ? "−∞" : "Not a number";
+            return v > 0 ? "∞" : v < 0 ? "−∞" : I18n.tr("Not a number");
         const s = Math.abs(v) >= 1e12 || (v !== 0 && Math.abs(v) < 1e-9) ? v.toExponential(6) : String(Number(v.toPrecision(12)));
         return s.replace("-", "−");
     }

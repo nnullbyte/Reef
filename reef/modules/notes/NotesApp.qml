@@ -13,10 +13,10 @@ import qs.components
 AppWindow {
     id: root
 
-    title: "Notes"
-    closeLabel: "Close Notes"
-    searchPlaceholder: "Search notes"
-    actionText: "New note"
+    title: I18n.tr("Notes")
+    closeLabel: I18n.tr("Close Notes")
+    searchPlaceholder: I18n.tr("Search notes")
+    actionText: I18n.tr("New note")
     actionIcon: "edit_square"
 
     onClosed: Notes.close()
@@ -41,7 +41,7 @@ AppWindow {
     }
 
     function chooseFolder() {
-        FilePicker.open({ title: "Choose a folder for your notes", directory: true, folder: Notes.home + "/Documents" }, paths => {
+        FilePicker.open({ title: I18n.tr("Choose a folder for your notes"), directory: true, folder: Notes.home + "/Documents" }, paths => {
             if (paths.length > 0)
                 Config.options.notes.folder = paths[0];
         });
@@ -53,11 +53,11 @@ AppWindow {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Notes"
+            Accessible.name: I18n.tr("Notes")
             Repeater {
                 model: [
-                    { view: "all", icon: "notes", text: "All notes", count: Notes.notes.length },
-                    { view: "pinned", icon: "push_pin", text: "Pinned", count: Notes.pins.length }
+                    { view: "all", icon: "notes", text: I18n.tr("All notes"), count: Notes.notes.length },
+                    { view: "pinned", icon: "push_pin", text: I18n.tr("Pinned"), count: Notes.pins.length }
                 ]
                 AppNavRow {
                     id: viewRow
@@ -90,14 +90,14 @@ AppWindow {
             leftPadding: Tokens.space3
             style: "settingsSection"
             color: Colors.on.surfaceVariant
-            text: "Folders"
+            text: I18n.tr("Folders")
             Accessible.role: Accessible.Heading
         },
         Column {
             width: parent.width
             spacing: Tokens.spaceHalf
             Accessible.role: Accessible.Grouping
-            Accessible.name: "Folders"
+            Accessible.name: I18n.tr("Folders")
             Repeater {
                 model: Notes.folders
                 AppNavRow {
@@ -132,8 +132,8 @@ AppWindow {
         anchors.centerIn: parent
         icon: "folder_open"
         tint: "secondary"
-        text: "Pick a folder for your notes"
-        buttonText: "Choose a folder"
+        text: I18n.tr("Pick a folder for your notes")
+        buttonText: I18n.tr("Choose a folder")
         onClicked: root.chooseFolder()
     }
 
@@ -153,7 +153,7 @@ AppWindow {
             height: Tokens.settingsNavRow
             elide: Text.ElideRight
             style: "settingsTitle"
-            text: Notes.query !== "" ? "Search" : Notes.viewTitle
+            text: Notes.query !== "" ? I18n.tr("Search") : Notes.viewTitle
             Accessible.role: Accessible.Heading
         }
 
@@ -173,7 +173,7 @@ AppWindow {
             Keys.onUpPressed: if (currentIndex > 0) Notes.select(Notes.shown[currentIndex - 1].path)
             Keys.onDownPressed: if (currentIndex < count - 1) Notes.select(Notes.shown[currentIndex + 1].path)
             Accessible.role: Accessible.List
-            Accessible.name: "Notes"
+            Accessible.name: I18n.tr("Notes")
 
             delegate: Item {
                 id: card
@@ -261,7 +261,7 @@ AppWindow {
                 x: Tokens.space4
                 style: "bodyMd"
                 color: Colors.on.surfaceVariant
-                text: Notes.query !== "" ? "No notes match" : Notes.view === "pinned" ? "No pinned notes" : "No notes yet"
+                text: Notes.query !== "" ? I18n.tr("No notes match") : Notes.view === "pinned" ? I18n.tr("No pinned notes") : I18n.tr("No notes yet")
             }
         }
     }
@@ -305,7 +305,7 @@ AppWindow {
             anchors.centerIn: parent
             icon: "description"
             tint: "secondary"
-            text: "No note open"
+            text: I18n.tr("No note open")
         }
     }
 }
