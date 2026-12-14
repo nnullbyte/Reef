@@ -42,6 +42,10 @@ PanelWindow {
     readonly property string screenName: (modelData?.name ?? "")
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property var layout: Home.layout(screenName)
+    // Where this window sits on its screen (it keeps clear of the bars' reserved edges), for
+    // drawing the wallpaper's subject in line with the wallpaper (a clock behind the subject).
+    readonly property var hyprMonitor: Hyprland.monitors.values.find(m => m.name === screenName) ?? null
+    readonly property var reserved: hyprMonitor?.lastIpcObject?.reserved ?? [0, 0, 0, 0]
     // A note on the desktop takes typing when clicked. The desktop is the whole screen, so a
     // click anywhere on it gets the keyboard too, and Hyprland leaves it there even after a
     // window is focused from the keyboard (typing goes nowhere until another surface takes
@@ -127,8 +131,14 @@ PanelWindow {
         onTriggered: root.reportWidgets()
     }
     onLayoutChanged: widgetsReport.restart()
-    onWidthChanged: widgetsReport.restart()
-    onHeightChanged: widgetsReport.restart()
+    onWidthChanged: {
+        widgetsReport.restart();
+        Hyprland.refreshMonitors();
+    }
+    onHeightChanged: {
+        widgetsReport.restart();
+        Hyprland.refreshMonitors();
+    }
     onAnyDraggingChanged: widgetsReport.restart()
     Component.onCompleted: widgetsReport.restart()
     Component.onDestruction: ScreenOccupancy.clear(screenName, "widgets")
@@ -317,6 +327,8 @@ PanelWindow {
                     wiggleAmount: wiggle.value
                     boundsWidth: root.width
                     boundsHeight: root.height
+                    screenOffset: Qt.point(root.reserved[0] ?? 0, root.reserved[1] ?? 0)
+                    screenSize: Qt.size(root.modelData?.width ?? root.width, root.modelData?.height ?? root.height)
                     onDraggingChanged: root._dragging += dragging ? 1 : -1
                     onMenuRequested: at => root.showMenu(entry, at)
                     carried: root.carrying && Home.carryId === modelData

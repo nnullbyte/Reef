@@ -1,6 +1,6 @@
 # Plan: Additions and fixes after 1.5.0
 
-Status: Projects 1 (Quick wins, **M20**) and 2 (Music, **M21**) are built, with Photos' video and formats as **M22** and Project 3's moving wallpapers as **M23** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
+Status: Projects 1 (Quick wins, **M20**) and 2 (Music, **M21**) are built, with Photos' video and formats as **M22** and Project 3 (moving wallpapers, clock faces and depth) as **M23** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
 
 The wishlist is split into **seven projects**. Projects 1–5 are ordered from easiest to hardest and can mostly run in any order. Projects 6 (Coral framework, from Nox) and 7 (Mods and the Store) are large, separate efforts; 7's last phase depends on 6.
 

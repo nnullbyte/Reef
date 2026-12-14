@@ -157,7 +157,7 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 
 - [ ] Moving wallpapers: videos and GIFs played by Reef's wallpaper surface (QtMultimedia, no mpvpaper), the still frame for colors, lock, login and overview, pausing with windows open / in fullscreen / never. Checked on a temporary second shell (frames change with Never, hold with windows open; colors from the still; the Look page; thumbnail names for the switcher); the switcher itself not opened (edit mode switches workspace).
 
-- [ ] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); depth behind the photo's subject not built (it needs a segmentation model; see the plan).
+- [ ] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); and depth: a clock behind the wallpaper's subject (ISNet cutout, `reef depth install`), checked on a test shell by grabbing the desktop over the wallpaper.
 
 ## M24 — Lighter and wider (Project 4)
 

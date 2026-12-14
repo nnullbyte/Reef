@@ -26,6 +26,7 @@ depends=(
 )
 optdepends=(
     'cava: the audio visualizer'
+    'python-onnxruntime-cpu: the clock widget behind the wallpaper subject (reef depth install fetches the model)'
     'kimageformats: RAW, HEIF, AVIF, JXL, PSD, XCF and more in Photos'
     'mpv: playing your music library in the Music app'
     'mpv-mpris: the Music app playing in the Island, widgets and media keys'

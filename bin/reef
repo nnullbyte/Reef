@@ -10,6 +10,7 @@
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
 #   reef music [now | lyrics | songs | albums | artists | close | status]   the Music app
+#   reef depth [install | status]   the subject model for a clock behind the wallpaper's subject (~180 MB)
 #   reef calendar [month | week | agenda] [YYYY-MM-DD | today | tomorrow] | close | refresh | status   the Calendar app
 #   reef clock [alarms | timers | stopwatch | world | close | alarm <HH:MM> [label] | ring | stop | snooze | status]   the Clock app and its alarms
 #   reef taskmanager [processes | performance | startup | services | close]   the Task Manager app
@@ -918,6 +919,11 @@ cmd_shell() {
                 close|status) ipc music "$1" ;;
                 now|lyrics|songs|albums|artists) ipc music open "$1" ;;
                 *) die "reef music [now | lyrics | songs | albums | artists | close | status]" ;;
+            esac ;;
+        depth)
+            case "${1:-status}" in
+                install|status) python3 "$SRC/reef/scripts/depth.py" "${1:-status}" ;;
+                *) die "reef depth [install | status]" ;;
             esac ;;
         photos)
             case "${1:-}" in

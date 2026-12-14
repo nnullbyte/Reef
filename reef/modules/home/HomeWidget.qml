@@ -27,6 +27,15 @@ Item {
     // Bounds the widget is kept inside (the free desktop, not pushed by the panel).
     property real boundsWidth: 0
     property real boundsHeight: 0
+    // Where the desktop window sits on its screen and the screen's size: a clock "Behind the
+    // subject" draws the wallpaper's subject (Depth.cutout) over itself, in line with the
+    // wallpaper (filled and cropped the same way). Not while editing or moving.
+    property point screenOffset: Qt.point(0, 0)
+    property size screenSize: Qt.size(0, 0)
+    readonly property bool wantsDepth: kind === "clock" && (options?.depth ?? false)
+    onWantsDepthChanged: Depth.users += wantsDepth ? 1 : -1
+    Component.onCompleted: if (wantsDepth) Depth.users++
+    Component.onDestruction: if (wantsDepth) Depth.users--
 
     readonly property Item content: loader.item
     readonly property string size: entry?.size ?? "medium"
@@ -127,6 +136,30 @@ Item {
         transformOrigin: Item.TopLeft
         scale: root.factor
         source: Home.files[root.entry?.kind] ?? ""
+    }
+    Item {
+        id: depthLayer
+        width: root.width
+        height: root.height
+        clip: true
+        visible: opacity > 0.01
+        opacity: depthFade.value
+        Spring {
+            id: depthFade
+            spec: Motion.effectsDefault
+            target: root.wantsDepth && Depth.cutout !== "" && !root.editing && !root.moving ? 1 : 0
+        }
+        Image {
+            x: -root.x - root.screenOffset.x
+            y: -root.y - root.screenOffset.y
+            width: root.screenSize.width
+            height: root.screenSize.height
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            sourceSize.width: width
+            sourceSize.height: height
+            source: root.wantsDepth && Depth.cutout !== "" && width > 0 ? "file://" + Depth.cutout : ""
+        }
     }
     // Fills the footprint: the drawing gets the footprint over its scale.
     Binding {

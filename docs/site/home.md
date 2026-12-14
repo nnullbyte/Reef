@@ -8,7 +8,7 @@ The home screen is your wallpaper with widgets on it, under your windows. The Na
 
 | Widget | What it shows | Click |
 | --- | --- | --- |
-| **Clock** | An analog clock in an M3 shape, a digital face with the weather and date, or one of the lock screen's big expressive clocks (Pixel, Inflate, Metro, Overlap, Thin, Line) | The [Calendar](calendar.md) app |
+| **Clock** | An analog clock in an M3 shape, a digital face with the weather and date, or one of the lock screen's big expressive clocks (Pixel, Inflate, Metro, Overlap, Thin, Line). Turn on **Behind the subject** and the wallpaper's subject (a building, a person) stands in front of it; run `reef depth install` once first (~180 MB) | The [Calendar](calendar.md) app |
 | **Weather** | The condition, the temperature and a description for your first city (from Open-Meteo) | The [Weather](weather.md) app |
 | **Music** | The artwork, title, artist, a wavy seek bar and controls; Large adds lyrics. Tinted from the album art by default | Its own controls |
 | **Lyrics** | The current song's lyrics, synced when available | |
