@@ -22,9 +22,10 @@ Singleton {
 
     // The Music app (modules/music), built only while open.
     property bool appOpen: false
-    property string page: "now"              // now | lyrics
+    property string page: "now"              // now | lyrics | songs | albums | artists | album | artist
+    property var pageItem: null              // the album or artist an album / artist page shows
     function open(p) {
-        if (p === "now" || p === "lyrics")
+        if (["now", "lyrics", "songs", "albums", "artists"].includes(p))
             page = p;
         appOpen = true;
     }

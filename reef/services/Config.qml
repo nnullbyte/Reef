@@ -606,6 +606,7 @@ Singleton {
             property JsonObject music: JsonObject {
                 property bool tinted: true               // the page takes the album art's color (Media.artTint)
                 property bool visualizer: true           // the visualizer along Now playing's bottom, in the art's color
+                property list<string> folders: ["~/Music"] // the library's folders (played with mpv)
             }
 
             property JsonObject notes: JsonObject {

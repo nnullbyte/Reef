@@ -172,6 +172,10 @@ Singleton {
     readonly property real musicControl: 48 * zoom
     readonly property real musicPlayWidth: 80 * zoom
     readonly property real musicPlayHeight: 60 * zoom
+    readonly property real musicRow: 56 * zoom
+    readonly property real musicRowArt: 40 * zoom
+    readonly property real musicAlbum: 176 * zoom
+    readonly property real musicAlbumHeader: 160 * zoom
     readonly property real musicVisualizerHeight: 56 * zoom
     readonly property real islandControl: 44 * zoom
     readonly property real islandPlayWidth: 64 * zoom

@@ -25,6 +25,8 @@ depends=(
 )
 optdepends=(
     'cava: the audio visualizer'
+    'mpv: playing your music library in the Music app'
+    'mpv-mpris: the Music app playing in the Island, widgets and media keys'
     'whisper-cpp: Coral listening and the wake word on this computer'
     'piper-tts: Coral speaking on this computer'
     'poppler: PDF attachments in Coral'

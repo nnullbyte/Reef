@@ -9,7 +9,7 @@
 #   reef coral [ask "…" | app | voice | stop | new]
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
-#   reef music [now | lyrics | close | status]   the Music app
+#   reef music [now | lyrics | songs | albums | artists | close | status]   the Music app
 #   reef calendar [month | week | agenda] [YYYY-MM-DD | today | tomorrow] | close | refresh | status   the Calendar app
 #   reef clock [alarms | timers | stopwatch | world | close | alarm <HH:MM> [label] | ring | stop | snooze | status]   the Clock app and its alarms
 #   reef taskmanager [processes | performance | startup | services | close]   the Task Manager app
@@ -230,7 +230,7 @@ PKGS_CORE=(
     polkit gnome-keyring lua python-gobject
     cava poppler btop gpu-screen-recorder
 )
-PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol )
+PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol mpv mpv-mpris )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )
 PKGS_GREETER=( sddm )
 
@@ -915,8 +915,8 @@ cmd_shell() {
             case "${1:-}" in
                 "") ipc music toggle ;;
                 close|status) ipc music "$1" ;;
-                now|lyrics) ipc music open "$1" ;;
-                *) die "reef music [now | lyrics | close | status]" ;;
+                now|lyrics|songs|albums|artists) ipc music open "$1" ;;
+                *) die "reef music [now | lyrics | songs | albums | artists | close | status]" ;;
             esac ;;
         photos)
             case "${1:-}" in

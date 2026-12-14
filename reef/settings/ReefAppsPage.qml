@@ -40,6 +40,37 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Music"
+        Row {
+            spacing: Tokens.space2
+            ToneButton {
+                icon: "library_music"
+                text: "Open Music"
+                onClicked: Media.open("albums")
+            }
+            ToneButton {
+                icon: "create_new_folder"
+                text: "Add a folder"
+                onClicked: FilePicker.open({ title: "Choose a music folder", directory: true }, paths => {
+                    const home = Quickshell.env("HOME");
+                    const have = Array.from(Config.options.music.folders);
+                    const add = paths.map(p => p.replace(new RegExp("^" + home + "(?=/|$)"), "~")).filter(p => !have.includes(p));
+                    Config.options.music.folders = have.concat(add);
+                })
+            }
+        }
+        Flow {
+            width: parent.width
+            spacing: Tokens.space2
+            Repeater {
+                model: Array.from(Config.options.music.folders)
+                Chip {
+                    required property string modelData
+                    text: modelData + "  ✕"
+                    Accessible.name: "Remove " + modelData + " from Music"
+                    onClicked: Config.options.music.folders = Array.from(Config.options.music.folders).filter(r => r !== modelData)
+                }
+            }
+        }
         SwitchRow {
             width: parent.width
             text: "Color from the album art"

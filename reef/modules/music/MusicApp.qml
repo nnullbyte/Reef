@@ -22,22 +22,53 @@ AppWindow {
     designWidth: Tokens.musicWidth
     designHeight: Tokens.musicHeight
 
+    searchPlaceholder: library ? "Search your music" : ""
+
     onClosed: Media.close()
     onCloseRequested: Media.close()
-    onEscapePressed: Media.close()
+    onEscapePressed: {
+        if (searchText !== "")
+            searchText = "";
+        else if (Media.page === "album" || Media.page === "artist")
+            root.back();
+        else
+            Media.close();
+    }
     onPageRequested: index => {
-        if (index < rows.length)
-            Media.page = rows[index].id;
+        const all = rows.concat(libraryRows);
+        if (index < all.length)
+            Media.page = all[index].id;
     }
 
     readonly property var rows: [
         { id: "now", icon: "music_note", text: "Now playing" },
         { id: "lyrics", icon: "lyrics", text: "Lyrics" }
     ]
+    // The local library (MusicLibrary, played with mpv).
+    readonly property var libraryRows: [
+        { id: "songs", icon: "queue_music", text: "Songs" },
+        { id: "albums", icon: "album", text: "Albums" },
+        { id: "artists", icon: "person", text: "Artists" }
+    ]
+    readonly property bool library: ["songs", "albums", "artists", "album", "artist"].includes(Media.page)
+    // An album or artist page goes back to the list it came from.
+    property string _from: "albums"
+    function back() {
+        Media.page = _from;
+        Media.pageItem = null;
+    }
+    Connections {
+        target: Media
+        function onPageChanged() {
+            if (["songs", "albums", "artists"].includes(Media.page))
+                root._from = Media.page;
+        }
+    }
 
     // The page's colors: the art's tint (white text on it is at least 4.5:1), or the theme's.
+    // The library is always on the theme's colors.
     readonly property bool wantsTint: Config.options.music.tinted
-    readonly property bool tinted: wantsTint && Media.artTint !== ""
+    readonly property bool tinted: wantsTint && Media.artTint !== "" && !library
     readonly property color ink: tinted ? Colors.on.artTint : Colors.on.surface
     readonly property color softInk: tinted ? Qt.alpha(Colors.on.artTint, Tokens.widgetSecondaryOpacity) : Colors.on.surfaceVariant
     readonly property color accent: tinted ? Colors.on.artTint : Colors.primary
@@ -73,6 +104,40 @@ AppWindow {
                     first: index === 0
                     last: index === root.rows.length - 1
                     current: Media.page === modelData.id
+                    onClicked: Media.page = modelData.id
+                }
+            }
+        },
+        Item {
+            width: parent.width
+            height: Tokens.space4
+        },
+        StyledText {
+            visible: !(root.compact && !root.railOpen)
+            leftPadding: Tokens.space4
+            bottomPadding: Tokens.space2
+            style: "labelMd"
+            color: Colors.on.surfaceVariant
+            text: "Library"
+            Accessible.role: Accessible.Heading
+        },
+        Column {
+            width: parent.width
+            spacing: Tokens.spaceHalf
+            Accessible.role: Accessible.Grouping
+            Accessible.name: "Library"
+            Repeater {
+                model: root.libraryRows
+                AppNavRow {
+                    required property var modelData
+                    required property int index
+                    width: parent.width
+                    icon: modelData.icon
+                    text: modelData.text
+                    tint: "secondary"
+                    first: index === 0
+                    last: index === root.libraryRows.length - 1
+                    current: Media.page === modelData.id || (modelData.id === root._from && (Media.page === "album" || Media.page === "artist"))
                     onClicked: Media.page = modelData.id
                 }
             }
@@ -130,22 +195,58 @@ AppWindow {
         id: header
         z: 1
         width: parent.width
-        height: Tokens.space3 * 2 + Tokens.settingsClose
-        StyledText {
-            x: Tokens.appPagePadding
+        height: Math.max(Tokens.space3 * 2 + Tokens.settingsClose, titleColumn.height + Tokens.space3 * 2)
+        CayButton {
+            id: backButton
+            visible: Media.page === "album" || Media.page === "artist"
+            x: Tokens.appPagePadding - Tokens.space2
+            anchors.verticalCenter: parent.verticalCenter
+            size: Tokens.appTool
+            icon: "arrow_back"
+            label: "Back"
+            onClicked: root.back()
+        }
+        Column {
+            id: titleColumn
+            x: backButton.visible ? backButton.x + backButton.width + Tokens.space2 : Tokens.appPagePadding
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - Tokens.settingsClose - Tokens.space3 * 3
-            elide: Text.ElideRight
-            style: "settingsTitle"
-            color: root.ink
-            text: root.rows.find(r => r.id === Media.page)?.text ?? ""
-            Accessible.role: Accessible.Heading
+            StyledText {
+                width: parent.width
+                elide: Text.ElideRight
+                style: "settingsTitle"
+                color: root.ink
+                text: Media.page === "album" ? "Album" : Media.page === "artist" ? "Artist" : root.rows.concat(root.libraryRows).find(r => r.id === Media.page)?.text ?? ""
+                Accessible.role: Accessible.Heading
+            }
+            StyledText {
+                width: parent.width
+                visible: text !== ""
+                elide: Text.ElideRight
+                style: "bodyLg"
+                color: root.softInk
+                text: libraryLoader.item?.subtitle ?? ""
+            }
+        }
+    }
+
+    // ── the library ──
+    Loader {
+        id: libraryLoader
+        anchors.top: header.bottom
+        anchors.bottom: parent.bottom
+        width: parent.width
+        active: root.library
+        sourceComponent: LibraryPage {
+            page: Media.page
+            item: Media.pageItem
+            filter: root.searchText
         }
     }
 
     EmptyState {
         anchors.centerIn: parent
-        visible: !Media.active
+        visible: !Media.active && !root.library
         icon: "music_off"
         text: "Nothing playing"
         tint: "tertiary"

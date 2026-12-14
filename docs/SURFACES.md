@@ -470,6 +470,12 @@ A front end for whatever plays over MPRIS (Spotify, browsers, mpv…), on the sh
 - **Page color:** with Settings → Apps → Music → "Color from the album art" (on), the page is the art's tint (`Media.artTint`, the music widgets' `widget-art-tint-*`) with `on-art-tint` text, crossfading on `effects-default`; otherwise `surface-container-low`.
 - **Now playing:** centered: the art (a `music-art` squircle, a music note on a soft fill without art), the title (`headline-sm`), artist · album (`body-lg`, softer), then elapsed · wavy progress · length (click or drag to seek), then shuffle, previous, play/pause (`music-play-width` × `music-play-height`, `radius-play`, the accent), next, repeat (`music-control`), then the player's own volume (an expressive slider, when the player has one). Along the bottom, a `music-visualizer-height` strip of visualizer bars in the accent (Settings → Apps → Music → Visualizer).
 - **Lyrics:** the lyrics widget's view (synced lines follow the song), at most `notes-column` wide, in the page's ink.
+- **Library** (the sidebar's second group; always on the theme's colors, the sidebar's search filtering it): the audio files in the music folders (Settings → Apps → Music; `~/Music` by default), played with mpv.
+  - **Songs**: every song A–Z in `music-row` rows: a `music-row-art` cover, the title (`title-md`) over the artist, then the album (on wide pages) and the length. A click (or Enter) plays the list from that song. The one playing sits on `secondary-container`.
+  - **Albums**: a grid of covers (squircles, at most `music-album` wide, as many columns as fit) with the title and artist under each; pointed at, a cover grows a little on `spatial-fast`. A click opens the album.
+  - **Artists**: a list (a round cover from their first album, "2 albums · 14 songs"). A click opens the artist.
+  - **An album or artist**: a back button before the title; a `music-album-header` cover (round for an artist), the name (`headline-sm`), artist · year · songs, **Play** (accent) and **Shuffle**; then its songs (an album's by disc and number, the number in place of the cover; an equalizer glyph on the one playing).
+  - Nothing in the folders: an empty state with **Add a folder**.
 - **Nothing playing:** an empty state (music off).
 
 ## Task Manager

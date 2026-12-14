@@ -52,7 +52,7 @@ Four independent changes. Each is a setting, a doc update and a mockup check.
 - Phase A, Now Playing app on `AppWindow`: large artwork, wavy progress, lyrics (the `Lyrics` service exists), queue if the player exposes it, the visualizer, artwork colors from 2.1.
 - Phase B, local library: index `~/Music` with a small script (tags via `ffprobe`, already used by Photos), albums/artists/songs, playback through `mpv --input-ipc-server` controlled by a `services/MusicPlayer` that also publishes MPRIS (mpv's `mpris` script) so the Island and cays just work. mpv is a new dependency: ask before adding.
 - `reef music`, desktop entry, search result, Settings → Apps → Music.
-- Built (M21): Phase A, as the MPRIS front end. Phase B (local library, mpv) still waits on the dependency question.
+- Built (M21): Phase A, as the MPRIS front end, and Phase B, the local library: tags through ffprobe (not mutagen), playback through a detached mpv on its JSON IPC socket, published by mpv-mpris.
 
 ---
 
@@ -173,7 +173,6 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 
 ## Open questions (yours to decide)
 
-1. Music: add the local library (needs mpv)? (2.2)
-2. Dependencies to approve: `mpv`/`mpvpaper` (2.2, 3.1), `rembg`/`onnxruntime` (3.2), `wtype` (6.4).
-3. Store hosting: GitHub index, or a server of its own? (7.3)
-4. First translation language. (4.2)
+1. Dependencies are approved (mpv and mpv-mpris added; `mpvpaper` (3.1), `rembg`/`onnxruntime` (3.2) when those land; `wtype` is already a dependency).
+2. Store hosting: GitHub index, or a server of its own? (7.3)
+3. First translation language. (4.2)

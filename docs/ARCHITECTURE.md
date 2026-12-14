@@ -101,7 +101,8 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
                                 CoralApp (on components/AppWindow: conversations, model menu), CoralMessage, CoralComposer,
                                 CoralToolButton
     music/                    (M21) MusicApp (on components/AppWindow): an MPRIS front end over Media (Now
-                                playing, Lyrics through home/LyricsView, the players in the sidebar)
+                                playing, Lyrics through home/LyricsView, the players in the sidebar), and
+                                LibraryPage (Songs, Albums, Artists, an album or artist) over MusicLibrary
     notes/                    (M15) NotesApp (on components/AppWindow), NoteEditor (RichText TextEdit restyled from the
                                 plain text after each edit; its own undo), SummaryCard, markdown.js (styling)
     weather/                  (M16) WeatherApp (on components/AppWindow), Sky (the living backdrop: Shapes,
@@ -158,6 +159,11 @@ reef/                         # the Quickshell config; symlink to ~/.config/quic
     Media                     also the Music app's state (appOpen, page), the player chosen there (chosen, until
                                 another starts playing), the player's volume, and artAccent: the art's hue at
                                 visualizer-art-* for the Artwork visualizer color (read while artTintUsers > 0)
+    MusicLibrary              the Music app's library: scripts/music.py indexes music.folders (ffprobe tags cached
+                                by mtime and size, covers beside the files or extracted once per album with ffmpeg);
+                                nothing runs until the library is first shown. Playback is one detached mpv (--idle=once,
+                                so it quits when the playlist ends) on a JSON IPC socket in $XDG_RUNTIME_DIR/reef,
+                                fed an m3u; mpv-mpris publishes it, so Media sees it like any player
     TaskManager               ✓ the Task Manager app: one `sh` pass per taskman-refresh reads /proc/stat, every
                                 /proc/<pid>/stat, `ps` (owner, command line), `hyprctl clients -j` (which pids own
                                 windows) and /proc/diskstats; startup apps through scripts/autostart.py (XDG

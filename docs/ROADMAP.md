@@ -144,7 +144,8 @@ Built and checked on a temporary second shell (screenshots over IPC); not ticked
 
 Built and checked on a temporary second shell (screenshots over IPC, Spotify playing); not ticked until checked by hand.
 - [ ] Visualizer color Artwork (`Media.artAccent`, `visualizer-art-*`; the widget, the strip under the bar, the Music app). Moving bars not seen: cava heard silence in the test.
-- [ ] The Music app (`modules/music`): Now playing, Lyrics, the players; `reef music`, search, the desktop entry, Settings → Apps → Music. A local library (mpv) waits on approval.
+- [ ] The Music app (`modules/music`): Now playing, Lyrics, the players; `reef music`, search, the desktop entry, Settings → Apps → Music.
+- [ ] The local library (`services/MusicLibrary`, `scripts/music.py`, mpv + mpv-mpris): Songs, Albums, Artists, album and artist pages, the music folders. Checked on a test shell with generated test songs (index, covers, the pages); playing through mpv not yet (mpv wasn't installed).
 
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:

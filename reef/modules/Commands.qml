@@ -86,6 +86,10 @@ Scope {
             const old = w.obj[w.key];
             if (old !== null && typeof old === "object" && !Array.isArray(old) && typeof old.length !== "number" && (typeof v !== "object" || v === null))
                 return "that's a group of settings; set one of its keys";
+            // A list setting given one value (qs ipc turns a one-item JSON list into its item):
+            // a list of that one, not the value split into characters.
+            if (old !== null && typeof old === "object" && typeof old.length === "number" && !Array.isArray(v))
+                v = v === "" || v === null ? [] : [v];
             w.obj[w.key] = v;
             return "ok";
         }
@@ -256,7 +260,7 @@ Scope {
         function clear(): void { Coral.clear(); }
     }
 
-    // Music: reef music [now|lyrics|close|status]
+    // Music: reef music [now|lyrics|songs|albums|artists|close|status]
     IpcHandler {
         target: "music"
 
@@ -264,7 +268,7 @@ Scope {
         function close(): void { Media.close(); }
         function toggle(): void { Media.toggle(); }
         function status(): string {
-            return JSON.stringify({ open: Media.appOpen, page: Media.page, player: Media.player?.identity ?? null, players: Media.players.map(p => p.identity), title: Media.title, artist: Media.artist, artAccent: Media.artAccent, artTint: Media.artTint });
+            return JSON.stringify({ open: Media.appOpen, page: Media.page, player: Media.player?.identity ?? null, players: Media.players.map(p => p.identity), library: { loaded: MusicLibrary.loaded, tracks: MusicLibrary.tracks.length, albums: MusicLibrary.albums.length, playing: MusicLibrary.nowPath }, title: Media.title, artist: Media.artist, artAccent: Media.artAccent, artTint: Media.artTint });
         }
     }
 
