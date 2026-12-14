@@ -32,7 +32,7 @@ Click a picture to open it. Scroll or pinch to zoom (up to 800%), drag to look a
 
 The slideshow fills the screen and changes picture every few seconds. `Space` or a click pauses it, and `Escape` ends it.
 
-Recordings show their length and open in your video player.
+Videos show their length and play right in the viewer, with play/pause, seeking, mute and a button to open them in your video player. GIFs and animated WebPs move. Photos also opens camera RAW files (Canon, Nikon, Sony, Fujifilm, Olympus, Panasonic, Pentax, Samsung, DNG), HEIC/HEIF, AVIF, JPEG XL, SVG, PSD, GIMP and Krita files, among others.
 
 ## Editing
 

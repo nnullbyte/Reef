@@ -229,6 +229,7 @@ PKGS_CORE=(
     brightnessctl bluez bluez-utils networkmanager upower power-profiles-daemon
     polkit gnome-keyring lua python-gobject
     cava poppler btop gpu-screen-recorder
+    qt6-multimedia qt6-multimedia-ffmpeg kimageformats
 )
 PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol mpv mpv-mpris )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )

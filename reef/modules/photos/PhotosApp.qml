@@ -108,10 +108,8 @@ AppWindow {
     function openFile(f, from) {
         if (!f)
             return;
-        if (f.kind === "video")
-            Photos.openExternal(f.path);
-        else
-            viewer.show(Photos.shown.filter(x => x.kind === "image"), f.path, from);
+        // Pictures and videos alike open in the viewer (videos play there).
+        viewer.show(Photos.shown, f.path, from);
     }
 
     // ── sidebar ──

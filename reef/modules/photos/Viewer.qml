@@ -1,4 +1,5 @@
 import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
@@ -11,7 +12,10 @@ import qs.components
 // filmstrip sits at the bottom. The toolbar's round buttons are on island-container, so
 // they read over any picture, and fade after photos-chrome-hide without the pointer:
 // back, the name and date, zoom, Edit, Set as wallpaper, Add to Shelf, Copy, Info,
-// Slideshow, Trash. A recording shows its still and opens in the video player.
+// Slideshow, Trash. A video plays in place (QtMultimedia) with its own bar: play/pause,
+// wavy progress to seek, its times, mute and Open in the video player; Space plays or pauses.
+// GIFs and WebPs animate. Every format Qt reads shows (RAW, HEIF, AVIF, JXL, PSD… through
+// kimageformats).
 // Slideshow fills the screen and crossfades every few seconds (Space pauses).
 Item {
     id: root
@@ -30,6 +34,12 @@ Item {
     property bool paused: false
     property bool wasFullscreen: false
     readonly property bool editing: editorLoader.active
+    readonly property bool isVideo: file?.kind === "video"
+    property bool videoMuted: false
+    property bool videoFailed: false
+    onFileChanged: videoFailed = false
+    // GIFs and WebPs may move: drawn by AnimatedImage (a still one just stays still).
+    readonly property bool animated: file?.kind === "image" && /\.(gif|webp)$/i.test(file?.path ?? "")
 
     function show(files, path, from) {
         list = files;
@@ -126,7 +136,7 @@ Item {
     Timer {
         id: hideChrome
         interval: Tokens.photosChromeHide
-        onTriggered: if (!root.info && !toolbarHover.hovered && !filmHover.hovered) root.chrome = false
+        onTriggered: if (!root.info && !toolbarHover.hovered && !filmHover.hovered && !videoHover.hovered) root.chrome = false
     }
     Spring {
         id: chromeFade
@@ -150,7 +160,9 @@ Item {
     Keys.onLeftPressed: if (!editing) go(-1)
     Keys.onRightPressed: if (!editing) go(1)
     Keys.onSpacePressed: {
-        if (sliding)
+        if (isVideo && !sliding)
+            video.playbackState === MediaPlayer.PlayingState ? video.pause() : video.play();
+        else if (sliding)
             paused = !paused;
         else
             startSlideshow();
@@ -201,7 +213,7 @@ Item {
             // While growing, the thumbnail; then the picture itself.
             Image {
                 anchors.fill: parent
-                visible: pic.status !== Image.Ready
+                visible: root.animated ? anim.status !== Image.Ready : root.isVideo ? video.position <= 0 : pic.status !== Image.Ready
                 source: root.file?.hasThumb ? "file://" + root.file.thumb : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
@@ -211,7 +223,7 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width
                 height: parent.height
-                source: root.file && root.file.kind === "image" && root.open ? "file://" + root.file.path + "?" + root.version : ""
+                source: root.file && root.file.kind === "image" && !root.animated && root.open ? "file://" + root.file.path + "?" + root.version : ""
                 cache: false
                 sourceSize: root.zoom > 1.01 ? undefined : Qt.size(Math.ceil(fitted.fw * 2), Math.ceil(fitted.fh * 2))
                 fillMode: Image.PreserveAspectFit
@@ -232,27 +244,44 @@ Item {
                     }
                 ]
             }
-            // A recording: its still, and Play in the video player.
-            Rectangle {
-                visible: root.file?.kind === "video"
+            // A GIF or WebP, moving (zoomed and panned like a picture).
+            AnimatedImage {
+                id: anim
                 anchors.centerIn: parent
-                width: Tokens.photosViewerButton * 1.5
-                height: width
-                radius: Tokens.pill(width)
-                color: Colors.islandContainer
-                Icon {
-                    anchors.centerIn: parent
-                    name: "play_arrow"
-                    filled: true
-                    size: Tokens.iconMd * 1.6
-                    color: Colors.on.island
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Play in the video player"
-                    onClicked: Photos.openExternal(root.file.path)
+                width: parent.width
+                height: parent.height
+                visible: root.animated
+                source: root.animated && root.open ? "file://" + root.file.path + "?" + root.version : ""
+                cache: false
+                playing: root.open && !root.editing
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                smooth: true
+                transform: [
+                    Scale {
+                        origin.x: anim.width / 2
+                        origin.y: anim.height / 2
+                        xScale: root.zoom
+                        yScale: root.zoom
+                    },
+                    Translate {
+                        x: root.panX
+                        y: root.panY
+                    }
+                ]
+            }
+            // A video, playing in place; its still (the thumbnail above) shows until it starts.
+            Video {
+                id: video
+                anchors.fill: parent
+                visible: root.isVideo
+                source: root.isVideo && root.open && !root.sliding ? "file://" + root.file.path : ""
+                fillMode: VideoOutput.PreserveAspectFit
+                muted: root.videoMuted
+                onSourceChanged: if (source != "") play()
+                onErrorOccurred: (error, message) => {
+                    console.warn("Photos: can't play", root.file?.path, message);
+                    root.videoFailed = true;
                 }
             }
         }
@@ -576,6 +605,92 @@ Item {
         onClicked: root.go(1)
     }
 
+
+    // ── a video's bar (over the filmstrip): play/pause, the time, wavy progress, the length,
+    // mute and Open in the video player; on island-container like the toolbar.
+    Rectangle {
+        id: videoBar
+        visible: root.isVideo && opacity > 0.01
+        opacity: (root.videoFailed ? 1 : chromeFade.value) * shown.value
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Tokens.space4 + (filmCard.visible ? filmCard.height + Tokens.space2 : 0)
+        width: Math.min(parent.width - Tokens.space12 * 2, Tokens.photosVideoBar)
+        height: Tokens.photosViewerButton + Tokens.space1 * 2
+        radius: Tokens.pill(height)
+        color: Colors.islandContainer
+        HoverHandler {
+            id: videoHover
+            onHoveredChanged: if (hovered) root.poke()
+        }
+        Row {
+            id: videoLead
+            x: Tokens.space1
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.space2
+            RoundButton {
+                visible: !root.videoFailed
+                icon: video.playbackState === MediaPlayer.PlayingState ? "pause" : "play_arrow"
+                label: video.playbackState === MediaPlayer.PlayingState ? "Pause" : "Play"
+                onClicked: video.playbackState === MediaPlayer.PlayingState ? video.pause() : video.play()
+            }
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !root.videoFailed
+                style: "labelMd"
+                color: Colors.on.island
+                text: Photos.length(Math.floor(video.position / 1000))
+            }
+        }
+        WavyProgress {
+            visible: !root.videoFailed
+            anchors.verticalCenter: parent.verticalCenter
+            x: videoLead.x + videoLead.width + Tokens.space3
+            width: videoTail.x - x - Tokens.space3
+            progress: video.duration > 0 ? video.position / video.duration : 0
+            playing: video.playbackState === MediaPlayer.PlayingState
+            interactive: video.seekable
+            onSeek: f => video.position = f * video.duration
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Position"
+        }
+        StyledText {
+            visible: root.videoFailed
+            anchors.verticalCenter: parent.verticalCenter
+            x: Tokens.space5
+            style: "labelLg"
+            color: Colors.on.island
+            text: "Can't play this video here"
+        }
+        Row {
+            id: videoTail
+            anchors.right: parent.right
+            anchors.rightMargin: Tokens.space1
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Tokens.space2
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !root.videoFailed
+                style: "labelMd"
+                color: Colors.on.islandVariant
+                text: Photos.length(Math.round(video.duration / 1000))
+            }
+            RoundButton {
+                visible: !root.videoFailed && video.hasAudio
+                icon: root.videoMuted ? "volume_off" : "volume_up"
+                label: root.videoMuted ? "Unmute" : "Mute"
+                onClicked: root.videoMuted = !root.videoMuted
+            }
+            RoundButton {
+                icon: "open_in_new"
+                label: "Open in the video player"
+                onClicked: {
+                    video.pause();
+                    Photos.openExternal(root.file.path);
+                }
+            }
+        }
+    }
     // ── filmstrip ──
     Rectangle {
         id: filmCard

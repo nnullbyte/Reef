@@ -31,8 +31,13 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-IMAGES = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "heic", "heif", "tif", "tiff", "jxl"}
-VIDEOS = {"mp4", "mkv", "webm", "mov", "avi", "m4v"}
+IMAGES = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "heic", "heif", "tif", "tiff", "jxl",
+          "svg", "ico", "tga", "qoi", "jp2", "exr", "hdr", "psd", "xcf", "kra", "pcx", "jxr"}
+# Camera RAW: Qt reads them through kimageformats (libraw); thumbnails come from the JPEG
+# preview every camera embeds.
+RAW = {"dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "orf", "rw2", "raf", "pef", "srw", "x3f", "3fr", "iiq", "erf", "kdc", "mrw"}
+IMAGES |= RAW
+VIDEOS = {"mp4", "mkv", "webm", "mov", "avi", "m4v", "ogv", "3gp", "mts", "m2ts", "ts", "mpg", "mpeg", "wmv", "flv"}
 CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
 META = os.path.join(CACHE, "reef", "photos-meta.json")
 THUMBS = os.path.join(CACHE, "thumbnails")
@@ -186,6 +191,13 @@ def metadata(path, kind):
                         meta["h"] &= 0x3FFF
         except (OSError, struct.error):
             pass
+        if not meta.get("w") and ext(path) in RAW:
+            prev = _raw_preview(path)
+            if prev:
+                import io
+                f = io.BytesIO(prev)
+                f.read(2)
+                meta = _jpeg(f)
         if not meta.get("w"):
             meta.update(_probe(path))
         if meta.get("orientation", 1) in (5, 6, 7, 8):
@@ -305,9 +317,15 @@ def make_thumb(path, size):
         cmd += ["-noautorotate"]
     else:
         cmd += ["-ss", "1"]
-    cmd += ["-i", path, "-frames:v", "1", "-vf", vf, "-f", "image2pipe", "-vcodec", "png", "-"]
+    src_data = None
+    if ext(path) in RAW:
+        src_data = _raw_preview(path)
+        if not src_data:
+            return None
+        cmd = [c for c in cmd if c != "-noautorotate"]
+    cmd += ["-i", "-" if src_data else path, "-frames:v", "1", "-vf", vf, "-f", "image2pipe", "-vcodec", "png", "-"]
     try:
-        r = subprocess.run(cmd, capture_output=True, timeout=60)
+        r = subprocess.run(cmd, input=src_data, capture_output=True, timeout=60)
         if (r.returncode != 0 or not r.stdout) and kind == "video":
             cmd[cmd.index("-ss") + 1] = "0"
             r = subprocess.run(cmd, capture_output=True, timeout=60)
@@ -322,6 +340,63 @@ def make_thumb(path, size):
         f.write(data)
     os.replace(tmp, out)
     return out
+
+
+def _jpeg_end(data, i):
+    """Where the JPEG starting at `i` ends (after its EOI), walking its segments, or -1."""
+    pos = i + 2
+    n = len(data)
+    while pos + 4 <= n:
+        if data[pos] != 0xFF:
+            return -1
+        m = data[pos + 1]
+        if m == 0xFF:
+            pos += 1
+            continue
+        if 0xD0 <= m <= 0xD7 or m == 0x01:
+            pos += 2
+            continue
+        if m == 0xD9:
+            return pos + 2
+        seg = int.from_bytes(data[pos + 2:pos + 4], "big")
+        pos += 2 + seg
+        if m == 0xDA:
+            # Entropy-coded data: the next marker that isn't stuffing or a restart.
+            while True:
+                pos = data.find(b"\xff", pos)
+                if pos < 0 or pos + 1 >= n:
+                    return -1
+                nb = data[pos + 1]
+                if nb == 0x00 or 0xD0 <= nb <= 0xD7 or nb == 0xFF:
+                    pos += 1 if nb == 0xFF else 2
+                    continue
+                break
+    return -1
+
+
+def _raw_preview(path):
+    """The largest JPEG a RAW file embeds (its preview), or None."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read(96 * 1024 * 1024)
+    except OSError:
+        return None
+    best = None
+    i = 0
+    while True:
+        i = data.find(b"\xff\xd8\xff", i)
+        if i < 0:
+            break
+        end = _jpeg_end(data, i)
+        if end > 0:
+            if best is None or end - i > best[1] - best[0]:
+                best = (i, end)
+            i = end          # past this one, so the thumbnail inside it isn't counted again
+        else:
+            i += 3
+    if not best or best[1] - best[0] < 16 * 1024:
+        return None
+    return data[best[0]:best[1]]
 
 
 def thumbs(size):

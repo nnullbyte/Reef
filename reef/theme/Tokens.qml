@@ -484,6 +484,7 @@ Singleton {
     readonly property real photosPick: 26 * zoom
     readonly property real photosCover: 36 * zoom
     readonly property real photosBadge: 24 * zoom
+    readonly property real photosVideoBar: 560 * zoom
     readonly property real photosViewerButton: 48 * zoom
     readonly property real photosFilm: 56 * zoom
     readonly property real photosInfoWidth: 320 * zoom

@@ -20,6 +20,7 @@ Item {
 
     readonly property bool picked: Photos.selected.includes(file.path)
     property bool ready: file.hasThumb
+    property bool failed: false
     property int version: 0
 
     activeFocusOnTab: true
@@ -33,6 +34,10 @@ Item {
     Component.onCompleted: if (!ready) Photos.requestThumb(file.path)
     Connections {
         target: Photos
+        function onThumbFailed(path) {
+            if (path === root.file.path)
+                root.failed = true;
+        }
         function onThumbReady(path, thumb) {
             if (path === root.file.path) {
                 root.ready = true;
@@ -58,7 +63,8 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: root.ready ? "file://" + root.file.thumb + "?" + root.version : ""
+            source: root.ready ? "file://" + root.file.thumb + "?" + root.version
+                : root.failed && root.file.kind === "image" ? "file://" + root.file.path : ""
             sourceSize: Qt.size(256, 256)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true

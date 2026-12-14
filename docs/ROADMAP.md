@@ -147,6 +147,12 @@ Built and checked on a temporary second shell (screenshots over IPC, Spotify pla
 - [ ] The Music app (`modules/music`): Now playing, Lyrics, the players; `reef music`, search, the desktop entry, Settings → Apps → Music.
 - [ ] The local library (`services/MusicLibrary`, `scripts/music.py`, mpv + mpv-mpris): Songs, Albums, Artists, album and artist pages, the music folders. Checked on a test shell with generated test songs (index, covers, the pages); playing through mpv not yet (mpv wasn't installed).
 
+## M22 — Photos: video and more formats
+
+Built and checked on a temporary second shell with generated media (an mp4 and a webm playing with their bar, an animated GIF, an SVG, a RAW-like file with an embedded preview); not ticked until checked by hand, and not yet with a real camera RAW.
+- [ ] Videos play in the viewer (QtMultimedia), with play/pause, seek, mute and Open in the video player.
+- [ ] GIF and WebP animate; RAW, PSD, XCF, Krita, SVG, EXR, QOI, JP2 and more join the library (kimageformats), RAW thumbnails and sizes from their embedded preview.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

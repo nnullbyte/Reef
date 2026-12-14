@@ -176,6 +176,9 @@ Singleton {
     // ── thumbnails ──
     // The grid asks for each thumbnail it shows; the worker makes them in the background.
     signal thumbReady(string path, string thumb)
+    // No thumbnail could be made (a format ffmpeg doesn't read: SVG, PSD, XCF…): the grid then
+    // draws the picture itself, small, through Qt's readers.
+    signal thumbFailed(string path)
     property var coversReady: []                // album covers whose thumbnail was just made
     property var _asked: ({})
     function requestThumb(path) {
@@ -199,6 +202,8 @@ Singleton {
                     const f = root.files.find(x => x.path === p[1]);
                     if (f)
                         f.hasThumb = true;
+                } else if (p[0] === "fail") {
+                    root.thumbFailed(p[1]);
                 }
             }
         }
