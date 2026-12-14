@@ -575,7 +575,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.editOutline
                 height: Tokens.iconSm
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.outlineVariant
             }
 
@@ -670,7 +670,7 @@ PanelWindow {
         Spring {
             id: tileCorner
             spec: Motion.spatialFast
-            target: tileMouse.pressed ? Tokens.radiusSm : tile.open || tile.hovered ? tile.height / 2 : Tokens.radiusMd
+            target: tileMouse.pressed ? Tokens.radiusSm : tile.open || tile.hovered ? Tokens.pill(tile.height) : Tokens.radiusMd
         }
         Rectangle {
             anchors.fill: parent
@@ -1091,7 +1091,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.editOutline
                 height: Tokens.iconSm
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.outlineVariant
             }
             Repeater {
@@ -1238,7 +1238,7 @@ PanelWindow {
         Spring {
             id: trayCorner
             spec: Motion.spatialFast
-            target: tileMouse.pressed ? Tokens.radiusSm : tile.hot ? tile.height / 2 : Tokens.radiusMd
+            target: tileMouse.pressed ? Tokens.radiusSm : tile.hot ? Tokens.pill(tile.height) : Tokens.radiusMd
         }
         Rectangle {
             anchors.fill: parent
@@ -1849,7 +1849,7 @@ PanelWindow {
             y: Tokens.space2
             width: Tokens.editBadge
             height: Tokens.editBadge
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.primary
             Icon {
                 anchors.centerIn: parent

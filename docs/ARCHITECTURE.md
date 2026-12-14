@@ -4,7 +4,7 @@ This is a proposed implementation plan for Reef on **Quickshell (Qt 6 / QML)** a
 
 ## Principles
 
-1. **Tokens are the single source of truth.** `design/tokens.json` is converted into QML singletons by `reef/scripts/gen-tokens.py` (run it after every token change). It covers color, type, spacing, radius, size, shadow and motion (springs, stagger, fades). No hex colors, radii, spacing values or durations may appear in component code.
+1. **Tokens are the single source of truth.** `design/tokens.json` is converted into QML singletons by `reef/scripts/gen-tokens.py` (run it after every token change). It covers color, type, spacing, radius, size, shadow and motion (springs, stagger, fades). No hex colors, radii, spacing values or durations may appear in component code. A pill or circle's radius is `Tokens.pill(size)` (half the size, or `radius-squared` with Shape: Squared), never `height / 2`; radius tokens and `*-radius` size tokens apply the Squared cap themselves.
 2. **Colors are live.** The wallpaper drives the color scheme, which drives every surface. Changing the wallpaper re-themes Reef without a restart.
 3. **Motion is centralized.** Every animation uses the `Motion` singleton (springs and curves from MOTION.md), multiplied by the Animation speed setting. Reduce motion swaps springs for short crossfades in one place.
 4. **Shapes are reusable.** The M3E shapes (cookie-4/6/9, clover, sunny, flower, pill, circle) live in one `Shapes` module that can draw any of them and **morph** between them.

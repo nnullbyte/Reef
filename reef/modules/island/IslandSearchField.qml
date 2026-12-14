@@ -23,7 +23,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.islandContainer
         border.width: input.activeFocus ? 2 : 0
         border.color: Colors.islandAccent

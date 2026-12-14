@@ -468,7 +468,7 @@ Item {
                                     readonly property bool on: root.days[day]
                                     width: dayChips.chip
                                     height: width
-                                    radius: width / 2
+                                    radius: Tokens.pill(width)
                                     color: on ? Colors.primaryContainer : Colors.surfaceContainerHighest
                                     border.width: activeFocus ? 2 : 0
                                     border.color: Colors.primary
@@ -572,7 +572,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Tokens.eventDot * 2
                             height: width
-                            radius: width / 2
+                            radius: Tokens.pill(width)
                             color: Calendar.colorOf(root.occurrence?.calendar ?? "personal").fill
                         }
                         StyledText {

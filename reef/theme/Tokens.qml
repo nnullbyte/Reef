@@ -14,6 +14,11 @@ Singleton {
     readonly property real spacingScale: Config.options.scale.spacing * zoom
     readonly property real cornerScale: Config.options.scale.corners * zoom
     readonly property real textScale: Config.options.scale.text * zoom
+    // Shape (Settings → Look): Squared caps every radius at radius-squared.
+    readonly property bool squared: Config.options.look.shape === "squared"
+    // A pill or circle of `size` (its height, or a circle's width): half of it, or
+    // radius-squared when Squared.
+    function pill(size) { return squared ? Math.min(size / 2, radiusSquared) : size / 2; }
 
     // Spacing (4px grid)
     readonly property real rawSpace1: 4
@@ -79,35 +84,37 @@ Singleton {
 
     // Corner radius (M3 scale; concentric rule: inner = outer - padding)
     readonly property real rawRadiusFillCap: 6
-    readonly property real radiusFillCap: 6 * cornerScale
+    readonly property real radiusFillCap: (squared ? Math.min(6, 4) : 6) * cornerScale
     readonly property real rawRadiusXs: 4
-    readonly property real radiusXs: 4 * cornerScale
+    readonly property real radiusXs: (squared ? Math.min(4, 4) : 4) * cornerScale
     readonly property real rawRadiusSm: 8
-    readonly property real radiusSm: 8 * cornerScale
+    readonly property real radiusSm: (squared ? Math.min(8, 4) : 8) * cornerScale
     readonly property real rawRadiusArtSm: 9
-    readonly property real radiusArtSm: 9 * cornerScale
+    readonly property real radiusArtSm: (squared ? Math.min(9, 4) : 9) * cornerScale
     readonly property real rawRadiusTileSm: 10
-    readonly property real radiusTileSm: 10 * cornerScale
+    readonly property real radiusTileSm: (squared ? Math.min(10, 4) : 10) * cornerScale
     readonly property real rawRadiusMd: 12
-    readonly property real radiusMd: 12 * cornerScale
+    readonly property real radiusMd: (squared ? Math.min(12, 4) : 12) * cornerScale
     readonly property real rawRadiusLg: 16
-    readonly property real radiusLg: 16 * cornerScale
+    readonly property real radiusLg: (squared ? Math.min(16, 4) : 16) * cornerScale
     readonly property real rawRadiusTile: 18
-    readonly property real radiusTile: 18 * cornerScale
+    readonly property real radiusTile: (squared ? Math.min(18, 4) : 18) * cornerScale
     readonly property real rawRadiusPlay: 18
-    readonly property real radiusPlay: 18 * cornerScale
+    readonly property real radiusPlay: (squared ? Math.min(18, 4) : 18) * cornerScale
     readonly property real rawRadiusCard: 24
-    readonly property real radiusCard: 24 * cornerScale
+    readonly property real radiusCard: (squared ? Math.min(24, 4) : 24) * cornerScale
     readonly property real rawRadiusIslandIcon: 14
-    readonly property real radiusIslandIcon: 14 * cornerScale
+    readonly property real radiusIslandIcon: (squared ? Math.min(14, 4) : 14) * cornerScale
     readonly property real rawRadiusXl: 28
-    readonly property real radiusXl: 28 * cornerScale
+    readonly property real radiusXl: (squared ? Math.min(28, 4) : 28) * cornerScale
     readonly property real rawRadius2xl: 48
-    readonly property real radius2xl: 48 * cornerScale
+    readonly property real radius2xl: (squared ? Math.min(48, 4) : 48) * cornerScale
     readonly property real rawRadiusFull: 9999
-    readonly property real radiusFull: 9999 * cornerScale
+    readonly property real radiusFull: (squared ? Math.min(9999, 4) : 9999) * cornerScale
     readonly property real rawRadiusOption: 20
-    readonly property real radiusOption: 20 * cornerScale
+    readonly property real radiusOption: (squared ? Math.min(20, 4) : 20) * cornerScale
+    readonly property real rawRadiusSquared: 4
+    readonly property real radiusSquared: (squared ? Math.min(4, 4) : 4) * cornerScale
 
     // Fixed sizes for shell chrome (pixel sizes follow the zoom)
     readonly property real cayHeight: 40 * zoom
@@ -138,7 +145,7 @@ Singleton {
     readonly property real dockIconLarge: 40 * zoom
     readonly property real barDockLine: 60 * zoom
     readonly property real barDockPadding: 6 * zoom
-    readonly property real barDockRadius: 22 * zoom
+    readonly property real barDockRadius: (squared ? Math.min(22, 4) : 22) * zoom
     readonly property real dockMagnify: 1.7
     readonly property real dockMagnifyReach: 96 * zoom
     readonly property real cayItemSm: 28 * zoom
@@ -178,7 +185,7 @@ Singleton {
     readonly property real coralFieldHeight: 48 * zoom
     readonly property real coralBubbleWidth: 340 * zoom
     readonly property real coralReplyWidth: 440 * zoom
-    readonly property real coralBubbleRadius: 20 * zoom
+    readonly property real coralBubbleRadius: (squared ? Math.min(20, 4) : 20) * zoom
     readonly property real coralBubbleTail: 6 * zoom
     readonly property real coralChatMaxHeight: 360 * zoom
     readonly property real coralOrbCore: 52 * zoom
@@ -325,7 +332,7 @@ Singleton {
     readonly property real wallpaperEdgeWidth: 40 * zoom
     readonly property real wallpaperEdgeBlur: 32 * zoom
     readonly property real islandEditingWidth: 240 * zoom
-    readonly property real contextMenuRadius: 20 * zoom
+    readonly property real contextMenuRadius: (squared ? Math.min(20, 4) : 20) * zoom
     readonly property real contextMenuRow: 48 * zoom
     readonly property real contextMenuRowCompact: 40 * zoom
     readonly property real contextMenuIcon: 20 * zoom

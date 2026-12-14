@@ -6,7 +6,7 @@ import qs.components
 import qs.modules
 
 // The inside of the search panel (screens/Search): grouped results above, the field at
-// the bottom where the Navigator cay was. The Navigator cay grows around it.
+// the bottom where the Navigator cay was (or, in the center of the screen, the field on top). The Navigator cay grows around it.
 // Up/Down move the selection, Enter opens it, Escape closes. Results come from Search.
 // Right-click an app, or press the Menu key (Shift+F10), for its app menu (Menus.app, in
 // the bar's surface).
@@ -19,6 +19,9 @@ Item {
     // Rows are built only while this field is the one in use (open, or still closing):
     // every bar on every monitor has a search field, and only one shows at a time.
     property bool live: true
+    // The field on top and the results below it (search in the center of the screen);
+    // otherwise the field is at the bottom, where the Navigator cay was.
+    property bool fieldOnTop: false
     readonly property var results: live ? Search.results : []
 
     // An app result's menu: { id, entry }, the row, and the pointer in it (null: the row).
@@ -79,7 +82,7 @@ Item {
     // header above the first row of each section.
     ListView {
         id: list
-        y: field.y - Tokens.space2 - height
+        y: root.fieldOnTop ? field.height + Tokens.space2 : field.y - Tokens.space2 - height
         width: parent.width
         height: root.resultsHeight
         visible: root.hasResults
@@ -132,10 +135,10 @@ Item {
 
     Rectangle {
         id: field
-        y: root.height - height
+        y: root.fieldOnTop ? 0 : root.height - height
         width: parent.width
         height: Tokens.searchFieldHeight
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainerLowest
         border.width: 2
         border.color: Colors.primary

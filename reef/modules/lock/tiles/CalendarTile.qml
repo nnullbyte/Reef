@@ -123,7 +123,7 @@ LockTile {
                         visible: parent.isToday
                         width: parent.height
                         height: width
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         color: Colors.primary
                     }
                     StyledText {

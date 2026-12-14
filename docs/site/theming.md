@@ -26,6 +26,10 @@ To pick one color yourself, use "Use static color" on the wallpaper card.
 
 **Auto** (follows sunset and sunrise, or a schedule), **Light** or **Dark**. The Dark theme tile in the control center and `reef theme auto|light|dark` switch it too.
 
+## Shape
+
+Settings → Look → **Shape**: Rounded (the default) or **Squared**, which makes every corner in the shell nearly square (4px): buttons, pills, cays, the Island, panels, the screen corners and, with Reef's Hyprland config, the windows.
+
 ## Frosted
 
 Settings → Look → Transparency → **Frosted** makes the shell's chrome see-through over a blur: the cays, the unified bar, menus, the control center, edit mode, the OSD, toasts, the switcher and the lock screen's pills. Cards inside panels stay solid so text keeps its contrast. The Island is never frosted.

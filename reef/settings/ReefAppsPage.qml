@@ -104,6 +104,18 @@ Column {
             current: Config.options.notes.size
             onSelected: v => Config.options.notes.size = v
         }
+        StyledText {
+            width: parent.width
+            style: "labelLg"
+            text: "Open notes in"
+        }
+        SegmentedButtons {
+            width: parent.width
+            label: "Open notes in"
+            options: [{ value: "edit", label: "Edit" }, { value: "preview", label: "Preview" }, { value: "last", label: "Last used" }]
+            current: Config.options.notes.openIn
+            onSelected: v => Config.options.notes.openIn = v
+        }
     }
 
     SettingsSection {
@@ -338,7 +350,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Tokens.settingsNavIcon
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: (Calendar.palette[calRow.modelData.color] ?? Calendar.palette[0]).fill
                     Icon {
                         anchors.centerIn: parent
@@ -383,7 +395,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Tokens.iconMd + Tokens.space1
                             height: width
-                            radius: width / 2
+                            radius: Tokens.pill(width)
                             color: modelData.fill
                             border.width: activeFocus || chosen ? 2 : 0
                             border.color: activeFocus ? Colors.primary : Colors.on.surface

@@ -35,7 +35,7 @@ Item {
     Rectangle {
         id: pill
         anchors.fill: parent
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainer
     }
 
@@ -56,7 +56,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.diveSearchWidth
             height: Tokens.appTool
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.surfaceContainerHigh
             border.width: search.activeFocus ? 2 : 0
             border.color: Colors.primary

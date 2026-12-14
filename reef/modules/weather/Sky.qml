@@ -628,7 +628,7 @@ Item {
             height: root.height * 0.22
             y: root.height * (0.35 + index * 0.15) + py.value * (0.3 + index * 0.2)
             x: -root.width * 0.3 + Math.sin((root._clock * speed * Tokens.space4 / root.width) + index) * root.width * 0.15 + px.value * (0.3 + index * 0.2)
-            radius: height / 2
+            radius: Tokens.pill(height)
             opacity: fogS.value * (0.3 + index * 0.12)
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.rgba(band.tint.r, band.tint.g, band.tint.b, 0) }

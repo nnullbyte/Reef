@@ -30,7 +30,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: track.value
         border.width: root.checked ? 0 : 2
         border.color: Colors.outline
@@ -39,7 +39,7 @@ Item {
     Rectangle {
         width: thumbSize.value
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         x: thumbX.value - width / 2
         anchors.verticalCenter: parent.verticalCenter
         color: thumbColor.value

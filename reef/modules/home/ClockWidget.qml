@@ -16,7 +16,7 @@ Item {
     property bool interactive: true
     readonly property bool digital: options.face === "digital"
     // The edit outline is round, except around the squircle.
-    readonly property real outlineRadius: look.shape === "squircle" ? Tokens.radiusLg : width / 2
+    readonly property real outlineRadius: look.shape === "squircle" ? Tokens.radiusLg : Tokens.pill(width)
 
     implicitWidth: Tokens.widgetClockSize
     implicitHeight: Tokens.widgetClockSize

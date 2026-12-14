@@ -144,7 +144,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: label.implicitWidth + Tokens.space2 * 2
                         height: label.implicitHeight + Tokens.spaceHalf * 2
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: Colors.primary
                     }
                     StyledText {
@@ -316,7 +316,7 @@ Item {
                             x: -Tokens.space1
                             width: parent.width + Tokens.space1
                             height: Tokens.spaceHalf
-                            radius: height / 2
+                            radius: Tokens.pill(height)
                             color: Colors.primary
                             z: 5
                         }

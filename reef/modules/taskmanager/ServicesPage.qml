@@ -54,7 +54,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.space2
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: row.failed ? Colors.error : row.running ? Colors.primary : Colors.outlineVariant
             }
             Column {

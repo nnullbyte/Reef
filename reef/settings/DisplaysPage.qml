@@ -63,7 +63,7 @@ Column {
             }
             SwitchRow {
                 width: parent.width
-                visible: screenSection.inUse
+                visible: screenSection.inUse && Config.options.island.enabled
                 text: "Island"
                 checked: screenSection.m.showIsland
                 onToggled: Config.setMonitor(screenSection.name, "showIsland", !checked)

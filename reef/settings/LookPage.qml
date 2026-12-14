@@ -73,7 +73,7 @@ Column {
                     y: Tokens.space2 * k
                     width: Tokens.islandCollapsedWidth * k
                     height: Tokens.islandCollapsedHeight * k
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: Colors.island
                 }
             }
@@ -115,7 +115,7 @@ Column {
                                 anchors.centerIn: parent
                                 width: parent.width + Tokens.space2_5
                                 height: width
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: Colors.primary
                                 visible: swatch.chosen || swatch.activeFocus
                             }
@@ -123,13 +123,13 @@ Column {
                                 anchors.centerIn: parent
                                 width: parent.width + Tokens.cayPaddingTight
                                 height: width
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: Colors.surfaceContainerHigh
                                 visible: swatch.chosen || swatch.activeFocus
                             }
                             Rectangle {
                                 anchors.fill: parent
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: swatch.modelData
                             }
                             MouseArea {
@@ -203,7 +203,7 @@ Column {
                             required property string modelData
                             width: Tokens.settingsPaletteDot
                             height: width
-                            radius: width / 2
+                            radius: Tokens.pill(width)
                             color: modelData
                         }
                     }
@@ -224,7 +224,7 @@ Column {
                         anchors.centerIn: parent
                         width: dots.implicitWidth + Tokens.space2 * 2
                         height: Tokens.settingsPaletteDot + Tokens.space2 * 2
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: paletteCard.colors.surfaceContainer
                         Row {
                             id: dots
@@ -236,7 +236,7 @@ Column {
                                     required property string modelData
                                     width: Tokens.settingsPaletteDot
                                     height: width
-                                    radius: width / 2
+                                    radius: Tokens.pill(width)
                                     color: modelData
                                 }
                             }
@@ -311,6 +311,16 @@ Column {
                 wrapMode: Text.Wrap
                 color: Colors.on.surfaceVariant
                 text: "Solid while Blur is off in Power & performance."
+            }
+        }
+        Choice {
+            title: "Shape"
+            SegmentedButtons {
+                width: parent.width
+                label: "Shape"
+                options: [{ value: "rounded", label: "Rounded" }, { value: "squared", label: "Squared" }]
+                current: root.look.shape
+                onSelected: v => Config.options.look.shape = v
             }
         }
         Choice {

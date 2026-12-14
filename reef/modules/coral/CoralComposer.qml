@@ -76,7 +76,7 @@ Rectangle {
                     Rectangle {
                         anchors.fill: parent
                         visible: !att.image
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: att.modelData.error ? Colors.errorContainer : Colors.surfaceContainerHighest
                         Row {
                             id: chipRow

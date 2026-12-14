@@ -12,7 +12,7 @@ Item {
     property var options: ({})
     property string size: "medium"
     property bool interactive: true
-    readonly property real outlineRadius: width / 2
+    readonly property real outlineRadius: Tokens.pill(width)
     readonly property real level: Battery.present ? Battery.level : 1
 
     implicitWidth: Tokens.widgetBatterySize
@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.surfaceContainerHigh
     }
 

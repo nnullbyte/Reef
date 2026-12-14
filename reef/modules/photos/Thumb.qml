@@ -84,7 +84,7 @@ Item {
             anchors.margins: Tokens.space2
             height: Tokens.photosBadge
             width: lenRow.implicitWidth + Tokens.space2 * 2
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Qt.alpha(Colors.island, 0.7)
             Row {
                 id: lenRow
@@ -115,7 +115,7 @@ Item {
         y: Tokens.space2 + inset.value
         width: Tokens.photosPick
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: root.picked ? Colors.primary : Qt.alpha(Colors.island, 0.25)
         border.width: root.picked ? 0 : 2
         border.color: Colors.on.island

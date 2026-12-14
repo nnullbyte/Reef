@@ -139,7 +139,7 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Tokens.osdTrack
                     height: parent.height - iconItem.height - parent.spacing
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.surfaceContainerHighest
 
                     // The fill is clipped to the track's rounded shape (a plain `clip`
@@ -172,7 +172,7 @@ PanelWindow {
                     Rectangle {
                         id: trackShape
                         anchors.fill: parent
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         visible: false
                         layer.enabled: true
                     }

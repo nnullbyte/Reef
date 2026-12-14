@@ -205,7 +205,7 @@ AppWindow {
                             // The drop target lights up.
                             parent: albumRow
                             anchors.fill: parent
-                            radius: albumRow.height / 2
+                            radius: Tokens.pill(albumRow.height)
                             color: "transparent"
                             border.width: drop.containsDrag ? 2 : 0
                             border.color: Colors.primary
@@ -255,7 +255,7 @@ AppWindow {
             y: header.line - height / 2
             width: Math.min(actionRow.implicitWidth + Tokens.space5 + Tokens.space1 + Tokens.spaceHalf, parent.width - x - Tokens.settingsClose - Tokens.space3 * 2)
             height: Tokens.photosFilm
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.secondaryContainer
             clip: true
             Accessible.role: Accessible.ToolBar

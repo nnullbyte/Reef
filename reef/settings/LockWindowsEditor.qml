@@ -409,7 +409,7 @@ Rectangle {
                 y: middle.height - stageItem.winPad - height
                 width: middle.width - stageItem.winPad * 2
                 height: Tokens.lockWindowField
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: Colors.surfaceContainerHigh
                 Row {
                     x: Tokens.space4
@@ -432,7 +432,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Tokens.lockIslandButton
                     height: Tokens.lockIslandButton
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: Colors.primary
                     Icon {
                         anchors.centerIn: parent

@@ -29,6 +29,16 @@ Item {
     property string popupKind: ""
     readonly property alias edit: edit
     property bool renaming: false
+    // Preview: the note read with its Markdown hidden (read-only; tasks and links still click).
+    // Settings → Apps → Notes → Open notes in.
+    property bool preview: Config.options.notes.openIn === "preview" || (Config.options.notes.openIn === "last" && Config.options.notes.lastPreview)
+    function togglePreview() {
+        save();
+        preview = !preview;
+        Config.options.notes.lastPreview = preview;
+        (preview ? previewText : edit).forceActiveFocus();
+    }
+    readonly property string previewHtml: preview && file.ready ? MD.render(plain, Object.assign({ preview: true }, look)) : ""
 
     NoteFile {
         id: file
@@ -359,6 +369,14 @@ Item {
                 onClicked: Notes.summarize(root.path, root.plain)
             }
             CayButton {
+                anchors.verticalCenter: parent.verticalCenter
+                size: Tokens.appTool
+                icon: root.preview ? "edit" : "visibility"
+                label: root.preview ? "Edit " + root.name : "Preview " + root.name
+                selected: root.preview
+                onClicked: root.togglePreview()
+            }
+            CayButton {
                 id: menuButton
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
@@ -452,9 +470,50 @@ Item {
                 }
             }
 
+            // The preview (read-only): a task's box ticks it, a link opens.
+            TextEdit {
+                id: previewText
+                visible: root.preview
+                width: parent.width
+                readOnly: true
+                textFormat: TextEdit.RichText
+                wrapMode: TextEdit.Wrap
+                font: edit.font
+                color: Colors.on.surface
+                selectionColor: Qt.alpha(Colors.primary, 0.35)
+                selectedTextColor: Colors.on.surface
+                selectByMouse: true
+                activeFocusOnTab: true
+                text: root.previewHtml
+                Accessible.role: Accessible.StaticText
+                Accessible.name: root.name
+                onLinkActivated: link => {
+                    if (link.startsWith("task:")) {
+                        const n = +link.slice(5);
+                        const lines = root.plain.split("\n");
+                        lines[n] = lines[n].replace(/^(\s*[-*+]\s+\[)([ xX])\]/, (m, a, c) => a + (c === " " ? "x" : " ") + "]");
+                        root.apply(lines.join("\n"), edit.cursorPosition);
+                    } else if (link.startsWith("note:")) {
+                        Notes.openNamed(link.slice(5));
+                    } else {
+                        Qt.openUrlExternally(link);
+                    }
+                }
+                Keys.onPressed: event => {
+                    if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_E) {
+                        root.togglePreview();
+                        event.accepted = true;
+                    }
+                }
+                HoverHandler {
+                    cursorShape: previewText.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
+            }
+
             TextEdit {
                 TypingSounds {}
                 id: edit
+                visible: !root.preview
                 width: parent.width
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
@@ -491,7 +550,10 @@ Item {
                         flick.contentY = top + cursorRectangle.height - flick.height;
                 }
                 Keys.onPressed: event => {
-                    if (event.matches(StandardKey.Undo)) {
+                    if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_E) {
+                        root.togglePreview();
+                        event.accepted = true;
+                    } else if (event.matches(StandardKey.Undo)) {
                         root.undo();
                         event.accepted = true;
                     } else if (event.matches(StandardKey.Redo) || (event.key === Qt.Key_Y && (event.modifiers & Qt.ControlModifier))) {

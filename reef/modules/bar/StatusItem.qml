@@ -55,7 +55,7 @@ Item {
         anchors.centerIn: parent
         height: item.vertical ? (item.height >= width ? item.height + Tokens.space2 * 2 : width) : Tokens.cayItemSm
         width: item.vertical ? Tokens.cayItemSm : item.width >= height ? item.width + Tokens.space2 * 2 : height
-        radius: height / 2
+        radius: Tokens.pill(height)
         // As every item in a cay pointed at (Apps, Toggles, Tray, Workspaces): highest.
         color: Colors.surfaceContainerHighest
         opacity: item.active || item.activeFocus || item.hovered ? 1 : 0

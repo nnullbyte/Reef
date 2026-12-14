@@ -31,7 +31,7 @@ Column {
                 visible: row.modelData.leading === "dot"
                 width: Tokens.recordingDot
                 height: Tokens.recordingDot
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: row.modelData.dotColor
             }
 

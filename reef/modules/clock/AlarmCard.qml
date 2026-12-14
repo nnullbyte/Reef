@@ -94,7 +94,7 @@ Item {
                     readonly property bool dayOn: !!root.alarm.days?.[index]
                     width: Tokens.appDayChip
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: dayOn ? Colors.primaryContainer : Colors.surfaceContainerHighest
                     border.width: activeFocus ? 2 : 0
                     border.color: Colors.primary

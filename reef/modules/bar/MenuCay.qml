@@ -68,7 +68,7 @@ Cay {
     clipContent: false
     targetWidth: vertical ? Tokens.cayHeight + (hasMenu ? menuWidth : 0) : Math.max(rowWidth, hasMenu ? menuWidth : 0)
     targetHeight: vertical ? Math.max(columnHeight, hasMenu ? menuHeight : 0) : Tokens.cayHeight + (hasMenu ? menuHeight : 0)
-    targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
+    targetRadius: menuOpen ? Tokens.radiusXl : Tokens.pill(Tokens.cayHeight)
     hoverLayer: true
     highlight: (hovered || activeFocus) && !menuOpen && !grown
 

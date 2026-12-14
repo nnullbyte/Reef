@@ -76,7 +76,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.face && root.shape === "circle"
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: root.faceColor
     }
     ShapeItem {
@@ -106,7 +106,7 @@ Item {
         visible: root.date
         width: Tokens.clockDateSize * root.k
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         x: root.size - Tokens.clockDateInset * root.k - root.dip - width
         y: (root.size - height) / 2
         color: root.accentColor
@@ -135,7 +135,7 @@ Item {
                 y: Tokens.clockTickInset * root.k + root.dip
                 width: Tokens.clockTick * root.k
                 height: Tokens.clockTickLength * root.k
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: root.softInkColor
             }
         }
@@ -173,7 +173,7 @@ Item {
             y: parent.height / 2 - hand.length - hand.stroke / 2
             width: hand.stroke
             height: hand.length + hand.stroke
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: hand.color
         }
     }
@@ -203,7 +203,7 @@ Item {
         anchors.centerIn: parent
         width: Tokens.clockCenter * root.k
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: root.faceColor
     }
 }

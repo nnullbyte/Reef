@@ -276,7 +276,7 @@ FloatingWindow {
                             property bool on: false
                             width: Tokens.cayHeight
                             height: Tokens.cayHeight
-                            radius: height / 2
+                            radius: Tokens.pill(height)
                             color: tileBg.value
                             border.width: activeFocus ? 2 : 0
                             border.color: Colors.primary
@@ -435,12 +435,12 @@ FloatingWindow {
                         Rectangle {
                             width: page.width - 260
                             height: Tokens.space6
-                            radius: height / 2
+                            radius: Tokens.pill(height)
                             color: Colors.surfaceContainerHighest
                             Rectangle {
                                 width: parent.height
                                 height: parent.height
-                                radius: height / 2
+                                radius: Tokens.pill(height)
                                 color: springRow.spec.effects ? dotColor.value : Colors.primary
                                 x: springRow.spec.effects ? (parent.width - width) / 2 : pos.value * (parent.width - width)
                                 opacity: springRow.spec.effects ? 0.3 + 0.7 * pos.value : 1

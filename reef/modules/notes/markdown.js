@@ -9,6 +9,10 @@
 //   render(text, look) → HTML for a RichText TextEdit
 //   look: { text, dim, accent, error, code, codeBack, mono, sizes: { h1, h2, h3, body }, strong }
 //
+// Preview (look.preview true): the same styling with the markers hidden, for reading. Links
+// are <a> links: a task's box is "task:<line>", a wikilink "note:<name>", else its URL.
+// Positions then don't match the file; the preview is read-only.
+//
 // Also: lineAt(text, pos), taskAt(text, pos), linkAt(text, pos), for clicks.
 
 function esc(s) {
@@ -22,22 +26,25 @@ function span(style, s) {
 function inline(s, k, base) {
     const dim = `color:${k.dim};`;
     const acc = `color:${k.accent};`;
+    // A marker: dimmed while editing, gone in the preview.
+    const mk = (s) => k.preview ? "" : span(dim, s);
+    const a = (href, style, s) => `<a href="${esc(href)}" style="${style}">${esc(s)}</a>`;
     let out = "", i = 0;
     const rules = [
         // `code`
-        { re: /`([^`]+)`/y, f: m => span(dim, "`") + span(`font-family:'${k.mono}';background-color:${k.codeBack};` + base, m[1]) + span(dim, "`") },
+        { re: /`([^`]+)`/y, f: m => mk("`") + span(`font-family:'${k.mono}';background-color:${k.codeBack};` + base, m[1]) + mk("`") },
         // [[wikilink]]
-        { re: /\[\[([^\]\n]+)\]\]/y, f: m => span(acc, m[0]) },
+        { re: /\[\[([^\]\n]+)\]\]/y, f: m => k.preview ? a("note:" + m[1].split(/[#|]/)[0].trim(), acc + "text-decoration:none;", m[1].includes("|") ? m[1].split("|")[1] : m[1]) : span(acc, m[0]) },
         // [text](url)
-        { re: /\[([^\]\n]+)\]\(([^)\s]+)\)/y, f: m => span(dim, "[") + span(acc + "text-decoration:underline;", m[1]) + span(dim, "](" + m[2] + ")") },
+        { re: /\[([^\]\n]+)\]\(([^)\s]+)\)/y, f: m => k.preview ? a(m[2], acc + "text-decoration:underline;", m[1]) : span(dim, "[") + span(acc + "text-decoration:underline;", m[1]) + span(dim, "](" + m[2] + ")") },
         // bare URLs
-        { re: /https?:\/\/[^\s<>()]+/y, f: m => span(acc + "text-decoration:underline;", m[0]) },
+        { re: /https?:\/\/[^\s<>()]+/y, f: m => k.preview ? a(m[0], acc + "text-decoration:underline;", m[0]) : span(acc + "text-decoration:underline;", m[0]) },
         // **bold** or __bold__
-        { re: /(\*\*|__)(?=\S)([^\n]*?\S)\1/y, f: m => span(dim, m[1]) + `<span style="font-weight:${k.strong};${base}">${inline(m[2], k, base)}</span>` + span(dim, m[1]) },
+        { re: /(\*\*|__)(?=\S)([^\n]*?\S)\1/y, f: m => mk(m[1]) + `<span style="font-weight:${k.strong};${base}">${inline(m[2], k, base)}</span>` + mk(m[1]) },
         // ~~strike~~
-        { re: /~~(?=\S)([^\n]*?\S)~~/y, f: m => span(dim, "~~") + `<span style="text-decoration:line-through;${base}">${inline(m[1], k, base)}</span>` + span(dim, "~~") },
+        { re: /~~(?=\S)([^\n]*?\S)~~/y, f: m => mk("~~") + `<span style="text-decoration:line-through;${base}">${inline(m[1], k, base)}</span>` + mk("~~") },
         // *italic* or _italic_
-        { re: /(\*|_)(?=\S)([^\n*_]*?\S)\1/y, f: m => span(dim, m[1]) + `<span style="font-style:italic;${base}">${inline(m[2], k, base)}</span>` + span(dim, m[1]) }
+        { re: /(\*|_)(?=\S)([^\n*_]*?\S)\1/y, f: m => mk(m[1]) + `<span style="font-style:italic;${base}">${inline(m[2], k, base)}</span>` + mk(m[1]) }
     ];
     let plain = "";
     while (i < s.length) {
@@ -73,6 +80,8 @@ function render(text, k) {
     for (let n = 0; n < lines.length; n++) {
         const line = lines[n];
         if (n <= front && line !== "") {
+            if (k.preview)
+                continue;
             html += p("", span(`color:${k.dim};font-family:'${k.mono}';`, line));
             continue;
         }
@@ -85,6 +94,8 @@ function render(text, k) {
         // Code fences: the fences dimmed, the lines between in mono.
         if (/^\s*(```|~~~)/.test(line)) {
             fence = !fence;
+            if (k.preview)
+                continue;
             html += p("", span(`color:${k.dim};font-family:'${k.mono}';`, line));
             continue;
         }
@@ -96,26 +107,32 @@ function render(text, k) {
         if ((m = line.match(/^(#{1,6})(\s+)(.*)$/))) {
             const size = m[1].length === 1 ? k.sizes.h1 : m[1].length === 2 ? k.sizes.h2 : k.sizes.h3;
             const base = `${color}font-size:${size}px;font-weight:${k.strong};`;
-            html += p(`margin-top:${Math.round(size * 0.4)}px;`, span(`color:${k.dim};font-size:${size}px;font-weight:${k.strong};`, m[1] + m[2]) + inline(m[3], k, base));
+            html += p(`margin-top:${Math.round(size * 0.4)}px;`, (k.preview ? "" : span(`color:${k.dim};font-size:${size}px;font-weight:${k.strong};`, m[1] + m[2])) + inline(m[3], k, base));
             continue;
         }
         if ((m = line.match(/^(\s*[-*+]\s+)(\[[ xX]\])(\s+)(.*)$/))) {
             const done = m[2] !== "[ ]";
             const base = done ? `color:${k.dim};text-decoration:line-through;` : color;
+            if (k.preview) {
+                const indent = m[1].match(/^\s*/)[0];
+                html += p("", span(base, indent) + `<a href="task:${n}" style="color:${k.accent};text-decoration:none;">${done ? "☑" : "☐"}</a>` + span(base, " ") + inline(m[4], k, base));
+                continue;
+            }
             html += p("", span(`color:${k.dim};`, m[1]) + span(`color:${k.accent};font-weight:${k.strong};font-family:'${k.mono}';`, m[2]) + span(base, m[3]) + inline(m[4], k, base));
             continue;
         }
         if ((m = line.match(/^(\s*(?:[-*+]|\d+[.)])\s+)(.*)$/))) {
-            html += p("", span(`color:${k.accent};font-weight:${k.strong};`, m[1]) + inline(m[2], k, color));
+            const bullet = k.preview && /^\s*[-*+]\s+$/.test(m[1]) ? m[1].replace(/[-*+]/, "•") : m[1];
+            html += p("", span(`color:${k.accent};font-weight:${k.strong};`, bullet) + inline(m[2], k, color));
             continue;
         }
         if ((m = line.match(/^(\s*>+\s?)(.*)$/))) {
             const base = `color:${k.dim};font-style:italic;`;
-            html += p("", span(`color:${k.accent};font-weight:${k.strong};`, m[1]) + inline(m[2], k, base));
+            html += p("", span(`color:${k.accent};font-weight:${k.strong};`, k.preview ? "▎ " : m[1]) + inline(m[2], k, base));
             continue;
         }
         if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
-            html += p("", span(`color:${k.dim};`, line));
+            html += p("", span(`color:${k.dim};`, k.preview ? "─".repeat(24) : line));
             continue;
         }
         html += p("", inline(line, k, color));

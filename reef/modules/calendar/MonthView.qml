@@ -149,7 +149,7 @@ Item {
                                 visible: cell.isToday
                                 width: parent.height
                                 height: parent.height
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: Colors.primary
                             }
                             StyledText {
@@ -193,7 +193,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: Tokens.eventDot * 2
                                         height: width
-                                        radius: width / 2
+                                        radius: Tokens.pill(width)
                                         color: chip.tone.fill
                                     }
                                     StyledText {

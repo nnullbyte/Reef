@@ -84,7 +84,7 @@ PanelWindow {
         implicitWidth: row.implicitWidth + Tokens.toastPaddingStart + (root.toast?.action ? Tokens.space2 : Tokens.toastPaddingStart)
         height: Tokens.toastHeight
         width: implicitWidth
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.chrome(Colors.inverseSurface)
         opacity: fade.value
 
@@ -124,7 +124,7 @@ PanelWindow {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: Colors.inversePrimary
                     opacity: actionMouse.pressed ? Tokens.statePressedOpacity : actionMouse.containsMouse ? Tokens.stateHoverOpacity : 0
                 }

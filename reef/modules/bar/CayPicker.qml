@@ -51,7 +51,7 @@ Flow {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: mouse.containsMouse && pill.room ? Qt.tint(root.pillColor, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : root.pillColor
                 border.width: pill.activeFocus ? 2 : 0
                 border.color: Colors.primary

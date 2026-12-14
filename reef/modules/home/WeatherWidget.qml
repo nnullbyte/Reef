@@ -8,7 +8,7 @@ import qs.components
 Item {
     id: root
 
-    readonly property real outlineRadius: width / 2
+    readonly property real outlineRadius: Tokens.pill(width)
     property bool interactive: true
     property var options: ({})
     property string size: "medium"

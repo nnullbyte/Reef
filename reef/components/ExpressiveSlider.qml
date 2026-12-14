@@ -53,8 +53,8 @@ Item {
         height: Tokens.sliderHeight
         visible: width > 0.5
         color: Colors.primary
-        topLeftRadius: height / 2
-        bottomLeftRadius: height / 2
+        topLeftRadius: Tokens.pill(height)
+        bottomLeftRadius: Tokens.pill(height)
         topRightRadius: Math.min(Tokens.radiusFillCap, width / 2)
         bottomRightRadius: Math.min(Tokens.radiusFillCap, width / 2)
         clip: true
@@ -75,7 +75,7 @@ Item {
         x: pos.value + root._gap
         width: Tokens.sliderHandleWidth
         height: drag.pressed ? Tokens.sliderHandleHeight + Tokens.space1 : Tokens.sliderHandleHeight
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.primary
         border.width: root.activeFocus ? 1 : 0
         border.color: Colors.on.surface
@@ -90,8 +90,8 @@ Item {
         height: Tokens.sliderHeight
         visible: width > 0.5
         color: Colors.surfaceContainerHighest
-        topRightRadius: height / 2
-        bottomRightRadius: height / 2
+        topRightRadius: Tokens.pill(height)
+        bottomRightRadius: Tokens.pill(height)
         topLeftRadius: Math.min(Tokens.radiusFillCap, width / 2)
         bottomLeftRadius: Math.min(Tokens.radiusFillCap, width / 2)
 

@@ -4,7 +4,7 @@
 
 ![Search](../../design/mockups/screens/Search.png)
 
-**Tap Super** (either one, on its own) to search. The Navigator cay grows up into a results panel, with the search field where the cay was. The Navigator's search button and `reef search` open it too.
+**Tap Super** (either one, on its own) to search. The Navigator cay grows up into a results panel, with the search field where the cay was. The Navigator's search button and `reef search` open it too. To have search open in the middle of the screen instead (the field on top, results below), set Settings → Search & tools → **Search position** to Center.
 
 With an empty field it lists every app, recently opened first. Type to narrow it down. Results come in groups:
 

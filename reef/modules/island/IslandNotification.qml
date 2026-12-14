@@ -120,7 +120,7 @@ Item {
             width: parent.width
             height: Tokens.replyFieldHeight
             visible: root.notification?.hasInlineReply ?? false
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.islandContainer
             border.width: reply.activeFocus ? 2 : 0
             border.color: Colors.islandAccent

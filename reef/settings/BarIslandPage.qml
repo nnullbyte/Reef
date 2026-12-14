@@ -37,7 +37,7 @@ Column {
         Keys.onSpacePressed: if (on || canTurnOn) toggled()
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: pick.on ? Colors.secondaryContainer : pickMouse.containsMouse ? Qt.tint(Colors.surfaceContainerHighest, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : Colors.surfaceContainerHighest
             border.width: pick.activeFocus ? 2 : 0
             border.color: Colors.primary

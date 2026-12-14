@@ -147,7 +147,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Tokens.space1
                                 height: parent.height - Tokens.space2 * 2
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: row.tone.fill
                             }
                             StyledText {

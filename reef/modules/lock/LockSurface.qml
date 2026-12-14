@@ -553,7 +553,7 @@ FocusScope {
                 visible: Weather.ready && Battery.present
                 width: Tokens.spaceHalf * 2
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.outline
             }
             Icon {
@@ -794,7 +794,7 @@ FocusScope {
             RectangularShadow {
                 anchors.fill: parent
                 visible: pill.shadow && !Colors.frosted
-                radius: Math.min(width, height) / 2
+                radius: Tokens.pill(Math.min(width, height))
                 offset.x: Colors.shadowFloat.x
                 offset.y: Colors.shadowFloat.y
                 blur: Colors.shadowFloat.blur
@@ -804,7 +804,7 @@ FocusScope {
             // over the blurred desktop (already blurred, so no compositor blur), with a hairline.
             Rectangle {
                 anchors.fill: parent
-                radius: Math.min(width, height) / 2
+                radius: Tokens.pill(Math.min(width, height))
                 readonly property color a: Colors.surfaceContainer
                 readonly property color b: pill.fill
                 readonly property real k: shell.k
@@ -841,7 +841,7 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.surfaceContainerHigh
             opacity: chip.multiple && (chipMouse.containsMouse || chip.activeFocus) ? 1 : 0
             border.width: chip.activeFocus ? 2 : 0

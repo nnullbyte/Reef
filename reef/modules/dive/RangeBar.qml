@@ -20,7 +20,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: parent.height / 2
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainerHighest
     }
     Rectangle {
@@ -41,7 +41,7 @@ Item {
             x: (start ? root.from : root.to) * root.usable
             width: root.handle
             height: root.height
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.primary
             border.width: activeFocus ? 2 : 0
             border.color: Colors.on.surface

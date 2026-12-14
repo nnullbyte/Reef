@@ -17,7 +17,7 @@ Item {
     property string tone: "neutral"
     property bool filled: tone !== "neutral"
     property bool stacked: false
-    property real radius: height / 2
+    property real radius: Tokens.pill(height)
     property real iconSize: Tokens.iconMd
     property string textStyle: "labelMd"
     property color neutralColor: Colors.surfaceContainerHigh

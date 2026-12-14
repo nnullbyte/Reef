@@ -51,12 +51,12 @@ Column {
         visible: Battery.present
         width: parent.width
         height: Tokens.space1
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainerHighest
         Rectangle {
             width: parent.width * Math.max(0, Math.min(1, Battery.level))
             height: parent.height
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Battery.low ? Colors.error : Colors.primary
         }
     }

@@ -1583,7 +1583,10 @@ PanelWindow {
     // It grows out of its edge (spatial-bouncy: it reaches a little past its height, its
     // content riding along with its free side, then settles) and sinks back on spatial-fast;
     // while it shows its length follows the results on spatial-default.
-    readonly property bool floatSearch: edge !== "bottom" || !root.has("navigator")
+    // Settings → Search & tools → Position: Center puts it in the middle of the screen, its
+    // field on top and the results below, rounded all round; it grows down from its field.
+    readonly property bool centerSearch: Config.options.search.position === "center"
+    readonly property bool floatSearch: centerSearch || edge !== "bottom" || !root.has("navigator")
     readonly property bool floatOpen: floatSearch && searching
     Spring {
         id: floatPop
@@ -1620,12 +1623,13 @@ PanelWindow {
         // always shown), above them, not behind them.
         readonly property real othersBelow: onBar ? 0 : BarLayout.shownCoverOn(root.screenName, "bottom")
         // Joined to what's under it by fillets: the screen edge, or the unified backdrop.
-        readonly property bool attached: (!onBar && othersBelow === 0) || (onBar && root.unified)
+        readonly property bool attached: !root.centerSearch && ((!onBar && othersBelow === 0) || (onBar && root.unified))
         readonly property real base: onBar ? (root.thickness - editHide.value) * root.cayScale : othersBelow > 0 ? othersBelow + Tokens.space2 : 0
         width: Tokens.searchWidthFloating
         height: Math.max(0, floatHeight.value * floatPop.value)
         x: (root.width - width) / 2
-        y: root.height - base - height
+        // Centered: its top (the field) stays put, a full panel's height above the middle.
+        y: root.centerSearch ? (root.height - Tokens.searchHeightFloating) / 2 : root.height - base - height
         // Reduce motion: it doesn't grow, it fades.
         opacity: Motion.reduceMotion ? floatFade.value : 1
         visible: height >= 1 && opacity > 0.01
@@ -1681,7 +1685,8 @@ PanelWindow {
                 id: floatingSearchView
                 maxHeight: Tokens.searchHeightFloating - Tokens.space2 * 2
                 x: Tokens.space2
-                y: floatHeight.value - Tokens.space2 - height
+                fieldOnTop: root.centerSearch
+                y: root.centerSearch ? Tokens.space2 : floatHeight.value - Tokens.space2 - height
                 width: parent.width - Tokens.space2 * 2
                 height: implicitHeight
                 live: root.floatOpen || floatFade.value > 0.001

@@ -38,13 +38,29 @@ Singleton {
         frostProc.running = true;
     }
     onFrostAppsChanged: applyFrost()
+
+    // Shape (Settings → Look): Squared windows too, at radius-squared.
+    readonly property bool squared: Tokens.squared
+    function applyShape() {
+        const r = squared ? String(Tokens.rawRadiusSquared) : "nil";
+        shapeProc.command = ["hyprctl", "eval", `if reef_set_rounding then reef_set_rounding(${r}) end`];
+        shapeProc.running = true;
+    }
+    onSquaredChanged: applyShape()
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 root.applyFrost();
+                root.applyShape();
                 settle.restart();
             }
+        }
+    }
+    Process {
+        id: shapeProc
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() !== "ok" && text.trim() !== "") console.warn("CompositorTheme: hyprctl eval:", text.trim())
         }
     }
     Process {
@@ -69,12 +85,14 @@ Singleton {
     // Once at start: Reef's scheme may differ from the cache Hyprland read.
     Component.onCompleted: {
         settle.restart();
-        if (Config.loaded)
+        if (Config.loaded) {
             applyFrost();
+            applyShape();
+        }
     }
     Connections {
         target: Config
-        function onLoadedChanged() { if (Config.loaded) root.applyFrost(); }
+        function onLoadedChanged() { if (Config.loaded) { root.applyFrost(); root.applyShape(); } }
     }
 
     Process {

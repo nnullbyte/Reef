@@ -141,3 +141,10 @@ function reef_frost_apps(on)
         },
     })
 end
+
+-- Reef's Shape (Settings → Look): Squared caps window corners at radius-squared; nil puts
+-- back the configured rounding. Reef calls it through `hyprctl eval` when Shape changes,
+-- at start and after a config reload.
+function reef_set_rounding(r)
+    hl.config({ decoration = { rounding = r or look.rounding or t.rounding } })
+end

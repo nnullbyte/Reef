@@ -61,7 +61,7 @@ Item {
     Spring {
         id: corner
         spec: Motion.spatialFast
-        target: mouse.pressed ? Tokens.radiusMd : root.checked ? root.height / 2 : Tokens.radiusTile
+        target: mouse.pressed ? Tokens.radiusMd : root.checked ? Tokens.pill(root.height) : Tokens.radiusTile
     }
     ColorSpring {
         id: fill

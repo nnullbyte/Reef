@@ -234,7 +234,7 @@ Item {
                 Rectangle {
                     width: Tokens.cayButton
                     height: Tokens.cayButton
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: root.tint === "tertiary" ? Colors.tertiaryContainer : root.tint === "secondary" ? Colors.secondaryContainer : Colors.primaryContainer
                     Icon {
                         anchors.centerIn: parent

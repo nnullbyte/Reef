@@ -36,4 +36,6 @@ A note widget on the home screen keeps its own text, or shows one of your pinned
 
 ## Settings
 
-Settings → Apps → Notes: the folder, whether the list shows each note's first line, and the editor's font (Sans or Mono) and text size. There's no spell check.
+**Preview** (the eye button in a note's header, or Ctrl+Shift+E) shows the note read-only with its Markdown hidden; task boxes and links still work. The pencil goes back to editing.
+
+Settings → Apps → Notes: the folder, whether the list shows each note's first line, the editor's font (Sans or Mono) and text size, and whether notes open in Edit, Preview or the mode you used last. There's no spell check.

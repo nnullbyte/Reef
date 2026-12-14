@@ -233,7 +233,7 @@ Item {
         y: root.height + root._gap - height / 2
         width: Tokens.editBadge
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.primary
         Accessible.role: Accessible.Button
         Accessible.name: "Resize " + (Home.labels[root.kind] ?? "widget")
@@ -363,7 +363,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: badgeMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
                 border.width: Tokens.editOutline
                 border.color: Colors.primary

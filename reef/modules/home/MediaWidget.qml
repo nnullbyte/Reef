@@ -178,7 +178,7 @@ MusicSurface {
         Spring {
             id: corner
             spec: Motion.spatialFast
-            target: playMouse.pressed ? Tokens.radiusMd : play.round ? play.height / 2 : Tokens.radiusPlay
+            target: playMouse.pressed ? Tokens.radiusMd : play.round ? Tokens.pill(play.height) : Tokens.radiusPlay
         }
         Rectangle {
             anchors.fill: parent
@@ -223,7 +223,7 @@ MusicSurface {
 
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: root.ink
             opacity: hover.value
             Spring {
@@ -234,7 +234,7 @@ MusicSurface {
         }
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: "transparent"
             border.width: control.activeFocus ? 2 : 0
             border.color: root.ink

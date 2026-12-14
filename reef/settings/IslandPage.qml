@@ -36,7 +36,7 @@ Column {
         Keys.onSpacePressed: if (on || canTurnOn) toggled()
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: pick.on ? Colors.secondaryContainer : pickMouse.containsMouse ? Qt.tint(Colors.surfaceContainerHighest, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : Colors.surfaceContainerHighest
             border.width: pick.activeFocus ? 2 : 0
             border.color: Colors.primary
@@ -83,7 +83,15 @@ Column {
     SettingsSection {
         width: parent.width
         title: "Island"
+        SwitchRow {
+            width: parent.width
+            text: "Island"
+            description: "Off: notifications come as toasts, and the Island's tabs aren't shown."
+            checked: root.island.enabled
+            onToggled: Config.options.island.enabled = !checked
+        }
         Column {
+            visible: root.island.enabled
             width: parent.width
             spacing: Tokens.space2
             StyledText {
@@ -99,6 +107,7 @@ Column {
             }
         }
         Column {
+            visible: root.island.enabled
             width: parent.width
             spacing: Tokens.space2
             StyledText {
@@ -114,6 +123,7 @@ Column {
             }
         }
         SwitchRow {
+            visible: root.island.enabled
             width: parent.width
             text: "Move out of the way"
             description: "When something is where it rests, it moves to another place, or below as a last resort."
@@ -121,6 +131,7 @@ Column {
             onToggled: Config.options.island.avoid = !checked
         }
         Column {
+            visible: root.island.enabled
             width: parent.width
             spacing: Tokens.space2
             StyledText {
@@ -136,6 +147,7 @@ Column {
             }
         }
         SwitchRow {
+            visible: root.island.enabled
             width: parent.width
             text: "Island peek"
             description: "Point at the Island to see the current activity."
@@ -143,6 +155,7 @@ Column {
             onToggled: Config.options.island.peek = !checked
         }
         SwitchRow {
+            visible: root.island.enabled
             width: parent.width
             text: "Hide the Island over apps"
             description: "It drops back in when you point at the top center."
@@ -150,12 +163,14 @@ Column {
             onToggled: Config.options.motion.islandHoverReveal = !checked
         }
         SwitchRow {
+            visible: root.island.enabled
             width: parent.width
             text: "Detect screen recording"
             checked: root.island.detectRecording
             onToggled: Config.options.island.detectRecording = !checked
         }
         SwitchRow {
+            visible: root.island.enabled
             width: parent.width
             text: "Drop onto the Island to keep on the Shelf"
             checked: root.island.dropToShelf
@@ -164,6 +179,7 @@ Column {
     }
 
     SettingsSection {
+        visible: root.island.enabled
         width: parent.width
         title: "Activities"
         Repeater {

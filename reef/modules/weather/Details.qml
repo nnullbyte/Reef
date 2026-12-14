@@ -162,7 +162,7 @@ Item {
             y: uv.noteTop - height - Tokens.space2
             width: parent.width
             height: Tokens.weatherBar
-            radius: height / 2
+            radius: Tokens.pill(height)
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Tokens.weather.uv[0] }
@@ -174,7 +174,7 @@ Item {
             Rectangle {
                 width: Tokens.weatherDot
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 anchors.verticalCenter: parent.verticalCenter
                 x: parent.width * Math.min(1, uv.index / 11) - width / 2
                 color: uv.ink
@@ -248,7 +248,7 @@ Item {
                 readonly property real tt: Math.max(0, Math.min(1, sun.t))
                 width: Tokens.weatherDot
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 // On the quadratic: B(t) = (1-t)²P0 + 2(1-t)tP1 + t²P2.
                 x: arc.width * tt - width / 2
                 y: (1 - tt) * (1 - tt) * arc.height + 2 * (1 - tt) * tt * (-arc.height * 0.9) + tt * tt * arc.height - height / 2

@@ -84,7 +84,7 @@ GlassCard {
                     x: low.x + low.width + Tokens.space3
                     width: high.x - x - Tokens.space3
                     height: Tokens.weatherBar
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     anchors.verticalCenter: parent.verticalCenter
                     color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, Tokens.weatherTrackOpacity)
                     Item {
@@ -96,7 +96,7 @@ GlassCard {
                             x: -parent.x
                             width: bar.width
                             height: bar.height
-                            radius: height / 2
+                            radius: Tokens.pill(height)
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: Tokens.weather.range[0] }
@@ -109,7 +109,7 @@ GlassCard {
                         visible: row.today && root.reading !== null
                         width: Tokens.weatherDot
                         height: width
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         anchors.verticalCenter: parent.verticalCenter
                         x: bar.width * Math.max(0, Math.min(1, ((root.reading?.current.tempC ?? 0) - root.lo) / root.span)) - width / 2
                         color: root.ink

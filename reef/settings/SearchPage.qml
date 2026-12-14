@@ -36,7 +36,7 @@ Column {
         Keys.onSpacePressed: if (on || canTurnOn) toggled()
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: pick.on ? Colors.secondaryContainer : pickMouse.containsMouse ? Qt.tint(Colors.surfaceContainerHighest, Qt.alpha(Colors.on.surface, Tokens.stateHoverOpacity)) : Colors.surfaceContainerHighest
             border.width: pick.activeFocus ? 2 : 0
             border.color: Colors.primary
@@ -97,6 +97,21 @@ Column {
             value: Config.options.clipboard.limit
             format: v => `${v} items`
             onMoved: v => Config.options.clipboard.limit = v
+        }
+        Column {
+            width: parent.width
+            spacing: Tokens.space2
+            StyledText {
+                style: "rowLabel"
+                text: "Search position"
+            }
+            SegmentedButtons {
+                width: parent.width
+                label: "Search position"
+                options: [{ value: "navigator", label: "From the bar" }, { value: "center", label: "Center" }]
+                current: Config.options.search.position
+                onSelected: v => Config.options.search.position = v
+            }
         }
         SwitchRow {
             width: parent.width

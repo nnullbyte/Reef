@@ -58,7 +58,7 @@ Cay {
                 anchors.centerIn: parent
                 width: Tokens.cayItemSm
                 height: Tokens.cayItemSm
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: moreMouse.containsMouse || root.menuFor === more ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
                 border.width: more.activeFocus ? 2 : 0
                 border.color: Colors.primary
@@ -91,7 +91,7 @@ Cay {
         Keys.onMenuPressed: root.openApp(item, button)
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Qt.alpha(Colors.surfaceContainerHighest, mouse.containsMouse || root.menuFor === button ? 1 : 0)
             border.width: button.activeFocus ? 2 : 0
             border.color: Colors.primary

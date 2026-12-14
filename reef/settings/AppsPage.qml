@@ -150,7 +150,7 @@ Column {
                             }
                             Rectangle {
                                 anchors.fill: parent
-                                radius: height / 2
+                                radius: Tokens.pill(height)
                                 color: choiceBg.value
                                 border.width: choice.activeFocus ? 2 : 0
                                 border.color: Colors.primary
@@ -262,7 +262,7 @@ Column {
         Rectangle {
             width: parent.width
             height: Tokens.settingsNavRow
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.surfaceContainerHighest
             border.width: filterInput.activeFocus ? 2 : 0
             border.color: Colors.primary

@@ -332,7 +332,7 @@ PanelWindow {
         : restHeight
     // A resting notch's lower corners are radius-lg (it's no pill); the open forms radius-xl.
     readonly property real formRadius: (form === "peek" || form === "expanded" || form === "notification") ? Tokens.radiusXl
-        : notch ? Math.min(Tokens.radiusLg, formHeight / 2) : formHeight / 2
+        : notch ? Math.min(Tokens.radiusLg, Tokens.pill(formHeight)) : Tokens.pill(formHeight)
 
     // ── reveal over apps ────────────────────────────────────────
     Timer {
@@ -461,7 +461,7 @@ PanelWindow {
         z: root.notch ? 1 : 0
         width: Tokens.islandCollapsedHeight
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.island
         clip: true
         opacity: secondaryOpacity.value

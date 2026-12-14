@@ -169,7 +169,7 @@ FloatingWindow {
                         visible: root.searchPlaceholder !== ""
                         width: parent.width
                         height: root.navRow
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: Colors.surfaceContainerLow
                         border.width: search.activeFocus ? 2 : 0
                         border.color: Colors.primary
@@ -236,7 +236,7 @@ FloatingWindow {
                             anchors.bottom: parent.bottom
                             width: parent.width
                             height: root.navRow
-                            radius: height / 2
+                            radius: Tokens.pill(height)
                             color: Colors.primaryContainer
                             border.width: action.activeFocus ? 2 : 0
                             border.color: Colors.primary
@@ -312,7 +312,7 @@ FloatingWindow {
             anchors.margins: Tokens.space3
             width: Tokens.settingsClose
             height: Tokens.settingsClose
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: root.closeColor
             z: 10
             CayButton {

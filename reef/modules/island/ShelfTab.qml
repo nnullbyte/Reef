@@ -149,7 +149,7 @@ Column {
                         width: Tokens.shelfTileIcon
                         height: Tokens.shelfTileIcon
                         readonly property bool image: tile.item.kind === "image"
-                        radius: image ? width / 2 : Tokens.radiusMd
+                        radius: image ? Tokens.pill(width) : Tokens.radiusMd
                         bottomLeftRadius: image ? Tokens.radiusSm : Tokens.radiusMd
                         color: image ? Colors.tertiaryContainer : Colors.primaryContainer
                         Icon {

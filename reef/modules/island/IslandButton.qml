@@ -14,7 +14,7 @@ Item {
     property string label: ""
     property real iconSize: Tokens.iconLg
     property bool filled: true
-    property real radius: Math.min(width, height) / 2
+    property real radius: Tokens.pill(Math.min(width, height))
     property color color: Colors.islandContainerHigh
     property color contentColor: Colors.on.island
     property bool enabledState: true

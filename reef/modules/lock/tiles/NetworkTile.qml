@@ -42,7 +42,7 @@ LockTile {
                 anchors.bottom: parent.bottom
                 width: (parent.width - parent.spacing * (Tokens.statsHistory - 1)) / Tokens.statsHistory
                 height: Math.max(width, parent.height * v / root.peak)
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.primaryContainer
                 Behavior on height {
                     MotionAnimation {

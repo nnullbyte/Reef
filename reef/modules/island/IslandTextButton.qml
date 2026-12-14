@@ -19,7 +19,7 @@ Item {
     property real iconSize: Tokens.iconSm
     property color color: Colors.islandContainerHigh
     property color contentColor: Colors.on.island
-    property real radius: height / 2
+    property real radius: Tokens.pill(height)
     property real pressedRadius: Tokens.radiusMd
     property real padding: Tokens.cayPadding
     property bool enabledState: true

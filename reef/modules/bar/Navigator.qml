@@ -29,8 +29,8 @@ Cay {
     readonly property bool power: PanelState.panel === "power" && PanelState.screenName === screenName
     // With the separate Workspaces cay the Navigator stays in its home form.
     readonly property bool ownCay: BarLayout.hasOn(screenName, "workspaces")
-    // Off the bottom edge search floats instead (Bar.qml) and the cay stays.
-    readonly property string form: power ? "power" : searching && edge === "bottom" && BarLayout.hasOn(screenName, "navigator") ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
+    // Off the bottom edge, or with search in the center, search floats instead (Bar.qml) and the cay stays.
+    readonly property string form: power ? "power" : searching && edge === "bottom" && Config.options.search.position !== "center" && BarLayout.hasOn(screenName, "navigator") ? "search" : ownCay ? "home" : overview || superHeld ? "workspaces" : mode
     property string shownForm: form
 
     leftPadding: form === "search" ? Tokens.space2 : form === "power" ? Tokens.cayPaddingTight : Tokens.space1
@@ -43,7 +43,7 @@ Cay {
     targetHeight: form === "search" ? searchView.implicitHeight + Tokens.space2 * 2
         : vertical ? contentHeight + leftPadding + rightPadding
         : form === "power" ? Tokens.powerCayHeight : Tokens.cayHeight
-    targetRadius: form === "search" ? Tokens.radiusXl : form === "power" ? Tokens.powerCayHeight / 2 : Tokens.cayHeight / 2
+    targetRadius: form === "search" ? Tokens.radiusXl : form === "power" ? Tokens.pill(Tokens.powerCayHeight) : Tokens.pill(Tokens.cayHeight)
     // The Power off tooltip sits above the cay.
     clipContent: form !== "power"
     // On the left, the length it keeps in the bar's column while search grows it out.
@@ -270,7 +270,7 @@ Cay {
                     y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? parent.height + clearance : -clearance - height
                     width: tip.implicitWidth + Tokens.cayPadding * 2
                     height: Tokens.chipHeight
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: Colors.errorContainer
                     opacity: tipFade.value
                     Spring {

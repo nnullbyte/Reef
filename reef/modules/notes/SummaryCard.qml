@@ -69,7 +69,7 @@ Rectangle {
                     required property int index
                     width: Tokens.space2
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.on.tertiaryContainer
                     transform: Translate {
                         y: dot.value

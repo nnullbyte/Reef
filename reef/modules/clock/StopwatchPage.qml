@@ -97,7 +97,7 @@ Item {
                             y: Tokens.clockStopwatchDot * 1.5
                             width: Tokens.clockStopwatchDot
                             height: width
-                            radius: width / 2
+                            radius: Tokens.pill(width)
                             color: Colors.primary
                         }
                     }

@@ -45,6 +45,7 @@ return {
     ["radius-2xl"] = 48,
     ["radius-full"] = 9999,
     ["radius-option"] = 20,
+    ["radius-squared"] = 4,
     gaps_in  = 8,  -- space-2
     gaps_out = 16, -- space-4
     rounding = 16, -- radius-lg

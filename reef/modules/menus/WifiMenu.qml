@@ -85,7 +85,7 @@ Column {
                     visible: root.asking === row.modelData
                     width: parent.width
                     height: visible ? Tokens.replyFieldHeight : 0
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: Colors.surfaceContainerLowest
                     border.width: password.activeFocus ? 2 : 1
                     border.color: password.activeFocus ? Colors.primary : Colors.outlineVariant

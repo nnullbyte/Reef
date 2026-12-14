@@ -31,7 +31,8 @@ Singleton {
         const m = adapter.monitors?.[name] ?? {};
         return {
             showBar: m.showBar ?? true,
-            showIsland: m.showIsland ?? true,
+            // the Island: off everywhere with island.enabled, else per monitor
+            showIsland: adapter.island.enabled && (m.showIsland ?? true),
             showCorners: m.showCorners ?? true,
             showWidgets: m.showWidgets ?? true,
             // the visualizer strip under the main bar (visualizer.underBar unless set here)
@@ -197,6 +198,7 @@ Singleton {
                 property string autoLightAt: "07:00"     // used when theme is auto
                 property string autoDarkAt: "19:00"
                 property string transparency: "solid"    // solid | frosted
+                property string shape: "rounded"         // rounded | squared (every radius at most radius-squared)
                 property string staticColor: ""          // a hex seed; empty = from the wallpaper
                 property string wallpaper: ""            // image path the scheme is generated from
                 property string wallpaperFolder: ""      // the wallpaper switcher's pictures; "" = the wallpaper's own folder
@@ -360,6 +362,8 @@ Singleton {
                 // island: a floating pill at the top center; notch: hangs from the top edge of the
                 // screen (or sits in a top bar), opening into one wide panel with its tabs on top.
                 property string style: "island"
+                // Off: no Island on any monitor (notifications then come as toasts). Per monitor: Displays.
+                property bool enabled: true
                 // Where it rests: left | center | right (a monitor may override it). With avoid on it
                 // moves to another of them when something's in the way there, and below as a last resort.
                 property string position: "center"
@@ -540,6 +544,7 @@ Singleton {
                 property bool calculator: true           // math typed in search is worked out ("=" for qalc)
                 property bool run: true                  // ">" runs a command
                 property bool commands: true             // matching commands appear with every search
+                property string position: "navigator"    // navigator (grows out of the cay) | center (a panel in the middle of the screen)
             }
 
             property JsonObject osd: JsonObject {
@@ -602,6 +607,8 @@ Singleton {
                 property bool firstLine: true            // the list shows each note's first line
                 property string font: "sans"             // the editor's font: sans | mono
                 property string size: "medium"           // the editor's text: small | medium | large
+                property string openIn: "edit"           // a note opens in: edit | preview | last (the mode used last)
+                property bool lastPreview: false         // the mode used last (openIn: last)
             }
 
             // Settings → Apps → Photos (services/Photos). The library is these folders; albums are their subfolders.

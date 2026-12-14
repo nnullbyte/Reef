@@ -74,7 +74,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: fill.value
                 border.width: input.activeFocus || (morph.activeFocus && !morph.open) ? 2 : 0
                 border.color: Colors.primary
@@ -215,7 +215,7 @@ Item {
                             Keys.onDownPressed: places.itemAt(index + 1)?.forceActiveFocus()
                             Rectangle {
                                 anchors.fill: parent
-                                radius: height / 2
+                                radius: Tokens.pill(height)
                                 color: Colors.on.surface
                                 opacity: resultMouse.containsMouse ? Tokens.stateHoverOpacity : 0
                                 border.width: result.activeFocus ? 2 : 0
@@ -382,7 +382,7 @@ Item {
                                     x: Tokens.clockStopwatchDot / 2
                                     width: parent.width - Tokens.clockStopwatchDot
                                     height: Tokens.clockDayBar
-                                    radius: height / 2
+                                    radius: Tokens.pill(height)
                                     color: Colors.surfaceContainerHighest
                                     clip: true
                                     // Day (two pieces when it wraps past midnight).
@@ -398,7 +398,7 @@ Item {
                                             x: track.width * modelData[0] / 24
                                             width: track.width * (modelData[1] - modelData[0]) / 24
                                             height: track.height
-                                            radius: height / 2
+                                            radius: Tokens.pill(height)
                                             color: Colors.secondaryContainer
                                         }
                                     }
@@ -409,7 +409,7 @@ Item {
                                     x: track.x + track.width * card.hourNow / 24 - width / 2
                                     width: Tokens.clockStopwatchDot
                                     height: width
-                                    radius: width / 2
+                                    radius: Tokens.pill(width)
                                     color: Colors.primary
                                     border.width: Tokens.spaceHalf + Tokens.spaceHalf / 2
                                     border.color: Colors.surfaceContainerHigh

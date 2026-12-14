@@ -25,7 +25,7 @@ Column {
     Rectangle {
         width: parent.width
         height: Tokens.appTool
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainerLow
         border.width: field.activeFocus ? 2 : 0
         border.color: Colors.primary

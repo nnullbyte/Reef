@@ -27,7 +27,7 @@ Column {
                 readonly property bool on: Dive.crosshair.color === modelData[0]
                 width: Tokens.appTool
                 height: Tokens.appTool
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: modelData[2]
                 border.width: on || activeFocus ? 3 : 1
                 border.color: on || activeFocus ? Colors.on.surface : Colors.crosshairOutline

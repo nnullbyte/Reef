@@ -88,6 +88,11 @@ def main():
     w("    readonly property real spacingScale: Config.options.scale.spacing * zoom")
     w("    readonly property real cornerScale: Config.options.scale.corners * zoom")
     w("    readonly property real textScale: Config.options.scale.text * zoom")
+    w("    // Shape (Settings → Look): Squared caps every radius at radius-squared.")
+    w("    readonly property bool squared: Config.options.look.shape === \"squared\"")
+    w("    // A pill or circle of `size` (its height, or a circle's width): half of it, or")
+    w("    // radius-squared when Squared.")
+    w("    function pill(size) { return squared ? Math.min(size / 2, radiusSquared) : size / 2; }")
     w("")
 
     # spacing
@@ -100,17 +105,23 @@ def main():
 
     # radius
     w("    // Corner radius (M3 scale; concentric rule: inner = outer - padding)")
+    sq = next(num(x["value"]) for x in t["radius"]["tokens"] if x["name"] == "radius-squared")
     for tok in t["radius"]["tokens"]:
         n, v = camel(tok["name"]), num(tok["value"])
         w(f"    readonly property real raw{n[0].upper() + n[1:]}: {v}")
-        w(f"    readonly property real {n}: {v} * cornerScale")
+        w(f"    readonly property real {n}: (squared ? Math.min({v}, {sq}) : {v}) * cornerScale")
     w("")
 
     # size
     w("    // Fixed sizes for shell chrome (pixel sizes follow the zoom)")
     for tok in t["size"]["tokens"]:
         px = str(tok["value"]).strip().endswith("px")
-        w(f"    readonly property real {camel(tok['name'])}: {num(tok['value'])}" + (" * zoom" if px else ""))
+        v = num(tok["value"])
+        # Corner sizes (bar-dock-radius, …) follow Shape like the radius scale.
+        if tok["name"].endswith("-radius"):
+            w(f"    readonly property real {camel(tok['name'])}: (squared ? Math.min({v}, {sq}) : {v})" + (" * zoom" if px else ""))
+        else:
+            w(f"    readonly property real {camel(tok['name'])}: {v}" + (" * zoom" if px else ""))
     w("")
 
     # type

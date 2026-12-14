@@ -63,7 +63,7 @@ Cay {
         y: -height / 2 + Tokens.space1
         width: Tokens.iconSm
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.surfaceContainerHighest
         opacity: outline.value
         visible: opacity > 0.01

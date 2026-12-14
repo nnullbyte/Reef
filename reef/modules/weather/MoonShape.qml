@@ -62,7 +62,7 @@ Item {
         anchors.centerIn: parent
         width: root.r * 2
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: root.disc
         opacity: root.earthshine
     }

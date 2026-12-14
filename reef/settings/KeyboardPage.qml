@@ -40,7 +40,7 @@ Column {
         Keys.onSpacePressed: clicked()
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.on.surface
             opacity: iconMouse.pressed ? Tokens.statePressedOpacity : iconMouse.containsMouse ? Tokens.stateHoverOpacity : 0
             border.width: rowIcon.activeFocus ? 2 : 0
@@ -83,7 +83,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: code.implicitWidth + Tokens.space2_5 * 2
                         height: Tokens.chipHeight
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: layoutRow.active ? Colors.primaryContainer : Colors.surfaceContainerHighest
                         StyledText {
                             id: code

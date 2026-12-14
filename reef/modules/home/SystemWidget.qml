@@ -74,7 +74,7 @@ Rectangle {
             id: track
             width: parent.width
             height: Tokens.widgetSystemBar
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.surfaceContainerHighest
 
             Spring {
@@ -88,7 +88,7 @@ Rectangle {
             Rectangle {
                 width: Math.max(height, parent.width * fill.value)
                 height: parent.height
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: Colors.primary
             }
         }

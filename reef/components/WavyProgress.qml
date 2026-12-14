@@ -95,7 +95,7 @@ Item {
             required property real modelData
             width: root._stroke
             height: root._stroke
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: root.color
             x: modelData - width / 2
             y: root._y(modelData) - height / 2
@@ -120,7 +120,7 @@ Item {
     Rectangle {
         width: Tokens.waveThumb
         height: Tokens.waveThumb
-        radius: width / 2
+        radius: Tokens.pill(width)
         x: root._thumbX - width / 2
         anchors.verticalCenter: parent.verticalCenter
         color: root.color

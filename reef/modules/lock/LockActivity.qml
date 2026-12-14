@@ -50,7 +50,7 @@ Item {
             visible: !root.media
             width: Tokens.lockIslandButton
             height: Tokens.lockIslandButton
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.secondaryContainer
             Icon {
                 anchors.centerIn: parent

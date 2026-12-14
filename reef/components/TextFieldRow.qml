@@ -33,7 +33,7 @@ Column {
     Rectangle {
         width: parent.width
         height: Tokens.settingsNavRow
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.surfaceContainerHighest
         border.width: input.activeFocus ? 2 : 0
         border.color: Colors.primary

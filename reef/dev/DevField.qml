@@ -12,7 +12,7 @@ Rectangle {
     signal accepted(string value)
 
     implicitHeight: Tokens.cayHeight
-    radius: height / 2
+    radius: Tokens.pill(height)
     color: Colors.surfaceContainerLowest
     border.width: input.activeFocus ? 2 : 1
     border.color: input.activeFocus ? Colors.primary : Colors.outlineVariant

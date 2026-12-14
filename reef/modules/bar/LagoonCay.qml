@@ -59,7 +59,7 @@ Cay {
                 Spring {
                     id: corner
                     spec: Motion.spatialFast
-                    target: mouse.pressed ? Tokens.radiusSm : toggle.on ? toggle.height / 2 : Tokens.radiusMd
+                    target: mouse.pressed ? Tokens.radiusSm : toggle.on ? Tokens.pill(toggle.height) : Tokens.radiusMd
                 }
                 Rectangle {
                     anchors.fill: parent

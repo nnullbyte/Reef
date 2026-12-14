@@ -45,7 +45,7 @@ Item {
     Spring {
         id: corner
         spec: Motion.spatialFast
-        target: mouse.pressed ? Math.min(Tokens.radiusMd, root.height / 2) : root.height / 2
+        target: mouse.pressed ? Math.min(Tokens.radiusMd, Tokens.pill(root.height)) : Tokens.pill(root.height)
     }
 
     Rectangle {

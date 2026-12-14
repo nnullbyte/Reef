@@ -183,7 +183,7 @@ PanelWindow {
                 readonly property string name: root.flow?.selectedIdentity?.displayName || Quickshell.env("USER") || ""
                 width: userRow.implicitWidth + Tokens.space1 + Tokens.space4
                 height: Tokens.userChipHeight
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: Colors.surfaceContainerHigh
 
                 activeFocusOnTab: identities.length > 1
@@ -211,7 +211,7 @@ PanelWindow {
                     Rectangle {
                         width: Tokens.avatarSm
                         height: Tokens.avatarSm
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         color: Colors.tertiaryContainer
                         StyledText {
                             anchors.centerIn: parent
@@ -259,7 +259,7 @@ PanelWindow {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: "transparent"
                     border.width: parent.activeFocus ? 2 : 0
                     border.color: Colors.primary

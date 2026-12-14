@@ -89,4 +89,4 @@ The Island is black, so it looks like part of the screen's edge. If it disappear
 
 ## Per monitor
 
-The Island can be turned off on any monitor in Settings → Displays.
+The Island can be turned off everywhere in Settings → Island (the first switch), or on one monitor in Settings → Displays. With it off everywhere, notifications come as toasts; **Show** opens the control center.

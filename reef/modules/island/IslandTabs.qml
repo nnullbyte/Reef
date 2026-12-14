@@ -46,7 +46,7 @@ Column {
             Rectangle {
                 id: circle
                 anchors.fill: parent
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: bg.value
                 border.width: tab.activeFocus ? 2 : 0
                 border.color: Colors.islandAccent
@@ -72,7 +72,7 @@ Column {
                 visible: tab.modelData.icon === ""
                 width: Tokens.coralRing
                 height: Tokens.coralRing
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: "transparent"
                 border.width: Tokens.spaceHalf
                 border.color: tab.current ? Colors.islandAccent : Colors.on.islandVariant

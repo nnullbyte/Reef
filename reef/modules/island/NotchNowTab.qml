@@ -105,7 +105,7 @@ Item {
                     y: parent.height - height + Tokens.space1
                     width: Tokens.notchAppBadge
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.island
                     AppIcon {
                         anchors.centerIn: parent
@@ -216,7 +216,7 @@ Item {
                     Spring {
                         id: corner
                         spec: Motion.spatialFast
-                        target: pillMouse.pressed ? Tokens.radiusMd : pill.height / 2
+                        target: pillMouse.pressed ? Tokens.radiusMd : Tokens.pill(pill.height)
                     }
                     Rectangle {
                         anchors.fill: parent
@@ -289,7 +289,7 @@ Item {
             }
             Rectangle {
                 anchors.fill: parent
-                radius: width / 2
+                radius: Tokens.pill(width)
                 scale: glanceScale.value
                 color: glanceBg.value
                 border.width: glance.activeFocus ? 2 : 0
@@ -308,7 +308,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: Tokens.notchCoralRing
                         height: width
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         color: "transparent"
                         border.width: Tokens.space1
                         border.color: CoralVoice.active ? Colors.islandAccent : Colors.on.island

@@ -12,7 +12,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + Tokens.space4 * 2
     implicitHeight: Tokens.cayHeight
-    radius: height / 2
+    radius: Tokens.pill(height)
     color: bg.value
     border.width: activeFocus ? 2 : 0
     border.color: Colors.primary

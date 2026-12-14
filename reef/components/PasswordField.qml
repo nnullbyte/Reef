@@ -92,7 +92,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: fill.value
         border.width: root.ring && input.activeFocus ? 2 : 0
         border.color: Colors.primary
@@ -104,7 +104,7 @@ FocusScope {
         anchors.verticalCenter: parent.verticalCenter
         width: (submit.visible ? submit.x - Tokens.spaceHalf : root.width - x) - x
         height: root.submitSize
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: root._failing ? "transparent" : root.backdropColor
     }
 
@@ -212,7 +212,7 @@ FocusScope {
                 visible: root.caret && input.activeFocus && !root.busy && !root._failing
                 width: Tokens.passwordCaret
                 height: Tokens.passwordShape
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: root.inkColor
                 property bool on: true
                 opacity: on ? 1 : 0

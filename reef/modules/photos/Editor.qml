@@ -221,7 +221,7 @@ Item {
                         y: (atBottom ? cropBox.height : 0) - height / 2
                         width: Tokens.photosCropHandle
                         height: width
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         color: Colors.on.island
                         border.width: 2
                         border.color: Colors.island

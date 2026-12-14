@@ -130,7 +130,7 @@ Column {
                     visible: day.hasEvents && !day.isToday
                     width: Tokens.eventDot
                     height: Tokens.eventDot
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.tertiaryContainer
                 }
             }
@@ -156,7 +156,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.eventDot
                 height: Tokens.eventBarHeight
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.tertiaryContainer
             }
             Column {

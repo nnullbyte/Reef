@@ -158,7 +158,7 @@ FocusScope {
         anchors.verticalCenter: parent.verticalCenter
         width: Tokens.settingsClose
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Qt.rgba(sky.shade.r, sky.shade.g, sky.shade.b, Tokens.weatherCardOpacity)
         opacity: shown ? 1 : 0
         visible: opacity > 0

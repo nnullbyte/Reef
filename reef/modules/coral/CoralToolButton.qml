@@ -17,7 +17,7 @@ Item {
     property real iconSize: Tokens.iconSm
     property color color: Colors.on.surfaceVariant
     property color fill: Qt.alpha(Colors.surfaceContainerHigh, 0)
-    property real radius: width / 2
+    property real radius: Tokens.pill(width)
     property bool enabledState: true
     signal clicked
 

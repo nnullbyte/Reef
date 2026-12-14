@@ -50,7 +50,7 @@ Column {
 
             Rectangle {
                 anchors.fill: parent
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.islandContainerHigh
             }
             ShapeItem {
@@ -216,7 +216,7 @@ Column {
                                     required property int index
                                     width: Tokens.space2
                                     height: width
-                                    radius: width / 2
+                                    radius: Tokens.pill(width)
                                     color: Colors.on.islandVariant
                                     transform: Translate {
                                         y: dot.value
@@ -286,7 +286,7 @@ Column {
 
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.islandContainer
             border.width: input.activeFocus ? 2 : 0
             border.color: Colors.islandAccent

@@ -32,7 +32,7 @@ Item {
     property real contentHeight: Math.ceil(holder.childrenRect.height)
     property real targetWidth: vertical ? Tokens.cayHeight : contentWidth + leftPadding + rightPadding
     property real targetHeight: vertical ? contentHeight + leftPadding + rightPadding : Tokens.cayHeight
-    property real targetRadius: Tokens.cayHeight / 2
+    property real targetRadius: Tokens.pill(Tokens.cayHeight)
     // Clip the content to the area inside the paddings (off when items draw past it,
     // like the Status cay's hover circles).
     property bool clipContent: true

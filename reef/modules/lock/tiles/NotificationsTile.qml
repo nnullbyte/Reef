@@ -46,7 +46,7 @@ LockTile {
                 visible: Notifications.count > 0
                 width: Math.max(height, countText.implicitWidth + Tokens.space2)
                 height: Tokens.iconSm
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: Colors.primary
                 StyledText {
                     id: countText
@@ -104,7 +104,7 @@ LockTile {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Tokens.iconLg
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.secondaryContainer
                     Image {
                         anchors.centerIn: parent

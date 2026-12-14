@@ -45,7 +45,7 @@ Row {
             Keys.onLeftPressed: root.selected(root.options[Math.max(0, index - 1)].value)
             Keys.onRightPressed: root.selected(root.options[Math.min(root.options.length - 1, index + 1)].value)
 
-            readonly property real full: height / 2
+            readonly property real full: Tokens.pill(height)
             readonly property real inner: segMouse.pressed ? Tokens.radiusXs : Tokens.radiusSm
             Spring { id: rl; spec: Motion.spatialFast; target: seg.on || seg.first ? seg.full : seg.inner }
             Spring { id: rr; spec: Motion.spatialFast; target: seg.on || seg.last ? seg.full : seg.inner }

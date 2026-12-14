@@ -204,7 +204,7 @@ Item {
                     required property int index
                     width: Tokens.space2
                     height: width
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: Colors.on.surfaceVariant
                     transform: Translate {
                         y: dot.value
@@ -332,7 +332,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: chip.file.kind !== "image"
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.surfaceContainerHigh
             Row {
                 id: fileRow

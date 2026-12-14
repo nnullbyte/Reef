@@ -40,7 +40,7 @@ Item {
                 visible: root.activity?.leading === "dot"
                 width: Tokens.recordingDot
                 height: Tokens.recordingDot
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: root.activity?.dotColor ?? Colors.error
             }
             Image {

@@ -253,12 +253,12 @@ Item {
             height: modelData.rect.h
             Rectangle {
                 anchors.fill: parent
-                radius: Math.min(width, height) / 2
+                radius: Tokens.pill(Math.min(width, height))
                 color: Qt.alpha(Colors.primary, parent.hot ? 0.24 : 0.08)
             }
             DashedRect {
                 anchors.fill: parent
-                corner: Math.min(width, height) / 2
+                corner: Tokens.pill(Math.min(width, height))
                 solid: parent.hot
             }
         }
@@ -288,7 +288,7 @@ Item {
 
             DashedRect {
                 anchors.fill: parent
-                corner: Math.min(width, height) / 2
+                corner: Tokens.pill(Math.min(width, height))
                 solid: compItem.isSelected
             }
             // The outline's ring takes the bar itself: select, or drag it elsewhere.
@@ -345,7 +345,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: -Tokens.spaceHalf
-                        radius: Math.min(width, height) / 2
+                        radius: Tokens.pill(Math.min(width, height))
                         color: Qt.alpha(Colors.primary, cayDrag.containsMouse && !handle.isSelected ? Tokens.stateHoverOpacity * 2 : 0)
                         border.width: handle.isSelected || handle.activeFocus ? Tokens.editOutlineSelected : 0
                         border.color: Colors.primary
@@ -384,7 +384,7 @@ Item {
         y: m?.y ?? 0
         width: m?.w ?? 0
         height: m?.h ?? 0
-        radius: Math.min(width, height) / 2
+        radius: Tokens.pill(Math.min(width, height))
         color: Colors.primary
     }
 
@@ -397,7 +397,7 @@ Item {
         height: Tokens.chipHeight
         RectangularShadow {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             offset.x: Colors.shadowMenu.x
             offset.y: Colors.shadowMenu.y
             blur: Colors.shadowMenu.blur
@@ -405,7 +405,7 @@ Item {
         }
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: root.target ? Colors.primaryContainer : Colors.surfaceContainerHigh
         }
         Row {
@@ -495,7 +495,7 @@ Item {
         signal clicked
         width: Tokens.iconXs + Tokens.space1
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: badgeMouse.containsMouse ? Colors.errorContainer : Colors.surfaceContainerHighest
         border.width: 1
         border.color: Colors.outlineVariant

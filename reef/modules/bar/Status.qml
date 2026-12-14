@@ -93,7 +93,7 @@ Cay {
     targetHeight: !(menuOpen && content.item) || vertical ? rowHeight : rowHeight + menuHeight
     targetWidth: !vertical ? contentWidth + leftPadding + rightPadding
         : menuOpen && content.item ? Tokens.cayHeight + menuWidth : Tokens.cayHeight
-    targetRadius: menuOpen ? Tokens.radiusXl : Tokens.cayHeight / 2
+    targetRadius: menuOpen ? Tokens.radiusXl : Tokens.pill(Tokens.cayHeight)
     contentWidth: layout.width
     // Everything it shows has its own cay, and the clock isn't docked: nothing left to show.
     empty: !showClock && [kb, bell, net, bt, vol, battery].every(i => !i.visible)

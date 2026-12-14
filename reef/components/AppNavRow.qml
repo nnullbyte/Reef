@@ -63,12 +63,12 @@ Item {
     Spring {
         id: outer
         spec: Motion.spatialFast
-        target: row.current ? row.height / 2 : Tokens.radiusXl
+        target: row.current ? Tokens.pill(row.height) : Tokens.radiusXl
     }
     Spring {
         id: inner
         spec: Motion.spatialFast
-        target: row.current ? row.height / 2 : Tokens.radiusXs
+        target: row.current ? Tokens.pill(row.height) : Tokens.radiusXs
     }
     Rectangle {
         anchors.fill: parent
@@ -130,7 +130,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.settingsNavIcon
             height: Tokens.settingsNavIcon
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: row.tintFill
             Icon {
                 anchors.centerIn: parent

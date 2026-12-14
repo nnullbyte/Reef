@@ -338,7 +338,7 @@ AppWindow {
                         readonly property bool chosen: calendarMenu.cal?.color === index
                         width: Tokens.settingsNavIcon
                         height: width
-                        radius: width / 2
+                        radius: Tokens.pill(width)
                         color: modelData.fill
                         border.width: activeFocus || chosen ? 2 : 0
                         border.color: activeFocus ? Colors.primary : modelData.ink

@@ -93,7 +93,7 @@ Item {
             visible: root.date
             width: dateText.implicitWidth + Tokens.space3 * 2 * root.k
             height: Tokens.clockDigitalPill * root.k
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: root.accent
             StyledText {
                 id: dateText

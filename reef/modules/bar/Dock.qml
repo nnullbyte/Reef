@@ -141,7 +141,7 @@ Cay {
                     y: root.vertical ? (parent.height - height) / 2 : root.edge === "top" ? -offset - height : parent.height + offset
                     width: Tokens.runningDot
                     height: Tokens.runningDot
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: tile.modelData.focused ? Colors.on.surface : Colors.on.surfaceVariant
                     opacity: dotOpacity.value
                     Spring {

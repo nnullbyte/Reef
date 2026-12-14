@@ -132,6 +132,14 @@ Built and running; checked on a temporary second shell (the control center and i
 - [x] Phase 7: docs, tokens and mockups (`screens/EditBars.png`, `screens/MenuBar.png`, `parts/ContextMenu.png`).
 - [ ] Checked by hand: drags, hover menus, right-clicks and the Island moving, on a real pointer. Still to build: per-monitor layouts and the menus listed in the plan's 6.6.
 
+## M20 — Quick wins (Project 1 in `docs/PLAN-additions.md`)
+
+Built and checked on a temporary second shell (screenshots over IPC); not ticked until checked by hand.
+- [ ] Turn the Island off everywhere (`island.enabled`, Settings → Island), notifications as toasts when no monitor shows it.
+- [ ] Shape: Rounded or Squared (`look.shape`, Settings → Look; `radius-squared`, `Tokens.pill`, Hyprland's rounding through `reef_set_rounding`). The windows' corners need Reef's Hyprland config (not checked live).
+- [ ] Search in the center (`search.position`, Settings → Search & tools).
+- [ ] Notes preview (eye button, Ctrl+Shift+E; `notes.openIn`). Ticking a task in the preview not yet by hand.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

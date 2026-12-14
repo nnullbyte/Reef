@@ -37,7 +37,7 @@ Column {
     Rectangle {
         width: parent.width
         height: Tokens.chipHeight + Tokens.space1 * 2
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.islandContainer
 
         Row {
@@ -81,7 +81,7 @@ Column {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: fill.value
                         border.width: seg.activeFocus ? 2 : 0
                         border.color: seg.current ? Colors.on.islandAccent : Colors.islandAccent
@@ -201,7 +201,7 @@ Column {
                         textStyle: "calculatorKey"
                         activeFocusOnTab: false
                         // The pending operator stays pressed: accent, corners squashed.
-                        radius: pending ? Tokens.radiusIslandIcon : height / 2
+                        radius: pending ? Tokens.radiusIslandIcon : Tokens.pill(height)
                         color: modelData === "=" ? Colors.tertiaryContainer : pending ? Colors.islandAccent : op ? Colors.primaryContainer : Colors.islandContainerHigh
                         contentColor: modelData === "=" ? Colors.on.tertiaryContainer : pending ? Colors.on.islandAccent : op ? Colors.on.primaryContainer : Colors.on.island
                         onClicked: {
@@ -349,7 +349,7 @@ Column {
                     required property color modelData
                     width: Tokens.chipHeight
                     height: Tokens.chipHeight
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: modelData
                     border.width: Qt.colorEqual(modelData, ColorPicker.current) ? 2 : 0
                     border.color: Colors.on.island

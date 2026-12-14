@@ -76,7 +76,7 @@ Item {
             visible: root.activeIndex >= 0
             width: Tokens.cayItemSm
             height: Tokens.cayItemSm
-            radius: height / 2
+            radius: Tokens.pill(height)
             x: root.vertical ? 0 : along.value
             y: root.vertical ? along.value : 0
             color: Colors.primary
@@ -122,7 +122,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: height / 2
+                        radius: Tokens.pill(height)
                         color: ws.active ? "transparent"
                             : wsMouse.containsMouse ? Colors.surfaceContainerHighest
                             : ws.occupied ? Colors.surfaceContainerHigh : "transparent"
@@ -211,7 +211,7 @@ Item {
                 }
                 Rectangle {
                     anchors.fill: parent
-                    radius: Math.min(width, height) / 2
+                    radius: Tokens.pill(Math.min(width, height))
                     color: chipColor.value
                     border.width: chip.activeFocus ? 2 : 0
                     border.color: chip.current ? Colors.on.primary : Colors.primary

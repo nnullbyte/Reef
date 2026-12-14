@@ -252,7 +252,7 @@ AppWindow {
                 Keys.onSpacePressed: root.toggleMenu()
                 Rectangle {
                     anchors.fill: parent
-                    radius: height / 2
+                    radius: Tokens.pill(height)
                     color: root.menuOpen ? Colors.secondaryContainer : Colors.surfaceContainerHigh
                     border.width: modelButton.activeFocus ? 2 : 0
                     border.color: Colors.primary
@@ -346,7 +346,7 @@ AppWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Tokens.coralOrbCore
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.primaryContainer
                 ShapeItem {
                     anchors.centerIn: parent

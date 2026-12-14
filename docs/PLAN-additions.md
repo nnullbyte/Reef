@@ -1,0 +1,177 @@
+# Plan: Additions and fixes after 1.5.0
+
+Status: Project 1 (Quick wins) is built as **M20** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
+
+The wishlist is split into **seven projects**. Projects 1–5 are ordered from easiest to hardest and can mostly run in any order. Projects 6 (Coral framework, from Nox) and 7 (Mods and the Store) are large, separate efforts; 7's last phase depends on 6.
+
+| # | Project | Items | Size |
+|---|---|---|---|
+| 1 | Quick wins | Disable Island · Rounded vs Squared · Search in the center · Notes preview/edit | Small (days) |
+| 2 | Music | Visualizer colors from artwork · Music player app | Small–medium |
+| 3 | Living wallpaper | Animated wallpapers · Clock widget styles + depth | Medium |
+| 4 | Lighter and wider | Reduce RAM · Languages other than English | Medium (long tail) |
+| 5 | First run | Introduction + walkthrough | Medium |
+| 6 | **Coral framework** | Nox → Coral · Coral AI framework · TUI and CLI · TTS/STT + dictation overlay | Large |
+| 7 | **Mods and the Store** | Reef SDK · mods · Store for mods, presets and wallpapers · Widget/Cay maker | Very large |
+
+---
+
+## Project 1: Quick wins
+
+Four independent changes. Each is a setting, a doc update and a mockup check.
+
+### 1.1 Disable the Island
+- `Config.island.enabled` (per monitor through `Monitors`, like the bar's on/off).
+- Built: per monitor already existed (Displays); `island.enabled` turns it off everywhere. With no monitor showing it, notifications come as toasts with **Show** (the control center). Activities and the Island's tabs simply aren't shown; the Spotlight cay keeps showing media. A floating home for the tabs can come later if it's missed.
+- Settings → Bar & Island and edit mode's Island card get the switch.
+- Done when: turning it off and on live leaves no window, no input-mask hole and no stray keybind error.
+
+### 1.2 Rounded vs Squared
+- Built: `look.shape` (Rounded / Squared). Squared caps every radius at `radius-squared` (4px): the generated radius and `*-radius` tokens, and every pill or circle through `Tokens.pill(size)`. The screen corners and fillets shrink to 4px with it rather than being removed, and the Pearl and M3E shapes keep their forms.
+- Hyprland's `rounding` follows through `CompositorTheme`.
+- Update DESIGN.md/SURFACES.md (the global "screen corners are rounded" rule becomes "rounded unless Squared").
+
+### 1.3 Move Search to the center
+- Built: `search.position` (From the bar / Center). Center reuses the floating panel, in the middle of the screen with the field on top. "From the bar" stays the default. Still to do: a mockup, `screens/SearchCenter.png`.
+
+### 1.4 Notes: Preview vs Edit
+- The editor already styles Markdown in place. Add a **Preview** mode that renders it read-only (`Text.MarkdownText`, or the existing styling with editing off), with checkboxes still clickable.
+- Built: an eye/pencil button in the header and Ctrl+Shift+E (Ctrl+E is already inline code), rendered by `markdown.js` with the markers hidden. "Last used" is one remembered mode, not one per note. Setting: Notes → Open notes in (Edit / Preview / Last used).
+
+---
+
+## Project 2: Music
+
+### 2.1 Visualizer colors from the artwork
+- `Media` already has the artwork URL. Run the same quantizer `schemegen.js` uses on a small copy of it (an offscreen `Image` + `grabToImage`, or `Process` + ImageMagick if that's simpler) and expose `Media.artPalette` (3–5 colors, contrast-checked against the surface behind the visualizer).
+- `Visualizer` uses the palette when `visualizer.colors = "artwork"` (options: Scheme / Artwork / Mono). Crossfade on track change through `Motion` effects springs.
+
+### 2.2 Music player app
+- Scope question first: **a player for local files**, or **a richer front end for whatever's already playing over MPRIS** (Spotify, browsers)? Recommendation: start as the MPRIS front end (no new dependency), add a local library second.
+- Phase A, Now Playing app on `AppWindow`: large artwork, wavy progress, lyrics (the `Lyrics` service exists), queue if the player exposes it, the visualizer, artwork colors from 2.1.
+- Phase B, local library: index `~/Music` with a small script (tags via `ffprobe`, already used by Photos), albums/artists/songs, playback through `mpv --input-ipc-server` controlled by a `services/MusicPlayer` that also publishes MPRIS (mpv's `mpris` script) so the Island and cays just work. mpv is a new dependency: ask before adding.
+- `reef music`, desktop entry, search result, Settings → Apps → Music.
+
+---
+
+## Project 3: Living wallpaper
+
+### 3.1 Animated wallpapers
+- Video and animated images (`.mp4`, `.webm`, `.gif`) as the wallpaper.
+- Engine: QtMultimedia isn't available here (Photos already waits on it), so the practical route is `mpvpaper` (or `mpv` as a layer-shell background). New dependency: ask first. Check the installed Quickshell for a video type before deciding.
+- The scheme comes from a still frame (`ffmpeg -ss 1 -frames:v 1`), cached next to the wallpaper.
+- Pauses when a window covers the screen fully, on battery (Performance mode) and when the lock screen is up; the lock and login screens use the still frame.
+- Settings → Look → Wallpaper accepts videos; edit mode's wallpaper switcher shows them with a play badge.
+
+### 3.2 Clock widget styles and depth
+- **Styles**: add 3–4 faces to the clock widget (e.g. stacked big numerals, analog, word clock, a thin outline style). Each is a file in `modules/home/clock/`; the widget's card picks one. Design them first (mockups in `design/mockups/parts/ClockStyles.png`).
+- **Depth** (the clock tucked behind the subject of the photo): needs a subject mask of the wallpaper. Run a segmentation model once per wallpaper (e.g. `rembg`/U²-Net, or a small ONNX model), cache the mask PNG, and draw: wallpaper → clock → masked subject cut-out. Only when the subject overlaps the clock's area; the widget's card gets "Depth: Auto / Off".
+- This needs a Python dependency (rembg/onnxruntime): ask first. If Project 6 lands first, it could run through Coral's local runtime instead.
+- Animated wallpapers: depth is off (one mask doesn't fit a moving picture).
+
+---
+
+## Project 4: Lighter and wider
+
+### 4.1 Reduce RAM
+- Measure before changing: a script that starts Reef, records the `qs` process's RSS/PSS idle and after opening each surface, and writes a table. Keep it in `reef/dev/` so every release can be compared.
+- Likely wins, in order:
+  1. **Load on demand**: every app (Settings, Coral, Notes, Photos, Calendar, Weather, Clock, Dive, Task Manager) behind a `Loader` / `LazyLoader` that unloads after closing (with a short grace period).
+  2. **Per-monitor duplication**: surfaces created per screen that only need to exist on the focused one.
+  3. **Images**: `sourceSize` on every wallpaper/artwork/thumbnail `Image`, and no full-size wallpaper copies for blur (blur a downscaled copy).
+  4. **Services that poll** while nothing shows them (SystemStats, Weather, Visualizer): pause when unseen.
+- Target: set one after the first measurement (e.g. −30 % idle).
+
+### 4.2 Languages
+- **Answer today: no.** Reef is English only; no string is wrapped in `qsTr()`.
+- Phase A: check the installed Quickshell for translation loading (`Qt.uiLanguage`, a `QTranslator` hook). If it has none, use a small `I18n` singleton that loads `reef/i18n/<lang>.json` and a `tr("…")` function, with English as the key.
+- Phase B: wrap every user-facing string (thousands, across `modules/` and `settings/`). Do it area by area, with a CI check that flags new unwrapped strings.
+- Phase C: plurals, dates/times through `Qt.locale()`, right-to-left layout check, and the first translation (Spanish is the obvious first one to test with).
+- Settings → Language and region. The docs site stays English.
+
+---
+
+## Project 5: First run (Introduction and walkthrough)
+
+Do this after Projects 1–4 so it shows the shell as it will stay.
+
+- **Welcome** (first start, or `reef welcome`): a full-screen sequence on `AppWindow` styling: hello → pick a wallpaper and color (live) → Rounded or Squared → bar preset → Island on/off → Coral setup (link to Project 6) → done.
+- **Walkthrough**: short coach marks that point at the real thing (the Island, the cays, Super for search, Super+Tab, edit mode), each dismissible, never more than one at a time. The global rule "menus contain no how-to text" stays: coach marks are their own surface and go away for good once seen.
+- State in `Config.firstRun` (completed steps), "Show the introduction again" in Settings → About.
+- Mockups first: `screens/Welcome.png`, `parts/CoachMark.png`.
+
+---
+
+## Project 6: Coral framework (Nox → Coral)
+
+**Where things stand.** Reef already has Coral: OpenAI-compatible streaming chat (`services/Coral`), the Coral app, actions through IPC, and voice (`services/CoralVoice`: whisper.cpp/cloud STT, piper/cloud TTS, wake word in `CoralWake`). Nox (`~/Documents/ai/nox`, Python, ~2,900 lines, not under git) is a separate local-AI forge: llama.cpp builds and launch with VRAM/RAM fitting, a model catalog with fit and speed estimates, a downloader, an agent loop with tools and MCP, and a Textual TUI.
+
+The goal is one framework, **Coral**, that Reef's UI, a TUI and a CLI all sit on.
+
+**Nox itself is never touched.** `~/Documents/ai/nox` stays exactly as it is; Coral starts as a copy of it inside Reef and grows from there.
+
+### Phase 0: Copy Nox into Reef
+- Copy Nox's source (`nox/`, `pyproject.toml`, `README.md`; not `.venv` or `__pycache__`) into `coral/` at the top of the Reef repo, and commit it unchanged first, so the rebrand shows up as a clean diff.
+- Coral is a Python package inside Reef; the QML shell talks to it over HTTP. `install.sh` and the PKGBUILD install it (with `uv`) alongside the shell.
+
+### Phase 1: Rebrand (in the copy only)
+- Package, module, CLI, config and data paths: `nox` → `coral` (`~/.config/coral`, `~/.local/share/coral`). Coral uses its own data folder; it doesn't read or move Nox's models or config, so both can live side by side (an optional "Import from Nox" can *copy* models later if wanted).
+- Every place the name shows: the TUI title and ◆ mark, help text, slash commands, the README. `NOX.md` project memory becomes `CORAL.md` (still reading `AGENTS.md`/`CLAUDE.md`).
+- TUI theme to Reef's colors (read the live scheme from Reef if present).
+
+### Phase 2: Make it generic
+- **Providers**: split "the engine" from "the model". Local llama.cpp (Nox's current path) becomes one provider next to any OpenAI-compatible endpoint and others (Anthropic, Ollama…). One config of named providers and models.
+- **Hardware**: Nox is tuned for one CUDA GPU. Make the planner read the real GPU (NVIDIA via NVML; AMD/Intel via sysfs/Vulkan, with CPU-only as a fallback) and build llama.cpp with the matching backend.
+- **Daemon**: `coral serve` becomes a long-running user service exposing one OpenAI-compatible API plus Coral's own endpoints (models, downloads, hardware, agent sessions, tools, voice). This is what Reef talks to.
+
+### Phase 3: Reef on Coral
+- `services/Coral` talks to the daemon instead of an endpoint directly (keep the plain OpenAI-compatible path for people without the daemon).
+- Coral app gains Nox's features as pages: **Models** (catalog, fit verdicts, download/load/delete), **Dashboard** (GPU/RAM, tok/s, context fill), and **agent mode** (tools, MCP, permission prompts and diff previews in Reef's style).
+- Ship the TUI and CLI with Reef: `coral` on PATH (installed by `install.sh`/PKGBUILD), and `reef coral …` forwarding to it.
+
+### Phase 4: Voice in the framework
+- Move STT/TTS out of `CoralVoice` into the daemon (whisper.cpp and piper as providers next to cloud ones), so TUI, CLI and Reef share them. `CoralVoice` becomes a thin client.
+- **Dictation overlay**: a Super-key push-to-talk that shows a small Pearl-pulse overlay with the live transcript and types the result into the focused window. Typing into other apps needs `wtype` (or `ydotool`): new dependency, ask first. Settings → Coral → Dictation (key, language, auto-punctuation, cleanup by the model on/off).
+
+Done when: one Coral install serves the Coral app, the Island chat, the TUI, the CLI and voice; Nox's features all still work under the new name, and Nox in `~/Documents/ai/nox` is unchanged.
+
+---
+
+## Project 7: Mods and the Store
+
+**An honest constraint up front.** QML can't be sandboxed: any QML file can start a `Process`. So "safe" mods come from a combination of a narrow SDK, declared permissions, automated checks, human review and signatures, not from isolation. The plan is built around that.
+
+### Phase 1: Extension points and the Reef SDK
+- Decide what a mod may add or replace, starting small: **home widgets**, **cays**, **control-center tiles**, **lock-screen faces**, **apps** (on `AppWindow`), later **bars** and **Island tabs**.
+- Each extension point gets a stable interface (a base component with the properties the shell gives it and the signals it may send) under `reef/sdk/`, versioned (`sdk: 1`).
+- The SDK exposes theme, Motion, Config (the mod's own section only) and read-only services. Anything system-level (Process, file writes outside the mod's folder, network) is only through SDK calls that check the mod's declared permissions.
+- Docs: `docs/SDK.md` and a template mod.
+
+### Phase 2: Mods locally (no store yet)
+- A mod is a folder with `mod.json` (id, name, version, author, SDK version, extension points, permissions) and its QML/assets.
+- Installed to `~/.local/share/reef/mods/<id>/`; nothing outside that folder and the mod's own config section changes, so uninstalling removes it completely.
+- `services/Mods`: discover, enable/disable, load through `Loader`s at the extension points, and **catch failures** (a mod that errors is disabled and named in a toast). A **safe mode** (`reef --safe` / a key held at start) starts with no mods.
+- Settings → Mods; edit mode shows mod widgets/cays alongside built-in ones.
+
+### Phase 3: Presets and wallpapers store (no code yet)
+- Presets (`services/Presets` already exists) and wallpapers carry no code, so they're the safe first content.
+- Decide hosting: a GitHub repo with an index JSON and releases (cheap, reviewable through PRs) vs. a server of its own (accounts, ratings, uploads from inside Reef). Recommendation: start with the GitHub index.
+- Store app on `AppWindow`: browse, preview (live preview for presets, as edit mode's presets do), install, uninstall, update.
+
+### Phase 4: Mods in the store
+- **Upload**: a mod package is only the mod's own folder, never the shell. `reef mod pack` builds it, `reef mod publish` submits it.
+- **Checks** before listing: a static scan (forbidden imports and calls outside the SDK, `Process`, `XMLHttpRequest`, `Qt.openUrlExternally`, obfuscation, binary blobs), the permissions in `mod.json` matched against what the code uses, and human review for anything asking for more than UI permissions. Signed by the store; Reef refuses unsigned mods unless "Allow unsigned mods" is on.
+- Install shows the permissions before it starts. Updates that add permissions ask again.
+
+### Phase 5: Widget/Cay maker with Coral (needs Project 6)
+- A Coral-driven maker in edit mode: describe a widget or cay, Coral writes it against the SDK, it previews live in a sandboxed edit-mode slot, you iterate, then save it as a local mod (and optionally publish it through Phase 4).
+- The generated code goes through the same static checks as store mods before it's loaded.
+
+---
+
+## Open questions (yours to decide)
+
+1. Music player: MPRIS front end first, or local library first? (2.2)
+2. Dependencies to approve: `mpv`/`mpvpaper` (2.2, 3.1), `rembg`/`onnxruntime` (3.2), `wtype` (6.4).
+3. Store hosting: GitHub index, or a server of its own? (7.3)
+4. First translation language. (4.2)

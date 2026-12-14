@@ -340,7 +340,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: Tokens.appMenuIcon
                                 height: Tokens.appMenuIcon
-                                radius: width / 2
+                                radius: Tokens.pill(width)
                                 color: root.header?.iconSource ? "transparent" : Colors.secondaryContainer
                                 Icon {
                                     visible: !root.header?.iconSource
@@ -474,7 +474,7 @@ Item {
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
-                                                radius: width / 2
+                                                radius: Tokens.pill(width)
                                                 color: "transparent"
                                                 border.width: row.isCurrent && root.keyboardUsed && (root._btn[row.fi] ?? 0) === btn.index ? 2 : 0
                                                 border.color: Colors.primary

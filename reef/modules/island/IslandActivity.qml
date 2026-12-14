@@ -38,7 +38,7 @@ Item {
             visible: root.hasActivity && root.activity.leading === "dot"
             width: Tokens.recordingDot
             height: Tokens.recordingDot
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: root.activity?.dotColor ?? Colors.error
         }
         ShapeImage {
@@ -61,7 +61,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: shown ? badgeText.implicitWidth + Tokens.space2 * 2 : 0
         height: badgeText.implicitHeight + Tokens.spaceHalf * 2
-        radius: height / 2
+        radius: Tokens.pill(height)
         color: Colors.islandContainerHigh
         StyledText {
             id: badgeText

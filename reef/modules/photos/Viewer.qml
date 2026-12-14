@@ -238,7 +238,7 @@ Item {
                 anchors.centerIn: parent
                 width: Tokens.photosViewerButton * 1.5
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Colors.islandContainer
                 Icon {
                     anchors.centerIn: parent
@@ -373,7 +373,7 @@ Item {
             anchors.centerIn: parent
             width: Tokens.photosViewerButton * 1.5
             height: width
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.islandContainer
             Icon {
                 anchors.centerIn: parent
@@ -394,7 +394,7 @@ Item {
         signal clicked
         width: Tokens.photosViewerButton
         height: width
-        radius: width / 2
+        radius: Tokens.pill(width)
         color: Colors.islandContainer
         border.width: activeFocus ? 2 : 0
         border.color: Colors.islandAccent
@@ -446,7 +446,7 @@ Item {
             id: namePill
             height: Tokens.photosViewerButton
             width: Math.min(nameRow.implicitWidth + Tokens.space5 * 2, toolbar.width - Tokens.photosViewerButton - tools.width - Tokens.space2 * 3)
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.islandContainer
             Row {
                 id: nameRow
@@ -487,7 +487,7 @@ Item {
                 visible: root.file?.kind === "image"
                 height: Tokens.photosViewerButton
                 width: zoomText.implicitWidth + Tokens.space3 * 2
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: Colors.islandContainer
                 StyledText {
                     id: zoomText

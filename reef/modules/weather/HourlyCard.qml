@@ -92,7 +92,7 @@ GlassCard {
 
             Rectangle {
                 anchors.fill: parent
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, Tokens.weatherScrubOpacity)
                 border.width: 2
                 border.color: root.ink

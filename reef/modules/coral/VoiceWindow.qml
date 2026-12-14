@@ -145,7 +145,7 @@ PanelWindow {
             anchors.centerIn: parent
             width: Tokens.coralOrbCore
             height: width
-            radius: width / 2
+            radius: Tokens.pill(width)
             color: Colors.islandContainerHigh
             opacity: content.value
             ShapeItem {
@@ -172,7 +172,7 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             width: phaseLabel.implicitWidth + Tokens.cayPadding * 2
             height: Tokens.chipHeight
-            radius: height / 2
+            radius: Tokens.pill(height)
             color: Colors.island
             StyledText {
                 id: phaseLabel

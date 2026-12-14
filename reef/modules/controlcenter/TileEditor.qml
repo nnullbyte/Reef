@@ -148,7 +148,7 @@ Item {
             Spring {
                 id: corner
                 spec: Motion.spatialFast
-                target: tile.on ? tile.height / 2 : Tokens.radiusTile
+                target: tile.on ? Tokens.pill(tile.height) : Tokens.radiusTile
             }
             Rectangle {
                 anchors.fill: parent
@@ -197,7 +197,7 @@ Item {
                 Accessible.name: "Remove " + QuickTiles.label(tile.modelData)
                 Rectangle {
                     anchors.fill: parent
-                    radius: width / 2
+                    radius: Tokens.pill(width)
                     color: badgeMouse.containsMouse ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
                     border.width: Tokens.editOutline
                     border.color: Colors.primary

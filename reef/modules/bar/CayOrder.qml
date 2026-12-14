@@ -153,7 +153,7 @@ Item {
                 y: root.captionHeight
                 width: parent.width
                 height: root.cell + root.pad * 2
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: root.trayColor
                 border.width: 1
                 border.color: Colors.outlineVariant
@@ -260,7 +260,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
+                radius: Tokens.pill(height)
                 color: chip.held ? Colors.secondaryContainer : root.chipColor
                 opacity: chip.folded && !chip.held ? Tokens.disabledOpacity : 1
                 border.width: chip.activeFocus || chip.held ? 2 : chip.folded ? 1 : 0
@@ -297,7 +297,7 @@ Item {
                 y: -Tokens.spaceHalf
                 width: Tokens.iconXs
                 height: width
-                radius: width / 2
+                radius: Tokens.pill(width)
                 color: badgeMouse.containsMouse ? Colors.errorContainer : Colors.surfaceContainerHighest
                 border.width: 1
                 border.color: Colors.outlineVariant

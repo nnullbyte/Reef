@@ -14,7 +14,7 @@ Item {
     property string size: "medium"
     property bool interactive: true
     readonly property string shape: options.shape ?? "squircle"
-    readonly property real outlineRadius: shape === "squircle" ? Tokens.radius2xl : width / 2
+    readonly property real outlineRadius: shape === "squircle" ? Tokens.radius2xl : Tokens.pill(width)
 
     implicitWidth: Tokens.widgetPhotoSize
     implicitHeight: Tokens.widgetPhotoSize
