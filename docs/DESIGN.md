@@ -74,7 +74,7 @@ Reef uses shape the way M3 Expressive does: **shape signals state and personalit
 - **The M3E shape library is used almost everywhere**, with purpose:
   - **Password field:** each typed character appears as the next shape in a fixed sequence (circle, 4-sided cookie, clover, sunny, pentagon, gem…) and pops in with a fast spatial spring. A wrong password morphs them all back to circles and shakes.
   - **Toggles and tiles:** at rest a squircle (`radius-lg`); ON morphs to a pill (`radius-full`) and fills with `primary-container`.
-  - **Pressed buttons** squash their corners toward the next smaller radius, then spring back. In a button group (quick toggles), the pressed button also widens and its neighbours make room, then it settles into its on or off shape.
+  - **Pressed buttons** squash their corners toward the next smaller radius, then spring back. In a button group (quick toggles), the pressed button also widens and its neighbours make room, then it settles into its on or off shape. A segmented row (one choice of several) never squeezes its labels: when they don't fit side by side it wraps into rows of equal buttons, and the selected one drops its check where there's no room for it.
   - **Home widgets** choose their container shape from the library: circle for the clock, 12-sided cookie for weather, squircle for media. Edit mode lets users change it.
   - **The Pearl** rests as a soft cookie shape and morphs between shapes with the audio (see Motion).
   - **Loading:** the M3E loading indicator, which morphs through shapes instead of spinning a ring.

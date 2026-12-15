@@ -28,11 +28,11 @@ Item {
     property real boundsWidth: 0
     property real boundsHeight: 0
     // Where the desktop window sits on its screen and the screen's size: a clock "Behind the
-    // subject" draws the wallpaper's subject (Depth.cutout) over itself, in line with the
+    // subject" (any widget; the clock by default) draws the wallpaper's subject (Depth.cutout) over itself, in line with the
     // wallpaper (filled and cropped the same way). Not while editing or moving.
     property point screenOffset: Qt.point(0, 0)
     property size screenSize: Qt.size(0, 0)
-    readonly property bool wantsDepth: kind === "clock" && (options?.depth ?? false)
+    readonly property bool wantsDepth: options?.depth === true
     onWantsDepthChanged: Depth.users += wantsDepth ? 1 : -1
     Component.onCompleted: if (wantsDepth) Depth.users++
     Component.onDestruction: if (wantsDepth) Depth.users--

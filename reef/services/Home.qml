@@ -124,10 +124,11 @@ Singleton {
     // Each kind's own settings, for edit mode's Widget card:
     //   { key, label, type: "choice" | "switch" | "file" | "slider", choices: [{ value, label }], default }
     //   a slider also has { from, to, step, unit, icon }
-    readonly property var optionSpecs: ({
+    readonly property var _ownSpecs: ({
             clock: [
                 { key: "face", label: I18n.tr("Face"), type: "choice", default: "analog", choices: [{ value: "analog", label: I18n.tr("Analog") }, { value: "digital", label: I18n.tr("Digital") }, { value: "pixel", label: I18n.tr("Pixel") }, { value: "inflate", label: I18n.tr("Inflate") }, { value: "metro", label: I18n.tr("Metro") }, { value: "overlap", label: I18n.tr("Overlap") }, { value: "thin", label: I18n.tr("Thin") }, { value: "line", label: I18n.tr("Line") }] },
-                { key: "depth", label: I18n.tr("Behind the subject"), type: "switch", default: false }
+                // Its own shape (analog and digital faces): "" keeps Settings → Widgets → Clock's.
+                { key: "shape", label: I18n.tr("Shape"), type: "choice", default: "", when: { face: ["analog", "digital"] }, choices: [{ value: "", label: I18n.tr("Default") }].concat(Shapes.choices) },
             ],
             weather: [
                 { key: "description", label: I18n.tr("Show the condition"), type: "switch", default: true }
@@ -174,6 +175,17 @@ Singleton {
                 { key: "angle", label: I18n.tr("Rotation"), type: "slider", icon: "rotate_right", from: -180, to: 180, step: 5, unit: "°", default: 0 }
             ]
         })
+    // Every kind also gets "Behind the subject" (the wallpaper's subject drawn over the widget,
+    // services/Depth): on by default for the clock, off for the rest.
+    readonly property var optionSpecs: {
+        const out = {};
+        for (const kind of Object.keys(labels)) {
+            out[kind] = (_ownSpecs[kind] ?? []).concat([
+                { key: "depth", label: I18n.tr("Behind the subject"), type: "switch", default: kind === "clock" }
+            ]);
+        }
+        return out;
+    }
 
     // A widget's options with the defaults filled in.
     function optionsOf(entry) {

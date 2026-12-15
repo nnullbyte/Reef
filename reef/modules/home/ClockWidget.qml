@@ -18,9 +18,11 @@ Item {
     property string size: "medium"
     property bool interactive: true
     readonly property bool digital: options.face === "digital"
+    // Its own shape, else Settings → Widgets → Clock's.
+    readonly property string shape: options.shape || look.shape
     readonly property bool expressive: ["pixel", "inflate", "metro", "overlap", "thin", "line"].includes(options.face)
     // The edit outline is round, except around the squircle (and square around a bare clock).
-    readonly property real outlineRadius: expressive ? Tokens.radiusXl : look.shape === "squircle" ? Tokens.radiusLg : Tokens.pill(width)
+    readonly property real outlineRadius: expressive ? Tokens.radiusXl : shape === "squircle" ? Tokens.radiusLg : Tokens.pill(width)
 
     implicitWidth: Tokens.widgetClockSize
     implicitHeight: Tokens.widgetClockSize
@@ -56,7 +58,7 @@ Item {
         id: analog
         AnalogClock {
             size: Tokens.widgetClockSize
-            shape: root.look.shape
+            shape: root.shape
             numbers: root.look.numbers
             ticks: root.look.ticks
             seconds: root.look.seconds
@@ -77,7 +79,7 @@ Item {
         Item {
             ShapeItem {
                 anchors.fill: parent
-                radii: Shapes.sample(root.look.shape, width, height)
+                radii: Shapes.sample(root.shape, width, height)
                 color: root.tone === "primary" ? Colors.primaryContainer
                     : root.tone === "secondary" ? Colors.secondaryContainer
                     : root.tone === "tertiary" ? Colors.tertiaryContainer : Colors.surfaceContainerHigh
@@ -85,7 +87,7 @@ Item {
             DigitalClock {
                 anchors.fill: parent
                 size: Tokens.widgetClockSize
-                shape: root.look.shape
+                shape: root.shape
                 date: root.look.date
                 ink: root.tone === "primary" ? Colors.on.primaryContainer
                     : root.tone === "secondary" ? Colors.on.secondaryContainer

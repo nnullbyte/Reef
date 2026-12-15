@@ -675,7 +675,7 @@ FocusScope {
             shapeSpacing: Tokens.space1
             caret: true
             submitSize: Tokens.lockIslandButton
-            submitRadius: Tokens.lockIslandButton / 2
+            submitRadius: Tokens.pill(Tokens.lockIslandButton)
             busy: Lock.busy || Lock.unlocking
             onSubmitted: text => Lock.submit(text)
             onKeystroke: erased => Sounds.keystroke(erased)

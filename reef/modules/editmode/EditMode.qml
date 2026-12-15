@@ -453,7 +453,7 @@ PanelWindow {
         Spring {
             id: cornerSpring
             spec: Motion.spatialDefault
-            target: headerMouse.pressed ? Tokens.radiusMd : isl.stacked && isl.active ? Tokens.radiusXl : Tokens.editIslandHeight / 2
+            target: headerMouse.pressed ? Tokens.radiusMd : isl.stacked && isl.active ? Tokens.radiusXl : Tokens.pill(Tokens.editIslandHeight)
         }
         Spring {
             id: appear
@@ -971,6 +971,13 @@ PanelWindow {
                         required property var modelData
                         width: parent.width
                         spacing: Tokens.space1
+                        // An option that applies only with some values of another ({ when: { face: [...] } }).
+                        visible: {
+                            const w = modelData.when;
+                            if (!w)
+                                return true;
+                            return Object.keys(w).every(k => w[k].includes(String(selectedCard.opts[k] ?? "")));
+                        }
 
                         StyledText {
                             visible: option.modelData.type !== "switch" && option.modelData.type !== "slider"
@@ -1481,7 +1488,7 @@ PanelWindow {
         Spring {
             id: settingCorner
             spec: Motion.spatialFast
-            target: settingMouse.pressed ? Tokens.radiusMd : setting.toggle && !setting.on && !setting.hot ? Tokens.radiusMd : Tokens.editIslandButton / 2
+            target: settingMouse.pressed ? Tokens.radiusMd : setting.toggle && !setting.on && !setting.hot ? Tokens.radiusMd : Tokens.pill(Tokens.editIslandButton)
         }
         Rectangle {
             anchors.fill: parent

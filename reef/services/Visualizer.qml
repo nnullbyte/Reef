@@ -47,14 +47,33 @@ frame_delimiter = 10
 channels = mono
 `
 
+    // cava starts only once its config is on disk: started at once, it read the previous
+    // one (five bands while the wide bars waited for more) and stood still until restarted.
+    property bool _starting: false
     function _start() {
+        cava.running = false;
+        _starting = true;
         conf.setText(configText);
-        cava.running = true;
+        launchFallback.restart();
+    }
+    // In case a write that changes nothing reports no `saved`.
+    Timer {
+        id: launchFallback
+        interval: 400
+        onTriggered: root._launch()
+    }
+    function _launch() {
+        if (!_starting)
+            return;
+        _starting = false;
+        if (running)
+            cava.running = true;
     }
     onRunningChanged: {
         if (running) {
             _start();
         } else {
+            _starting = false;
             cava.running = false;
             levels = new Array(narrowBars).fill(0);
             wideLevels = new Array(wideBars).fill(0);
@@ -62,16 +81,16 @@ channels = mono
     }
     // A different number of bands needs cava started again with its new config.
     onBarsChanged: {
-        if (running) {
-            cava.running = false;
-            Qt.callLater(_start);
-        }
+        if (running)
+            _start();
     }
 
     FileView {
         id: conf
         path: root.configPath
         printErrors: false
+        onSaved: root._launch()
+        onSaveFailed: root._launch()
     }
 
     Process {

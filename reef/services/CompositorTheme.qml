@@ -34,8 +34,7 @@ Singleton {
 
     readonly property bool frostApps: Colors.frosted && Config.options.look.frostedApps
     function applyFrost() {
-        frostProc.command = ["hyprctl", "eval", `if reef_frost_apps then reef_frost_apps(${frostApps}) end`];
-        frostProc.running = true;
+        Quickshell.execDetached(["hyprctl", "eval", `if reef_frost_apps then reef_frost_apps(${frostApps}) end`]);
     }
     onFrostAppsChanged: applyFrost()
 
@@ -43,8 +42,9 @@ Singleton {
     readonly property bool squared: Tokens.squared
     function applyShape() {
         const r = squared ? String(Tokens.rawRadiusSquared) : "nil";
-        shapeProc.command = ["hyprctl", "eval", `if reef_set_rounding then reef_set_rounding(${r}) end`];
-        shapeProc.running = true;
+        // Detached, so a call made while the last one still runs isn't dropped (a Process
+        // ignores running = true while it runs; startup asks more than once).
+        Quickshell.execDetached(["hyprctl", "eval", `if reef_set_rounding then reef_set_rounding(${r}) end`]);
     }
     onSquaredChanged: applyShape()
     Connections {
@@ -80,7 +80,10 @@ Singleton {
     Timer {
         id: settle
         interval: Motion.duration(Motion.effectsSlow) * 2
-        onTriggered: root.apply()
+        onTriggered: {
+            root.apply();
+            root.applyShape();
+        }
     }
     // Once at start: Reef's scheme may differ from the cache Hyprland read.
     Component.onCompleted: {

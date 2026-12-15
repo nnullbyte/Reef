@@ -5,10 +5,12 @@ import qs.services
 // An M3 Expressive connected button group (screens/Settings: Colorfulness, Theme).
 // Equal widths, space-half apart. The ends are rounded fully on the outside and radius-sm
 // inside; the selected one becomes a full primary pill with a check (spatial-fast for the
-// shape, effects-default for the color). Left/Right move the selection.
+// shape, effects-default for the color). Left/Right move the selection. When the labels
+// don't fit side by side they wrap into rows of equal buttons (each row its own group,
+// space-half apart), never squeezing a label.
 //
 //   SegmentedButtons { options: [{ value: "auto", label: "Auto" }, …]; current: …; onSelected: v => … }
-Row {
+Item {
     id: root
 
     property var options: []                  // [{ value, label }]
@@ -16,8 +18,36 @@ Row {
     property string label: ""                 // for screen readers
     signal selected(string value)
 
-    spacing: Tokens.spaceHalf
-    readonly property real cell: (width - spacing * (options.length - 1)) / Math.max(1, options.length)
+    readonly property real spacing: Tokens.spaceHalf
+    // The widest label, as the selected (emphasized, with its check) one draws it.
+    readonly property real labelWidth: {
+        let w = 0;
+        for (let i = 0; i < measure.count; i++)
+            w = Math.max(w, measure.itemAt(i)?.implicitWidth ?? 0);
+        return w;
+    }
+    // Room a label needs: wrapping happens only when the labels themselves don't fit; the
+    // selected one's check shows only where there's room for it too.
+    readonly property real need: labelWidth + Tokens.space2 * 2
+    readonly property bool roomForCheck: cell >= labelWidth + Tokens.iconXs + Tokens.cayPaddingTight + Tokens.space2 * 2
+    readonly property int count: options.length
+    readonly property int columns: Math.max(1, Math.min(count, Math.floor((width + spacing) / Math.max(1, need + spacing))))
+    readonly property int rows: Math.ceil(count / columns)
+    readonly property real cell: (width - spacing * (columns - 1)) / columns
+
+    implicitWidth: count * (need + Tokens.iconXs) + spacing * Math.max(0, count - 1)
+    implicitHeight: rows * Tokens.settingsSegmentHeight + (rows - 1) * spacing
+
+    Repeater {
+        id: measure
+        model: root.options
+        StyledText {
+            required property var modelData
+            visible: false
+            style: "segmentLabelEmphasized"
+            text: modelData.label
+        }
+    }
 
     Accessible.role: Accessible.Grouping
     Accessible.name: label
@@ -30,9 +60,12 @@ Row {
             required property var modelData
             required property int index
             readonly property bool on: modelData.value === root.current
-            readonly property bool first: index === 0
-            readonly property bool last: index === root.options.length - 1
+            readonly property int column: index % root.columns
+            readonly property bool first: column === 0
+            readonly property bool last: column === root.columns - 1 || index === root.count - 1
 
+            x: column * (root.cell + root.spacing)
+            y: Math.floor(index / root.columns) * (Tokens.settingsSegmentHeight + root.spacing)
             width: root.cell
             height: Tokens.settingsSegmentHeight
 
@@ -77,7 +110,7 @@ Row {
                 spacing: Tokens.cayPaddingTight
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: seg.on
+                    visible: seg.on && root.roomForCheck
                     name: "check"
                     size: Tokens.iconXs
                     color: Colors.on.primary
