@@ -46,6 +46,22 @@ PanelWindow {
     // drawing the wallpaper's subject in line with the wallpaper (a clock behind the subject).
     readonly property var hyprMonitor: Hyprland.monitors.values.find(m => m.name === screenName) ?? null
     readonly property var reserved: hyprMonitor?.lastIpcObject?.reserved ?? [0, 0, 0, 0]
+    // Hyprland's numbers can lag the window's size (asked as it changes, before the bars'
+    // reserved edges are in): asked again until they add up to the window's size.
+    readonly property bool reservedSettled: Math.abs((modelData?.height ?? height) - (reserved[1] ?? 0) - (reserved[3] ?? 0) - height) < 1
+        && Math.abs((modelData?.width ?? width) - (reserved[0] ?? 0) - (reserved[2] ?? 0) - width) < 1
+    Timer {
+        id: reservedCheck
+        property int tries: 0
+        interval: 250
+        repeat: true
+        running: !root.reservedSettled && tries < 40
+        onTriggered: {
+            tries++;
+            Hyprland.refreshMonitors();
+        }
+    }
+    onReservedSettledChanged: if (!reservedSettled) reservedCheck.tries = 0
     // A note on the desktop takes typing when clicked. The desktop is the whole screen, so a
     // click anywhere on it gets the keyboard too, and Hyprland leaves it there even after a
     // window is focused from the keyboard (typing goes nowhere until another surface takes
