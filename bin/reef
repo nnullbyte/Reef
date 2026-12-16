@@ -293,6 +293,9 @@ copy_tree() {   # copy_tree DEST: Reef's runtime files (no docs, mockups or cach
     run rm -rf "$dest/design/fonts" "$dest/design/logo"
     run cp -r "$SRC/design/fonts" "$SRC/design/logo" "$dest/design/"
     run cp "$SRC/design/tokens.json" "$dest/design/"
+    # The checkout it came from, so the installed reef can hand install and update back to it
+    # even when ~/.local/state/reef/install doesn't name it (from_checkout).
+    if [ "$DRY" != 1 ] && [ -d "$SRC/.git" ]; then printf '%s\n' "$SRC" > "$dest/.checkout"; fi
     [ "$DRY" = 1 ] || find "$dest" \( -name __pycache__ -o -name '*.pyc' -o -name '*.qmlc' -o -name '*.jsc' -o -name .qmlls.ini -o -name 'zz-*.qml' \) -prune -exec rm -rf {} +
 }
 
@@ -729,6 +732,7 @@ cmd_update() {
     [ -f "$STATE/install" ] && src="$(sed -n 's/^src=//p' "$STATE/install")"
     local co=""
     [ -f "$STATE/install" ] && co="$(sed -n 's/^checkout=//p' "$STATE/install")"
+    [ -z "$co" ] && [ -f "$SYS/.checkout" ] && co="$(cat "$SYS/.checkout")"
     [ -n "$co" ] && [ -x "$co/bin/reef" ] && src="$co"
     if [ -d "$src/.git" ]; then
         step "Pulling Reef"
@@ -1117,6 +1121,7 @@ from_checkout() {
     local co=""
     [ -f "$STATE/install" ] && co="$(sed -n 's/^checkout=//p' "$STATE/install")"
     [ -z "$co" ] && [ -f "$STATE/install" ] && co="$(sed -n 's/^src=//p' "$STATE/install")"
+    { [ -z "$co" ] || [ "$co" = "$SYS" ]; } && [ -f "$SYS/.checkout" ] && co="$(cat "$SYS/.checkout")"
     if [ -n "$co" ] && [ "$co" != "$SYS" ] && [ -x "$co/bin/reef" ]; then
         info "installing from $co"
         REEF_HANDOFF=1 exec "$co/bin/reef" "${ARGS[@]}"

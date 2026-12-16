@@ -100,7 +100,7 @@ Reef itself is plain QML and shell scripts, so it runs anywhere Hyprland 0.57+ a
 reef update
 ```
 
-In a git checkout this pulls the latest Reef and refreshes the installed files. Files you've edited are left alone. If you installed the `reef-git` package, update it with your AUR helper first, then run `reef update`.
+In a git checkout this pulls the latest Reef and refreshes the installed files. Files you've edited are left alone. `reef` on your PATH is the installed copy: `reef install` and `reef update` hand off to the checkout it was installed from (named in `~/.local/state/reef/install`, or in `/usr/share/reef/.checkout`), so they always install your checkout's latest. An installed copy older than this can't hand off yet: run your checkout's own `bin/reef install` once. If you installed the `reef-git` package, update it with your AUR helper first, then run `reef update`.
 
 ## Uninstalling
 
