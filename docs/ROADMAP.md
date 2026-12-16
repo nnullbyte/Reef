@@ -145,19 +145,19 @@ Built and checked on a temporary second shell (screenshots over IPC); not ticked
 Built and checked on a temporary second shell (screenshots over IPC, Spotify playing); not ticked until checked by hand.
 - [ ] Visualizer color Artwork (`Media.artAccent`, `visualizer-art-*`; the widget, the strip under the bar, the Music app). Moving bars not seen: cava heard silence in the test.
 - [ ] The Music app (`modules/music`): Now playing, Lyrics, the players; `reef music`, search, the desktop entry, Settings → Apps → Music.
-- [ ] The local library (`services/MusicLibrary`, `scripts/music.py`, mpv + mpv-mpris): Songs, Albums, Artists, album and artist pages, the music folders. Checked on a test shell with generated test songs (index, covers, the pages); playing through mpv not yet (mpv wasn't installed).
+- [x] The local library (`services/MusicLibrary`, `scripts/music.py`, mpv + mpv-mpris): Songs, Albums, Artists, album and artist pages, the music folders. Checked on a test shell with generated test songs (index, covers, the pages) and playback (mpv plays the chosen song; mpv-mpris shows it as the player).
 
 ## M22 — Photos: video and more formats
 
 Built and checked on a temporary second shell with generated media (an mp4 and a webm playing with their bar, an animated GIF, an SVG, a RAW-like file with an embedded preview); not ticked until checked by hand, and not yet with a real camera RAW.
-- [ ] Videos play in the viewer (QtMultimedia), with play/pause, seek, mute and Open in the video player.
-- [ ] GIF and WebP animate; RAW, PSD, XCF, Krita, SVG, EXR, QOI, JP2 and more join the library (kimageformats), RAW thumbnails and sizes from their embedded preview.
+- [x] Videos play in the viewer (QtMultimedia), with play/pause, seek, mute and Open in the video player.
+- [x] GIF and WebP animate; RAW, PSD, XCF, Krita, SVG, EXR, QOI, JP2 and more join the library (kimageformats), RAW thumbnails and sizes from their embedded preview.
 
 ## M23 — Living wallpaper (Project 3 in `docs/PLAN-additions.md`)
 
-- [ ] Moving wallpapers: videos and GIFs played by Reef's wallpaper surface (QtMultimedia, no mpvpaper), the still frame for colors, lock, login and overview, pausing with windows open / in fullscreen / never. Checked on a temporary second shell (frames change with Never, hold with windows open; colors from the still; the Look page; thumbnail names for the switcher); the switcher itself not opened (edit mode switches workspace).
+- [x] Moving wallpapers: videos and GIFs played by Reef's wallpaper surface (QtMultimedia, no mpvpaper), the still frame for colors, lock, login and overview, pausing with windows open / in fullscreen / never. Checked on a temporary second shell (frames change with Never, hold with windows open; colors from the still; the Look page; thumbnail names for the switcher); the switcher itself not opened (edit mode switches workspace).
 
-- [ ] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); and depth: a clock behind the wallpaper's subject (ISNet cutout, `reef depth install`), checked on a test shell by grabbing the desktop over the wallpaper.
+- [x] Clock widget faces: the lock screen's six expressive clocks on the desktop. Checked in a temporary test window on a test shell (all eight faces drawn); and depth: a clock behind the wallpaper's subject (ISNet cutout, `reef depth install`), checked on a test shell by grabbing the desktop over the wallpaper, with the user's own config. Every widget has Behind the subject (on for the clock), and analog and digital clocks their own shape.
 
 ## M24 — Lighter and wider (Project 4)
 

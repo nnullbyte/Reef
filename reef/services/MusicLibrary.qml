@@ -122,6 +122,7 @@ Singleton {
         id: list
         path: root.listPath
         blockWrites: true
+        printErrors: false      // only ever written; missing until the first play
         onSaved: root._flush()
         onSaveFailed: console.warn("MusicLibrary: can't write the playlist")
     }

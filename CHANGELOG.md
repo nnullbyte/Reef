@@ -4,6 +4,23 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- **Music**: a Reef app with Now playing, Lyrics, the players, and a **local library** (Songs, Albums, Artists from your music folders, played with mpv). The visualizer can take its color from the album art.
+- **Photos plays videos** (play, seek, mute), animates GIFs and WebPs, and opens RAW, HEIF, AVIF, JXL, PSD, XCF and more.
+- **Moving wallpapers**: a video or GIF as the wallpaper, its colors from a still frame, pausing with windows open, in fullscreen or never (Settings → Look).
+- **Clock faces**: the lock screen's six expressive clocks (Pixel, Inflate, Metro, Overlap, Thin, Line) on the desktop clock, and a shape of its own for analog and digital clocks.
+- **Behind the subject**: a widget can sit between the wallpaper and its subject (on by default for clocks; `reef depth install` fetches the model).
+- **Languages**: Spanish, and Settings → Language (System, English, Español).
+- **Island off** (all monitors or one), **Squared** shape (Settings → Look, windows included), **search in the center** (Settings → Search & tools), and a **preview mode** in Notes (Ctrl+Shift+E).
+
+### Changed
+- About a fifth less memory: Reef's windows share one render loop, and a paused video wallpaper is unloaded.
+- Rows of choices wrap onto a second line instead of squeezing their labels.
+
+### Fixed
+- The visualizer could stand still until its style was changed.
+- Squared windows could stay round after Reef started.
+
 ## [1.5.0] - 2026-12-11
 
 ### Added

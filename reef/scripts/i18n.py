@@ -175,7 +175,7 @@ def extract():
     keys = used()
     for path in languages():
         data = json.load(open(path))
-        data = {k: data.get(k, "") for k in sorted(keys, key=str.lower)}
+        data = {k: data.get(k, "") for k in sorted(keys, key=lambda k: (k.lower(), k))}
         with open(path, "w") as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
             f.write("\n")
