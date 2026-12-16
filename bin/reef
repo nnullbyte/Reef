@@ -683,7 +683,10 @@ cmd_install() {
     [ "$DRY" = 1 ] || reclaim
     if [ "$DRY" = 0 ]; then
         mkdir -p "$STATE"
-        printf 'src=%s\nlink=%s\ninstalled=%s\n' "$SRC" "$LINK" "$STAMP" > "$STATE/install"
+        local checkout=""
+        [ -f "$STATE/install" ] && checkout="$(sed -n 's/^checkout=//p' "$STATE/install")"
+        [ "$SRC" != "$SYS" ] && checkout="$SRC"
+        printf 'src=%s\nlink=%s\ninstalled=%s\ncheckout=%s\n' "$SRC" "$LINK" "$STAMP" "$checkout" > "$STATE/install"
     fi
     [ "$PACKAGES" = 1 ] && install_packages
     install_system
@@ -711,13 +714,16 @@ cmd_install() {
     else
         info "Log in to the Reef session (or run reef-session from a TTY)."
     fi
-    info "Keys: Super tap = search, Super+Return = terminal, Super+A = Coral. \`reef binds\` lists them all."
+    info "Keys: Super tap = search, Super+Return = terminal, Super+C = Coral, Super+K = dictation. \`reef binds\` lists them all."
     sudo_stop
 }
 
 cmd_update() {
     local src="$SRC"
     [ -f "$STATE/install" ] && src="$(sed -n 's/^src=//p' "$STATE/install")"
+    local co=""
+    [ -f "$STATE/install" ] && co="$(sed -n 's/^checkout=//p' "$STATE/install")"
+    [ -n "$co" ] && [ -x "$co/bin/reef" ] && src="$co"
     if [ -d "$src/.git" ]; then
         step "Pulling Reef"
         run git -C "$src" pull --ff-only
@@ -1094,6 +1100,26 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+# The installed copy can't install or update itself (it would copy itself onto itself): hand
+# over to the checkout it came from, which the state file remembers.
+from_checkout() {
+    [ "$SRC" = "$SYS" ] || return 0
+    system_owned && return 0
+    [ "${REEF_HANDOFF:-}" = 1 ] && return 0
+    local co=""
+    [ -f "$STATE/install" ] && co="$(sed -n 's/^checkout=//p' "$STATE/install")"
+    [ -z "$co" ] && [ -f "$STATE/install" ] && co="$(sed -n 's/^src=//p' "$STATE/install")"
+    if [ -n "$co" ] && [ "$co" != "$SYS" ] && [ -x "$co/bin/reef" ]; then
+        info "installing from $co"
+        REEF_HANDOFF=1 exec "$co/bin/reef" "${ARGS[@]}"
+    fi
+    warn "this is the installed copy in $SYS and no checkout is recorded: run your checkout's own bin/reef $cmd once"
+}
+
+case "$cmd" in
+    install|update) from_checkout ;;
+esac
 
 case "$cmd" in
     install) cmd_install ;;
