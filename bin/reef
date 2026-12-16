@@ -476,12 +476,24 @@ install_apps() {
     for v in 3.0 4.0; do
         local css="$CONFIG_HOME/gtk-$v/gtk.css"
         if ! grep -q 'reef-colors.css' "$css" 2>/dev/null; then
-            if [ -f "$css" ]; then
-                run cp "$css" "$css.reef-bak.$STAMP"
+            # A theme tool may have made gtk.css a link into /usr/share/themes (adw-gtk3 for
+            # GTK 4): keep that theme by importing what the link pointed at, and replace the
+            # link itself instead of writing through it into a file that isn't ours.
+            local theme=""
+            [ -L "$css" ] && [ -f "$css" ] && theme="$(readlink -f "$css")"
+            if [ -e "$css" ] || [ -L "$css" ]; then
+                run cp -P "$css" "$css.reef-bak.$STAMP"
                 [ "$DRY" = 1 ] || printf '%s\n' "$css.reef-bak.$STAMP" >> "$STATE/backups"
             fi
             if [ "$DRY" = 1 ]; then info "would point $css at reef-colors.css"
-            else mkdir -p "$(dirname "$css")"; printf '/* Reef: colors from the current scheme (services/AppTheme). */\n@import url("reef-colors.css");\n' > "$css"; ok "${css/#$HOME/\~}"; fi
+            else
+                mkdir -p "$(dirname "$css")"
+                rm -f "$css"
+                { printf '/* Reef: colors from the current scheme (services/AppTheme). */\n'
+                  [ -n "$theme" ] && printf '@import url("file://%s");\n' "$theme"
+                  printf '@import url("reef-colors.css");\n'; } > "$css"
+                ok "${css/#$HOME/\~}${theme:+ (keeps ${theme/#$HOME/\~})}"
+            fi
         fi
     done
 
