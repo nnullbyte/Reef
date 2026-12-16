@@ -249,6 +249,18 @@ Scope {
         }
     }
 
+    // First run: `reef welcome` (the welcome again) and `reef welcome tour` (the coach marks).
+    IpcHandler {
+        target: "welcome"
+
+        function open(): void {
+            FirstRun.welcome();
+        }
+        function tour(): void {
+            FirstRun.tour();
+        }
+    }
+
     // Coral: `coral ask "what's using my battery?"` asks and opens the Island on the
     // answer; `coral stop` stops a reply, `coral clear` starts a new conversation.
     IpcHandler {

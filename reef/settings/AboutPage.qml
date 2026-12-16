@@ -81,6 +81,13 @@ Column {
             text: I18n.tr("Open the settings folder")
             onClicked: Quickshell.execDetached(["xdg-open", Config.dir])
         }
+        // The welcome and its tour again (services/FirstRun), over the desktop.
+        PillButton {
+            height: Tokens.settingsButtonHeight
+            neutralColor: Colors.surfaceContainerHighest
+            text: I18n.tr("Show the introduction again")
+            onClicked: FirstRun.welcome()
+        }
     }
 
     // The Reset button pressed once (a second press resets), by its row's title.

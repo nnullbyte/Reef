@@ -346,6 +346,18 @@ Singleton {
         _save(all.concat([c]));
         return c.id;
     }
+    // The main bar becomes a preset (Welcome → Your layout): its cays and look, on the
+    // preset's edge everywhere. The other bars stay.
+    function useMain(preset) {
+        const p = presets[preset];
+        if (!p)
+            return;
+        const c = Object.assign({}, p, { id: main?.id ?? "main", preset: preset, edges: {} });
+        delete c.name;
+        delete c.icon;
+        c.cays = Array.from(p.cays);
+        _save([c].concat(all.slice(1)));
+    }
     function remove(id) {
         _save(all.filter(c => c.id !== id));
     }

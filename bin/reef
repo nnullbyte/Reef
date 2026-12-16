@@ -6,6 +6,7 @@
 #   reef control-center [edit]   the control center, or its tiles to customize
 #   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
 #                                bluetooth, coral, keyboard, power, accessibility, about
+#   reef welcome [tour]          the welcome again, or the tour of coach marks
 #   reef coral [ask "…" | app | voice | stop | new]
 #   reef coral tui | setup | ls | pull | serve | status   Coral's own command (coral/README.md)
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
@@ -917,7 +918,7 @@ need_shell() {
 # Print a reply unless it's a plain "ok".
 say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
 
-SHELL_CMDS=" search overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+SHELL_CMDS=" welcome search overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
 
 cmd_shell() {
     local cmd="$1"; shift
@@ -932,6 +933,7 @@ cmd_shell() {
         lock) case "${1:-}" in preview) ipc lock preview ;; "") ipc lock lock ;; *) die "lock [preview]" ;; esac ;;
         control-center|cc) case "${1:-}" in edit) ipc panel edit ;; "") ipc panel toggle controlCenter ;; *) die "control-center [edit]" ;; esac ;;
         settings) ipc reef settings "${1:-}" ;;
+        welcome) case "${1:-}" in tour) ipc welcome tour ;; "") ipc welcome open ;; *) die "welcome [tour]" ;; esac ;;
         coral)
             case "${1:-}" in
                 "") ipc coral open ;;

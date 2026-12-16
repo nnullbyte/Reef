@@ -174,8 +174,8 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 - [ ] Phase 5: computer use for Coral's agent. Built: `coral/coral/computer.py` (screenshot through grim of the focused monitor, scaled to 1280 px with its offset kept so coordinates land; pointer through hyprctl's `movecursor` and ydotool, started on demand; keyboard through wtype; the window list and focus through hyprctl), only the latest screenshot kept in the context, every step asking even in yolo, `coral.computerUse` in Settings → Coral, the steps' rows in the Coral app. Checked with stand-ins for ydotool, wtype and hyprctl's dispatch (coordinates, keys, the asking, the message order); not yet with a model that sees, nor on the real pointer.
 
 ## M26 — First run (Project 5 in `docs/PLAN-additions.md`)
-- [ ] Mockups: `screens/Welcome.png` (hello, your look, your layout, Coral) and `parts/CoachMark.png` (on the Island, a key, a cay). Made, waiting for approval.
-- [ ] The welcome sequence, the coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
+- [x] Mockups: `screens/Welcome.png` (hello, your look, your layout, Coral) and `parts/CoachMark.png` (on the Island, a key, a cay). Approved.
+- [ ] The welcome sequence, the coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again. Built (`services/FirstRun`, `modules/firstrun`): each step checked on a test shell with a new config (rendered, choices applied live, the bar preset written, finish and tour saved), the tour's targets (the bar's cays ringed; an off-screen Island skipped), and an older config marked done. The keyboard (Enter, Escape, Tab) and the first-start timing on a real login not yet by hand.
 
 ## M27 — Mods and the Store (Project 7 in `docs/PLAN-additions.md`)
 - [ ] Phase 1: the SDK (`reef/sdk/`: `Reef`, `ModContext` with permission-checked calls, `ReefWidget`, `ReefCay`, `ReefTile`), `docs/SDK.md` and the template mod. Built and checked in a scratch shell; the shell doesn't load mods until Phase 2.

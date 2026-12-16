@@ -101,8 +101,10 @@ PanelWindow {
         _registeredAs = modelData?.name ?? "";
         IslandState.registerBody(_registeredAs, _bodyRect);
         IslandState.setNotchSlot(_registeredAs, notchSlot, placed.place, notchSpan);
+        FirstRun.setTarget(_registeredAs, "island", _bodyRect);
     }
     Component.onDestruction: {
+        FirstRun.clearTarget(_registeredAs, "island", _bodyRect);
         IslandState.unregisterBody(_registeredAs, _bodyRect);
         IslandState.setNotchSlot(_registeredAs, 0);
     }

@@ -178,12 +178,22 @@ Singleton {
         printErrors: false          // load failures are handled below
         onFileChanged: if (!root.resetting) reload()
         onLoaded: {
+            // A config from before first run existed: those people know their way round.
+            if (adapter.firstRun.version < 1) {
+                root._migrating = true;     // one write, not one per field
+                adapter.firstRun.welcomed = true;
+                adapter.firstRun.toured = true;
+                adapter.firstRun.version = 1;
+                root._migrating = false;
+                writeAdapter();
+            }
             root._migrate();
             root._ready = true;
         }
         onAdapterUpdated: if (!root._migrating && !root.resetting) writeAdapter()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound) {
+                adapter.firstRun.version = 1;
                 root._migrate();
                 writeAdapter();
                 root._ready = true;
@@ -201,6 +211,14 @@ Singleton {
             // that language (reef/i18n/<code>.json), else English; or a code ("en", "es").
             property JsonObject region: JsonObject {
                 property string language: "system"
+            }
+
+            // First run (services/FirstRun): the welcome and the coach marks. version 0 is a
+            // config from before first run existed: it's marked done once and never welcomed.
+            property JsonObject firstRun: JsonObject {
+                property int version: 0
+                property bool welcomed: false
+                property bool toured: false
             }
 
             property JsonObject look: JsonObject {

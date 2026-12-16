@@ -1019,7 +1019,30 @@ PanelWindow {
         }
     }
     readonly property string roomKey: screenName + "/" + compId
+
+    // The tour's last coach mark points at a cay in this monitor's first bar: the clock or
+    // Status, else the last one shown (screen coordinates: the surface covers the monitor).
+    readonly property var _tourCay: () => {
+        for (const id of ["clock", "status", "battery", "sound", "wifi"].concat(present.slice().reverse())) {
+            const c = itemOf(id);
+            if (c && c.visible && c.width >= 1 && inLayout(id) && fits(id))
+                return { x: c.x, y: c.y, w: c.width, h: c.height };
+        }
+        return null;
+    }
+    property string _tourScreen: ""
+    function _tourRegister() {
+        if (_tourScreen !== "")
+            FirstRun.clearTarget(_tourScreen, "cays", _tourCay);
+        _tourScreen = primary ? screenName : "";
+        if (_tourScreen !== "")
+            FirstRun.setTarget(_tourScreen, "cays", _tourCay);
+    }
+    onPrimaryChanged: _tourRegister()
+    Component.onCompleted: _tourRegister()
     Component.onDestruction: {
+        if (_tourScreen !== "")
+            FirstRun.clearTarget(_tourScreen, "cays", _tourCay);
         BarCays.forget(roomKey);
         IslandState.setTopSpans(roomKey, screenName, []);
     }

@@ -517,6 +517,32 @@ Mockups: `apps/Dive.png`, `html/dive-Overlay.html`
 - **Controller:** d-pad and left stick move focus (a `primary` ring) between cards and inside them, A uses, B goes back (or closes Dive), LB / RB switch cards, the open button toggles. Hot-plugging works. While Dive is open its input doesn't reach the game where that can be done safely. The buttons reach Dive as `reef dive pad <up|down|left|right|a|b|y|lb|rb|open>` (Dive.pad), from a small helper that reads the pads udev marks as joysticks (no extra permissions; a pad in a mode that isn't a gamepad isn't seen). While Dive is open it grabs the pads so the game doesn't get the presses (Settings → Apps → Dive → Keep the controller from the game; Steam Input, which reads the raw device, still does). Settings → Apps → Dive → Controller turns it off and says how many are connected. In the cards the d-pad moves the focus to the nearest control that way and moves a focused slider; in the Library it moves between covers.
 - **Settings → Apps → Dive:** the open button, which cards, default places, game mode's parts, replay length, crosshair, break reminder, profiles.
 
+## First run (welcome and tour)
+
+Mockups: `screens/Welcome.png` and `parts/CoachMark.png`. Code: `services/FirstRun`, `modules/firstrun`.
+
+**The welcome.** It opens by itself welcome-delay after the shell is up on a new config, on the focused monitor, over the real desktop.
+- **Hello:** the desktop is dimmed by the scrim at welcome-scrim. On it sit the breathing Pearl (welcome-pearl), *Welcome to Reef* (display-sm), one line of body-lg, **Get started** and the language (a tap steps through Reef's languages).
+- **The card:** the rest of the welcome is a card that rises in: welcome-card-width by welcome-card-height, radius-2xl, surface-container-low. The scrim lightens to welcome-card-scrim, so the changes show behind it.
+  - **Step dots** run along the top. The current one is a welcome-step-active pill that springs open.
+  - **Back** and **Next** sit at the foot.
+- **The steps:**
+  - **Your look:** Reef's wallpaper and up to two from the wallpaper's folder (welcome-thumb-width by welcome-thumb-height), **Your own** (the file picker), the colors (from the wallpaper, or one of its colors as a static seed), and Dark or Light.
+  - **Your layout:** Rounded or Squared; the main bar as **Floating bar**, **Menu bar**, **Dock** or **Panel** (BarLayout's presets, each a little picture welcome-layout-preview tall); and Show the Island.
+  - **Meet Coral:** On this computer, In the cloud or Not now, as one group of three rows. On this computer, with no model yet, it offers the best model that fits from Coral's catalog. Its download keeps going after the welcome closes. In the cloud opens Settings → Coral at the end, for the endpoint and key.
+  - **You're all set:** Finish, or **Take the tour**.
+- **What applies when:** every choice applies at once. **Skip** (top right) and Escape end the welcome, and so do Finish and Take the tour; all of them count as welcomed.
+- **Keys:** the welcome takes the keyboard while it shows. Enter goes on.
+- **Changed from the mockup:** the fourth layout is **Panel**, an existing preset, rather than a side bar, because a side edge is set per monitor. The last step is its own card.
+
+**The tour.** Coach marks show one at a time:
+- **The mark:** a card on inverse-surface (Reef talking, not a menu), coach-mark-width wide and radius-xl. It holds a title (title-md), a line of body-md with any key in bold, *n of m*, **End tour** and **Next** (**Done** on the last).
+- **Pointing at something** (the Island, a cay in the first bar): the mark rings it (coach-ring, coach-ring-gap outside) and dims the rest of the screen (coach-scrim) around a hole. The hole and the ring spring from one mark to the next, and a coach-tail square points at the target.
+- **About a key** (Super, Super+Tab, Super+E): the mark sits in the middle.
+- **What's skipped:** a target that isn't on screen, such as an Island moved out of the way or turned off.
+- **Seen once:** marks don't come back. **Settings → About → Show the introduction again** (or `reef welcome`) brings the welcome and the tour back.
+- **Config:** `firstRun { version, welcomed, toured }`. A config from before first run is marked done once, so people already using Reef aren't welcomed.
+
 ## Keybinds (defaults)
 
 Super plus a letter reaches every part of the shell; the window manager keeps Super+Return, W, E, Q, F, P, G, J, S, the arrows and the numbers. Reef's keys live in `hypr/reef.lua`, the window manager's in `hypr/config/reef/binds.lua`; both can be moved or freed from `~/.config/hypr/user/variables.lua` (`shellKeys`, `keys`), and `reef doctor` (`hypr/check-binds.lua`) fails if two binds share a key. The editor, the hyprpicker app and the to-do special workspace have no keys (search opens apps; Reef has its own color picker). The music and messaging special workspaces are back on Super+M and Super+D, which the Island and Home gave up.
@@ -565,7 +591,7 @@ Super plus a letter reaches every part of the shell; the window manager keeps Su
 
 `bin/reef` (in `/usr/local/bin` after `reef install`) drives the running shell as well as installing it; each shell command calls one of the IPC targets in `modules/Commands.qml` (`qs -c reef ipc call …`, or `qs -p $REEF_SHELL` for a checkout). `reef help` lists them all:
 
-- Surfaces: `reef search ["text"]`, `overview`, `home`, `island [tab]`, `edit`, `power`, `lock [preview]`, `control-center [edit]`, `settings [page]`, `coral [ask "…" | app | voice | stop | new]`, `clipboard`, `emoji`, `shelf`, `tools`, `color-picker`.
+- Surfaces: `reef search ["text"]`, `overview`, `home`, `island [tab]`, `edit`, `power`, `lock [preview]`, `control-center [edit]`, `settings [page]`, `welcome [tour]`, `coral [ask "…" | app | voice | stop | new]`, `clipboard`, `emoji`, `shelf`, `tools`, `color-picker`.
 - Capture: `reef screenshot [region|screen|window]`, `reef record [screen|sound|region|stop|status]`.
 - Levels and media: `reef volume [N|+N|-N|mute]`, `mic-mute`, `brightness [N|+N|-N]`, `media [toggle|next|previous|stop|status]`.
 - Keyboard: `reef layout [next|list|current|add <code> [variant]|remove <n>]`.

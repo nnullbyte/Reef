@@ -2,6 +2,10 @@
 
 You've installed Reef and logged in to the **Reef** session. This page walks through what you see and the handful of keys worth learning first.
 
+## The welcome
+
+The first time Reef starts, it welcomes you over the desktop: pick a wallpaper and colors, a shape, a bar layout and whether to show the Island, and where Coral runs. Everything applies as you choose it. At the end, **Take the tour** shows a few tips, one at a time, pointing at the real things. To see it all again, use **Settings → About → Show the introduction again**, or run `reef welcome` (`reef welcome tour` for the tips alone).
+
 ## What's on the screen
 
 ![The home screen](../../design/mockups/screens/Home.png)

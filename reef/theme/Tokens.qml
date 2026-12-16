@@ -874,6 +874,9 @@ Singleton {
     readonly property real diveLibraryScrimOpacity: 0.72
     readonly property real diveScrimOpacity: 0.55
     readonly property real divePinnedOpacity: 0.85
+    readonly property real welcomeScrimOpacity: 0.62
+    readonly property real welcomeCardScrimOpacity: 0.35
+    readonly property real coachScrimOpacity: 0.55
 
     // Motion (MOTION.md). Use through the Motion singleton, never directly.
     readonly property var springs: ({"spatialFast": {"stiffness": 800, "damping": 0.7, "duration": 350, "bezier": [0.42, 1.45, 0.21, 0.9]}, "spatialDefault": {"stiffness": 380, "damping": 0.85, "duration": 500, "bezier": [0.38, 1.12, 0.22, 1.0]}, "spatialSlow": {"stiffness": 200, "damping": 0.85, "duration": 650, "bezier": [0.39, 1.18, 0.35, 0.98]}, "spatialBouncy": {"stiffness": 320, "damping": 0.5, "duration": 700, "bezier": [0.34, 1.65, 0.45, 0.85]}, "effectsFast": {"stiffness": 3800, "damping": 1, "duration": 150, "bezier": [0.31, 0.94, 0.34, 1.0]}, "effectsDefault": {"stiffness": 1600, "damping": 1, "duration": 200, "bezier": [0.34, 0.8, 0.34, 1.0]}, "effectsSlow": {"stiffness": 800, "damping": 1, "duration": 300, "bezier": [0.34, 0.88, 0.34, 1.0]}})
@@ -920,6 +923,19 @@ Singleton {
     readonly property real coralDownloadPoll: 1000
     readonly property real dictationTap: 350
     readonly property real dictationPartial: 2500
+    readonly property real welcomeDelay: 1500
+    readonly property real welcomeCardWidth: 880
+    readonly property real welcomeCardHeight: 640
+    readonly property real welcomePearl: 88
+    readonly property real welcomeThumbWidth: 178
+    readonly property real welcomeThumbHeight: 112
+    readonly property real welcomeLayoutPreview: 84
+    readonly property real welcomeStepDot: 6
+    readonly property real welcomeStepActive: 28
+    readonly property real coachMarkWidth: 340
+    readonly property real coachTail: 20
+    readonly property real coachRing: 3
+    readonly property real coachRingGap: 4
     readonly property real coralPulse: 0.32
     readonly property real lockCaptureWait: 800
     readonly property real notesSaveDelay: 600

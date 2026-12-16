@@ -16,6 +16,7 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef power` | Power actions |
 | `reef lock [preview]` | Lock, or preview the lock screen without locking |
 | `reef control-center [edit]` | The control center, or its tile editor (also `reef cc`) |
+| `reef welcome [tour]` | The welcome again, or just the tour of tips |
 | `reef settings [page]` | Settings, optionally on a page: `look`, `displays`, `bar`, `apps`, `widgets`, `sound`, `network`, `bluetooth`, `coral`, `keyboard`, `power`, `accessibility`, `about` |
 | `reef clipboard`, `emoji`, `shelf`, `tools` | Open that part of the Island |
 | `reef color-picker` | Pick a color from the screen |

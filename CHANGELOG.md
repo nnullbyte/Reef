@@ -5,6 +5,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
+- A welcome on first start (your look, your layout, Coral) and a tour of tips that points at the real Island and bar; `reef welcome [tour]` and Settings → About → Show the introduction again.
 - The Reef SDK for mods (`reef/sdk/`, `docs/SDK.md`) and a template mod; Reef doesn't load mods yet.
 - Coral can use the computer (Settings → Coral → Use the computer): in a folder conversation it looks at the screen and uses the pointer and keyboard, asking before every step.
 - **Coral, Reef's own local AI** (from Nox): a daemon on 127.0.0.1:8098 that runs models with llama.cpp on NVIDIA, AMD, Intel or the CPU, a terminal app and a CLI (`reef coral tui`, `setup`, `pull`), and other providers (Groq, OpenRouter, Anthropic, Ollama) through one API. Coral is the default for chat in new setups.

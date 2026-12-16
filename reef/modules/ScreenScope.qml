@@ -10,6 +10,7 @@ import qs.modules.controlcenter
 import qs.modules.menus
 import qs.modules.overview
 import qs.modules.switcher
+import qs.modules.firstrun
 import qs.modules.home
 import qs.modules.editmode
 import qs.modules.coral
@@ -120,6 +121,31 @@ Scope {
                 modelData: root.modelData
                 onVisibleChanged: edgeScope.showing = visible
                 Component.onCompleted: edgeScope.showing = visible
+            }
+        }
+    }
+
+    // First run (modules/firstrun): the welcome and the tour, on their monitor while they're
+    // open and until they've faded away.
+    Scope {
+        id: firstRunScope
+        property bool welcomeShowing: false
+        property bool tourShowing: false
+        readonly property string here: root.modelData?.name ?? ""
+        LazyLoader {
+            active: (FirstRun.welcomeOpen && FirstRun.screen === firstRunScope.here) || firstRunScope.welcomeShowing
+            Welcome {
+                modelData: root.modelData
+                onVisibleChanged: firstRunScope.welcomeShowing = visible
+                Component.onCompleted: firstRunScope.welcomeShowing = visible
+            }
+        }
+        LazyLoader {
+            active: (FirstRun.touring && FirstRun.screen === firstRunScope.here) || firstRunScope.tourShowing
+            CoachMarks {
+                modelData: root.modelData
+                onVisibleChanged: firstRunScope.tourShowing = visible
+                Component.onCompleted: firstRunScope.tourShowing = visible
             }
         }
     }
