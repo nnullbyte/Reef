@@ -33,6 +33,13 @@ jobs:
           ln -s "$PWD/hypr" "$d/reef-shell"
           lua hypr/check-binds.lua "$d"
 
+      - name: Translations (every string wrapped and translated)
+        run: |
+          python3 reef/scripts/i18n.py extract
+          git diff --exit-code -- reef/i18n \
+            || { echo "::error::Run reef/scripts/i18n.py extract, translate the new strings and commit"; exit 1; }
+          python3 reef/scripts/i18n.py check
+
       - name: The login screen builds
         run: python3 reef/scripts/build-sddm.py "$(mktemp -d)/reef"
 

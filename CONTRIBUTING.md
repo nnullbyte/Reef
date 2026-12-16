@@ -34,6 +34,7 @@ Or run it without installing: `qs kill -c reef; qs -p ./reef`. Point the CLI at 
 - **Check Quickshell APIs** against the installed version (0.3.2+). If a module is missing, use `Process` with standard CLI tools.
 - **Accessibility:** text contrast at least 4.5:1, every control reachable by keyboard, icon-only buttons labelled.
 - **No new dependencies** without asking in an issue first.
+- **Every string through `I18n`.** Text people read is `I18n.tr("Remove %1", name)` (never glued with `+` or a template), counts are `I18n.trn(...)`, dates `I18n.date(...)`. Run `i18n.py extract` and give new strings their Spanish (or ask in the pull request).
 - **Keep the docs true.** If your change alters behavior, update `docs/` (the spec) and `docs/site/` (the user guide) in the same pull request.
 
 ## Checks
@@ -44,6 +45,7 @@ CI runs these on every pull request; run them before you push:
 python3 reef/scripts/gen-tokens.py && git diff --exit-code   # generated tokens are current
 python3 reef/scripts/check-contrast.py                       # text contrast
 lua hypr/check-binds.lua ~/.config/hypr                       # no two keybinds share a key
+python3 reef/scripts/i18n.py extract && python3 reef/scripts/i18n.py check   # strings wrapped and translated
 bash -n bin/reef                                              # the CLI parses
 ```
 

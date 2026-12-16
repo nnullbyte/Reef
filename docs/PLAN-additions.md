@@ -195,7 +195,7 @@ In the order to do them. Each is one phase: build it, keep the shell runnable, u
 2. ~~Plurals~~ **Done with 1:** `I18n.trn("%1 window", "%1 windows", n)`, forms as a list under the singular, picked by the file's `"_plural": "n != 1"`; and `I18n.trc(context, text)` for the same English in two senses (`weather|Clear` vs Clear the field). The login screen's shim has both (English).
 3. ~~Dates and times~~ **Done:** `I18n.date()`/`dayName()`/`locale`; formats are keys (`extract` finds them in `I18n.date` calls), so Spanish reorders them; every hardcoded day name (alarms, the event dialog, weather's days, the calendar's headers) comes from the locale.
 4. ~~The login screen~~ **Done:** `build-sddm.py` writes `services/translations.js` (each language cut to the ~80 strings the login QML uses); the shim I18n has the shell's tr/trc/trn/date; GreeterExport exports the resolved `region.language`. Checked with `sddm-greeter-qt6 --test-mode` in Spanish; a real login waits for F.
-5. CI: `python3 reef/scripts/i18n.py check` and `extract` (no empty Spanish strings) in a GitHub Actions workflow.
+5. ~~CI~~ **Done:** `.github/workflows/checks.yml` runs `i18n.py extract` (failing if the language files change) and `check` (unwrapped or glued strings, empty translations); CONTRIBUTING says how.
 6. Memory: the ~70 MB kept after opening every app once (measure with `scripts/measure-memory.py`; try unloading app windows' image caches and `gc()` after an app closes).
 
 **C. Project 5: First run.** Mockups first (`screens/Welcome.png`, `parts/CoachMark.png`), approval, then the welcome sequence, coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
