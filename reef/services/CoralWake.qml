@@ -30,7 +30,7 @@ Singleton {
     readonly property string runDir: CoralVoice.runDir
     readonly property int port: options?.wakePort ?? 39471
     readonly property string missing: cloud ? (Coral.hasKey ? "" : "a cloud API key")
-        : [CoralVoice.serverBin === "" ? "whisper-server (whisper.cpp)" : "", CoralVoice.tinyModel === "" ? "the tiny model (ggml-tiny*.bin) in " + CoralVoice.voiceDir : ""].filter(s => s).join(", ")
+        : [CoralVoice.serverBin === "" ? "whisper-server (whisper.cpp)" : "", CoralVoice.tinyModel === "" ? I18n.tr("the tiny model (ggml-tiny*.bin) in %1", CoralVoice.voiceDir) : ""].filter(s => s).join(", ")
 
     // What whisper writes for "Coral", and words that can't be a greeting before it.
     readonly property var _names: ["coral", "corral", "koral", "korral", "choral", "corall", "coraal", "carol", "karol", "carl", "karl"]
@@ -63,7 +63,7 @@ Singleton {
         id: ear
         running: root.listening
         command: ["sh", "-c", "mkdir -p \"$1/wake\" && rm -f \"$1\"/wake/*.raw; exec setpriv --pdeathsig TERM "
-                + "ffmpeg -nostdin -hide_banner -loglevel error -nostats -f pulse -name 'Reef wake word' -i default -ac 1 -ar 16000 "
+                + "ffmpeg -nostdin -hide_banner -loglevel error -nostats -f pulse -name 'Reef wake word' -i default -ac 1 -ar 16000 "  // i18n: keep
                 + "-filter_complex '[0:a]asplit[r][m];[m]astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-:direct=1,anullsink' "
                 + "-map '[r]' -c:a pcm_s16le -f segment -segment_time 0.5 -segment_wrap 20 -segment_format s16le \"$1/wake/%02d.raw\"", "sh", root.runDir]
         stdout: SplitParser {
@@ -110,7 +110,7 @@ Singleton {
         // The chunks written since a little before the burst began, oldest first.
         const since = ((start - 600) / 1000).toFixed(3);
         const cut = "for f in \"$1\"/wake/*.raw; do echo \"$(stat -c %.9Y \"$f\") $f\"; done | sort -n "
-            + "| awk -v t=" + since + " '$1 >= t {print $2}' | xargs -r cat "
+            + "| awk -v t=" + since + " '$1 >= t {print $2}' | xargs -r cat "  // i18n: keep
             + "| ffmpeg -v error -f s16le -ar 16000 -ac 1 -i - -y \"$1/wake.wav\" && ";
         hear._out = "";
         if (cloud) {

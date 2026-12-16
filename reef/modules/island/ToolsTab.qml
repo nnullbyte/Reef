@@ -151,7 +151,7 @@ Column {
                 radius: Tokens.radiusLg
                 color: Colors.islandContainer
                 Accessible.role: Accessible.Button
-                Accessible.name: "Result " + Calculator.result + ". Clear"
+                Accessible.name: I18n.tr("Result %1. Clear", Calculator.result)
 
                 Column {
                     anchors.right: parent.right
@@ -252,7 +252,7 @@ Column {
                     return;
                 Emoji.copy(e.e);
                 IslandState.close();
-                Toasts.show({ text: `${e.e} copied`, icon: "mood" });
+                Toasts.show({ text: I18n.tr("%1 copied", e.e), icon: "mood" });
             }
             Keys.onReturnPressed: choose(currentIndex)
             Keys.onSpacePressed: choose(currentIndex)
@@ -328,7 +328,7 @@ Column {
                     IslandTextButton {
                         required property string modelData
                         text: modelData
-                        label: "Copy " + modelData
+                        label: I18n.tr("Copy %1", modelData)
                         icon: "content_copy"
                         textStyle: "monoMd"
                         color: Qt.alpha(Colors.islandContainerHigh, 0)
@@ -440,7 +440,7 @@ Column {
         visible: root.page === "record" && Recording.active
         width: parent.width
         height: Tokens.dialogButtonHeight
-        text: "Stop recording · " + Recording.text
+        text: I18n.tr("Stop recording · %1", Recording.text)
         label: I18n.tr("Stop recording")
         icon: "stop_circle"
         textStyle: "buttonLabel"

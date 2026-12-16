@@ -275,7 +275,7 @@ Singleton {
             current = "";
         notes = notes.filter(n => n.path !== rel);
         _saveState();
-        Toasts.show({ text: `"${nameOf(rel)}" moved to the trash`, icon: "delete" });
+        Toasts.show({ text: I18n.tr("\"%1\" moved to the trash", nameOf(rel)), icon: "delete" });
     }
     // An untitled note left empty: to the trash quietly (New note made it).
     function discard(rel) {
@@ -293,19 +293,19 @@ Singleton {
         if (n)
             select(n.path);
         else
-            Toasts.show({ text: `No note named "${name}"`, icon: "search_off" });
+            Toasts.show({ text: I18n.tr("No note named \"%1\"", name), icon: "search_off" });
     }
     // "just now", "2 min ago", "3 h ago", "Yesterday", "Thu", "28 Nov", "28 Nov 2025".
     function ago(ms) {
         const now = Date.now(), d = now - ms;
         if (d < 60000)
-            return "just now";
+            return I18n.tr("just now");
         if (d < 3600000)
-            return Math.floor(d / 60000) + " min ago";
+            return I18n.tr("%1 min ago", Math.floor(d / 60000));
         const t = new Date(ms), today = new Date(now);
         const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000);
         if (days === 0)
-            return Math.floor(d / 3600000) + " h ago";
+            return I18n.tr("%1 h ago", Math.floor(d / 3600000));
         if (days === 1)
             return I18n.tr("Yesterday");
         if (days < 7)

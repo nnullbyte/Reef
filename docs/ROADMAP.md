@@ -158,7 +158,8 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 ## M24 — Lighter and wider (Project 4)
 
 - [x] Memory, first pass: `scripts/measure-memory.py` (idle and per surface, on a second shell), the basic render loop (545 → 430 MB idle), a paused video wallpaper unloaded. IPC `reef closeSettings` and `coral closeApp` for the script.
-- [x] Languages: `I18n.tr()` across the shell (~1,900 call sites), `scripts/i18n.py`, Spanish (1,243 strings), Settings → Language. Checked on a test shell in Spanish (every Settings page, app and the control center open without errors). Still English: text built with `+`/template strings around numbers ("3 windows"), parts of fragments, the login screen.
+- [x] Languages: `I18n.tr()` across the shell (~1,900 call sites), `scripts/i18n.py`, Spanish (1,243 strings), Settings → Language. Checked on a test shell in Spanish (every Settings page, app and the control center open without errors). Still English: dates and month names, the login screen.
+- [ ] Languages, second pass: text with values as one string (`I18n.tr("Remove %1", name)`, `i18n.py mixed`), plurals (`I18n.trn`, `_plural`), contexts (`I18n.trc`), weather scenes and compass points; Spanish for all 1,500 strings. Checked on a test shell in Spanish (every Settings page, app page and panel opened over IPC with no QML errors; plurals, contexts and the Task Manager's subtitle read back); not yet by hand.
 
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:

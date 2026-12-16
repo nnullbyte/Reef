@@ -8,7 +8,7 @@ import qs.components
 MenuCay {
     id: root
     owner: "keyboard"
-    label: "Keyboard layout " + Keyboard.layout
+    label: I18n.tr("Keyboard layout %1", Keyboard.layout)
     empty: !(Keyboard.multiple && Keyboard.short !== "")
     onActivated: Keyboard.next()
 

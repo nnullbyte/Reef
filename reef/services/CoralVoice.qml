@@ -72,12 +72,12 @@ Singleton {
     readonly property bool available: (options?.voice ?? true) && canListen
     // What's missing, for Settings → Coral.
     readonly property string missing: [
-        cloudListen && !Coral.hasKey ? "a cloud API key" : "",
+        cloudListen && !Coral.hasKey ? I18n.tr("a cloud API key") : "",
         !cloudListen && sttBin === "" ? "whisper-cli (whisper.cpp)" : "",
-        !cloudListen && sttModel === "" ? "a whisper model (ggml-*.bin) in " + voiceDir : "",
-        cloudSpeech && !Coral.hasKey ? "a cloud API key" : "",
+        !cloudListen && sttModel === "" ? I18n.tr("a whisper model (ggml-*.bin) in %1", voiceDir) : "",
+        cloudSpeech && !Coral.hasKey ? I18n.tr("a cloud API key") : "",
         !cloudSpeech && ttsBin === "" ? "piper" : "",
-        !cloudSpeech && Object.keys(voices).length === 0 ? "a piper voice (*.onnx) in " + voiceDir : ""
+        !cloudSpeech && Object.keys(voices).length === 0 ? I18n.tr("a piper voice (*.onnx) in %1", voiceDir) : ""
     ].filter((s, i, all) => s !== "" && all.indexOf(s) === i).join(", ")
 
     // whisper's language names (the cloud reports "Spanish") → codes.
@@ -158,7 +158,7 @@ Singleton {
             return;
         if (!available) {
             if (options.voice)
-                Toasts.show({ text: "Coral's voice needs " + missing, icon: "mic_off" });
+                Toasts.show({ text: I18n.tr("Coral's voice needs %1", missing), icon: "mic_off" });
             Actions.islandRequested("coral");
             return;
         }
@@ -371,7 +371,7 @@ Singleton {
             }
             if (error !== "") {
                 root.cancel();
-                Toasts.show({ text: "Couldn't write it down: " + error, icon: "error" });
+                Toasts.show({ text: I18n.tr("Couldn't write it down: %1", error), icon: "error" });
                 return;
             }
             // whisper marks noise as [BLANK_AUDIO], (music) and the like.
@@ -513,7 +513,7 @@ Singleton {
                 msg = JSON.parse(_out).error?.message ?? "";
             } catch (e) {}
             _out = "";
-            Toasts.show({ text: "Cloud voice: " + (msg || "no answer") + (root.localSpeak ? " Using the local voice." : ""), icon: "error" });
+            Toasts.show({ text: I18n.tr("Cloud voice: %1", msg || I18n.tr("no answer")) + (root.localSpeak ? " " + I18n.tr("Using the local voice.") : ""), icon: "error" });
             if (root.phase === "speaking")
                 root._synthLocal(synth.words);
         }

@@ -180,7 +180,7 @@ PanelWindow {
                 style: "labelMd"
                 font.capitalization: Font.AllUppercase
                 color: Colors.islandAccent
-                text: "Coral · " + ({ listening: "listening", transcribing: "writing it down", thinking: "thinking", speaking: "speaking" })[CoralVoice.phase] ?? ""
+                text: "Coral · " + (({ listening: I18n.tr("listening"), transcribing: I18n.tr("writing it down"), thinking: I18n.tr("thinking"), speaking: I18n.tr("speaking") })[CoralVoice.phase] ?? "")  // i18n: keep (a name)
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
             }

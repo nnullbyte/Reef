@@ -64,7 +64,7 @@ Column {
     }
     PillButton {
         visible: root.comp !== null
-        text: "Remove " + BarLayout.nameOf(root.compId)
+        text: I18n.tr("Remove %1", BarLayout.nameOf(root.compId))
         onClicked: BarLayout.remove(root.compId)
     }
 }

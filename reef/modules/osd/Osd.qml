@@ -125,7 +125,7 @@ PanelWindow {
             radius: Tokens.radiusXl
 
             Accessible.role: Accessible.Indicator
-            Accessible.name: root.kind === "volume" ? Audio.label : `Brightness ${Math.round(Brightness.level * 100)}%`
+            Accessible.name: root.kind === "volume" ? Audio.label : I18n.tr("Brightness %1%", Math.round(Brightness.level * 100))
 
             HoverHandler { id: panelHover }
 

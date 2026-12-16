@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.theme
+import qs.services
 
 // The window Reef's apps share (SURFACES.md → Apps (shared window); apps/Window): Settings,
 // Coral, and the apps after them. A normal window (Hyprland floats and centers it and draws
@@ -41,7 +42,7 @@ FloatingWindow {
     property alias searchText: search.text
     property string actionText: ""
     property string actionIcon: "add"
-    property string closeLabel: "Close " + title
+    property string closeLabel: I18n.tr("Close %1", title)
     // The close button's colors (Weather's sits on the sky, in the scene's shade).
     property color closeColor: Colors.surfaceContainerHigh
     property color closeContentColor: Colors.on.surfaceVariant
@@ -101,7 +102,7 @@ FloatingWindow {
                         return;
                     const w = root.wantWidth, h = root.wantHeight;
                     Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.resize({ x = ${w}, y = ${h}, window = "address:${own.address}" })`
-                        : `resizewindowpixel exact ${w} ${h},address:${own.address}`);
+                        : `resizewindowpixel exact ${w} ${h},address:${own.address}`);  // i18n: keep
                 } catch (e) {
                     console.warn(root.title + ": could not resize for the zoom:", e);
                 }

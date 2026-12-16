@@ -67,7 +67,7 @@ Singleton {
         if (!ms)
             return "";
         const s = Math.max(0, (now - ms) / 1000);
-        return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : `${Math.floor(s / 86400)} d`;
+        return s < 60 ? I18n.tr("now") : s < 3600 ? I18n.tr("%1 min", Math.floor(s / 60)) : s < 86400 ? I18n.tr("%1 h", Math.floor(s / 3600)) : I18n.tr("%1 d", Math.floor(s / 86400));
     }
 
     function _kind(text) {
@@ -89,7 +89,7 @@ Singleton {
         let label = text.replace(/\s+/g, " ").trim();
         if (kind === "image") {
             const m = /(\d+)x(\d+)/.exec(text);
-            label = m ? `Image · ${m[1]} × ${m[2]}` : "Image";
+            label = m ? I18n.tr("Image · %1 × %2", m[1], m[2]) : I18n.tr("Image");
         }
         return { id: id, line: id === null ? "" : `${id}\t${text}`, text: text, label: label, kind: kind, pinned: pinned, seen: seen ?? null };
     }

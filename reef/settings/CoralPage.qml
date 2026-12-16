@@ -232,7 +232,7 @@ Column {
             wrapMode: Text.Wrap
             style: "bodySm"
             color: Colors.on.surfaceVariant
-            text: "Missing: " + CoralVoice.missing + "."
+            text: I18n.tr("Missing: %1.", CoralVoice.missing)
         }
         PillButton {
             visible: root.coral.voice

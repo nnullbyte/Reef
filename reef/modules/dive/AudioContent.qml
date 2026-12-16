@@ -95,7 +95,7 @@ Column {
             ExpressiveSlider {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - Tokens.diveAppIcon - percent.width - parent.spacing * 2
-                label: Audio.streamName(stream.modelData) + " volume"
+                label: I18n.tr("%1 volume", Audio.streamName(stream.modelData))
                 value: stream.modelData?.audio?.volume ?? 0
                 onMoved: v => { if (stream.modelData?.audio) stream.modelData.audio.volume = v; }
             }

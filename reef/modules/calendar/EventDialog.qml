@@ -174,18 +174,21 @@ Item {
         switch (kind) {
         case "never": return I18n.tr("Never");
         case "daily": return I18n.tr("Every day");
-        case "weekly": return I18n.tr("Every week on ") + dayNames[start.getDay()];
+        case "weekly": return I18n.tr("Every week on %1", dayNames[start.getDay()]);
         case "monthly": return I18n.tr("Every month");
         case "yearly": return I18n.tr("Every year");
         }
-        const unit = { DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" }[freq];
-        let t = interval > 1 ? `Every ${interval} ${unit}s` : `Every ${unit}`;
+        const one = interval <= 1;
+        let t = freq === "DAILY" ? (one ? I18n.tr("Every day") : I18n.tr("Every %1 days", interval))
+            : freq === "WEEKLY" ? (one ? I18n.tr("Every week") : I18n.tr("Every %1 weeks", interval))
+            : freq === "MONTHLY" ? (one ? I18n.tr("Every month") : I18n.tr("Every %1 months", interval))
+            : (one ? I18n.tr("Every year") : I18n.tr("Every %1 years", interval));
         if (freq === "WEEKLY")
-            t += " on " + dayNames.filter((n, i) => days[i]).map(n => n.slice(0, 3)).join(", ");
+            t = I18n.tr("%1 on %2", t, dayNames.filter((n, i) => days[i]).map(n => n.slice(0, 3)).join(", "));
         if (ending === "until")
-            t += " · until " + Qt.formatDate(until, "d MMM yyyy");
+            t += " · " + I18n.tr("until %1", Qt.formatDate(until, "d MMM yyyy"));
         else if (ending === "count")
-            t += ` · ${count} times`;
+            t += " · " + I18n.trn("once", "%1 times", count);
         return t;
     }
 
@@ -415,7 +418,7 @@ Item {
                             height: Tokens.settingsButtonHeight
                             icon: "repeat"
                             text: root.repeatText(root.repeat) + (root.readOnly ? "" : "  ▾")
-                            label: "Repeat: " + root.repeatText(root.repeat)
+                            label: I18n.tr("Repeat: %1", root.repeatText(root.repeat))
                             enabled: !root.readOnly
                             onClicked: repeatMenu.toggle()
                         }

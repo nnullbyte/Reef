@@ -112,7 +112,7 @@ Singleton {
             _scheme = next;
             cache.setText(JSON.stringify(next, null, 1));
         } catch (e) {
-            lastError = "Could not build the color scheme: " + e;
+            lastError = I18n.tr("Could not build the color scheme: %1", e);
             console.warn("Scheme:", lastError);
         }
     }

@@ -108,7 +108,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             readonly property string full: Stopwatch.formatPrecise(root.t)
                             Accessible.role: Accessible.StaticText
-                            Accessible.name: "Stopwatch " + full
+                            Accessible.name: I18n.tr("Stopwatch %1", full)
                             StyledText {
                                 style: "appStopwatch"
                                 text: parent.full.slice(0, -3)
@@ -124,7 +124,7 @@ Item {
                             visible: root.laps.length > 0
                             style: "monoMd"
                             color: Colors.on.surfaceVariant
-                            text: `Lap ${root.laps.length + 1} · ${Stopwatch.formatPrecise(root.t - root.lastSplit)}`
+                            text: I18n.tr("Lap %1", root.laps.length + 1) + " · " + Stopwatch.formatPrecise(root.t - root.lastSplit)
                         }
                     }
                 }
@@ -208,7 +208,7 @@ Item {
                             x: Tokens.space5
                             anchors.verticalCenter: parent.verticalCenter
                             Accessible.role: Accessible.ListItem
-                            Accessible.name: `Lap ${lapRow.n}, ${Stopwatch.formatPrecise(root.lapTimes[lapRow.i] ?? 0)}${badge.visible ? ", " + badge.text : ""}, total ${Stopwatch.formatPrecise(root.laps[lapRow.i] ?? 0)}`
+                            Accessible.name: I18n.tr("Lap %1", lapRow.n) + ", " + Stopwatch.formatPrecise(root.lapTimes[lapRow.i] ?? 0) + (badge.visible ? ", " + badge.text : "") + ", " + I18n.tr("total %1", Stopwatch.formatPrecise(root.laps[lapRow.i] ?? 0))
                             StyledText {
                                 width: Tokens.clockLapNumber
                                 anchors.verticalCenter: parent.verticalCenter

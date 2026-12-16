@@ -111,7 +111,7 @@ Cay {
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: `Lyrics: ${root.line}. Open Now playing`
+    Accessible.name: I18n.tr("Lyrics: %1. Open Now playing", root.line)
     Keys.onReturnPressed: IslandState.open("now", screenName)
     Keys.onSpacePressed: IslandState.open("now", screenName)
 

@@ -25,7 +25,7 @@ Column {
             }
             SegmentedButtons {
                 width: parent.width
-                label: "Island " + modelData.label.toLowerCase()
+                label: I18n.tr("Island %1", modelData.label.toLowerCase())
                 options: modelData.options
                 current: root.island[modelData.key]
                 onSelected: v => Config.options.island[modelData.key] = v

@@ -481,7 +481,7 @@ PanelWindow {
 
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: key !== "" ? (active ? openLabel + ", open" : label) : label
+        Accessible.name: key !== "" ? (active ? I18n.tr("%1, open", openLabel) : label) : label
         Keys.onReturnPressed: toggle()
         Keys.onEnterPressed: toggle()
         Keys.onSpacePressed: toggle()
@@ -657,7 +657,7 @@ PanelWindow {
 
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "Add " + Home.labels[kind] + " widget"
+        Accessible.name: I18n.tr("Add %1 widget", Home.labels[kind])
         Keys.onReturnPressed: root.addPlaced(kind)
         Keys.onEnterPressed: root.addPlaced(kind)
         Keys.onSpacePressed: root.addPlaced(kind)
@@ -820,7 +820,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         size: Tokens.editIslandButton
                         icon: "add"
-                        label: "Add " + (Home.labels[hoverCard.kind] ?? "widget")
+                        label: I18n.tr("Add %1", Home.labels[hoverCard.kind] ?? I18n.tr("widget"))
                         selected: true
                         selectedColor: Colors.primary
                         selectedContentColor: Colors.on.primary
@@ -892,7 +892,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: (Home.labels[shown?.kind] ?? I18n.tr("Widget")) + " settings"
+        Accessible.name: I18n.tr("%1 settings", Home.labels[shown?.kind] ?? I18n.tr("Widget"))
 
         RectangularShadow {
             anchors.fill: parent
@@ -1050,7 +1050,7 @@ PanelWindow {
         enabled: false
         Accessible.ignored: true
         Repeater {
-            model: root.section === "bar" ? ["Bars"].concat(BarLayout.presetOrder.map(p => "Add " + BarLayout.presets[p].name)) : []
+            model: root.section === "bar" ? [I18n.tr("Bars")].concat(BarLayout.presetOrder.map(p => I18n.tr("Add %1", BarLayout.presets[p].name))) : []
             StyledText {
                 required property string modelData
                 style: "tileLabel"
@@ -1090,7 +1090,7 @@ PanelWindow {
                 TrayTile {
                     required property string modelData
                     icon: BarLayout.presets[modelData].icon
-                    label: "Add " + BarLayout.presets[modelData].name
+                    label: I18n.tr("Add %1", BarLayout.presets[modelData].name)
                     dragData: ({ kind: "preset", id: modelData, icon: BarLayout.presets[modelData].icon, label: BarLayout.presets[modelData].name })
                     onUsed: barEditor.selected = BarLayout.add(modelData, "", "", root.screenName)
                 }
@@ -1143,7 +1143,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: "Cays to add to " + BarLayout.nameOf(BarCays.targetId)
+        Accessible.name: I18n.tr("Cays to add to %1", BarLayout.nameOf(BarCays.targetId))
 
         RectangularShadow {
             anchors.fill: parent
@@ -1363,7 +1363,7 @@ PanelWindow {
         enabled: showing
 
         Accessible.role: Accessible.Pane
-        Accessible.name: (isIsland ? I18n.tr("Island") : BarLayout.nameOf(shown)) + " settings"
+        Accessible.name: I18n.tr("%1 settings", isIsland ? I18n.tr("Island") : BarLayout.nameOf(shown))
 
         RectangularShadow {
             anchors.fill: parent
@@ -1678,7 +1678,7 @@ PanelWindow {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.List
-                Accessible.name: "Wallpapers, " + root.wallpaperName
+                Accessible.name: I18n.tr("Wallpapers, %1", root.wallpaperName)
                 Keys.onLeftPressed: root.stepWallpaper(-1)
                 Keys.onRightPressed: root.stepWallpaper(1)
                 Keys.onUpPressed: {}

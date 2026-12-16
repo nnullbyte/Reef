@@ -188,7 +188,7 @@ PanelWindow {
 
                 activeFocusOnTab: identities.length > 1
                 Accessible.role: identities.length > 1 ? Accessible.Button : Accessible.StaticText
-                Accessible.name: "Authenticating as " + name
+                Accessible.name: I18n.tr("Authenticating as %1", name)
                 Keys.onReturnPressed: next()
                 Keys.onSpacePressed: next()
                 border.width: activeFocus ? 2 : 0

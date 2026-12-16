@@ -32,7 +32,7 @@ FocusScope {
     implicitHeight: Tokens.weatherCityRow
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: `${city.name}, ${reading ? Weather.temp(reading.current.tempC) + ", " + W.sceneName(scene.scene) : ""}`
+    Accessible.name: city.name + (reading ? ", " + Weather.temp(reading.current.tempC) + ", " + Weather.sceneName(scene.scene) : "")
 
     Keys.onReturnPressed: selected()
     Keys.onSpacePressed: selected()
@@ -101,7 +101,7 @@ FocusScope {
                 elide: Text.ElideRight
                 style: "bodySm"
                 color: Tokens.weather.onWeather
-                text: root.reading ? W.hhmm(root.now, root.reading.offset, root.twelve) + " · " + W.sceneName(root.scene.scene) : root.city.region
+                text: root.reading ? W.hhmm(root.now, root.reading.offset, root.twelve) + " · " + Weather.sceneName(root.scene.scene) : root.city.region
             }
         }
         Column {
@@ -174,7 +174,7 @@ FocusScope {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: "Remove " + root.city.name
+            Accessible.name: I18n.tr("Remove %1", root.city.name)
             onClicked: root.removeRequested()
         }
     }

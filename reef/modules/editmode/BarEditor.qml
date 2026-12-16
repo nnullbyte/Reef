@@ -308,7 +308,7 @@ Item {
                 visible: true
                 x: -width / 3
                 y: -height / 3
-                label: "Remove " + BarLayout.nameOf(compItem.g.compId)
+                label: I18n.tr("Remove %1", BarLayout.nameOf(compItem.g.compId))
                 onClicked: BarLayout.remove(compItem.g.compId)
             }
 
@@ -365,7 +365,7 @@ Item {
                         visible: handle.isSelected
                         x: parent.width - width * 2 / 3
                         y: -height / 3
-                        label: "Remove " + (BarCays.labels[BarCays.kind(handle.cayId)] ?? "")
+                        label: I18n.tr("Remove %1", BarCays.labels[BarCays.kind(handle.cayId)] ?? "")
                         onClicked: {
                             BarCays.remove(handle.cayId, compItem.g.compId);
                             root.selectedCay = "";

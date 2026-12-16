@@ -71,14 +71,14 @@ Singleton {
     function ago(ms) {
         const m = Math.floor((Date.now() - ms) / 60000);
         if (m < 1)
-            return "just now";
+            return I18n.tr("just now");
         if (m < 60)
-            return `${m} min ago`;
+            return I18n.tr("%1 min ago", m);
         const h = Math.floor(m / 60);
         if (h < 24)
-            return h === 1 ? "1 hour ago" : `${h} hours ago`;
+            return I18n.trn("%1 hour ago", "%1 hours ago", h);
         const d = Math.floor(h / 24);
-        return d === 1 ? "yesterday" : `${d} days ago`;
+        return d === 1 ? I18n.tr("yesterday") : I18n.tr("%1 days ago", d);
     }
 
     // ── apps ────────────────────────────────────────────────────
@@ -88,7 +88,7 @@ Singleton {
             kind: "app",
             entryId: entry.id,
             title: entry.name,
-            subtitle: last ? `App · last opened ${ago(last)}` : (entry.genericName || "App"),
+            subtitle: last ? I18n.tr("App · last opened %1", ago(last)) : (entry.genericName || I18n.tr("App")),
             icon: "",
             // Resolved by the row (SearchRow), so only rows in view look the icon up.
             iconName: entry.icon ?? "",
@@ -224,7 +224,7 @@ Singleton {
             .map(x => ({
                 kind: "setting",
                 title: x.s.title,
-                subtitle: `Settings › ${x.s.path}` + (x.s.on === undefined ? "" : x.s.on ? " · On" : " · Off"),
+                subtitle: I18n.tr("Settings › %1", x.s.path) + (x.s.on === undefined ? "" : " · " + (x.s.on ? I18n.tr("On") : I18n.tr("Off"))),
                 icon: x.s.icon,
                 iconSource: "",
                 run: x.s.run
@@ -317,7 +317,7 @@ Singleton {
     }
     function copy(value) {
         Quickshell.execDetached(["wl-copy", "--", value]);
-        Toasts.show({ text: `${value} copied`, icon: "content_copy" });
+        Toasts.show({ text: I18n.tr("%1 copied", value), icon: "content_copy" });
     }
     readonly property var calculator: {
         const r = localResult ?? (qalcResult !== "" ? qalcResult : null);
@@ -374,7 +374,7 @@ Singleton {
         .map(n => ({
             kind: "note",
             title: n.name,
-            subtitle: "Notes" + (n.folder ? " · " + n.folder : ""),
+            subtitle: I18n.tr("Notes") + (n.folder ? " · " + n.folder : ""),
             icon: "description",
             iconSource: "",
             run: (p => () => Notes.open(p))(n.path)
@@ -448,7 +448,7 @@ Singleton {
     // ── Coral ───────────────────────────────────────────────────
     readonly property var coral: !active || special || q === "" || localResult !== null ? [] : [{
         kind: "coral",
-        title: `Ask Coral about “${text}”`,
+        title: I18n.tr("Ask Coral about “%1”", text),
         subtitle: I18n.tr("Answers in the Island"),
         icon: "",
         iconSource: "",

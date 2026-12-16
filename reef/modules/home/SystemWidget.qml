@@ -35,7 +35,7 @@ Rectangle {
     Component.onDestruction: if (_holds) SystemStats.release()
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: `System, CPU ${cpu.value}, memory ${SystemStats.memText}` + (showGpu ? `, GPU ${gpu.value}` : "")
+    Accessible.name: I18n.tr("System, CPU %1, memory %2", cpu.value, SystemStats.memText) + (showGpu ? I18n.tr(", GPU %1", gpu.value) : "")
 
     component Stat: Column {
         id: stat

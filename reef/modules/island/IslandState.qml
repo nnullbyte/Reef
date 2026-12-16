@@ -32,7 +32,7 @@ Singleton {
             icon: isTimer ? "hourglass_bottom" : "alarm"
             text: isTimer ? I18n.tr("Done") : (Clock.ringing?.time ?? "")
             textMono: !isTimer
-            title: isTimer ? (Clock.ringing?.label ?? I18n.tr("Timer")) + " · done" : (Clock.ringing?.label ?? I18n.tr("Alarm"))
+            title: isTimer ? I18n.tr("%1 · done", Clock.ringing?.label ?? I18n.tr("Timer")) : (Clock.ringing?.label ?? I18n.tr("Alarm"))
             subtitle: isTimer ? I18n.tr("Timer") : I18n.tr("Alarm · ") + (Clock.ringing?.time ?? "")
             value: isTimer ? "" : (Clock.ringing?.time ?? "")
             actions: [
@@ -114,7 +114,7 @@ Singleton {
             textMono: BluetoothNotice.hasBattery
             textColor: BluetoothNotice.hasBattery ? Colors.islandAccent : Colors.on.island
             title: BluetoothNotice.name
-            subtitle: "Connected" + (BluetoothNotice.hasBattery ? ` · ${Math.round(BluetoothNotice.battery * 100)}%` : "")
+            subtitle: I18n.tr("Connected") + (BluetoothNotice.hasBattery ? ` · ${Math.round(BluetoothNotice.battery * 100)}%` : "")
         },
         Activity {
             key: "event"
@@ -179,7 +179,7 @@ Singleton {
             badge: Countdown.count > 1 ? "+" + (Countdown.count - 1) : ""
             text: Countdown.text
             textColor: Countdown.paused ? Colors.on.islandVariant : Colors.islandAccent
-            title: Countdown.label + (Countdown.count > 1 ? ` · ${Countdown.count - 1} more` : "")
+            title: Countdown.label + (Countdown.count > 1 ? " · " + I18n.tr("%1 more", Countdown.count - 1) : "")
             subtitle: Countdown.text + (Countdown.paused ? " · Paused" : "")
             subtitleMono: true
             value: Countdown.text
@@ -194,7 +194,7 @@ Singleton {
             icon: "timer_play"
             text: Stopwatch.text
             textColor: Stopwatch.running ? Colors.islandAccent : Colors.on.islandVariant
-            title: Stopwatch.laps.length > 0 ? `Stopwatch · Lap ${Stopwatch.laps.length + 1}` : "Stopwatch"
+            title: Stopwatch.laps.length > 0 ? I18n.tr("Stopwatch · Lap %1", Stopwatch.laps.length + 1) : I18n.tr("Stopwatch")
             subtitle: Stopwatch.text + (Stopwatch.running ? "" : " · Paused")
             subtitleMono: true
             value: Stopwatch.text
@@ -234,7 +234,7 @@ Singleton {
             text: KeepAwake.text
             textMono: KeepAwake.until > 0
             title: I18n.tr("Keeping awake")
-            subtitle: KeepAwake.until > 0 ? `${KeepAwake.text} left` : "Until you turn it off"
+            subtitle: KeepAwake.until > 0 ? I18n.tr("%1 left", KeepAwake.text) : I18n.tr("Until you turn it off")
             value: KeepAwake.until > 0 ? KeepAwake.text : ""
             actions: [{ icon: "close", label: I18n.tr("Stop keeping awake"), tone: "neutral", run: () => KeepAwake.disable() }]
         }
@@ -439,7 +439,7 @@ Singleton {
         target: ColorPicker
         function onPicked(c) {
             root.open("color");
-            Toasts.show({ text: `${ColorPicker.hex(c)} copied`, icon: "colorize" });
+            Toasts.show({ text: I18n.tr("%1 copied", ColorPicker.hex(c)), icon: "colorize" });
         }
     }
 }

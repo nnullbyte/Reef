@@ -200,7 +200,7 @@ Rectangle {
                     width: parent.width - tileButtons.width - Tokens.space2
                     icon: LockWidgets.icons[parent.parent.entry?.kind] ?? "widgets"
                     title: parent.parent.label
-                    subtitle: (root.targetSide === "left" ? I18n.tr("Left") : I18n.tr("Right")) + " window"
+                    subtitle: root.targetSide === "left" ? I18n.tr("Left window") : I18n.tr("Right window")
                 }
                 Row {
                     id: tileButtons
@@ -210,7 +210,7 @@ Rectangle {
                     readonly property var info: parent.parent
                     CayButton {
                         icon: "arrow_upward"
-                        label: "Move " + tileButtons.info.label + " earlier"
+                        label: I18n.tr("Move %1 earlier", tileButtons.info.label)
                         filled: false
                         enabled: tileButtons.info.index > 0
                         opacity: enabled ? 1 : Tokens.disabledOpacity
@@ -218,7 +218,7 @@ Rectangle {
                     }
                     CayButton {
                         icon: "arrow_downward"
-                        label: "Move " + tileButtons.info.label + " later"
+                        label: I18n.tr("Move %1 later", tileButtons.info.label)
                         filled: false
                         enabled: tileButtons.info.index < tileButtons.info.count - 1
                         opacity: enabled ? 1 : Tokens.disabledOpacity
@@ -226,13 +226,13 @@ Rectangle {
                     }
                     CayButton {
                         icon: root.targetSide === "left" ? "arrow_forward" : "arrow_back"
-                        label: "Move " + tileButtons.info.label + " to the " + tileButtons.info.other + " window"
+                        label: tileButtons.info.other === "left" ? I18n.tr("Move %1 to the left window", tileButtons.info.label) : I18n.tr("Move %1 to the right window", tileButtons.info.label)
                         filled: false
                         onClicked: root.move(root.targetSide, tileButtons.info.index, tileButtons.info.other, -1)
                     }
                     CayButton {
                         icon: "close"
-                        label: "Remove " + tileButtons.info.label
+                        label: I18n.tr("Remove %1", tileButtons.info.label)
                         filled: false
                         onClicked: root.remove(root.targetSide, tileButtons.info.index)
                     }
@@ -251,7 +251,7 @@ Rectangle {
                 readonly property var info: parent
                 visible: (LockWidgets.allowed[info.entry?.kind] ?? []).length > 1
                 width: parent.width
-                label: info.label + " size"
+                label: I18n.tr("%1 size", info.label)
                 options: (LockWidgets.allowed[info.entry?.kind] ?? []).slice()
                     .sort((a, b) => LockWidgets.sizes.indexOf(a) - LockWidgets.sizes.indexOf(b))
                     .map(v => ({ value: v, label: LockWidgets.sizeLabels[v] }))
@@ -280,7 +280,7 @@ Rectangle {
 
             StyledText {
                 style: "rowLabel"
-                text: "Add to the " + root.targetSide + " window"
+                text: root.targetSide === "left" ? I18n.tr("Add to the left window") : I18n.tr("Add to the right window")
             }
             StyledText {
                 visible: parent.dropped > 0
@@ -288,7 +288,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 style: "bodyMd"
                 color: Colors.error
-                text: parent.dropped === 1 ? I18n.tr("One widget doesn't fit; make some smaller.") : parent.dropped + " widgets don't fit; make some smaller."
+                text: parent.dropped === 1 ? I18n.tr("One widget doesn't fit; make some smaller.") : I18n.tr("%1 widgets don't fit; make some smaller.", parent.dropped)
             }
             Flow {
                 width: parent.width
@@ -323,7 +323,7 @@ Rectangle {
 
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "Your window, aligned " + editor.align
+        Accessible.name: I18n.tr("Your window, aligned %1", editor.align === "left" ? I18n.tr("left") : editor.align === "right" ? I18n.tr("right") : I18n.tr("center"))
         Keys.onLeftPressed: Config.options.lock.windowAlign = editor.align === "right" ? "center" : "left"
         Keys.onRightPressed: Config.options.lock.windowAlign = editor.align === "left" ? "center" : "right"
         Keys.onReturnPressed: editor.select({ kind: "middle" })
@@ -542,7 +542,7 @@ Rectangle {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: `${label}, ${LockWidgets.sizeLabels[modelData.entry.size] ?? ""}, ${sideItem.side} window`
+                Accessible.name: label + ", " + (LockWidgets.sizeLabels[modelData.entry.size] ?? "") + ", " + (sideItem.side === "left" ? I18n.tr("Left window") : I18n.tr("Right window"))
                 Accessible.selected: selected
                 onActiveFocusChanged: if (activeFocus) sideItem.editor.select({ kind: "tile", side: sideItem.side, index: entryIndex })
                 Keys.onReturnPressed: sideItem.editor.select({ kind: "tile", side: sideItem.side, index: entryIndex })

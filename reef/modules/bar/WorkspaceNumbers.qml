@@ -107,7 +107,7 @@ Item {
 
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: `Workspace ${modelData}` + (active ? ", current" : occupied ? `, ${Workspaces.windowCount(modelData)} windows` : ", empty")
+                    Accessible.name: I18n.tr("Workspace %1", modelData) + ", " + (active ? I18n.tr("current") : occupied ? I18n.trn("%1 window", "%1 windows", Workspaces.windowCount(modelData)) : I18n.tr("empty"))
                     Keys.onReturnPressed: ws.choose()
                     Keys.onSpacePressed: ws.choose()
 

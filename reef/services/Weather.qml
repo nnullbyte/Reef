@@ -89,7 +89,7 @@ Singleton {
     readonly property real tempC: _summary?.tempC ?? 0
     readonly property real tempF: _summary?.tempF ?? 0
     readonly property int code: _summary?.code ?? 0
-    readonly property string description: _summary?.description ?? (cities.length === 0 ? I18n.tr("Add a city") : error)
+    readonly property string description: _summary ? describe(_summary.code) : (cities.length === 0 ? I18n.tr("Add a city") : error)
     readonly property string place: homeCity?.name ?? ""
     readonly property bool night: _summary?.night ?? false
     readonly property real feelsC: _summary?.feelsC ?? 0
@@ -286,13 +286,35 @@ Singleton {
     // { scene: "rain", minutes: 1020 (or -1: now), wind: 30 (km/h, or -1: real) }
     property var forced: null
     readonly property var sceneNames: W.scenes()
+
+    // The scenes' and compass points' names in the reader's language (weather.js keeps the
+    // English ones, for the login screen).
+    readonly property var _sceneText: ({
+        "clear": I18n.trc("weather", "Clear"), "mostly-clear": I18n.tr("Mostly clear"),
+        "partly-cloudy": I18n.tr("Partly cloudy"), "overcast": I18n.tr("Overcast"), "fog": I18n.tr("Fog"),
+        "drizzle": I18n.tr("Drizzle"), "rain": I18n.tr("Rain"), "heavy-rain": I18n.tr("Heavy rain"),
+        "freezing-rain": I18n.tr("Freezing rain"), "snow": I18n.tr("Snow"), "heavy-snow": I18n.tr("Heavy snow"),
+        "sleet": I18n.tr("Sleet"), "thunderstorm": I18n.tr("Thunderstorm"),
+        "thunderstorm-hail": I18n.tr("Thunderstorm with hail")
+    })
+    readonly property var _compassText: [I18n.tr("north"), I18n.tr("northeast"), I18n.tr("east"), I18n.tr("southeast"),
+        I18n.tr("south"), I18n.tr("southwest"), I18n.tr("west"), I18n.tr("northwest")]
+    function sceneName(s) {
+        return _sceneText[s] ?? W.sceneName(s);
+    }
+    function describe(code) {
+        return sceneName(W.scene(code));
+    }
+    function compass(deg) {
+        return _compassText[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    }
     function force(scene, time, windKmh) {
         if (scene === "off" || scene === "") {
             forced = null;
             return "ok";
         }
         if (!W.scenes().includes(scene))
-            return I18n.tr("Scenes: ") + W.scenes().join(", ") + ", or off";
+            return "Scenes: " + W.scenes().join(", ") + ", or off";  // i18n: keep (IPC)
         let minutes = -1;
         const m = String(time ?? "").match(/^(\d{1,2}):(\d{2})$/);
         if (m)

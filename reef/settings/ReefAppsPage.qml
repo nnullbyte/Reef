@@ -66,7 +66,7 @@ Column {
                 Chip {
                     required property string modelData
                     text: modelData + "  ✕"
-                    Accessible.name: "Remove " + modelData + " from Music"
+                    Accessible.name: I18n.tr("Remove %1 from Music", modelData)
                     onClicked: Config.options.music.folders = Array.from(Config.options.music.folders).filter(r => r !== modelData)
                 }
             }
@@ -212,7 +212,7 @@ Column {
                     required property var modelData
                     required property int index
                     text: modelData.name + "  ✕"
-                    Accessible.name: "Remove " + modelData.name
+                    Accessible.name: I18n.tr("Remove %1", modelData.name)
                     onClicked: Weather.removeCity(index)
                 }
             }
@@ -306,7 +306,7 @@ Column {
                 Chip {
                     required property string modelData
                     text: modelData + "  ✕"
-                    Accessible.name: "Remove " + modelData + " from Photos"
+                    Accessible.name: I18n.tr("Remove %1 from Photos", modelData)
                     onClicked: Config.options.photos.roots = Array.from(Config.options.photos.roots).filter(r => r !== modelData)
                 }
             }
@@ -337,7 +337,7 @@ Column {
             to: 30
             stepSize: 1
             value: Config.options.photos.slideSeconds
-            format: v => Math.round(v) + " s a picture"
+            format: v => I18n.tr("%1 s a picture", Math.round(v))
             onMoved: v => Config.options.photos.slideSeconds = Math.round(v)
         }
         SwitchRow {
@@ -449,7 +449,7 @@ Column {
                             border.color: activeFocus ? Colors.primary : Colors.on.surface
                             activeFocusOnTab: true
                             Accessible.role: Accessible.RadioButton
-                            Accessible.name: calRow.modelData.name + ", color " + (index + 1)
+                            Accessible.name: calRow.modelData.name + ", " + I18n.tr("color %1", index + 1)
                             Accessible.checked: chosen
                             Keys.onReturnPressed: Calendar.setColor(calRow.modelData.id, index)
                             Keys.onSpacePressed: Calendar.setColor(calRow.modelData.id, index)
@@ -463,7 +463,7 @@ Column {
                     CayButton {
                         visible: calRow.modelData.readOnly
                         icon: "close"
-                        label: "Remove " + calRow.modelData.name + " from Reef"
+                        label: I18n.tr("Remove %1 from Reef", calRow.modelData.name)
                         onClicked: Calendar.removeSource(calRow.modelData.id)
                     }
                 }
@@ -619,7 +619,7 @@ Column {
             to: 30
             stepSize: 1
             value: Config.options.clock.ringMinutes
-            format: v => Math.round(v) + " min"
+            format: v => I18n.tr("%1 min", Math.round(v))
             onMoved: v => Config.options.clock.ringMinutes = Math.round(v)
         }
         SwitchRow {
@@ -793,7 +793,7 @@ Column {
         SwitchRow {
             width: parent.width
             text: I18n.tr("Controller")
-            description: Dive.pads === 1 ? "1 controller connected" : Dive.pads + " controllers connected"
+            description: I18n.trn("%1 controller connected", "%1 controllers connected", Dive.pads)
             checked: Config.options.dive.controller
             onToggled: Config.options.dive.controller = !Config.options.dive.controller
         }

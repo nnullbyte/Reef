@@ -34,7 +34,7 @@ Singleton {
         }
         if (e && source === "search")
             second.push({ icon: "visibility_off", text: I18n.tr("Hide from search"), run: () => Apps.setHidden(e.id, true) });
-        const last = windows.length === 0 ? [] : [{ icon: "close", text: windows.length > 1 ? `Close ${windows.length} windows` : "Close window", danger: true, run: () => Apps.closeWindows(id) }];
+        const last = windows.length === 0 ? [] : [{ icon: "close", text: windows.length > 1 ? I18n.tr("Close %1 windows", windows.length) : I18n.tr("Close window"), danger: true, run: () => Apps.closeWindows(id) }];
         return [first, second, last];
     }
 
@@ -217,7 +217,7 @@ Singleton {
             def ? [{ icon: "open_in_new", text: I18n.tr("Open"), run: () => Notifications.invoke(n, def) }] : [],
             [{ icon: "content_copy", text: I18n.tr("Copy text"), run: () => Quickshell.clipboardText = [n?.summary ?? "", n?.body ?? ""].filter(t => t !== "").join("\n") }],
             [
-                muted ? { icon: "notifications_active", text: "Unmute " + app, run: () => Notifications.unmute(app) }
+                muted ? { icon: "notifications_active", text: I18n.tr("Unmute %1", app), run: () => Notifications.unmute(app) }
                     : { icon: "notifications_off", text: I18n.tr("Mute this app"), enabled: app !== "", submenu: () => [[
                                 { text: I18n.tr("Until tomorrow"), run: () => Notifications.mute(app, false) },
                                 { text: I18n.tr("Always"), run: () => Notifications.mute(app, true) }

@@ -59,7 +59,7 @@ Item {
         height: Math.max(timeCol.implicitHeight, Tokens.appDayChip)
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: `Alarm ${Clock.timeText(root.alarm.hour, root.alarm.minute)}, ${root.alarm.label || Clock.daysText(root.alarm.days)}, ${root.on ? "on" : "off"}. ${root.open ? I18n.tr("Close") : I18n.tr("Edit")}`
+        Accessible.name: I18n.tr("Alarm %1, %2, %3", Clock.timeText(root.alarm.hour, root.alarm.minute), root.alarm.label || Clock.daysText(root.alarm.days), root.on ? I18n.tr("on") : I18n.tr("off")) + ". " + (root.open ? I18n.tr("Close") : I18n.tr("Edit"))
         Keys.onReturnPressed: root.open ? root.closeRequested() : root.openRequested()
         Keys.onSpacePressed: root.open ? root.closeRequested() : root.openRequested()
 
@@ -129,7 +129,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             checked: root.on
-            label: (root.alarm.label || "Alarm") + " at " + Clock.timeText(root.alarm.hour, root.alarm.minute)
+            label: I18n.tr("%1 at %2", root.alarm.label || I18n.tr("Alarm"), Clock.timeText(root.alarm.hour, root.alarm.minute))
             onToggled: Clock.toggleAlarm(root.alarm.id)
         }
     }
@@ -255,7 +255,7 @@ Item {
                     readonly property bool chosen: modelData.value === "file" ? String(root.alarm.sound).startsWith("/") : root.alarm.sound === modelData.value
                     icon: chosen ? "music_note" : ""
                     text: modelData.label
-                    label: "Sound: " + modelData.label
+                    label: I18n.tr("Sound: %1", modelData.label)
                     tone: chosen ? "secondary" : "neutral"
                     neutralColor: Colors.surfaceContainerHighest
                     onClicked: {

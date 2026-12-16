@@ -103,7 +103,7 @@ Column {
                         clip: true
                         focus: parent.visible
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: `Password for ${row.modelData.name}`
+                        Accessible.name: I18n.tr("Password for %1", row.modelData.name)
                         onVisibleChanged: if (visible) forceActiveFocus()
                         onAccepted: {
                             Network.connect(row.modelData, text);

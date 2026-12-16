@@ -197,7 +197,7 @@ Item {
                     root.focused = "";
             }
             Accessible.role: Accessible.ListItem
-            Accessible.name: `${BarCays.labels[kind]}, ${root.zoneName(modelData)} of the bar${folded ? ", folded away: not enough room" : ""}`
+            Accessible.name: I18n.tr("%1, %2 of the bar", BarCays.labels[kind], root.zoneName(modelData)) + (folded ? I18n.tr(", folded away: not enough room") : "")
             Keys.onLeftPressed: root.moveBy(modelData, -1)
             Keys.onRightPressed: root.moveBy(modelData, 1)
             Keys.onDeletePressed: BarCays.remove(modelData, BarCays.targetId)
@@ -314,7 +314,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Remove " + (BarCays.labels[chip.kind] ?? "")
+                    Accessible.name: I18n.tr("Remove %1", BarCays.labels[chip.kind] ?? "")
                     onClicked: BarCays.remove(chip.modelData, BarCays.targetId)
                 }
             }

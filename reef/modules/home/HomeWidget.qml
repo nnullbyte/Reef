@@ -269,7 +269,7 @@ Item {
         radius: Tokens.pill(width)
         color: Colors.primary
         Accessible.role: Accessible.Button
-        Accessible.name: "Resize " + (Home.labels[root.kind] ?? "widget")
+        Accessible.name: I18n.tr("Resize %1", Home.labels[root.kind] ?? I18n.tr("widget"))
         Icon {
             anchors.centerIn: parent
             name: "open_in_full"
@@ -390,7 +390,7 @@ Item {
         Item {
             activeFocusOnTab: root.editing
             Accessible.role: Accessible.Button
-            Accessible.name: "Remove " + (Home.labels[root.entry?.kind] ?? "widget")
+            Accessible.name: I18n.tr("Remove %1", Home.labels[root.entry?.kind] ?? I18n.tr("widget"))
             Keys.onReturnPressed: Home.remove(root.screenName, root.widgetId)
             Keys.onSpacePressed: Home.remove(root.screenName, root.widgetId)
 

@@ -9,7 +9,7 @@ import qs.modules
 MenuCay {
     id: root
     owner: "notifications"
-    label: `Notifications, ${Notifications.count}${Notifications.dnd ? ", do not disturb" : ""}`
+    label: I18n.tr("Notifications, %1", Notifications.count) + (Notifications.dnd ? I18n.tr(", do not disturb") : "")
     onActivated: PanelState.toggle("controlCenter", screenName)
 
     Icon {

@@ -23,9 +23,9 @@ Column {
         target: Presets
         function onDone(action, r) {
             if (!r.ok)
-                root.note = "Couldn't " + action + ": " + (r.error ?? "");
+                root.note = I18n.tr("Couldn't %1: %2", ({ save: I18n.tr("save"), load: I18n.tr("load"), import: I18n.tr("import"), export: I18n.tr("export"), delete: I18n.tr("delete") })[action] ?? action, r.error ?? "");
             else
-                root.note = ({ save: I18n.tr("Saved"), load: I18n.tr("Loaded"), import: I18n.tr("Imported"), export: "Exported to " + (r.file ?? ""), delete: "" })[action] ?? "";
+                root.note = ({ save: I18n.tr("Saved"), load: I18n.tr("Loaded"), import: I18n.tr("Imported"), export: I18n.tr("Exported to %1", r.file ?? ""), delete: "" })[action] ?? "";
         }
     }
 
@@ -138,7 +138,7 @@ Column {
                             height: Tokens.settingsButtonHeight
                             neutralColor: Colors.surfaceContainerHighest
                             text: I18n.tr("Export")
-                            onClicked: FilePicker.open({ title: "Choose where to save " + row.modelData.name, directory: true }, paths => {
+                            onClicked: FilePicker.open({ title: I18n.tr("Choose where to save %1", row.modelData.name), directory: true }, paths => {
                                 if (paths.length > 0)
                                     Presets.exportTo(row.modelData.file, paths[0]);
                             })

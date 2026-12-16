@@ -48,15 +48,15 @@ Singleton {
         if (!present || full || s <= 0)
             return "";
         const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-        const t = h > 0 ? `${h} h ${m} min` : `${m} min`;
-        return charging ? `${t} until full` : `${t} left`;
+        const t = h > 0 ? I18n.tr("%1 h %2 min", h, m) : I18n.tr("%1 min", m);
+        return charging ? I18n.tr("%1 until full", t) : I18n.tr("%1 left", t);
     }
     readonly property string stateText: !present ? I18n.tr("No battery") : full ? I18n.tr("Fully charged")
         : charging ? I18n.tr("Charging") : unplugged ? I18n.tr("On battery") : I18n.tr("Plugged in")
 
     readonly property string icon: B.icon(present, full, charging, level)
 
-    readonly property string label: present ? `Battery ${percent}${charging ? ", charging" : ""}` : "No battery"
+    readonly property string label: present ? I18n.tr("Battery %1", percent) + (charging ? I18n.tr(", charging") : "") : I18n.tr("No battery")
 
     onChargingChanged: {
         if (charging && _armed) {

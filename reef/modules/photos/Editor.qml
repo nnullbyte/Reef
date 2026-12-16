@@ -227,7 +227,7 @@ Item {
                         border.color: Colors.island
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Grip
-                        Accessible.name: (atBottom ? I18n.tr("Bottom ") : I18n.tr("Top ")) + (atRight ? "right" : "left") + " corner of the crop"
+                        Accessible.name: atBottom ? (atRight ? I18n.tr("Bottom right corner of the crop") : I18n.tr("Bottom left corner of the crop")) : (atRight ? I18n.tr("Top right corner of the crop") : I18n.tr("Top left corner of the crop"))
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -Tokens.space2
@@ -321,7 +321,7 @@ Item {
                         required property var modelData
                         text: modelData.label
                         tone: root.ratioName === modelData.id ? "primary" : "neutral"
-                        Accessible.name: "Crop: " + modelData.label
+                        Accessible.name: I18n.tr("Crop: %1", modelData.label)
                         onClicked: {
                             const scr = QsWindow.window?.screen ?? Quickshell.screens[0];
                             const r = modelData.r === 0 ? null : modelData.r === -1 ? root.cw / root.ch : modelData.r === -2 ? scr.width / scr.height : modelData.r;

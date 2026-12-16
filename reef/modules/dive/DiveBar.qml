@@ -120,7 +120,7 @@ Item {
             height: Tokens.appTool
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: game.text + ". " + sub.text + ". Game profile"
+            Accessible.name: game.text + ". " + sub.text + ". " + I18n.tr("Game profile")
             Keys.onReturnPressed: Dive.profileMenuOpen = !Dive.profileMenuOpen
             Keys.onSpacePressed: Dive.profileMenuOpen = !Dive.profileMenuOpen
             Rectangle {

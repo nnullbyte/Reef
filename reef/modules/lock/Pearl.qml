@@ -65,7 +65,7 @@ Item {
     readonly property real ring: mode === "media" ? Media.progress : mode === "timer" ? Countdown.progress : -1
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: act ? I18n.tr("Pearl, ") + act.spoken : "Pearl, " + Time.time
+    Accessible.name: I18n.tr("Pearl, %1", act ? act.spoken : Time.time)
 
     // ── life ──
     function hop() {

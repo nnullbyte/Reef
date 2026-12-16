@@ -117,7 +117,7 @@ Cay {
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "System monitor. " + metrics.map(m => `${spoken[m]} ${value(m)}`).join(", ")
+    Accessible.name: I18n.tr("System monitor. %1", metrics.map(m => spoken[m] + " " + value(m)).join(", "))
     Keys.onReturnPressed: open()
     Keys.onSpacePressed: open()
     // Task Manager's Performance page, unless another monitor is chosen (bar.sonarApp).

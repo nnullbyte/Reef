@@ -30,7 +30,7 @@ Column {
         id: idleSection
         title: I18n.tr("When idle")
         readonly property var idle: Config.options.idle
-        readonly property var after: v => v === 0 ? I18n.tr("Never") : `${v} min`
+        readonly property var after: v => v === 0 ? I18n.tr("Never") : I18n.tr("%1 min", v)
         SwitchRow {
             width: parent.width
             text: I18n.tr("Act when idle")

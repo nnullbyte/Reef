@@ -150,7 +150,7 @@ Singleton {
     component StaticIcons: FontLoader {
         required property int fill
         required property int opsz
-        readonly property string family: "Reef Symbols " + (fill ? I18n.tr("Filled") : I18n.tr("Outlined")) + " " + opsz
+        readonly property string family: "Reef Symbols " + (fill ? "Filled" : "Outlined") + " " + opsz  // the font's own name: never translated
         source: Quickshell.shellPath("assets/fonts/symbols/reef-symbols-" + (fill ? "filled" : "outlined") + "-" + opsz + ".ttf")
     }
     // In iconOpticalSizes order, outlined then filled.

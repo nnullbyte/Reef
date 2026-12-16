@@ -325,7 +325,7 @@ Singleton {
             stream: false,
             max_tokens: 400,
             messages: [{ role: "system", content: "Name this conversation in 2 to 6 words, in the language of the question. Reply with the name only, no quotes or punctuation at the end." },
-                { role: "user", content: "Question: " + q.slice(0, 600) + "\nAnswer: " + a.slice(0, 600) }]
+                { role: "user", content: "Question: " + q.slice(0, 600) + "\nAnswer: " + a.slice(0, 600) }]  // i18n: keep (for the model)
         });
         titler.command = curl(cloudChat, target.endpoint, "chat/completions", ["-m", "30", "-X", "POST", "-H", "Content-Type: application/json", "--data-binary", "@-"]);
         titler.running = true;
@@ -481,7 +481,7 @@ Singleton {
         if (entry)
             Apps.launch(entry);
         else
-            Toasts.show({ text: `No app called “${name}”`, icon: "info" });
+            Toasts.show({ text: I18n.tr("No app called “%1”", name), icon: "info" });
     }
 
     // ── the request ─────────────────────────────────────────────
@@ -506,7 +506,7 @@ Singleton {
     function _content(m, images) {
         let text = m.text ?? "";
         for (const f of (m.files ?? []).filter(f => f.kind === "text"))
-            text += "\n\nFile: " + f.name + "\n```\n" + f.text + "\n```";
+            text += "\n\nFile: " + f.name + "\n```\n" + f.text + "\n```";  // i18n: keep (for the model)
         const pics = (m.files ?? []).filter(f => f.kind === "image" && images[f.path]);
         if (pics.length === 0)
             return text;
@@ -557,7 +557,7 @@ Singleton {
         return JSON.stringify({
             model: model,
             stream: true,
-            messages: [{ role: "system", content: _system + (instructions !== "" ? "\nThe user's instructions: " + instructions : "") }].concat(history)
+            messages: [{ role: "system", content: _system + (instructions !== "" ? "\nThe user's instructions: " + instructions : "") }].concat(history)  // i18n: keep (for the model)
         });
     }
 
@@ -670,7 +670,7 @@ Singleton {
             return;
         }
         if (empty)
-            _setReply({ text: `I couldn't reach ${base(target.endpoint)}: ${_errorText()}`, error: true, actions: [{ label: I18n.tr("Open Settings"), id: "settings", value: "coral" }] });
+            _setReply({ text: I18n.tr("I couldn't reach %1: %2", base(target.endpoint), _errorText()), error: true, actions: [{ label: I18n.tr("Open Settings"), id: "settings", value: "coral" }] });
         else if (!_watching)
             unread = true;
         if (!empty && !_stopping)

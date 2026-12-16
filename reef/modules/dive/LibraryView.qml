@@ -194,7 +194,7 @@ Item {
             height: Tokens.settingsButtonHeight
             icon: "play_arrow"
             text: I18n.tr("Play")
-            label: "Play " + (root.game?.name ?? "")
+            label: I18n.tr("Play %1", root.game?.name ?? "")
             tone: "accent"
             textStyle: "labelLg"
             onClicked: GameLibrary.play(root.game)

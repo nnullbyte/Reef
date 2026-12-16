@@ -68,7 +68,7 @@ Column {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "delete"
-                    label: "Forget " + (device.modelData.name || device.modelData.address)
+                    label: I18n.tr("Forget %1", device.modelData.name || device.modelData.address)
                     filled: false
                     onClicked: BluetoothState.forget(device.modelData)
                 }
@@ -102,7 +102,7 @@ Column {
     SettingsSection {
         width: parent.width
         visible: root.request !== null
-        title: "Pairing with " + root.requestName
+        title: I18n.tr("Pairing with %1", root.requestName)
 
         StyledText {
             width: parent.width
@@ -113,11 +113,11 @@ Column {
                 const r = root.request;
                 if (!r)
                     return "";
-                return r.kind === "confirm" ? `Does ${root.requestName} show this code?`
-                    : r.kind === "accept" ? `Pair with ${root.requestName}?`
-                    : r.kind === "display" ? `Type this code on ${root.requestName}, then press Enter on it.`
-                    : r.kind === "pin" ? `PIN for ${root.requestName}`
-                    : `Passkey for ${root.requestName}`;
+                return r.kind === "confirm" ? I18n.tr("Does %1 show this code?", root.requestName)
+                    : r.kind === "accept" ? I18n.tr("Pair with %1?", root.requestName)
+                    : r.kind === "display" ? I18n.tr("Type this code on %1, then press Enter on it.", root.requestName)
+                    : r.kind === "pin" ? I18n.tr("PIN for %1", root.requestName)
+                    : I18n.tr("Passkey for %1", root.requestName);
             }
         }
         StyledText {

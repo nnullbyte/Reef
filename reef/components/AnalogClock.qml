@@ -64,7 +64,7 @@ Item {
     implicitWidth: size
     implicitHeight: size
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Clock, " + Time.time
+    Accessible.name: I18n.tr("Clock, %1", Time.time)
 
     SystemClock {
         id: secondClock

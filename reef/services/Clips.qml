@@ -59,7 +59,7 @@ done`, "reef-clips", Screenshot.folder, Recording.folder, root.thumbDir, String(
         Quickshell.execDetached(["sh", "-c", item.video
             ? 'printf "file://%s\\n" "$1" | wl-copy --type text/uri-list'
             : 'wl-copy --type image/png < "$1"', "reef-clip-copy", item.path]);
-        Toasts.show({ text: "Copied " + (item.video ? "the clip" : "the screenshot"), icon: "content_copy" });
+        Toasts.show({ text: item.video ? I18n.tr("Copied the clip") : I18n.tr("Copied the screenshot"), icon: "content_copy" });
     }
 
     function trash(item) {

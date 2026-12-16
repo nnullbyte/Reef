@@ -247,7 +247,7 @@ AppWindow {
                 height: Tokens.appTool
                 activeFocusOnTab: true
                 Accessible.role: Accessible.ButtonMenu
-                Accessible.name: "Model: " + (Coral.model || "default")
+                Accessible.name: I18n.tr("Model: %1", Coral.model || I18n.tr("default"))
                 Keys.onReturnPressed: root.toggleMenu()
                 Keys.onSpacePressed: root.toggleMenu()
                 Rectangle {
@@ -446,7 +446,7 @@ AppWindow {
 
     function modelChoices() {
         const chosen = Coral.chatModel || "";
-        const rows = [{ text: "Default · " + (Coral.target?.model || "the endpoint's first model"), checked: chosen === "" ? true : undefined, run: () => Coral.setModel("") }]
+        const rows = [{ text: I18n.tr("Default · %1", Coral.target?.model || I18n.tr("the endpoint's first model")), checked: chosen === "" ? true : undefined, run: () => Coral.setModel("") }]
             .concat(Coral.models.map(m => ({ text: m, checked: chosen === m ? true : undefined, run: () => Coral.setModel(m) })));
         if (Coral.models.length === 0)
             rows.push({ text: I18n.tr("Looking for models…"), enabled: false });

@@ -208,7 +208,7 @@ Item {
                             height: Tokens.appNavRow
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Add " + modelData.name + ", " + modelData.region
+                            Accessible.name: I18n.tr("Add %1", modelData.name + ", " + modelData.region)
                             Keys.onReturnPressed: root.pick(modelData)
                             Keys.onSpacePressed: root.pick(modelData)
                             Keys.onUpPressed: index > 0 ? places.itemAt(index - 1).forceActiveFocus() : input.forceActiveFocus()
@@ -362,7 +362,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: !card.local && (hover.hovered || card.activeFocus || activeFocus)
                                     icon: "close"
-                                    label: "Remove " + card.modelData.name
+                                    label: I18n.tr("Remove %1", card.modelData.name)
                                     iconSize: Tokens.iconSm
                                     onClicked: Clock.removeCity(card.modelData.index)
                                 }

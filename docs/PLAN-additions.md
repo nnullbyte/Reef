@@ -191,8 +191,8 @@ In the order to do them. Each is one phase: build it, keep the shell runnable, u
 **A. Hand checks (no new code; tick in `docs/ROADMAP.md`).** M20 (Island off, Squared windows and edit mode, search in the center, Notes preview ticking), M21 (artwork-colored visualizer moving, the Music app), M23 depth on the live desktop after `reef install`, and the older M5–M19 items. Ask the user to click; never send synthetic input.
 
 **B. Project 4 leftovers.**
-1. Strings built with `+` or template literals (`"3 windows"`, `"Stop " + name`, fragments like `"Last "`): rewrite as `I18n.tr("%1 windows", n)`; find them with a third `i18n.py` pass that reports (not rewrites) expressions mixing literals and values; add Spanish.
-2. Plurals: `I18n.trn("%1 window", "%1 windows", n)` with per-language plural rules in the JSON (`"_plural": "n != 1"`).
+1. ~~Strings built with `+` or template literals~~ **Done:** `i18n.py mixed` (a third pass that reports, never rewrites) found ~350 lines; every one a person reads is now `I18n.tr("%1 …", value)`, the rest (commands, paths, text for the model, IPC replies) carry `// i18n: keep`, and `check` fails on any new one. Weather's scene and compass names are translated through `Weather.sceneName()`/`describe()`/`compass()` (weather.js stays English for the login screen). Fixed on the way: the icon font's family name went through `tr()`.
+2. ~~Plurals~~ **Done with 1:** `I18n.trn("%1 window", "%1 windows", n)`, forms as a list under the singular, picked by the file's `"_plural": "n != 1"`; and `I18n.trc(context, text)` for the same English in two senses (`weather|Clear` vs Clear the field). The login screen's shim has both (English).
 3. Dates and times through `Qt.locale(I18n.locale)`: day and month names, the clock widget's date, the calendar, the lock screen.
 4. The login screen: copy `reef/i18n/` into the SDDM theme (`build-sddm.py`) and have the shim read `region.language` from the exported config.
 5. CI: `python3 reef/scripts/i18n.py check` and `extract` (no empty Spanish strings) in a GitHub Actions workflow.

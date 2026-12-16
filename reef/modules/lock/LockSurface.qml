@@ -884,7 +884,7 @@ FocusScope {
         visible: Keyboard.short !== ""
         icon: "keyboard"
         text: Keyboard.short.toLowerCase()
-        spoken: "Keyboard layout " + Keyboard.layout
+        spoken: I18n.tr("Keyboard layout %1", Keyboard.layout)
         multiple: Keyboard.multiple
         onActivated: Keyboard.next()
     }
@@ -892,7 +892,7 @@ FocusScope {
     component UserChip: CycleChip {
         visible: Lock.greeter && Lock.userCount > 1
         icon: "switch_account"
-        spoken: "Switch user, now " + Lock.displayName
+        spoken: I18n.tr("Switch user, now %1", Lock.displayName)
         multiple: true
         onActivated: Lock.nextUser()
     }
@@ -901,7 +901,7 @@ FocusScope {
         visible: Lock.greeter && Lock.session !== ""
         icon: "desktop_windows"
         text: Lock.session
-        spoken: "Session " + Lock.session
+        spoken: I18n.tr("Session %1", Lock.session)
         multiple: Lock.sessionCount > 1
         onActivated: Lock.nextSession()
     }

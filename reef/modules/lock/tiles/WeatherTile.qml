@@ -25,7 +25,7 @@ LockTile {
     Component.onDestruction: if (_held) Weather.release()
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Weather.ready ? `Weather, ${Weather.temperature}, ${Weather.description}` : "Weather"
+    Accessible.name: Weather.ready ? I18n.tr("Weather, %1, %2", Weather.temperature, Weather.description) : I18n.tr("Weather")
 
     Icon {
         x: root.pad
@@ -43,7 +43,7 @@ LockTile {
             visible: root.size === "large"
             style: "bodySm"
             color: root.ink
-            text: "Feels like " + Weather.feelsLike + " · " + Weather.high + " / " + Weather.low
+            text: I18n.tr("Feels like %1", Weather.feelsLike) + " · " + Weather.high + " / " + Weather.low
         }
         StyledText {
             style: "lockTileBig"

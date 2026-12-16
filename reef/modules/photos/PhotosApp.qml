@@ -268,7 +268,7 @@ AppWindow {
                     width: Math.max(implicitWidth, Tokens.calendarFieldLabel * 1.2)
                     style: "titleMd"
                     color: Colors.on.secondaryContainer
-                    text: Photos.selected.length + " selected"
+                    text: I18n.tr("%1 selected", Photos.selected.length)
                 }
                 ToneButton {
                     icon: "content_copy"

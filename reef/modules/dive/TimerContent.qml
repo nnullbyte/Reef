@@ -27,7 +27,7 @@ Item {
                 style: "headlineSm"
                 text: Countdown.text
                 Accessible.role: Accessible.StaticText
-                Accessible.name: Countdown.label + ", " + Countdown.text + " left"
+                Accessible.name: Countdown.label + ", " + I18n.tr("%1 left", Countdown.text)
             }
         }
         Row {
@@ -58,8 +58,8 @@ Item {
             ToneButton {
                 required property int modelData
                 width: (quick.width - quick.spacing * 3) / 4
-                text: modelData + " min"
-                label: "Start a " + modelData + " minute timer"
+                text: I18n.tr("%1 min", modelData)
+                label: I18n.tr("Start a %1 minute timer", modelData)
                 onClicked: Countdown.start(modelData * 60, "Timer")
             }
         }

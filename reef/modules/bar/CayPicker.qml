@@ -45,7 +45,7 @@ Flow {
                     root.focused = "";
             }
             Accessible.role: Accessible.Button
-            Accessible.name: room ? `Add ${BarCays.labels[modelData]}` : `${BarCays.labels[modelData]}: no room on the bar`
+            Accessible.name: room ? I18n.tr("Add %1", BarCays.labels[modelData]) : I18n.tr("%1: no room on the bar", BarCays.labels[modelData])
             Keys.onReturnPressed: add()
             Keys.onSpacePressed: add()
 

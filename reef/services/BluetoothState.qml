@@ -31,7 +31,7 @@ Singleton {
     readonly property string label: !available ? I18n.tr("Unavailable")
         : !enabled ? I18n.tr("Off")
         : connected.length === 1 ? connected[0].name
-        : connected.length > 1 ? `${connected.length} devices` : "On"
+        : connected.length > 1 ? I18n.tr("%1 devices", connected.length) : I18n.tr("On")
 
     function setEnabled(on) {
         if (adapter)
@@ -184,7 +184,7 @@ Singleton {
             if (!device.batteryAvailable)
                 return I18n.tr("Connected");
             const b = device.battery > 1 ? device.battery / 100 : device.battery;
-            return `Connected · ${Math.round(b * 100)}%`;
+            return I18n.tr("Connected · %1%", Math.round(b * 100));
         }
         if (device.pairing)
             return I18n.tr("Pairing…");

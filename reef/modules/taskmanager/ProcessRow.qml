@@ -19,7 +19,7 @@ Item {
 
     implicitHeight: Tokens.taskmanRow
     Accessible.role: Accessible.Row
-    Accessible.name: process.name + ", CPU " + process.cpu.toFixed(1) + " percent, memory " + TaskManager.bytes(process.mem)
+    Accessible.name: I18n.tr("%1, CPU %2 percent, memory %3", process.name, process.cpu.toFixed(1), TaskManager.bytes(process.mem))
 
     // How warm a cell is, 0..1: CPU against a quarter of the machine, memory against 2 GiB.
     function heat(key) {

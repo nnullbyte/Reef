@@ -32,10 +32,10 @@ Singleton {
         return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
     }
     function rgb(c) {
-        return `rgb(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)})`;
+        return `rgb(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)})`;  // i18n: keep
     }
     function hsl(c) {
-        return `hsl(${Math.round(Math.max(0, c.hslHue) * 360)}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%)`;
+        return `hsl(${Math.round(Math.max(0, c.hslHue) * 360)}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%)`;  // i18n: keep
     }
 
     function copy(text) {

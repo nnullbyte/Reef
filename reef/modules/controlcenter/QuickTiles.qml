@@ -135,9 +135,9 @@ Singleton {
         switch (id) {
         case "wifi": return Network.shortLabel;
         case "bluetooth": return BluetoothState.label;
-        case "keepAwake": return KeepAwake.active ? (KeepAwake.until > 0 ? `${KeepAwake.text} left` : "On") : I18n.tr("Off");
-        case "focus": return Focus.active ? `${Focus.phase === "focus" ? I18n.tr("Focus") : I18n.tr("Break")} · ${Focus.text}` : `${Config.options.focus.focusMinutes} min`;
-        case "record": return Recording.active ? Recording.text : "Off";
+        case "keepAwake": return KeepAwake.active ? (KeepAwake.until > 0 ? I18n.tr("%1 left", KeepAwake.text) : I18n.tr("On")) : I18n.tr("Off");
+        case "focus": return Focus.active ? `${Focus.phase === "focus" ? I18n.tr("Focus") : I18n.tr("Break")} · ${Focus.text}` : I18n.tr("%1 min", Config.options.focus.focusMinutes);
+        case "record": return Recording.active ? Recording.text : I18n.tr("Off");
         case "darkMode": return Config.options.look.theme === "auto" ? I18n.tr("Automatic") : checked(id) ? I18n.tr("On") : I18n.tr("Off");
         case "keyboard": return Keyboard.layout || "Layout";
         case "coral": return I18n.tr("Ask by voice");

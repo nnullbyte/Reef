@@ -78,7 +78,7 @@ Singleton {
         id: query
         command: {
             const script = root.kinds.filter(k => k.mimes.length > 0)
-                .map(k => `printf '%s\\t%s\\n' ${k.id} "$(xdg-mime query default ${k.mimes[0]} 2>/dev/null)"`).join("; ");
+                .map(k => `printf '%s\\t%s\\n' ${k.id} "$(xdg-mime query default ${k.mimes[0]} 2>/dev/null)"`).join("; ");  // i18n: keep
             return ["sh", "-c", script];
         }
         stdout: StdioCollector {

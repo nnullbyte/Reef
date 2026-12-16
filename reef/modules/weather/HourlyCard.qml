@@ -24,7 +24,7 @@ GlassCard {
 
     activeFocusOnTab: true
     Accessible.role: Accessible.List
-    Accessible.name: "Next 24 hours. " + label
+    Accessible.name: I18n.tr("Next 24 hours. %1", label)
     onActiveFocusChanged: if (!activeFocus) scrubIndex = -1
     Keys.onLeftPressed: _step(-1)
     Keys.onRightPressed: _step(1)
@@ -50,7 +50,7 @@ GlassCard {
             time: h.time, kind: "hour", label: i === 0 ? I18n.tr("Now") : W.hourText(h.time, off, twelve),
             icon: W.icon(h.code, !h.day), temp: Weather.temp(i === 0 ? reading.current.tempC : h.tempC),
             note: h.pop > 20 ? h.pop + "%" : "",
-            name: (i === 0 ? "Now" : W.hhmm(h.time, off, twelve)) + ", " + Weather.temp(h.tempC) + ", " + W.description(h.code) + (h.pop > 20 ? ", " + h.pop + "% chance of rain" : "")
+            name: (i === 0 ? I18n.tr("Now") : W.hhmm(h.time, off, twelve)) + ", " + Weather.temp(h.tempC) + ", " + Weather.describe(h.code) + (h.pop > 20 ? ", " + I18n.tr("%1% chance of rain", h.pop) : "")
         }));
         const end = hours.length ? hours[hours.length - 1].time : 0;
         for (const d of reading.daily) {

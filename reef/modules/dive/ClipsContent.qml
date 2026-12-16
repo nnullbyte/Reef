@@ -152,7 +152,7 @@ Column {
         ToneButton {
             visible: !root.trimming
             icon: "delete"
-            label: "Move " + (root.item?.name ?? "") + " to the trash"
+            label: I18n.tr("Move %1 to the trash", root.item?.name ?? "")
             onClicked: Clips.trash(root.item)
         }
     }

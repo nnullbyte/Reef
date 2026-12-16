@@ -107,9 +107,9 @@ Item {
                     color: Colors.on.surfaceVariant
                     text: {
                         const n = root.item?.tracks?.length ?? 0;
-                        const songs = n + (n === 1 ? " song" : " songs");
+                        const songs = I18n.trn("%1 song", "%1 songs", n);
                         if (root.page === "artist")
-                            return (root.item?.albums?.length ?? 0) + " albums · " + songs;
+                            return I18n.trn("%1 album", "%1 albums", root.item?.albums?.length ?? 0) + " · " + songs;
                         return [root.item?.artist ?? "", root.item?.year > 0 ? String(root.item.year) : "", songs].filter(s => s !== "").join(" · ");
                     }
                 }
@@ -260,7 +260,7 @@ Item {
                     StyledText {
                         style: "bodyMd"
                         color: Colors.on.surfaceVariant
-                        text: artistRow.modelData.albums.length + (artistRow.modelData.albums.length === 1 ? " album" : " albums") + " · " + artistRow.modelData.tracks.length + " songs"
+                        text: I18n.trn("%1 album", "%1 albums", artistRow.modelData.albums.length) + " · " + I18n.trn("%1 song", "%1 songs", artistRow.modelData.tracks.length)
                     }
                 }
             }

@@ -51,7 +51,7 @@ Cay {
             height: Tokens.cayButton
             activeFocusOnTab: visible
             Accessible.role: Accessible.Button
-            Accessible.name: `${root.rest.length} more background apps`
+            Accessible.name: I18n.trn("%1 more background app", "%1 more background apps", root.rest.length)
             Keys.onReturnPressed: root.openList(more)
             Keys.onSpacePressed: root.openList(more)
             Rectangle {

@@ -41,7 +41,7 @@ Column {
                 wrapMode: Text.Wrap
                 style: "bodySm"
                 color: Colors.on.errorContainer
-                text: "Force quit " + (root.confirm?.name ?? "") + "? Unsaved work in it is lost."
+                text: I18n.tr("Force quit %1? Unsaved work in it is lost.", root.confirm?.name ?? "")
             }
             Row {
                 spacing: Tokens.space2
@@ -90,7 +90,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "dangerous"
                 iconSize: Tokens.iconSm
-                label: "Force quit " + task.modelData.name
+                label: I18n.tr("Force quit %1", task.modelData.name)
                 onClicked: root.confirm = task.modelData
             }
         }

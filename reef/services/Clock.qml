@@ -61,7 +61,7 @@ Singleton {
     function until(ms) {
         const min = Math.max(1, Math.round((ms - Date.now()) / 60000));
         const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
-        return d > 0 ? `${d} d ${h} h` : h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+        return d > 0 ? I18n.tr("%1 d %2 h", d, h) : h > 0 ? (m > 0 ? I18n.tr("%1 h %2 min", h, m) : I18n.tr("%1 h", h)) : I18n.tr("%1 min", m);
     }
     // 07:00 or 7:00 AM, as the bar's clock shows time.
     readonly property bool twelveHour: /a/i.test(Config.options.bar.clockFormat)

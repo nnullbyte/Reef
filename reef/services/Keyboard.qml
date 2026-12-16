@@ -93,7 +93,7 @@ Singleton {
         const layouts = configured.map(l => l.layout).join(",");
         const variants = configured.map(l => l.variant ?? "").join(",");
         const opts = Config.options.keyboard.options ?? "";
-        const extra = opts !== "" ? `, kb_options = ${lua(opts)}` : "";
+        const extra = opts !== "" ? `, kb_options = ${lua(opts)}` : "";  // i18n: keep
         applier.command = ["hyprctl", "eval", `hl.config({ input = { kb_layout = ${lua(layouts)}, kb_variant = ${lua(variants)}${extra} } })`];
         applier.running = true;
     }

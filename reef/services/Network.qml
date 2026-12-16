@@ -61,6 +61,6 @@ Singleton {
     readonly property string shortLabel: wired ? I18n.tr("Wired") : wifiNetwork ? wifiNetwork.name : wifiEnabled ? I18n.tr("Not connected") : I18n.tr("Off")
 
     readonly property string label: wired ? I18n.tr("Wired network connected")
-        : wifiNetwork ? `Wi-Fi ${wifiNetwork.name}`
+        : wifiNetwork ? I18n.tr("Wi-Fi %1", wifiNetwork.name)
         : wifi && wifiEnabled ? I18n.tr("Wi-Fi not connected") : I18n.tr("Wi-Fi off")
 }

@@ -9,7 +9,7 @@ MenuCay {
     id: root
     owner: "bluetooth"
     menu: "bluetooth"
-    label: `Bluetooth, ${BluetoothState.label}`
+    label: I18n.tr("Bluetooth, %1", BluetoothState.label)
     empty: !BluetoothState.available
 
     Icon {

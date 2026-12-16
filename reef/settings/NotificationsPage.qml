@@ -130,7 +130,7 @@ Column {
                     height: Tokens.settingsButtonHeight
                     neutralColor: Colors.surfaceContainerHighest
                     text: I18n.tr("Unmute")
-                    Accessible.name: "Unmute " + modelData
+                    Accessible.name: I18n.tr("Unmute %1", modelData)
                     onClicked: Notifications.unmute(modelData)
                 }
             }

@@ -278,7 +278,7 @@ AppWindow {
                 iconSize: Tokens.widgetMusicArtIcon * 2
                 iconColor: root.ink
                 Accessible.role: Accessible.Graphic
-                Accessible.name: Media.album !== "" ? "Album art: " + Media.album : "Album art"
+                Accessible.name: Media.album !== "" ? I18n.tr("Album art: %1", Media.album) : I18n.tr("Album art")
             }
 
             Column {

@@ -224,21 +224,21 @@ Column {
                     spacing: Tokens.space1
                     CayButton {
                         icon: "arrow_upward"
-                        label: "Move " + (pinRow.entry?.name ?? "app") + " earlier"
+                        label: I18n.tr("Move %1 earlier", pinRow.entry?.name ?? I18n.tr("app"))
                         enabled: pinRow.index > 0
                         opacity: enabled ? 1 : Tokens.disabledOpacity
                         onClicked: Apps.movePin(pinRow.modelData, -1)
                     }
                     CayButton {
                         icon: "arrow_downward"
-                        label: "Move " + (pinRow.entry?.name ?? "app") + " later"
+                        label: I18n.tr("Move %1 later", pinRow.entry?.name ?? I18n.tr("app"))
                         enabled: pinRow.index < Apps.pinnedIds.length - 1
                         opacity: enabled ? 1 : Tokens.disabledOpacity
                         onClicked: Apps.movePin(pinRow.modelData, 1)
                     }
                     CayButton {
                         icon: "keep_off"
-                        label: "Unpin " + (pinRow.entry?.name ?? "app")
+                        label: I18n.tr("Unpin %1", pinRow.entry?.name ?? I18n.tr("app"))
                         onClicked: Apps.unpin(pinRow.modelData)
                     }
                 }
@@ -343,7 +343,7 @@ Column {
                     Switch {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: appRow.shown
-                        label: "Show " + appRow.modelData.name + " in search"
+                        label: I18n.tr("Show %1 in search", appRow.modelData.name)
                         onToggled: Apps.setHidden(appRow.modelData.id, appRow.shown)
                     }
                 }
@@ -355,7 +355,7 @@ Column {
             width: parent.width
             height: Tokens.settingsButtonHeight
             neutralColor: Colors.surfaceContainerHighest
-            text: `Show all ${root.allApps.length} apps`
+            text: I18n.tr("Show all %1 apps", root.allApps.length)
             onClicked: root.showAll = true
         }
     }

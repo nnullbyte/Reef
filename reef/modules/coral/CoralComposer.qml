@@ -110,7 +110,7 @@ Rectangle {
                         size: Tokens.coralAppTool - Tokens.space2
                         iconSize: Tokens.iconXs
                         icon: "close"
-                        label: "Remove " + att.modelData.name
+                        label: I18n.tr("Remove %1", att.modelData.name)
                         fill: att.image ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHighest, 0)
                         color: Colors.on.surface
                         onClicked: Coral.unattach(att.modelData.id)

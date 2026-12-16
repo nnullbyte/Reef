@@ -313,7 +313,7 @@ Singleton {
             try {
                 pairs = JSON.parse(out);
             } catch (e) {}
-            _moved(pairs, `Renamed to ${name}`);
+            _moved(pairs, I18n.tr("Renamed to %1", name));
         });
     }
     function trash(paths) {
@@ -322,7 +322,7 @@ Singleton {
         Quickshell.execDetached(["gio", "trash", "--"].concat(paths));
         files = files.filter(f => !paths.includes(f.path));
         clearSelection();
-        Toasts.show({ text: paths.length === 1 ? I18n.tr("Moved to the trash") : `${paths.length} moved to the trash`, icon: "delete" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Moved to the trash") : I18n.tr("%1 moved to the trash", paths.length), icon: "delete" });
     }
     // One picture as an image, several as files.
     function copy(paths) {
@@ -330,11 +330,11 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", 'wl-copy --type "$(file -b --mime-type "$1")" < "$1" >/dev/null 2>&1', "sh", paths[0]]);
         else
             Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy --type text/uri-list >/dev/null 2>&1', "sh"].concat(paths.map(p => "file://" + encodeURI(p))));
-        Toasts.show({ text: paths.length === 1 ? I18n.tr("Copied") : `${paths.length} copied`, icon: "content_copy" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Copied") : I18n.tr("%1 copied", paths.length), icon: "content_copy" });
     }
     function toShelf(paths) {
         Shelf.addPaths(paths);
-        Toasts.show({ text: paths.length === 1 ? I18n.tr("Added to the Shelf") : `${paths.length} added to the Shelf`, icon: "shelves" });
+        Toasts.show({ text: paths.length === 1 ? I18n.tr("Added to the Shelf") : I18n.tr("%1 added to the Shelf", paths.length), icon: "shelves" });
     }
     function setWallpaper(path) {
         Config.options.look.wallpaper = path;
@@ -346,7 +346,7 @@ Singleton {
     // ops: { turns, flip, angle, crop: [x, y, w, h] }. A copy is "<name> (edited).png" beside it.
     function edit(path, ops, over, done) {
         const dot = path.lastIndexOf(".");
-        const out = over ? path : (dot > path.lastIndexOf("/") ? path.slice(0, dot) : path) + " (edited).png";
+        const out = over ? path : (dot > path.lastIndexOf("/") ? path.slice(0, dot) : path) + " (edited).png";  // i18n: keep (a file name)
         _run(["edit", path, out, JSON.stringify(ops)], (text, code) => {
             if (code !== 0) {
                 Toasts.show({ text: I18n.tr("Couldn't save the picture"), icon: "error" });

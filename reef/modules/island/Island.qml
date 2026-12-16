@@ -468,7 +468,7 @@ PanelWindow {
         visible: opacity > 0.01
 
         Accessible.role: Accessible.Button
-        Accessible.name: (IslandState.byKey(root.secondary)?.spoken ?? "") + ". Put on the Island"
+        Accessible.name: I18n.tr("%1. Put on the Island", IslandState.byKey(root.secondary)?.spoken ?? "")
 
         IslandActivity {
             anchors.fill: parent

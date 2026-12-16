@@ -26,7 +26,7 @@ Item {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: file.name + ", " + Qt.formatDateTime(new Date(file.date), "d MMMM yyyy, hh:mm")
-        + (file.kind === "video" ? ", recording, " + Photos.length(file.duration) : "") + (picked ? ", selected" : "")
+        + (file.kind === "video" ? ", " + I18n.tr("recording, %1", Photos.length(file.duration)) : "") + (picked ? ", " + I18n.tr("selected") : "")
     Accessible.selected: picked
     Keys.onReturnPressed: Photos.selecting ? Photos.toggle(file.path) : opened(root)
     Keys.onSpacePressed: Photos.toggle(file.path)
@@ -136,7 +136,7 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.CheckBox
-            Accessible.name: "Select " + root.file.name
+            Accessible.name: I18n.tr("Select %1", root.file.name)
             Accessible.checked: root.picked
             onClicked: Photos.toggle(root.file.path)
         }

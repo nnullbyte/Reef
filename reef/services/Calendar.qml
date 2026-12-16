@@ -238,7 +238,7 @@ Singleton {
     }
     function startsIn(e) {
         const m = Math.round((e.start.getTime() - now) / 60000);
-        return m <= 0 ? I18n.tr("Now") : `In ${m} min`;
+        return m <= 0 ? I18n.tr("Now") : I18n.tr("In %1 min", m);
     }
     // "12:00 – 13:30", "All day", "Until 10:00", "From 22:00"
     function spanText(o, day) {
@@ -259,13 +259,9 @@ Singleton {
     function reminderText(min) {
         if (min === 0)
             return I18n.tr("At the time");
-        if (min < 0)
-            return "After " + reminderText(-min).replace(" before", "");
-        if (min % 1440 === 0)
-            return (min / 1440) + (min === 1440 ? " day" : " days") + " before";
-        if (min % 60 === 0)
-            return (min / 60) + " h before";
-        return min + " min before";
+        const a = Math.abs(min);
+        const span = a % 1440 === 0 ? I18n.trn("%1 day", "%1 days", a / 1440) : a % 60 === 0 ? I18n.tr("%1 h", a / 60) : I18n.tr("%1 min", a);
+        return min < 0 ? I18n.tr("%1 after", span) : I18n.tr("%1 before", span);
     }
     // The first day of the week, as Date.getDay() counts (0 Sunday).
     readonly property int firstDay: options.firstDay === "monday" ? 1 : options.firstDay === "sunday" ? 0
@@ -371,7 +367,7 @@ Singleton {
             return;
         const list = personal.events;
         const master = _master(o.uid);
-        const words = `"${o.title}" deleted`;
+        const words = I18n.tr("\"%1\" deleted", o.title);
         if (!master?.rrule) {
             // A single event, or an override left without its series.
             _commit(list.filter(e => master ? e.uid !== o.uid : !(e.uid === o.uid && e.recurrenceId === o.occurrence)), words);
@@ -397,7 +393,7 @@ Singleton {
     function copyToPersonal(o) {
         const lastDay = new Date(o.end.getTime() - 1);
         create({ title: o.title, location: o.location, notes: o.notes, allDay: o.allDay, start: o.start, end: o.allDay ? lastDay : o.end, rrule: null, alarms: [] });
-        Toasts.show({ text: `"${o.title}" copied to Personal`, icon: "event" });
+        Toasts.show({ text: I18n.tr("\"%1\" copied to Personal", o.title), icon: "event" });
     }
 
     // The repeat rule of an occurrence, for the dialog (the master's).

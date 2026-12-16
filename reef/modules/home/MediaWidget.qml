@@ -13,7 +13,7 @@ MusicSurface {
     id: root
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : I18n.tr("Music, nothing playing")
+    Accessible.name: Media.active ? I18n.tr("Music, %1", Media.artist ? Media.title + ", " + Media.artist : Media.title) : I18n.tr("Music, nothing playing")
 
     // The layout for the size, faded in when the size changes (the card springs meanwhile).
     Loader {

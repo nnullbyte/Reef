@@ -186,7 +186,7 @@ Item {
 
             activeFocusOnTab: root.open
             Accessible.role: Accessible.Grouping
-            Accessible.name: root.title + " card. Arrow keys move it."
+            Accessible.name: I18n.tr("%1 card. Arrow keys move it.", root.title)
             Keys.onPressed: event => {
                 const step = root.grid * ((event.modifiers & Qt.ShiftModifier) ? 1 : 4);
                 const d = { [Qt.Key_Left]: [-step, 0], [Qt.Key_Right]: [step, 0], [Qt.Key_Up]: [0, -step], [Qt.Key_Down]: [0, step] }[event.key];
@@ -255,7 +255,7 @@ Item {
                 spacing: Tokens.space1
                 CayButton {
                     icon: "push_pin"
-                    label: root.settings.pinned ? I18n.tr("Unpin ") + root.title : "Pin " + root.title
+                    label: root.settings.pinned ? I18n.tr("Unpin %1", root.title) : I18n.tr("Pin %1", root.title)
                     selected: root.settings.pinned
                     selectedColor: Colors.primary
                     selectedContentColor: Colors.on.primary
@@ -264,7 +264,7 @@ Item {
                 }
                 CayButton {
                     icon: "close"
-                    label: "Hide " + root.title
+                    label: I18n.tr("Hide %1", root.title)
                     iconSize: Tokens.iconSm
                     onClicked: Dive.setCard(root.cardId, { on: false, pinned: false })
                 }

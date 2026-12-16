@@ -14,7 +14,7 @@ LockTile {
     readonly property real art: size === "large" ? innerW * 0.55 : size === "wide" ? innerH : innerW - Tokens.space4
 
     Accessible.role: Accessible.Grouping
-    Accessible.name: Media.active ? `Music, ${Media.title}` + (Media.artist ? `, ${Media.artist}` : "") : I18n.tr("Music, nothing playing")
+    Accessible.name: Media.active ? I18n.tr("Music, %1", Media.artist ? Media.title + ", " + Media.artist : Media.title) : I18n.tr("Music, nothing playing")
 
     ShapeImage {
         id: artwork

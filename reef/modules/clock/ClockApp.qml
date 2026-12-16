@@ -29,8 +29,8 @@ AppWindow {
     }
 
     readonly property var rows: [
-        { id: "alarms", icon: "alarm", text: I18n.tr("Alarms"), count: Clock.alarmsOn > 0 ? Clock.alarmsOn + " on" : "" },
-        { id: "timers", icon: "hourglass_top", text: I18n.tr("Timers"), count: Countdown.runningCount > 0 ? Countdown.runningCount + " running" : "" },
+        { id: "alarms", icon: "alarm", text: I18n.tr("Alarms"), count: Clock.alarmsOn > 0 ? I18n.tr("%1 on", Clock.alarmsOn) : "" },
+        { id: "timers", icon: "hourglass_top", text: I18n.tr("Timers"), count: Countdown.runningCount > 0 ? I18n.tr("%1 running", Countdown.runningCount) : "" },
         { id: "stopwatch", icon: "timer", text: I18n.tr("Stopwatch"), count: Stopwatch.running ? I18n.tr("Running") : "" },
         { id: "world", icon: "public", text: I18n.tr("World clock"), count: "" }
     ]

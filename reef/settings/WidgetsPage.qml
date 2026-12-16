@@ -52,7 +52,7 @@ Column {
                     SegmentedButtons {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Tokens.settingsSizePicker
-                        label: "Size of " + (Home.labels[placedRow.modelData.kind] ?? "")
+                        label: I18n.tr("Size of %1", Home.labels[placedRow.modelData.kind] ?? "")
                         options: Home.sizes.map(v => ({ value: v, label: v[0].toUpperCase() }))
                         current: placedRow.modelData.size ?? "medium"
                         onSelected: v => Home.setSize(root.screen, placedRow.modelData.id, v)

@@ -16,7 +16,7 @@ LockTile {
     readonly property var shown: Notifications.list.slice(0, fits)
 
     Accessible.role: Accessible.List
-    Accessible.name: Notifications.count === 0 ? "No notifications" : Notifications.count + " notifications"
+    Accessible.name: Notifications.count === 0 ? I18n.tr("No notifications") : I18n.trn("%1 notification", "%1 notifications", Notifications.count)
 
     // Times only while it shows.
     property real now: Date.now()

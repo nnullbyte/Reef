@@ -275,7 +275,7 @@ AppWindow {
         const lower = text.toLowerCase(), k = q.toLowerCase();
         let out = "", i = 0, j;
         while ((j = lower.indexOf(k, i)) >= 0) {
-            out += esc(text.slice(i, j)) + `<font color="${Colors.primary}"><b>` + esc(text.slice(j, j + k.length)) + "</b></font>";
+            out += esc(text.slice(i, j)) + `<font color="${Colors.primary}"><b>` + esc(text.slice(j, j + k.length)) + "</b></font>";  // i18n: keep
             i = j + k.length;
         }
         return out + esc(text.slice(i));

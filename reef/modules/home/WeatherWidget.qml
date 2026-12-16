@@ -20,7 +20,7 @@ Item {
     Component.onDestruction: Weather.release()
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Weather.ready ? `Weather, ${Weather.temperature}, ${Weather.description}` : "Weather"
+    Accessible.name: Weather.ready ? I18n.tr("Weather, %1, %2", Weather.temperature, Weather.description) : I18n.tr("Weather")
 
     ShapeItem {
         anchors.fill: parent

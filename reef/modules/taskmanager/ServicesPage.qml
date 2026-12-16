@@ -15,7 +15,7 @@ FocusScope {
         return TaskManager.services.filter(s => q === "" || s.unit.toLowerCase().includes(q) || s.description.toLowerCase().includes(q))
             .sort((a, b) => (a.active === "active" ? 0 : 1) - (b.active === "active" ? 0 : 1) || a.unit.localeCompare(b.unit));
     }
-    readonly property string subtitle: TaskManager.services.filter(s => s.active === "active").length + " running · " + TaskManager.services.length + " services"
+    readonly property string subtitle: I18n.tr("%1 running", TaskManager.services.filter(s => s.active === "active").length) + " · " + I18n.trn("%1 service", "%1 services", TaskManager.services.length)
     readonly property Component tool: SegmentedButtons {
         width: Tokens.taskmanColWide * 2
         label: I18n.tr("Services of")
@@ -103,7 +103,7 @@ FocusScope {
                 }
                 ToneButton {
                     icon: "restart_alt"
-                    label: "Restart " + row.modelData.unit
+                    label: I18n.tr("Restart %1", row.modelData.unit)
                     onClicked: TaskManager.service(row.modelData.unit, "restart")
                 }
             }

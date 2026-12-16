@@ -176,7 +176,7 @@ AppWindow {
                     }
                     Switch {
                         anchors.verticalCenter: parent.verticalCenter
-                        label: "Show " + calRow.modelData.name
+                        label: I18n.tr("Show %1", calRow.modelData.name)
                         checked: !calRow.hidden
                         scale: 0.85
                         onToggled: Calendar.setHidden(calRow.modelData.id, !calRow.hidden)
@@ -227,7 +227,7 @@ AppWindow {
             spacing: Tokens.space2
             ToneButton {
                 icon: "chevron_left"
-                label: "Previous " + root.unit
+                label: root.unit === "month" ? I18n.tr("Previous month") : I18n.tr("Previous week")
                 onClicked: root.shift(-1)
             }
             ToneButton {
@@ -237,7 +237,7 @@ AppWindow {
             }
             ToneButton {
                 icon: "chevron_right"
-                label: "Next " + root.unit
+                label: root.unit === "month" ? I18n.tr("Next month") : I18n.tr("Next week")
                 onClicked: root.shift(1)
             }
         }
@@ -308,7 +308,7 @@ AppWindow {
         radius: Tokens.radiusLg
         color: Colors.surfaceContainerHighest
         Accessible.role: Accessible.PopupMenu
-        Accessible.name: (cal?.name ?? "") + " calendar"
+        Accessible.name: I18n.tr("%1 calendar", cal?.name ?? "")
 
         Column {
             id: menuColumn
@@ -344,7 +344,7 @@ AppWindow {
                         border.color: activeFocus ? Colors.primary : modelData.ink
                         activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton
-                        Accessible.name: "Color " + (index + 1)
+                        Accessible.name: I18n.tr("Color %1", index + 1)
                         Accessible.checked: chosen
                         Keys.onReturnPressed: Calendar.setColor(calendarMenu.calendarId, index)
                         Keys.onSpacePressed: Calendar.setColor(calendarMenu.calendarId, index)

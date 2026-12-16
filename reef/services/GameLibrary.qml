@@ -77,9 +77,9 @@ Singleton {
             return I18n.tr("Not played yet");
         const min = Math.round((Date.now() - game.lastPlayed) / 60000);
         if (min < 60)
-            return I18n.tr("Played ") + Math.max(1, min) + " min ago";
+            return I18n.tr("Played %1 min ago", Math.max(1, min));
         if (min < 60 * 24)
-            return I18n.tr("Played ") + Math.round(min / 60) + " h ago";
+            return I18n.tr("Played %1 h ago", Math.round(min / 60));
         const days = Math.round(min / 60 / 24);
         return days === 1 ? "Played yesterday" : days < 30 ? "Played " + days + " days ago" : "Played " + Qt.formatDate(new Date(game.lastPlayed), "d MMM yyyy");
     }

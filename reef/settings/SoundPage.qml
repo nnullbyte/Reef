@@ -35,7 +35,7 @@ Column {
             SwitchRow {
                 required property var modelData
                 width: parent.width
-                text: `Headset mode: ${Audio.outputName(modelData.node)}`
+                text: I18n.tr("Headset mode: %1", Audio.outputName(modelData.node))
                 description: I18n.tr("Turns the headset's microphone on; sound drops to call quality")
                 checked: modelData.headset
                 onToggled: {

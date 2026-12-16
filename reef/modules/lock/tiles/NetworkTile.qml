@@ -24,7 +24,7 @@ LockTile {
     readonly property real peak: Math.max(1, ...history, ...SystemStats.txHistory)
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: "Network, down " + SystemStats.rate(SystemStats.rxRate) + ", up " + SystemStats.rate(SystemStats.txRate)
+    Accessible.name: I18n.tr("Network, down %1, up %2", SystemStats.rate(SystemStats.rxRate), SystemStats.rate(SystemStats.txRate))
 
     // The bars, behind.
     Row {

@@ -43,7 +43,7 @@ Grid {
         textStyle: "labelSm"
         icon: "history"
         text: Dive.replayOn ? I18n.tr("Last ") + Dive.options.replaySeconds + " s" : I18n.tr("Replay")
-        label: Dive.replayOn ? I18n.tr("Save the last ") + Dive.options.replaySeconds + " seconds" : I18n.tr("Start the replay buffer")
+        label: Dive.replayOn ? I18n.tr("Save the last %1 seconds", Dive.options.replaySeconds) : I18n.tr("Start the replay buffer")
         onClicked: Dive.replayOn ? Dive.saveReplay() : Dive.options.replay = true
     }
     ToneButton {

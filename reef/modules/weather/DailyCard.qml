@@ -39,7 +39,7 @@ GlassCard {
                 width: parent.width
                 height: Math.min(Tokens.space12, root.rowHeight)
                 Accessible.role: Accessible.ListItem
-                Accessible.name: `${day.text}, ${W.description(modelData.code)}, low ${Weather.temp(modelData.minC)}, high ${Weather.temp(modelData.maxC)}` + (modelData.pop > 20 ? `, ${modelData.pop}% chance of rain` : "")
+                Accessible.name: I18n.tr("%1, %2, low %3, high %4", day.text, Weather.describe(modelData.code), Weather.temp(modelData.minC), Weather.temp(modelData.maxC)) + (modelData.pop > 20 ? ", " + I18n.tr("%1% chance of rain", modelData.pop) : "")
 
                 readonly property real col: Tokens.weatherHour * 0.75
                 StyledText {

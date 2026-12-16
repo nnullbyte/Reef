@@ -219,7 +219,7 @@ Singleton {
 
     function uptimeText(s) {
         const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-        return (d > 0 ? d + " d " : "") + h + " h " + m + " min";
+        return (d > 0 ? I18n.tr("%1 d", d) + " " : "") + I18n.tr("%1 h %2 min", h, m);
     }
 
     // ── startup apps ──

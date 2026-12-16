@@ -10,7 +10,7 @@ import qs.components
 FocusScope {
     id: root
 
-    readonly property string subtitle: "Up " + TaskManager.uptimeText(TaskManager.uptime)
+    readonly property string subtitle: I18n.tr("Up %1", TaskManager.uptimeText(TaskManager.uptime))
     property string device: "cpu"
 
     readonly property var devices: [
@@ -187,7 +187,7 @@ FocusScope {
                 slots: TaskManager.historyLength
                 radius: Tokens.radiusCard
                 Accessible.role: Accessible.Graphic
-                Accessible.name: root.current.label + " history, " + root.current.value
+                Accessible.name: I18n.tr("%1 history, %2", root.current.label, root.current.value)
             }
             Card {
                 width: parent.width

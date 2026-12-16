@@ -20,7 +20,7 @@ Singleton {
     readonly property int suspendMinutes: Battery.unplugged ? options.suspendOnBatteryMinutes : options.suspendMinutes
 
     function _dpms(on) {
-        const lua = `hl.dsp.dpms({ action = "${on ? "enable" : "disable"}" })`;
+        const lua = `hl.dsp.dpms({ action = "${on ? "enable" : "disable"}" })`;  // i18n: keep
         Quickshell.execDetached(Hyprland.usingLua ? ["hyprctl", "dispatch", lua] : ["hyprctl", "dispatch", "dpms", on ? "on" : "off"]);
     }
 

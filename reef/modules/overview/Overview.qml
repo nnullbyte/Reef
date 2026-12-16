@@ -341,7 +341,7 @@ PanelWindow {
                     }
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: `Workspace ${modelData}, ${windows.length === 1 ? "1 window" : windows.length + " windows"}`
+                    Accessible.name: I18n.tr("Workspace %1", modelData) + ", " + I18n.trn("%1 window", "%1 windows", windows.length)
 
                     MouseArea {
                         anchors.fill: parent
@@ -416,7 +416,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: "bodySm"
                 color: Colors.on.surfaceVariant
-                text: labels.count === 0 ? I18n.tr("Empty") : labels.count === 1 ? "1 window" : `${labels.count} windows`
+                text: labels.count === 0 ? I18n.tr("Empty") : I18n.trn("%1 window", "%1 windows", labels.count)
             }
         }
     }

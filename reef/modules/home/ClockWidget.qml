@@ -28,7 +28,7 @@ Item {
     implicitHeight: Tokens.widgetClockSize
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: "Clock, " + Time.time
+    Accessible.name: I18n.tr("Clock, %1", Time.time)
 
     // Only the chosen face is built (the other would still load its fonts and readings).
     Loader {

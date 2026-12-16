@@ -103,7 +103,7 @@ Singleton {
         if (min < 1)
             return I18n.tr("Just started");
         const h = Math.floor(min / 60), m = min % 60;
-        return h > 0 ? (m > 0 ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+        return h > 0 ? (m > 0 ? I18n.tr("%1 h %2 min", h, m) : I18n.tr("%1 h", h)) : I18n.tr("%1 min", m);
     }
     function _notePlaying() {
         if (!ActiveWindow.fullscreen || ActiveWindow.appId === "" || ActiveWindow.appId === _playing)
@@ -138,7 +138,7 @@ Singleton {
         running: root.options.breakReminder && root.playStart > 0
         interval: Math.max(1, root.options.breakMinutes) * 60000
         repeat: true
-        onTriggered: Toasts.show({ text: "Played " + root.formatPlayed(Date.now() - root.playStart) + ". Time for a break?", icon: "self_improvement" })
+        onTriggered: Toasts.show({ text: I18n.tr("Played %1. Time for a break?", root.formatPlayed(Date.now() - root.playStart)), icon: "self_improvement" })
     }
 
     // ── cards ──
@@ -235,7 +235,7 @@ Singleton {
             gameMode: GameMode.active,
             volumes: volumes
         });
-        Toasts.show({ text: "Saved to " + (gameName || profileId), icon: "sports_esports" });
+        Toasts.show({ text: I18n.tr("Saved to %1", gameName || profileId), icon: "sports_esports" });
     }
     // Forget this game's profile: the default cards and crosshair again.
     function useDefault() {
@@ -305,7 +305,7 @@ Singleton {
         windowOpacity = o2;
         const w = "address:" + address, o = Math.max(0.2, Math.min(1, opacity)).toFixed(2);
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.set_prop({ prop = "opacity", value = "${o}", window = "${w}" })`
-            : `setprop ${w} alpha ${o}`);
+            : `setprop ${w} alpha ${o}`);  // i18n: keep
     }
 
     // ── capture ──
@@ -341,7 +341,7 @@ Singleton {
         if (!replay.running)
             return;
         replay.signal(10);       // SIGUSR1: write the buffer out
-        Toasts.show({ text: "Saved the last " + options.replaySeconds + " s", icon: "history" });
+        Toasts.show({ text: I18n.tr("Saved the last %1 s", options.replaySeconds), icon: "history" });
     }
 
     // ── note ──

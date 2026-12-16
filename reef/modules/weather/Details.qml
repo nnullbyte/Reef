@@ -80,7 +80,7 @@ Item {
         label: I18n.tr("Wind")
         value: String(root.windNow.value)
         unit: root.windNow.unit
-        note: root.reading ? `Gusts ${root.gust.value} · from the ${W.compass(root.c?.windDir ?? 0)}` : ""
+        note: root.reading ? I18n.tr("Gusts %1 · from the %2", root.gust.value, Weather.compass(root.c?.windDir ?? 0)) : ""
         // The compass: N at the top, the arrow pointing where the wind goes.
         Item {
             id: compass
@@ -197,9 +197,9 @@ Item {
             if (!root.day)
                 return "";
             if (root.day.snow > 0.1)
-                return `${Math.round(root.day.snow * 10) / 10} cm of snow today`;
+                return I18n.tr("%1 cm of snow today", Math.round(root.day.snow * 10) / 10);
             if (root.day.precip >= 0.1)
-                return `${Math.round(root.day.precip * 10) / 10} mm today`;
+                return I18n.tr("%1 mm today", Math.round(root.day.precip * 10) / 10);
             return I18n.tr("None expected today");
         }
     }

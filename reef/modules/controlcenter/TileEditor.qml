@@ -99,7 +99,7 @@ Item {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: `${QuickTiles.label(modelData)}, ${large ? "large" : "small"}, ${index + 1} of ${QuickTiles.order.length}`
+            Accessible.name: QuickTiles.label(modelData) + ", " + (large ? I18n.tr("large") : I18n.tr("small")) + ", " + I18n.tr("%1 of %2", index + 1, QuickTiles.order.length)
             Keys.onLeftPressed: layout.moveBy(modelData, -1)
             Keys.onRightPressed: layout.moveBy(modelData, 1)
             Keys.onUpPressed: layout.moveBy(modelData, -2)
@@ -194,7 +194,7 @@ Item {
                 width: Tokens.editBadge
                 height: Tokens.editBadge
                 Accessible.role: Accessible.Button
-                Accessible.name: "Remove " + QuickTiles.label(tile.modelData)
+                Accessible.name: I18n.tr("Remove %1", QuickTiles.label(tile.modelData))
                 Rectangle {
                     anchors.fill: parent
                     radius: Tokens.pill(width)

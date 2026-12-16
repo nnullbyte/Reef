@@ -32,8 +32,8 @@ AppWindow {
     readonly property var rows: [
         { id: "processes", icon: "view_list", text: I18n.tr("Processes"), count: TaskManager.processCount > 0 ? String(TaskManager.processCount) : "" },
         { id: "performance", icon: "monitoring", text: I18n.tr("Performance"), count: TaskManager.history.cpu.length > 0 ? Math.round(SystemStats.cpu * 100) + "%" : "" },
-        { id: "startup", icon: "rocket_launch", text: I18n.tr("Startup apps"), count: TaskManager.startup.filter(s => s.enabled).length + " on" },
-        { id: "services", icon: "settings_applications", text: I18n.tr("Services"), count: TaskManager.services.filter(s => s.active === "active").length + " running" }
+        { id: "startup", icon: "rocket_launch", text: I18n.tr("Startup apps"), count: I18n.tr("%1 on", TaskManager.startup.filter(s => s.enabled).length) },
+        { id: "services", icon: "settings_applications", text: I18n.tr("Services"), count: I18n.tr("%1 running", TaskManager.services.filter(s => s.active === "active").length) }
     ]
 
     navItems: [

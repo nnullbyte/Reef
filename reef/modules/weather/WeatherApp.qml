@@ -283,7 +283,7 @@ AppWindow {
                 readonly property string condition: {
                     if (!root.reading)
                         return Weather.error !== "" ? Weather.error : "";
-                    const parts = [W.sceneName(root.scene.scene)];
+                    const parts = [Weather.sceneName(root.scene.scene)];
                     if (hourly.previewTime > 0)
                         parts.unshift(W.hhmm(hourly.previewTime, root.reading.offset, root.twelve));
                     if (root.today)

@@ -13,7 +13,7 @@ FocusScope {
         const q = filter.trim().toLowerCase();
         return TaskManager.startup.filter(s => q === "" || s.name.toLowerCase().includes(q) || s.exec.toLowerCase().includes(q));
     }
-    readonly property string subtitle: TaskManager.startup.filter(s => s.enabled).length + " of " + TaskManager.startup.length + " start with the session"
+    readonly property string subtitle: I18n.tr("%1 of %2 start with the session", TaskManager.startup.filter(s => s.enabled).length, TaskManager.startup.length)
     readonly property Component tool: ToneButton {
         icon: "refresh"
         label: I18n.tr("Refresh")

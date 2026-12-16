@@ -13,7 +13,7 @@ FocusScope {
     id: root
 
     property string filter: ""
-    readonly property string subtitle: TaskManager.processCount + " processes · " + TaskManager.threadCount + " threads · CPU " + Math.round(SystemStats.cpu * 100) + "% · Memory " + SystemStats.memPercentText
+    readonly property string subtitle: I18n.trn("%1 process", "%1 processes", TaskManager.processCount) + " · " + I18n.trn("%1 thread", "%1 threads", TaskManager.threadCount) + " · " + I18n.tr("CPU %1", Math.round(SystemStats.cpu * 100) + "%") + " · " + I18n.tr("Memory %1", SystemStats.memPercentText)
     property int selectedPid: -1
     readonly property var selected: TaskManager.processes.find(p => p.pid === selectedPid) ?? null
 
@@ -33,8 +33,8 @@ FocusScope {
     readonly property var apps: TaskManager.sorted(matching.filter(p => p.app))
     readonly property var background: TaskManager.sorted(matching.filter(p => !p.app))
     // Headings and rows in one list: { heading } or a process.
-    readonly property var model: (apps.length ? [{ heading: "Apps (" + apps.length + ")" }].concat(apps) : [])
-        .concat(background.length ? [{ heading: "Background processes (" + background.length + ")" }].concat(background) : [])
+    readonly property var model: (apps.length ? [{ heading: I18n.tr("Apps (%1)", apps.length) }].concat(apps) : [])
+        .concat(background.length ? [{ heading: I18n.tr("Background processes (%1)", background.length) }].concat(background) : [])
 
     function endSelected(force) {
         if (selected && !selected.self)

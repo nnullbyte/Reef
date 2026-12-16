@@ -116,7 +116,7 @@ Column {
                     }
                     RowIcon {
                         icon: "close"
-                        label: "Remove " + Keyboard.nameOf(layoutRow.modelData.layout, layoutRow.modelData.variant)
+                        label: I18n.tr("Remove %1", Keyboard.nameOf(layoutRow.modelData.layout, layoutRow.modelData.variant))
                         enabled: root.layouts.length > 1
                         onClicked: Keyboard.remove(layoutRow.index)
                     }

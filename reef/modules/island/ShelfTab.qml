@@ -51,7 +51,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 style: "bodySm"
                 color: Colors.on.islandVariant
-                text: Shelf.count === 1 ? "1 item" : `${Shelf.count} items`
+                text: I18n.trn("%1 item", "%1 items", Shelf.count)
             }
         }
         IslandTextButton {
@@ -133,7 +133,7 @@ Column {
                                 .concat(text ? [] : [{ icon: "folder_open", text: I18n.tr("Open folder"), run: () => Quickshell.execDetached(["xdg-open", it.path.replace(/\/[^/]*$/, "") || "/"]) }]),
                             text ? [] : [{ icon: "content_copy", text: I18n.tr("Copy path"), run: () => Quickshell.clipboardText = it.path }],
                             [{ icon: "delete", text: I18n.tr("Remove"), danger: true, run: () => Shelf.remove(i) }]
-                        ], { name: (it.name || it.text || "Shelf item") + " menu" });
+                        ], { name: I18n.tr("%1 menu", it.name || it.text || I18n.tr("Shelf item")) });
                     }
                 }
 

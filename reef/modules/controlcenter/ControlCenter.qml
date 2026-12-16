@@ -205,7 +205,7 @@ PanelWindow {
                         width: parent.width
                         height: parent.height - togglesCard.height - slidersCard.height - parent.spacing * 2
                         title: Notifications.count === 0 ? I18n.tr("Notifications")
-                            : Notifications.count === 1 ? "1 notification" : `${Notifications.count} notifications`
+                            : I18n.trn("%1 notification", "%1 notifications", Notifications.count)
                         header: [
                             Chip {
                                 visible: Notifications.count > 0
@@ -392,7 +392,7 @@ PanelWindow {
 
                                             activeFocusOnTab: true
                                             Accessible.role: Accessible.Button
-                                            Accessible.name: "Add " + QuickTiles.label(modelData)
+                                            Accessible.name: I18n.tr("Add %1", QuickTiles.label(modelData))
                                             Keys.onReturnPressed: QuickTiles.add(modelData)
                                             Keys.onSpacePressed: QuickTiles.add(modelData)
 

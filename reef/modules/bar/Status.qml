@@ -232,7 +232,7 @@ Cay {
             menu: "calendar"
             key: "clock"
             visible: root.showClock
-            label: `${Time.time}. Calendar`
+            label: I18n.tr("%1. Calendar", Time.time)
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
             vertical: root.vertical
@@ -267,7 +267,7 @@ Cay {
             screenName: root.screenName
             owner: root.owner
             key: "keyboard"
-            label: "Keyboard layout " + Keyboard.layout
+            label: I18n.tr("Keyboard layout %1", Keyboard.layout)
             visible: Config.options.bar.statusKeyboard && Keyboard.multiple && Keyboard.short !== "" && !root.siblings.includes("keyboard")
             hovered: rowMouse.under === kb
             targetX: root.layout.xs[key] ?? 0
@@ -321,7 +321,7 @@ Cay {
             screenName: root.screenName
             owner: root.owner
             menu: "bluetooth"
-            label: `Bluetooth, ${BluetoothState.label}`
+            label: I18n.tr("Bluetooth, %1", BluetoothState.label)
             visible: BluetoothState.available && Config.options.bar.statusBluetooth && !root.siblings.includes("bluetooth")
             targetX: root.layout.xs[key] ?? 0
             targetY: root.layout.ys?.[key] ?? 0
@@ -373,7 +373,7 @@ Cay {
     // ── pointer ─────────────────────────────────────────────────
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: `Control center. ${Notifications.count} notifications${Notifications.dnd ? ", do not disturb" : ""}. ${Battery.present ? Battery.label : ""}`
+    Accessible.name: I18n.tr("Control center") + ". " + I18n.trn("%1 notification", "%1 notifications", Notifications.count) + (Notifications.dnd ? I18n.tr(", do not disturb") : "") + ". " + (Battery.present ? Battery.label : "")
     Keys.onReturnPressed: PanelState.toggle("controlCenter", screenName)
     Keys.onSpacePressed: PanelState.toggle("controlCenter", screenName)
 

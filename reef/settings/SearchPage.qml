@@ -95,7 +95,7 @@ Column {
             to: 1000
             stepSize: 50
             value: Config.options.clipboard.limit
-            format: v => `${v} items`
+            format: v => I18n.trn("%1 item", "%1 items", v)
             onMoved: v => Config.options.clipboard.limit = v
         }
         Column {
@@ -149,7 +149,7 @@ Column {
             to: 90
             stepSize: 5
             value: Config.options.focus.focusMinutes
-            format: v => `${v} min`
+            format: v => I18n.tr("%1 min", v)
             onMoved: v => Config.options.focus.focusMinutes = v
         }
         SliderRow {
@@ -160,7 +160,7 @@ Column {
             to: 30
             stepSize: 1
             value: Config.options.focus.breakMinutes
-            format: v => `${v} min`
+            format: v => I18n.tr("%1 min", v)
             onMoved: v => Config.options.focus.breakMinutes = v
         }
     }

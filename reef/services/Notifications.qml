@@ -45,11 +45,11 @@ Singleton {
     function ago(n, now) {
         const s = Math.max(0, ((now ?? Date.now()) - receivedAt(n)) / 1000);
         if (s < 60)
-            return "now";
+            return I18n.tr("now");
         if (s < 3600)
-            return `${Math.floor(s / 60)} min`;
+            return I18n.tr("%1 min", Math.floor(s / 60));
         if (s < 86400)
-            return `${Math.floor(s / 3600)} h`;
+            return I18n.tr("%1 h", Math.floor(s / 3600));
         return `${Math.floor(s / 86400)} d`;
     }
 

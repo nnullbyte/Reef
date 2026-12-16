@@ -71,7 +71,7 @@ Cay {
             stopwatch: Stopwatch.text,
             event: event?.title ?? "",
             weather: Weather.ready ? Weather.temperature : I18n.tr("Weather"),
-            system: `CPU ${SystemStats.cpuText}`
+            system: I18n.tr("CPU %1", SystemStats.cpuText)
         })[kind] ?? ""
     readonly property string subtitle: ({
             media: Media.artist,
@@ -79,7 +79,7 @@ Cay {
             stopwatch: Stopwatch.running ? I18n.tr("Stopwatch") : I18n.tr("Paused"),
             event: event ? (Calendar.startsIn(event) === "Now" || event.start.getTime() - Date.now() <= Tokens.eventSoon ? Calendar.startsIn(event) : Qt.formatTime(event.start, Config.options.bar.clockFormat)) : "",
             weather: Weather.ready ? Weather.description : Weather.error,
-            system: `RAM ${SystemStats.memText}`
+            system: I18n.tr("RAM %1", SystemStats.memText)
         })[kind] ?? ""
     readonly property bool hasButton: ["media", "timer", "stopwatch"].includes(kind)
     // The system view: CPU, memory and GPU, each with its icon. The list only changes when
@@ -136,8 +136,8 @@ Cay {
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: kind === "system" ? "System: " + stats.map(id => `${statLabels[id]} ${statValue(id)}`).join(", ")
-        : `Spotlight: ${root.title}${root.subtitle ? ", " + root.subtitle : ""}`
+    Accessible.name: kind === "system" ? I18n.tr("System: %1", stats.map(id => statLabels[id] + " " + statValue(id)).join(", "))
+        : I18n.tr("Spotlight: %1", root.subtitle ? root.title + ", " + root.subtitle : root.title)
 
     MouseArea {
         anchors.fill: parent

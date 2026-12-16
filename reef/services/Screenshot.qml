@@ -44,7 +44,7 @@ Singleton {
                     + "[ -n \"$s\" ] || exit 1; set -- -g \"$g $s\""
             }[shot.mode];
             shot.command = ["sh", "-c",
-                `out="$1"; mkdir -p "$(dirname "$out")" && { ${geometry}; } && grim "$@" "$out" && wl-copy --type image/png < "$out" >/dev/null 2>&1`,
+                `out="$1"; mkdir -p "$(dirname "$out")" && { ${geometry}; } && grim "$@" "$out" && wl-copy --type image/png < "$out" >/dev/null 2>&1`,  // i18n: keep
                 "reef-screenshot", shot.path, Monitors.focused];
             shot.running = true;
         }

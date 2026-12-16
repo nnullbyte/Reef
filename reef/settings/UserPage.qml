@@ -132,7 +132,7 @@ Column {
         SwitchRow {
             width: parent.width
             text: I18n.tr("Show your login")
-            description: "@" + Lock.userName + " under your name."
+            description: I18n.tr("@%1 under your name.", Lock.userName)
             checked: root.user.handle
             onToggled: Config.options.user.handle = !root.user.handle
         }

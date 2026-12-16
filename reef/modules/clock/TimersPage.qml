@@ -40,8 +40,8 @@ Flickable {
                 model: [1, 3, 5, 10, 15, 25]
                 ToneButton {
                     required property int modelData
-                    text: modelData + " min"
-                    label: "Start a " + modelData + " minute timer"
+                    text: I18n.tr("%1 min", modelData)
+                    label: I18n.tr("Start a %1 minute timer", modelData)
                     onClicked: Countdown.start(modelData * 60, "Timer")
                 }
             }

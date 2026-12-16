@@ -340,7 +340,7 @@ Item {
                     const n = Notes.note(root.path);
                     const when = Math.max(n?.mtime ?? 0, file.savedAt);
                     const state = file.failed ? I18n.tr("Not saved") : file.saving || root.dirty ? I18n.tr("Saving…") : I18n.tr("Saved");
-                    return (when > 0 ? "· Edited " + Notes.ago(when) + " · " : "· ") + state;
+                    return "· " + (when > 0 ? I18n.tr("Edited %1", Notes.ago(when)) + " · " : "") + state;
                 }
             }
         }
@@ -354,7 +354,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
                 icon: "push_pin"
-                label: Notes.isPinned(root.path) ? I18n.tr("Unpin ") + root.name : "Pin " + root.name
+                label: Notes.isPinned(root.path) ? I18n.tr("Unpin %1", root.name) : I18n.tr("Pin %1", root.name)
                 selected: Notes.isPinned(root.path)
                 onClicked: Notes.togglePin(root.path)
             }
@@ -372,7 +372,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
                 icon: root.preview ? "edit" : "visibility"
-                label: root.preview ? I18n.tr("Edit ") + root.name : "Preview " + root.name
+                label: root.preview ? I18n.tr("Edit %1", root.name) : I18n.tr("Preview %1", root.name)
                 selected: root.preview
                 onClicked: root.togglePreview()
             }
@@ -381,7 +381,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 size: Tokens.appTool
                 icon: "more_vert"
-                label: "More for " + root.name
+                label: I18n.tr("More for %1", root.name)
                 selected: root.menuOpen
                 onClicked: root.menuOpen ? popup.hide() : root.openMore()
             }
@@ -624,7 +624,7 @@ Item {
         parent: root.QsWindow.window?.contentItem ?? root
         anchors.fill: parent
         z: 100
-        Accessible.name: root.popupKind === "format" ? "Format" : "More for " + root.name
+        Accessible.name: root.popupKind === "format" ? I18n.tr("Format") : I18n.tr("More for %1", root.name)
         onDismissed: if (root.popupKind === "format") edit.forceActiveFocus()
     }
 }

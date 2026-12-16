@@ -105,7 +105,7 @@ Column {
 
                             activeFocusOnTab: true
                             Accessible.role: Accessible.RadioButton
-                            Accessible.name: "Seed color " + modelData
+                            Accessible.name: I18n.tr("Seed color %1", modelData)
                             Accessible.checked: chosen
                             Keys.onReturnPressed: root.useSeed(modelData)
                             Keys.onSpacePressed: root.useSeed(modelData)

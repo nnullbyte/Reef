@@ -24,11 +24,11 @@ Item {
     readonly property string totalText: {
         const t = Math.round(timer.total);
         if (t < 60)
-            return t + " s";
+            return I18n.tr("%1 s", t);
         if (t % 60 !== 0)
             return Countdown.format(t);
         const h = Math.floor(t / 3600), m = (t % 3600) / 60;
-        return h > 0 ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
+        return h > 0 ? (m ? I18n.tr("%1 h %2 min", h, m) : I18n.tr("%1 h", h)) : I18n.tr("%1 min", m);
     }
     readonly property bool full: state_ === "paused" && Math.abs(timer.left - timer.total) < 0.5
 
@@ -173,7 +173,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     style: root.done ? "labelLg" : "bodyMd"
                     color: root.inkVariant
-                    text: root.done ? I18n.tr("Done") : root.running ? "of " + root.totalText : I18n.tr("Paused")
+                    text: root.done ? I18n.tr("Done") : root.running ? I18n.tr("of %1", root.totalText) : I18n.tr("Paused")
                 }
             }
         }
@@ -184,7 +184,7 @@ Item {
             spacing: Tokens.space2
             ToneButton {
                 icon: root.done ? "stop" : root.running ? "pause" : "play_arrow"
-                label: root.done ? I18n.tr("Stop ") + root.timer.name : root.running ? I18n.tr("Pause ") + root.timer.name : "Start " + root.timer.name
+                label: root.done ? I18n.tr("Stop %1", root.timer.name) : root.running ? I18n.tr("Pause %1", root.timer.name) : I18n.tr("Start %1", root.timer.name)
                 tone: root.done || root.running ? "neutral" : "accent"
                 neutralColor: root.done ? Colors.on.tertiaryContainer : Colors.surfaceContainerHighest
                 content: root.done ? Colors.tertiaryContainer : tone === "accent" ? Colors.on.primary : Colors.on.surface
@@ -201,7 +201,7 @@ Item {
             }
             ToneButton {
                 text: I18n.tr("+1 min")
-                label: "Add a minute to " + root.timer.name
+                label: I18n.tr("Add a minute to %1", root.timer.name)
                 neutralColor: root.done ? Qt.alpha(Colors.on.tertiaryContainer, 0.16) : Colors.surfaceContainerHighest
                 content: root.done ? Colors.on.tertiaryContainer : Colors.on.surface
                 onClicked: {
@@ -214,7 +214,7 @@ Item {
             ToneButton {
                 visible: !root.done
                 icon: root.full ? "delete" : "replay"
-                label: root.full ? I18n.tr("Remove ") + root.timer.name : "Reset " + root.timer.name
+                label: root.full ? I18n.tr("Remove %1", root.timer.name) : I18n.tr("Reset %1", root.timer.name)
                 neutralColor: Colors.surfaceContainerHighest
                 onClicked: root.full ? Countdown.remove(root.timer.id) : Countdown.reset(root.timer.id)
             }

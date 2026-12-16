@@ -220,7 +220,7 @@ Item {
                             leftPadding: Tokens.space1 + Tokens.spaceHalf
                             style: "labelSm"
                             color: Colors.on.surfaceVariant
-                            text: "+" + (cell.list.length - cell.shown) + " more"
+                            text: I18n.tr("+%1 more", cell.list.length - cell.shown)
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
