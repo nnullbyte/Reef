@@ -1,4 +1,4 @@
-"""`nox` command line: TUI by default, plus setup / ls / pull / serve / bench."""
+"""`coral` command line: TUI by default, plus setup / ls / pull / serve / bench."""
 from __future__ import annotations
 
 import argparse
@@ -69,7 +69,7 @@ async def _pull(key: str, quant: str | None) -> int:
             if j.state not in dl.ACTIVE:
                 break
     except (KeyboardInterrupt, asyncio.CancelledError):
-        print("\nstill downloading in the background — `nox` → f4 to watch")
+        print("\nstill downloading in the background — `coral` → f4 to watch")
         return 0
     print(f"\n{j.state} {j.error}")
     return 0 if j.state == "done" else 1
@@ -82,7 +82,7 @@ async def _serve(key: str, quant: str | None, ctx: int | None) -> int:
     m = BY_KEY[key]
     q = quant or (installed_quants(m) or [None])[0]
     if not q:
-        print("not installed — run `nox pull`")
+        print("not installed — run `coral pull`")
         return 1
     sv = Server()
     await sv.start(m, q, s, ctx or min(s.ctx, m.ctx))
@@ -99,7 +99,7 @@ async def _serve(key: str, quant: str | None, ctx: int | None) -> int:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="nox", description="Nox — local AI forge")
+    ap = argparse.ArgumentParser(prog="coral", description="Coral — local AI forge")
     sub = ap.add_subparsers(dest="cmd")
     sp = sub.add_parser("setup", help="build llama.cpp with CUDA")
     sp.add_argument("--update", action="store_true")

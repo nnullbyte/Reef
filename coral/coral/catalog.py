@@ -1,9 +1,9 @@
 """Curated model catalog.
 
 Every repo id below was checked against the Hugging Face API (Dec 2026); quant file
-sizes live in data/sizes.json (refresh with `nox catalog --refresh`).
+sizes live in data/sizes.json (refresh with `coral catalog --refresh`).
 
-Scores are Nox's own *estimates* (0-100) built from each model card's published
+Scores are Coral's own *estimates* (0-100) built from each model card's published
 benchmarks, size and release date. They are for ranking at a glance, not a leaderboard.
 """
 from __future__ import annotations
@@ -105,7 +105,7 @@ CATALOG: list[Model] = [
     _m("qwen-agentworld-35b", "Qwen AgentWorld 35B", "Qwen", "unsloth/Qwen-AgentWorld-35B-A3B-GGUF", M, 35, 3, 262144, "2026-06", 73, 76,
        ("agent", "tools", "code"), "Qwen3.6 post-trained on simulated environments for long-horizon tool use."),
     _m("ornith-1.0-35b", "Ornith 1.0 35B", "Ornith AI", "unsloth/Ornith-1.0-35B-GGUF", M, 35, 3, 262144, "2026-07", 72, 78,
-       ("code", "agent"), "Agentic-coding specialist on a Qwen3.5 MoE base. Great inside Nox's code mode."),
+       ("code", "agent"), "Agentic-coding specialist on a Qwen3.5 MoE base. Great inside Coral's code mode."),
     _m("flint-v1.1", "Flint 1.1", "Recursive", "unsloth/flint-v1.1-GGUF", M, 39.8, 2.5, 262144, "2026-12", 70, 77,
        ("new", "code", "agent"), "Fresh (Dec 2) coding-agent MoE with only 2.5B active — very fast decode."),
     _m("nemotron-3.5-lightning-30b", "Nemotron 3.5 Lightning", "NVIDIA", "unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF", M, 30, 3, 1048576, "2026-08", 72, 70,

@@ -19,7 +19,7 @@ from .download import mmproj_file, weight_file
 
 
 def _die_with_parent() -> None:
-    """Linux: SIGTERM llama-server if Nox dies, so VRAM is never left orphaned."""
+    """Linux: SIGTERM llama-server if Coral dies, so VRAM is never left orphaned."""
     try:
         import ctypes
         import signal
@@ -112,7 +112,7 @@ class Server:
         binary = find_binary(s)
         if not binary:
             self.state = "error"
-            self.log.append("llama-server not found — run `nox setup`.")
+            self.log.append("llama-server not found — run `coral setup`.")
             return
         self._port = s.port
         self.args = build_args(binary, m, quant, s, ctx)

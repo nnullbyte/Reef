@@ -1,7 +1,7 @@
 """Minimal MCP client (stdio + streamable HTTP) — enough for tools/list and tools/call.
 
 Config format is the same as Claude Code / Claude Desktop:
-  ~/.config/nox/mcp.json  and  <project>/.mcp.json
+  ~/.config/coral/mcp.json  and  <project>/.mcp.json
   {"mcpServers": {"name": {"command": "npx", "args": [...], "env": {...}}}}
   {"mcpServers": {"name": {"url": "http://localhost:3000/mcp", "headers": {...}}}}
 """
@@ -112,7 +112,7 @@ class MCPServer:
                 self._reader = asyncio.create_task(self._read_stdio())
             await self._request("initialize", {
                 "protocolVersion": PROTO, "capabilities": {},
-                "clientInfo": {"name": "nox", "version": "0.1"}}, timeout=45)
+                "clientInfo": {"name": "coral", "version": "0.1"}}, timeout=45)
             await self._notify("notifications/initialized")
             self.tools = (await self._request("tools/list")).get("tools", [])
             self.status = "ready"

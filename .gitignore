@@ -24,3 +24,9 @@ packaging/arch/stable/*.pkg.tar.*
 
 # Local downloads (the depth model and its Python venv)
 .local/
+
+# Coral's Python environment and build output (coral/)
+coral/.venv/
+coral/*.egg-info/
+coral/build/
+coral/dist/

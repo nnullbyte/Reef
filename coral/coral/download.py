@@ -1,7 +1,7 @@
 """Background, resumable Hugging Face GGUF downloads.
 
-Downloads run in a detached worker process (`python -m nox.dlworker`) so they keep
-going after Nox closes. State lives in ~/.local/share/nox/downloads/<id>.json
+Downloads run in a detached worker process (`python -m coral.dlworker`) so they keep
+going after Coral closes. State lives in ~/.local/share/coral/downloads/<id>.json
 (written only by the worker once a job starts); the UI asks for pause/cancel by
 dropping a <id>.ctl file. Partial files (*.part) are resumed with HTTP Range.
 """
@@ -22,7 +22,7 @@ from .catalog import BY_KEY, CATALOG, Model
 from .config import DATA_DIR, MODELS_DIR
 
 HF = "https://huggingface.co"
-UA = {"User-Agent": "nox/0.1"}
+UA = {"User-Agent": "coral/0.1"}
 JOBS_DIR = DATA_DIR / "downloads"
 LOCK = JOBS_DIR / "worker.lock"
 ACTIVE = ("queued", "running")
@@ -169,7 +169,7 @@ def ensure_worker() -> None:
     if worker_alive():
         return
     log = open(JOBS_DIR / "worker.log", "a")
-    subprocess.Popen([sys.executable, "-m", "nox.dlworker"], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+    subprocess.Popen([sys.executable, "-m", "coral.dlworker"], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                      start_new_session=True, cwd=str(Path(__file__).parent.parent))
 
 

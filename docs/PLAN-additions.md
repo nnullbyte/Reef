@@ -200,7 +200,7 @@ In the order to do them. Each is one phase: build it, keep the shell runnable, u
 
 **C. Project 5: First run.** Mockups first (`screens/Welcome.png`, `parts/CoachMark.png`), approval, then the welcome sequence, coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
 
-**D. Project 6: Coral framework.** Phases 0–4 above. Phase 0 copies `~/Documents/ai/nox` into `coral/` unchanged and commits it; Nox itself is never modified.
+**D. Project 6: Coral framework (M25).** Phase 0 done (`cf0c666`); Phase 1 done: package, CLI, paths (`~/.config/coral`, `~/.local/share/coral`, `$CORAL_HOME`), `CORAL.md`, the TUI's title, wordmark and theme (Reef's live scheme, `CORAL_THEME=coral` for its own), README; the TUI and `coral ls` checked in a scratch venv. Phases 0–4 above. Phase 0 copies `~/Documents/ai/nox` into `coral/` unchanged and commits it; Nox itself is never modified.
 
 **E. Project 7: Mods and the Store.** Phases 1–5 above, on the GitHub hosting decided in 7.3. Phase 3 needs the user to create the store repo (or say where it lives). Phase 5 waits for D.
 

@@ -1,4 +1,4 @@
-"""Paths and user settings for Nox (XDG locations, one JSON file)."""
+"""Paths and user settings for Coral (XDG locations, one JSON file)."""
 from __future__ import annotations
 
 import json
@@ -7,8 +7,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 HOME = Path.home()
-DATA_DIR = Path(os.environ.get("NOX_HOME", Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "nox"))
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "nox"
+DATA_DIR = Path(os.environ.get("CORAL_HOME", Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "coral"))
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "coral"
 MODELS_DIR = DATA_DIR / "models"
 SESSIONS_DIR = DATA_DIR / "sessions"
 LLAMA_DIR = DATA_DIR / "llama.cpp"
@@ -26,7 +26,7 @@ class Settings:
     threads: int = 6                  # i5-12400: 6 P-cores, no E-cores
     batch_threads: int = 12
     vram_reserve_mb: int = 900        # left free on the GPU for desktop/compositor
-    ram_reserve_gb: float = 5.0       # left free for the OS + Nox itself
+    ram_reserve_gb: float = 5.0       # left free for the OS + Coral itself
     ram_bandwidth_gbs: float = 45.0   # DDR4-3200 dual channel ~= 51 GB/s peak
     gpu_bandwidth_gbs: float = 760.0  # RTX 3080 10GB
     extra_args: str = ""              # appended to llama-server, e.g. "--spec-type ngram-mod"

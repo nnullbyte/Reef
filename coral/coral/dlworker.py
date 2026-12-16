@@ -1,4 +1,4 @@
-"""Detached download worker: `python -m nox.dlworker`.
+"""Detached download worker: `python -m coral.dlworker`.
 
 Holds an exclusive lock so only one runs, works through queued jobs one at a time
 (your line is the bottleneck, not connections), writes progress twice a second and

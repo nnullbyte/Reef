@@ -14,9 +14,9 @@ import httpx
 from .mcp import MCPManager
 from .tools import KIND, SCHEMAS, Workspace
 
-MEMORY_FILES = ("NOX.md", "AGENTS.md", "CLAUDE.md")
+MEMORY_FILES = ("CORAL.md", "AGENTS.md", "CLAUDE.md")
 
-SYSTEM = """You are Nox, a local AI coding and research agent running on the user's own machine.
+SYSTEM = """You are Coral, a local AI coding and research agent running on the user's own machine.
 You work inside the user's working directory using tools. Be direct and concise.
 
 # How to work

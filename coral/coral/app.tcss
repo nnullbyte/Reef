@@ -1,11 +1,11 @@
-/* nox — monochrome ink, one accent ($primary), hairlines, lots of air */
+/* coral — monochrome ink, one accent ($primary), hairlines, lots of air */
 Screen { background: $background; layers: base overlay; }
 
 #topbar { height: 1; background: $background; padding: 0 2; margin-top: 1; }
 #topinfo { width: 1fr; height: 1; }
 #dl-btn {
     height: 1; min-width: 14; width: auto; padding: 0 1; margin: 0;
-    border: none; background: $background; color: #43424e;
+    border: none; background: $background; color: $ink-dim;
 }
 #dl-btn:hover { color: $text; background: $background; }
 #dl-btn:focus { background: $background; text-style: none; }
@@ -16,7 +16,7 @@ Screen { background: $background; layers: base overlay; }
     layer: overlay; dock: right; display: none;
     width: 76; height: auto; max-height: 26;
     margin: 2 2 0 0; padding: 1 2;
-    background: #0d0d10; border: round $primary 45%;
+    background: $surface; border: round $primary 45%;
 }
 #dl-drop.open { display: block; }
 #dl-head { height: 1; margin-bottom: 1; }
@@ -28,23 +28,23 @@ Screen { background: $background; layers: base overlay; }
     height: 1; min-width: 8; width: auto; padding: 0 1; margin: 0 0 0 1;
     border: none; background: transparent; color: $primary;
 }
-.dl-act:hover { background: #1b1926; color: #f3f1fb; border: none; }
-.dl-act.quiet { color: #43424e; }
+.dl-act:hover { background: $haze; color: $ink-bright; border: none; }
+.dl-act.quiet { color: $ink-dim; }
 .dl-act.quiet:hover { color: $text; }
 
 TabbedContent { height: 1fr; }
 Tabs { background: $background; margin: 0 1; }
-Tab { color: #43424e; padding: 0 2; text-style: none; }
+Tab { color: $ink-dim; padding: 0 2; text-style: none; }
 Tab:hover { color: $text-muted; }
 Tab.-active { color: $text; text-style: none; }
-Underline > .underline--bar { color: $primary; background: #15151a; }
+Underline > .underline--bar { color: $primary; background: $track-dim; }
 TabPane { padding: 0; }
 
 /* ── cards ─────────────────────────────────────────── */
 .card {
     background: $background;
-    border: round #1d1d23;
-    border-title-color: #75748a;
+    border: round $line;
+    border-title-color: $ink-muted;
     border-title-style: none;
     border-title-align: left;
     padding: 1 2;
@@ -53,7 +53,7 @@ TabPane { padding: 0; }
 .card:hover { border: round $primary 35%; border-title-color: $primary; }
 .card Sparkline { height: 2; margin-top: 1; }
 Sparkline > .sparkline--max-color { color: $primary; }
-Sparkline > .sparkline--min-color { color: #2a2838; }
+Sparkline > .sparkline--min-color { color: $line-faint; }
 
 #dash-scroll { padding: 1 2; }
 #dash-grid {
@@ -70,17 +70,17 @@ Sparkline > .sparkline--min-color { color: #2a2838; }
 /* ── chat ──────────────────────────────────────────── */
 #chat-main { width: 1fr; }
 #log { height: 1fr; padding: 0 4 1 4; scrollbar-size-vertical: 1; }
-#chat-side { width: 34; background: $background; border-left: solid #1d1d23; padding: 1 3; }
+#chat-side { width: 34; background: $background; border-left: solid $line; padding: 1 3; }
 .side { margin: 0 0 2 0; height: auto; }
 #status-line { height: 1; padding: 0 4; background: $background; }
 #prompt {
     margin: 0 3 1 3;
-    border: round #26252e;
+    border: round $line-strong;
     background: $background;
     padding: 0 1;
 }
 #prompt:focus { border: round $primary 70%; }
-Input > .input--placeholder { color: #43424e; }
+Input > .input--placeholder { color: $ink-dim; }
 
 .welcome { margin: 1 0 2 0; }
 .msg { margin: 1 0 0 0; }
@@ -91,78 +91,78 @@ Input > .input--placeholder { color: #43424e; }
     padding: 0 2;
 }
 .msg.bot { padding: 0 0 0 2; margin: 1 0 0 0; background: transparent; }
-.msg.sys { color: $text-muted; padding: 0 2; border-left: solid #2a2838; background: transparent; }
+.msg.sys { color: $text-muted; padding: 0 2; border-left: solid $line-faint; background: transparent; }
 Markdown { background: transparent; }
 MarkdownH1, MarkdownH2, MarkdownH3 { color: $primary; text-style: none; }
-MarkdownFence { background: #0f0f13; border-left: solid #26252e; }
+MarkdownFence { background: $fence; border-left: solid $line-strong; }
 MarkdownTable { background: transparent; }
 
 Collapsible { background: transparent; border-top: none; padding: 0; margin: 0 0 0 1; }
-Collapsible > CollapsibleTitle { color: #75748a; padding: 0 1; background: transparent; }
+Collapsible > CollapsibleTitle { color: $ink-muted; padding: 0 1; background: transparent; }
 Collapsible > CollapsibleTitle:hover { color: $primary; background: transparent; }
-Collapsible > CollapsibleTitle:focus { background: #1b1926; color: $text; }
+Collapsible > CollapsibleTitle:focus { background: $haze; color: $text; }
 Collapsible > Contents { padding: 0 0 0 4; }
-.tool > CollapsibleTitle { color: #9a90cc; }
-.tool.ok > CollapsibleTitle { color: #75748a; }
-.tool.bad > CollapsibleTitle { color: #f3f1fb; text-style: underline; }
-.think > CollapsibleTitle { color: #43424e; text-style: italic; }
-.tool-body, .think-body { background: transparent; border-left: solid #1d1d23; padding: 0 2; }
+.tool > CollapsibleTitle { color: $soft; }
+.tool.ok > CollapsibleTitle { color: $ink-muted; }
+.tool.bad > CollapsibleTitle { color: $ink-bright; text-style: underline; }
+.think > CollapsibleTitle { color: $ink-dim; text-style: italic; }
+.tool-body, .think-body { background: transparent; border-left: solid $line; padding: 0 2; }
 
 /* ── models ────────────────────────────────────────── */
 #models-left { width: 1fr; padding: 1 1 0 2; }
 #filters { height: 3; }
-#search { width: 1fr; border: round #1d1d23; background: $background; }
+#search { width: 1fr; border: round $line; background: $background; }
 #search:focus { border: round $primary 60%; }
 .tier {
     min-width: 10; margin-left: 1; height: 3;
-    background: $background; border: round #1d1d23; color: #75748a; text-style: none;
+    background: $background; border: round $line; color: $ink-muted; text-style: none;
 }
-.tier:hover { color: $text; border: round #2c2b35; background: $background; }
+.tier:hover { color: $text; border: round $line-strong; background: $background; }
 .tier.on { color: $primary; border: round $primary 60%; background: $background; text-style: none; }
 #sort-line { height: 1; margin: 1 0 1 0; }
 #table { height: 1fr; background: $background; scrollbar-size: 1 1; }
-DataTable > .datatable--header { background: $background; color: #43424e; text-style: none; }
-DataTable > .datatable--cursor { background: #1b1926; }
-DataTable > .datatable--hover { background: #121216; }
+DataTable > .datatable--header { background: $background; color: $ink-dim; text-style: none; }
+DataTable > .datatable--cursor { background: $haze; }
+DataTable > .datatable--hover { background: $panel; }
 DataTable > .datatable--even-row { background: $background; }
 DataTable > .datatable--odd-row { background: $background; }
 
-#detail { width: 60; background: $background; border-left: solid #1d1d23; padding: 2 3; }
+#detail { width: 60; background: $background; border-left: solid $line; padding: 2 3; }
 #d-head { height: auto; }
 #d-scores { height: auto; margin-top: 1; }
-.d-label { color: #75748a; margin-top: 2; margin-bottom: 1; }
-#d-quants { height: auto; max-height: 18; background: $background; border: round #1d1d23; }
+.d-label { color: $ink-muted; margin-top: 2; margin-bottom: 1; }
+#d-quants { height: auto; max-height: 18; background: $background; border: round $line; }
 #d-quants:focus { border: round $primary 50%; }
-#d-quants > .option-list--option-highlighted { background: #1b1926; }
-#d-quants > .option-list--option-hover { background: #121216; }
+#d-quants > .option-list--option-highlighted { background: $haze; }
+#d-quants > .option-list--option-hover { background: $panel; }
 #d-btns { height: 3; margin-top: 2; }
 #d-dl { height: auto; margin-top: 1; }
 
 /* ── buttons: outlines only ────────────────────────── */
 Button {
-    background: $background; color: #75748a; border: round #26252e; text-style: none;
+    background: $background; color: $ink-muted; border: round $line-strong; text-style: none;
     height: 3; min-width: 10;
 }
-Button:hover { background: $background; color: $text; border: round #3a3946; }
-Button:focus { text-style: none; background: #121216; }
+Button:hover { background: $background; color: $text; border: round $line-strong; }
+Button:focus { text-style: none; background: $panel; }
 Button.primary { color: $primary; border: round $primary 60%; }
-Button.primary:hover { color: #f3f1fb; border: round $primary; }
-Button.quiet { color: #43424e; }
-Button.-active { background: #1b1926; border: round $primary; tint: transparent; }
+Button.primary:hover { color: $ink-bright; border: round $primary; }
+Button.quiet { color: $ink-dim; }
+Button.-active { background: $haze; border: round $primary; tint: transparent; }
 #d-btns Button { width: 1fr; margin-right: 1; }
 
 /* ── permission modal ──────────────────────────────── */
-Permission { align: center middle; background: #09090b 80%; }
+Permission { align: center middle; background: $background 80%; }
 #perm { width: 100; max-width: 92%; height: auto; max-height: 85%; background: $background; border: round $primary 60%; padding: 1 3; }
 #perm-title { margin-bottom: 1; }
-#perm-body { height: auto; max-height: 30; background: #0d0d10; border-left: solid #26252e; padding: 0 1; }
+#perm-body { height: auto; max-height: 30; background: $surface; border-left: solid $line-strong; padding: 0 1; }
 #perm-btns { height: 3; margin-top: 1; align-horizontal: right; }
 #perm-btns Button { margin-left: 1; }
 
-Toast { background: #121216; border-left: outer $primary; }
+Toast { background: $panel; border-left: outer $primary; }
 Toast > .toast--title { color: $primary; text-style: none; }
 
 Footer { background: $background; }
 FooterKey { background: $background; }
 FooterKey .footer-key--key { background: $background; color: $primary; }
-FooterKey .footer-key--description { color: #43424e; }
+FooterKey .footer-key--description { color: $ink-dim; }

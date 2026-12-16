@@ -258,6 +258,12 @@ hypr/
   check-binds.lua             ✓ loads a config with a stand-in `hl` and fails on two binds sharing a key (reef doctor)
   tokens.lua                  ✓ GENERATED: spacing/radius, the M3E springs (ratio + bezier fallback) and the
                                 reference scheme (rrggbb per role, dark and light) for reef.lua and hypr/config
+coral/                        (M25) Coral, the local-AI framework (Python, from a copy of Nox): pyproject.toml,
+  coral/                        the package: cli (coral setup|ls|pull|serve), app (Textual TUI: dashboard,
+                                chat/code agent, models) + app.tcss, ui (palette: Reef's live scheme from
+                                ~/.cache/reef/scheme.json, else its own), agent, tools, mcp, catalog, planner,
+                                server (llama-server), download + dlworker, hardware, config
+                                (~/.config/coral, ~/.local/share/coral or $CORAL_HOME)
 ```
 
 ## Key technical pieces

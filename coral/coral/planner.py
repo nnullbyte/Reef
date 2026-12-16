@@ -1,7 +1,7 @@
 """Memory-fit and speed planner.
 
 Decode speed on consumer hardware is memory-bandwidth bound: every generated token
-reads the *active* weights once. Nox puts attention/shared weights + as many experts
+reads the *active* weights once. Coral puts attention/shared weights + as many experts
 as fit on the GPU and leaves the rest of the experts in system RAM (llama.cpp
 --n-cpu-moe / --fit), then estimates tok/s from the two bandwidths.
 """

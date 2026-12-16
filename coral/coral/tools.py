@@ -181,7 +181,7 @@ class Workspace:
         return f"{text}\n[exit {p.returncode}]" if text else f"[exit {p.returncode}, no output]"
 
     async def t_web_fetch(self, url):
-        async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers={"User-Agent": "Mozilla/5.0 nox"}) as c:
+        async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers={"User-Agent": "Mozilla/5.0 coral"}) as c:
             r = await c.get(url)
         ct = r.headers.get("content-type", "")
         t = r.text

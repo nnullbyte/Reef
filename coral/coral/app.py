@@ -1,4 +1,4 @@
-"""Nox TUI — Dashboard · Chat · Models."""
+"""Coral TUI — Dashboard · Chat · Models."""
 from __future__ import annotations
 
 import asyncio
@@ -33,7 +33,7 @@ from .ui import (ACCENT, BRIGHT, DIM, FAINT, FIT_STYLE, LOGO, MUTED, SOFT, TEXT,
 MEASURED = DATA_DIR / "measured.json"
 SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode ask", "/mode edits", "/mode yolo", "/think on", "/think off",
          "/compact", "/mcp", "/tools", "/ctx ", "/save", "/unload", "/quit"]
-HELP = """### Nox chat — commands
+HELP = """### Coral chat — commands
 | Command | What it does |
 |---|---|
 | `/model <key> [quant]` | load a model (Tab-complete from the Models tab) |
@@ -45,10 +45,10 @@ HELP = """### Nox chat — commands
 | `/compact` | summarise the conversation to free context |
 | `/clear` | start a fresh conversation |
 | `/mcp` · `/tools` | list MCP servers / all tools |
-| `/save` | save transcript to `~/.local/share/nox/sessions` |
+| `/save` | save transcript to `~/.local/share/coral/sessions` |
 
 **Tips** — `@path/file.py` inlines a file · `Esc` stops generation · `↑/↓` prompt history · `F1 F2 F3` switch tabs.
-Project instructions are read from `NOX.md`, `AGENTS.md` or `CLAUDE.md`. MCP servers come from `~/.config/nox/mcp.json` and `./.mcp.json`."""
+Project instructions are read from `CORAL.md`, `AGENTS.md` or `CLAUDE.md`. MCP servers come from `~/.config/coral/mcp.json` and `./.mcp.json`."""
 
 
 def mono_diff(body: str) -> Text:
@@ -164,15 +164,20 @@ class DownloadRow(Horizontal):
 
 
 # ══ the app ══════════════════════════════════════════════════════════════════
-class Nox(App):
+class Coral(App):
     CSS_PATH = "app.tcss"
-    TITLE = "Nox"
+    TITLE = "Coral"
     BINDINGS = [
         Binding("f1", "tab('dash')", "dashboard", priority=True), Binding("f2", "tab('chat')", "chat", priority=True),
         Binding("f3", "tab('models')", "models", priority=True),
         Binding("f4", "downloads", "downloads", priority=True), Binding("escape", "stop", "Stop", show=False),
         Binding("ctrl+l", "clear_chat", "Clear chat", show=False), Binding("ctrl+q", "quit", "quit"),
     ]
+
+    def get_css_variables(self) -> dict[str, str]:
+        # app.tcss uses the palette's own names ($ink-dim, $line…), which are needed before
+        # the theme is switched to Coral's.
+        return {**super().get_css_variables(), **THEME.variables}
 
     def __init__(self):
         super().__init__()
@@ -298,7 +303,7 @@ class Nox(App):
 
     async def on_mount(self) -> None:
         self.register_theme(THEME)
-        self.theme = "nox"
+        self.theme = "coral"
         for cid, title in (("c-gpu", "gpu"), ("c-cpu", "cpu"), ("c-mem", "memory"), ("c-engine", "engine"),
                            ("c-perf", "performance"), ("c-lib", "library"), ("c-picks", "for this machine"),
                            ("c-log", "engine log")):
@@ -320,7 +325,7 @@ class Nox(App):
         self._jstate = {j.id: j.state for j in self.jobs}
         self.run_worker(self.start_mcp(), exclusive=False)
         if not find_binary(self.s):
-            self.notify("llama-server not found. Run `nox setup` to build llama.cpp with CUDA.", severity="error", timeout=15)
+            self.notify("llama-server not found. Run `coral setup` to build llama.cpp with CUDA.", severity="error", timeout=15)
         elif self.s.last_model in BY_KEY and installed_quants(BY_KEY[self.s.last_model]):
             m = BY_KEY[self.s.last_model]
             self.run_worker(self.load_model(m, self.sel.get(m.key) or installed_quants(m)[0]), group="load")
@@ -344,7 +349,7 @@ class Nox(App):
     def update_topbar(self) -> None:
         g, s = self.snap.gpu, self.snap
         t = Text()
-        t.append(" ◌ nox", style=ACCENT)
+        t.append(" ◌ coral", style=ACCENT)
         t.append("    ", style=MUTED)
         st = self.server.state
         dot = {"ready": ACCENT, "loading": SOFT, "error": BRIGHT}.get(st, DIM)
@@ -426,7 +431,7 @@ class Nox(App):
             eng += [Text(""), Text("No model loaded.", style=MUTED),
                     Text("Press F3 → pick a model → Download → Load.", style=DIM)]
         if not find_binary(self.s):
-            eng.append(Text("llama-server missing — run `nox setup`", style=BRIGHT))
+            eng.append(Text("llama-server missing — run `coral setup`", style=BRIGHT))
         self.query_one("#engine-info", Static).update(Group(*eng))
 
         st = self.last_stats
@@ -535,7 +540,7 @@ class Nox(App):
             head.append(f"      {len(active)} active  ·  {speed / 1e6:.1f} MB/s", style=DIM)
         self.query_one("#dl-head", Static).update(head)
         foot = Text("nothing here yet — pick a model in models (f3) and press d" if not self.jobs else
-                    "downloads keep running after nox closes  ·  f4 / esc to close", style=DIM)
+                    "downloads keep running after coral closes  ·  f4 / esc to close", style=DIM)
         self.query_one("#dl-foot", Static).update(foot)
 
     @on(Button.Pressed, ".dl-act")
@@ -630,7 +635,7 @@ class Nox(App):
                 sc.append(Text("\nThis model is larger than VRAM+RAM; it will page weights from the NVMe (well under 1 tok/s).", style=BRIGHT))
             elif p.fit == "Tight":
                 sc.append(Text("\nSlightly over budget: works via mmap paging; close other apps for best speed.", style=SOFT))
-        sc.append(Text("\nScores are Nox estimates from model cards; quality shown at the selected quant.", style=DIM))
+        sc.append(Text("\nScores are Coral estimates from model cards; quality shown at the selected quant.", style=DIM))
         self.query_one("#d-scores", Static).update(Group(*sc))
         if quants:
             ol = self.query_one("#d-quants", OptionList)
@@ -712,7 +717,7 @@ class Nox(App):
             self.notify(f"Not enough disk: needs {size:.0f} GB, {self.snap.disk_free:.0f} GB free.", severity="error")
             return
         dl.enqueue(m, q, vision=self.s.vision)
-        self.notify(f"{m.name} · {q} ({fmt_gb(size)}) queued. It keeps downloading even if you close nox — f4 to watch.",
+        self.notify(f"{m.name} · {q} ({fmt_gb(size)}) queued. It keeps downloading even if you close coral — f4 to watch.",
                     title="download")
         self.tick_downloads()
 
@@ -799,8 +804,8 @@ class Nox(App):
             for i, ch in enumerate(line):
                 if ch in "·˚✧":
                     logo.append(ch, style=DIM)
-                else:   # the "o" glyph (columns 9-11) carries the accent
-                    logo.append(ch, style=ACCENT if 9 <= i <= 11 else BRIGHT)
+                else:   # the "o" glyph (columns 7-9) carries the accent
+                    logo.append(ch, style=ACCENT if 7 <= i <= 9 else BRIGHT)
             logo.append("\n")
         logo.append("\n\n   a quiet local intelligence  ·  ", style=MUTED)
         logo.append(f"{self.snap.gpu.name} · {self.snap.ram_total:.0f} GB · {hardware.cpu_name()}\n", style=SOFT)
@@ -835,7 +840,7 @@ class Nox(App):
         mc = Text(spaced("mcp") + "\n\n", style=MUTED)
         if not self.mcp.servers:
             mc.append("none configured\n", style=DIM)
-            mc.append("~/.config/nox/mcp.json", style=DIM)
+            mc.append("~/.config/coral/mcp.json", style=DIM)
         for s in self.mcp.servers.values():
             c = {"ready": ACCENT, "error": BRIGHT, "starting": SOFT}.get(s.status, MUTED)
             mc.append("● ", style=c)
@@ -1045,7 +1050,7 @@ class Nox(App):
             self.sys_note(f"**Compacted.**\n\n{summary[:1500]}")
         elif cmd == "/mcp":
             rows = [f"- **{s.name}** · {s.status} · {len(s.tools)} tools {s.error}" for s in self.mcp.servers.values()]
-            self.sys_note("### MCP servers\n" + ("\n".join(rows) or "None. Add servers to `~/.config/nox/mcp.json`:\n```json\n{\"mcpServers\": {\"fs\": {\"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"~\"]}}}\n```"))
+            self.sys_note("### MCP servers\n" + ("\n".join(rows) or "None. Add servers to `~/.config/coral/mcp.json`:\n```json\n{\"mcpServers\": {\"fs\": {\"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"~\"]}}}\n```"))
         elif cmd == "/tools":
             self.sys_note("### Tools\n" + "\n".join(f"- `{t['function']['name']}` — {t['function']['description'][:90]}" for t in a.tools()))
         elif cmd == "/save":
@@ -1064,4 +1069,4 @@ class Nox(App):
 
 
 def run() -> None:
-    Nox().run()
+    Coral().run()
