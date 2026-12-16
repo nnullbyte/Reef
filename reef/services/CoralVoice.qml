@@ -15,7 +15,8 @@ import qs.theme
 //   listening     ffmpeg records the default source (16 kHz mono) and prints its RMS level
 //                 about 20 times a second; it stops by itself after silenceMs of quiet
 //                 once speech was heard (or noSpeechMs with nothing, or maxListenMs)
-//   transcribing  whisper-cli (whisper.cpp), or the cloud's /audio/transcriptions
+//   transcribing  whisper-cli (whisper.cpp), Coral's daemon (coral.listen = "coral": the
+//                 same voice the terminal app and `coral listen` use), or the cloud's /audio/transcriptions
 //                 (coral.listen = "cloud", e.g. Groq's whisper-large-v3-turbo), with the
 //                 language detected
 //   thinking      Coral.ask(transcript), streaming as in chat
@@ -65,19 +66,22 @@ Singleton {
     // Local or cloud (coral.listen, coral.speech); the cloud is coral.cloud with Coral's key.
     readonly property bool cloudListen: options?.listen === "cloud"
     readonly property bool cloudSpeech: options?.speech === "cloud"
+    // Coral's daemon listens and speaks (coral/coral/voice.py): it says what's missing itself.
+    readonly property bool coralListen: options?.listen === "coral"
+    readonly property bool coralSpeech: options?.speech === "coral"
     readonly property bool localListen: sttBin !== "" && sttModel !== ""
     readonly property bool localSpeak: ttsBin !== "" && Object.keys(voices).length > 0
-    readonly property bool canListen: cloudListen ? Coral.hasKey : localListen
-    readonly property bool canSpeak: (cloudSpeech && Coral.hasKey) || localSpeak
+    readonly property bool canListen: coralListen || (cloudListen ? Coral.hasKey : localListen)
+    readonly property bool canSpeak: coralSpeech || (cloudSpeech && Coral.hasKey) || localSpeak
     readonly property bool available: (options?.voice ?? true) && canListen
     // What's missing, for Settings → Coral.
     readonly property string missing: [
         cloudListen && !Coral.hasKey ? I18n.tr("a cloud API key") : "",
-        !cloudListen && sttBin === "" ? "whisper-cli (whisper.cpp)" : "",
-        !cloudListen && sttModel === "" ? I18n.tr("a whisper model (ggml-*.bin) in %1", voiceDir) : "",
+        !cloudListen && !coralListen && sttBin === "" ? "whisper-cli (whisper.cpp)" : "",
+        !cloudListen && !coralListen && sttModel === "" ? I18n.tr("a whisper model (ggml-*.bin) in %1", voiceDir) : "",
         cloudSpeech && !Coral.hasKey ? I18n.tr("a cloud API key") : "",
-        !cloudSpeech && ttsBin === "" ? "piper" : "",
-        !cloudSpeech && Object.keys(voices).length === 0 ? I18n.tr("a piper voice (*.onnx) in %1", voiceDir) : ""
+        !cloudSpeech && !coralSpeech && ttsBin === "" ? "piper" : "",
+        !cloudSpeech && !coralSpeech && Object.keys(voices).length === 0 ? I18n.tr("a piper voice (*.onnx) in %1", voiceDir) : ""
     ].filter((s, i, all) => s !== "" && all.indexOf(s) === i).join(", ")
 
     // whisper's language names (the cloud reports "Spanish") → codes.
@@ -332,6 +336,14 @@ Singleton {
     function _transcribe(file) {
         file = file ?? runDir + "/coral-in.wav";
         stt._out = "";
+        if (coralListen) {
+            Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
+            stt.command = ["curl", "-sS", "-m", "120", "--retry-connrefused", "--retry", "5", "--retry-delay", "1",
+                "-H", "Content-Type: application/json", "-d", JSON.stringify({ path: file, language: root.listenLanguage }),
+                CoralEngine.base + "/coral/listen"];
+            stt.running = true;
+            return;
+        }
         if (cloudListen) {
             const lang = root.listenLanguage;
             stt.command = Coral.curl(true, options.cloud.endpoint, "audio/transcriptions",
@@ -367,7 +379,7 @@ Singleton {
                 text = r.transcription ? r.transcription.map(t => t.text).join(" ") : (r.text ?? "");
                 error = r.error?.message ?? "";
             } catch (e) {
-                error = root.cloudListen ? (_out.trim().split("\n")[0] || "no answer") : "";
+                error = root.cloudListen || root.coralListen ? (_out.trim().split("\n")[0] || "no answer") : "";
             }
             if (error !== "") {
                 root.cancel();
@@ -432,7 +444,9 @@ Singleton {
         }
         const cloudOk = cloudSpeech && Coral.hasKey && (language === "" || options.cloud.speechLanguages.includes(language));
         phase = "speaking";
-        if (cloudOk)
+        if (coralSpeech)
+            _synthCoral(words);
+        else if (cloudOk)
             _synthCloud(words);
         else
             _synthLocal(words);
@@ -445,14 +459,29 @@ Singleton {
             return;
         }
         synth.cloud = false;
+        synth.coral = false;
         synth.words = words;
         synth.input = words + "\n";
         synth.command = ["sh", "-c", "\"$1\" -m \"$2\" -f \"$3/coral-out.wav\" >/dev/null 2>&1 && echo 200", "sh", ttsBin, voice, runDir];
         synth.running = true;
     }
 
+    // Coral's daemon writes the WAV where piper would; an error falls back to piper.
+    function _synthCoral(words) {
+        synth.cloud = false;
+        synth.coral = true;
+        synth.words = words;
+        synth.input = JSON.stringify({ text: words, language: language, out: runDir + "/coral-out.wav" });
+        Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
+        synth.command = ["curl", "-sS", "-m", "120", "--retry-connrefused", "--retry", "5", "--retry-delay", "1",
+            "-H", "Content-Type: application/json", "--data-binary", "@-", "-o", runDir + "/coral-err.json",
+            "-w", "%{http_code}\n", CoralEngine.base + "/coral/speak"];
+        synth.running = true;
+    }
+
     function _synthCloud(words) {
         synth.cloud = true;
+        synth.coral = false;
         synth.words = words;
         synth.input = JSON.stringify({ model: options.cloud.speechModel, voice: options.cloud.speechVoice, input: words, response_format: "wav" });
         synth.command = Coral.curl(true, options.cloud.endpoint, "audio/speech",
@@ -465,6 +494,7 @@ Singleton {
     Process {
         id: synth
         property bool cloud: false
+        property bool coral: false
         property string words: ""
         property string input: ""
         property string _code: ""
@@ -491,9 +521,9 @@ Singleton {
                 play.running = true;
                 return;
             }
-            if (cloud) {
+            if (cloud || coral) {
                 // The error body landed in the file: show it, then try piper.
-                cloudError.command = ["cat", root.runDir + "/coral-out.wav"];
+                cloudError.command = ["cat", root.runDir + (coral ? "/coral-err.json" : "/coral-out.wav")];
                 cloudError.running = true;
                 return;
             }
@@ -513,7 +543,7 @@ Singleton {
                 msg = JSON.parse(_out).error?.message ?? "";
             } catch (e) {}
             _out = "";
-            Toasts.show({ text: I18n.tr("Cloud voice: %1", msg || I18n.tr("no answer")) + (root.localSpeak ? " " + I18n.tr("Using the local voice.") : ""), icon: "error" });
+            Toasts.show({ text: (synth.coral ? I18n.tr("Coral's voice: %1", msg || I18n.tr("no answer")) : I18n.tr("Cloud voice: %1", msg || I18n.tr("no answer"))) + (root.localSpeak ? " " + I18n.tr("Using the local voice.") : ""), icon: "error" });
             if (root.phase === "speaking")
                 root._synthLocal(synth.words);
         }

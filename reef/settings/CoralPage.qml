@@ -16,6 +16,8 @@ Column {
 
     readonly property var coral: Config.options.coral
     readonly property var where: [{ value: "local", label: I18n.tr("This computer") }, { value: "cloud", label: I18n.tr("Cloud") }]
+    // Voice can also be Coral's daemon (the voice the terminal app and `coral say` use).
+    readonly property var voiceWhere: [{ value: "coral", label: I18n.tr("Coral") }, { value: "local", label: I18n.tr("This computer") }, { value: "cloud", label: I18n.tr("Cloud") }]
     readonly property var chatWhere: [{ value: "coral", label: I18n.tr("Coral") }, { value: "local", label: I18n.tr("Another server") },
         { value: "cloud", label: I18n.tr("Cloud") }]
 
@@ -52,11 +54,13 @@ Column {
         }
         Choice {
             text: I18n.tr("Listening (speech to text)")
+            options: root.voiceWhere
             current: root.coral.listen
             onSelected: v => Config.options.coral.listen = v
         }
         Choice {
             text: I18n.tr("Speaking (text to speech)")
+            options: root.voiceWhere
             current: root.coral.speech
             onSelected: v => Config.options.coral.speech = v
         }
