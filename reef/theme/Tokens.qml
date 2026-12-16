@@ -888,6 +888,7 @@ Singleton {
     readonly property real lyricsTick: 250
     readonly property real statsRefresh: 2000
     readonly property real greeterExportDelay: 1000
+    readonly property real appReleaseDelay: 60000
     readonly property real diskRefresh: 60000
     readonly property real statsHistory: 16
     readonly property real workspaceSwitchFallback: 500

@@ -35,6 +35,10 @@ Item {
     property bool wasFullscreen: false
     readonly property bool editing: editorLoader.active
     readonly property bool isVideo: file?.kind === "video"
+    // The player exists only while a video is shown: making one loads QtMultimedia's backend
+    // and the video drivers, which stay in memory for good once loaded.
+    readonly property var video: videoLoader.item
+    readonly property bool videoPlaying: video !== null && video.playbackState === MediaPlayer.PlayingState
     property bool videoMuted: false
     property bool videoFailed: false
     onFileChanged: videoFailed = false
@@ -161,7 +165,7 @@ Item {
     Keys.onRightPressed: if (!editing) go(1)
     Keys.onSpacePressed: {
         if (isVideo && !sliding)
-            video.playbackState === MediaPlayer.PlayingState ? video.pause() : video.play();
+            videoPlaying ? video.pause() : video?.play();
         else if (sliding)
             paused = !paused;
         else
@@ -213,7 +217,7 @@ Item {
             // While growing, the thumbnail; then the picture itself.
             Image {
                 anchors.fill: parent
-                visible: root.animated ? anim.status !== Image.Ready : root.isVideo ? video.position <= 0 : pic.status !== Image.Ready
+                visible: root.animated ? anim.status !== Image.Ready : root.isVideo ? (root.video?.position ?? 0) <= 0 : pic.status !== Image.Ready
                 source: root.file?.hasThumb ? "file://" + root.file.thumb : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
@@ -271,17 +275,20 @@ Item {
                 ]
             }
             // A video, playing in place; its still (the thumbnail above) shows until it starts.
-            Video {
-                id: video
+            Loader {
+                id: videoLoader
                 anchors.fill: parent
-                visible: root.isVideo
-                source: root.isVideo && root.open && !root.sliding ? "file://" + root.file.path : ""
-                fillMode: VideoOutput.PreserveAspectFit
-                muted: root.videoMuted
-                onSourceChanged: if (source != "") play()
-                onErrorOccurred: (error, message) => {
-                    console.warn("Photos: can't play", root.file?.path, message);
-                    root.videoFailed = true;
+                active: root.isVideo
+                sourceComponent: Video {
+                    visible: root.isVideo
+                    source: root.isVideo && root.open && !root.sliding ? "file://" + root.file.path : ""
+                    fillMode: VideoOutput.PreserveAspectFit
+                    muted: root.videoMuted
+                    onSourceChanged: if (source != "") play()
+                    onErrorOccurred: (error, message) => {
+                        console.warn("Photos: can't play", root.file?.path, message);
+                        root.videoFailed = true;
+                    }
                 }
             }
         }
@@ -630,16 +637,16 @@ Item {
             spacing: Tokens.space2
             RoundButton {
                 visible: !root.videoFailed
-                icon: video.playbackState === MediaPlayer.PlayingState ? "pause" : "play_arrow"
-                label: video.playbackState === MediaPlayer.PlayingState ? I18n.tr("Pause") : I18n.tr("Play")
-                onClicked: video.playbackState === MediaPlayer.PlayingState ? video.pause() : video.play()
+                icon: root.videoPlaying ? "pause" : "play_arrow"
+                label: root.videoPlaying ? I18n.tr("Pause") : I18n.tr("Play")
+                onClicked: root.videoPlaying ? root.video.pause() : root.video?.play()
             }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !root.videoFailed
                 style: "labelMd"
                 color: Colors.on.island
-                text: Photos.length(Math.floor(video.position / 1000))
+                text: Photos.length(Math.floor((root.video?.position ?? 0) / 1000))
             }
         }
         WavyProgress {
@@ -647,10 +654,10 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: videoLead.x + videoLead.width + Tokens.space3
             width: videoTail.x - x - Tokens.space3
-            progress: video.duration > 0 ? video.position / video.duration : 0
-            playing: video.playbackState === MediaPlayer.PlayingState
-            interactive: video.seekable
-            onSeek: f => video.position = f * video.duration
+            progress: (root.video?.duration ?? 0) > 0 ? root.video.position / root.video.duration : 0
+            playing: root.videoPlaying
+            interactive: root.video?.seekable ?? false
+            onSeek: f => root.video.position = f * root.video.duration
             Accessible.role: Accessible.Slider
             Accessible.name: I18n.tr("Position")
         }
@@ -673,10 +680,10 @@ Item {
                 visible: !root.videoFailed
                 style: "labelMd"
                 color: Colors.on.islandVariant
-                text: Photos.length(Math.round(video.duration / 1000))
+                text: Photos.length(Math.round((root.video?.duration ?? 0) / 1000))
             }
             RoundButton {
-                visible: !root.videoFailed && video.hasAudio
+                visible: !root.videoFailed && (root.video?.hasAudio ?? false)
                 icon: root.videoMuted ? "volume_off" : "volume_up"
                 label: root.videoMuted ? I18n.tr("Unmute") : I18n.tr("Mute")
                 onClicked: root.videoMuted = !root.videoMuted
@@ -685,7 +692,7 @@ Item {
                 icon: "open_in_new"
                 label: I18n.tr("Open in the video player")
                 onClicked: {
-                    video.pause();
+                    root.video?.pause();
                     Photos.openExternal(root.file.path);
                 }
             }

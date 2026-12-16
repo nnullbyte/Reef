@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import qs.theme
 import Quickshell.Io
 
 // Photos (SURFACES.md → Photos): your pictures and recordings, by date. The library is
@@ -57,6 +58,22 @@ Singleton {
         selecting = false;
         selected = [];
         openPath = "";
+        release.restart();
+    }
+    // The library is let go a while after the app closes (the index script's cache makes
+    // the next open quick), so a closed Photos holds no list of every picture.
+    Timer {
+        id: release
+        interval: Tokens.appReleaseDelay
+        onTriggered: {
+            if (root.appOpen)
+                return;
+            indexer.running = false;
+            root.files = [];
+            root.tree = [];
+            root.loaded = false;
+            gc();
+        }
     }
     function _showPending() {
         if (openPath !== "" && files.some(f => f.path === openPath)) {

@@ -14,7 +14,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **Island off** (all monitors or one), **Squared** shape (Settings → Look, windows included), **search in the center** (Settings → Search & tools), and a **preview mode** in Notes (Ctrl+Shift+E).
 
 ### Changed
-- About a fifth less memory: Reef's windows share one render loop, and a paused video wallpaper is unloaded.
+- About a fifth less memory: Reef's windows share one render loop, and a paused video wallpaper is unloaded. Opening Photos no longer loads the video drivers until a video is shown, so less stays in memory after closing apps.
 - Rows of choices wrap onto a second line instead of squeezing their labels.
 
 ### Fixed
