@@ -1,15 +1,18 @@
 -- Checks a Reef Hyprland config for keys bound twice.
 --
---   lua hypr/check-binds.lua [config dir] [--list]
+--   lua hypr/check-binds.lua [config dir] [--list | --json]
 --
 -- Loads the config's hyprland.lua (default ~/.config/hypr) with a stand-in `hl` that only
 -- records binds, so it runs anywhere, with no Hyprland. Two binds clash when they share
 -- the submap, the modifiers, the key and whether they fire on release. Exit 1 on a clash.
 -- `reef doctor` runs it; Hyprland's own `--verify-config` checks everything else.
+-- --json prints, instead, the key(s) of each Reef action as the config binds them
+-- ({"editMode": ["SUPER + SHIFT + E"], …}), for the shell's KeyBinds service: search with no key
+-- of its own is the Super tap ("SUPER").
 
-local dir, list = nil, false
+local dir, list, json = nil, false, false
 for _, a in ipairs(arg) do
-    if a == "--list" then list = true else dir = a end
+    if a == "--list" then list = true elseif a == "--json" then json = true else dir = a end
 end
 dir = dir or ((os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/hypr")
 if dir:sub(-1) ~= "/" then dir = dir .. "/" end
@@ -92,6 +95,34 @@ local function describe(b)
     local a = type(b.action) == "table" and b.action.dsp or (type(b.action) == "function" and "lua function") or "?"
     local where = b.where and (b.where.short_src:gsub("^.*/hypr/", "") .. ":" .. b.where.currentline) or ""
     return string.format("%-34s %-26s %s", b.key, a, where)
+end
+
+if json then
+    local actions, order = {}, {}
+    for _, b in ipairs(binds) do
+        local a = type(b.action) == "table" and b.action.dsp or ""
+        local name = a:match("^global%(reef:([%w_]+)%)$")
+        if name and b.submap == "global" then
+            if not actions[name] then
+                actions[name] = {}
+                order[#order + 1] = name
+            end
+            table.insert(actions[name], b.key)
+        end
+    end
+    if not actions.search then
+        actions.search = { "SUPER" }
+        order[#order + 1] = "search"
+    end
+    local function str(v) return '"' .. v:gsub('[\\"]', '\\%0') .. '"' end
+    local out = {}
+    for _, name in ipairs(order) do
+        local ks = {}
+        for _, k in ipairs(actions[name]) do ks[#ks + 1] = str(k) end
+        out[#out + 1] = str(name) .. ": [" .. table.concat(ks, ", ") .. "]"
+    end
+    print("{" .. table.concat(out, ", ") .. "}")
+    os.exit(0)
 end
 
 local seen, clashes = {}, 0

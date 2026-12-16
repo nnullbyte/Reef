@@ -58,6 +58,8 @@ def readable(s):
         return False
     if re.fullmatch(r"[a-z0-9_\-./:]+", s):        # ids, icon names, paths, keys
         return False
+    if re.fullmatch(r"[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+", s):   # camelCase ids (actions, config keys)
+        return False
     if re.fullmatch(r"#[0-9a-fA-F]{3,8}", s) or s.startswith(("file:", "http", "qrc:", "image:")):
         return False
     return " " in s or any(c.isupper() for c in s)

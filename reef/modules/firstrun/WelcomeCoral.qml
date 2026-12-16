@@ -30,7 +30,8 @@ Column {
         wrapMode: Text.Wrap
         style: "bodyLg"
         color: Colors.on.surfaceVariant
-        text: I18n.tr("Reef's assistant: chat, voice, dictation (Super+K) and help in your folders. It runs where you choose.")
+        text: KeyBinds.of("dictate") !== "" ? I18n.tr("Reef's assistant: chat, voice, dictation (%1) and help in your folders. It runs where you choose.", KeyBinds.of("dictate"))
+            : I18n.tr("Reef's assistant: chat, voice, dictation and help in your folders. It runs where you choose.")
     }
     StyledText {
         topPadding: Tokens.space4

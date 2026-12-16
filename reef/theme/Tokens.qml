@@ -927,6 +927,7 @@ Singleton {
     readonly property real welcomeCardWidth: 880
     readonly property real welcomeCardHeight: 640
     readonly property real welcomePearl: 88
+    readonly property real welcomeLogo: 56
     readonly property real welcomeThumbWidth: 178
     readonly property real welcomeThumbHeight: 112
     readonly property real welcomeLayoutPreview: 84

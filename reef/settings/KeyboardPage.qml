@@ -160,51 +160,56 @@ Column {
         width: parent.width
         title: I18n.tr("Shortcuts")
         Repeater {
+            // Reef's actions on the keys the config binds (KeyBinds); the apps' keys come from
+            // variables.lua's own table.
             model: [
-                ["Super", "Search"],
-                ["Hold Super", "Show the workspaces in the bar"],
-                ["Super + H", "Home"],
-                ["Super + O  or  Tab", "Workspace overview"],
-                ["Super + N  or  A", "Control center"],
-                ["Ctrl + Super + N", "Customize the control center"],
-                ["Super + Shift + N", "Do not disturb"],
-                ["Super + C", "Coral"],
-                ["Super + Shift + C", "The Coral app"],
-                ["Super + ,", "Settings"],
-                ["Super + /", "Keyboard shortcuts"],
-                ["Super + Space", "Next keyboard layout"],
-                ["Super + I", "Open the Island"],
-                ["Super + Shift + I", "Swap the Island's activities"],
-                ["Super + V", "Clipboard"],
-                ["Super + Shift + V", "Shelf"],
-                ["Super + T", "Tools"],
-                ["Super + .", "Emoji"],
-                ["Super + Shift + P", "Pick a color"],
-                ["Super + Shift + E", "Edit home"],
-                ["Super + B", "Move into the bar"],
-                ["Super + Shift + S", "Screenshot of a region"],
-                ["Print / Alt + Print", "Screenshot of the screen / window"],
-                ["Super + R", "Record the screen (again to stop)"],
-                ["Super + Alt + R", "Record with sound"],
-                ["Super + L", "Lock"],
-                ["Super + Escape", "Power actions"],
-                ["Alt + Tab", "Switch windows"],
-                ["Super + Return", "Terminal"],
-                ["Super + E", "Files"],
-                ["Super + W", "Browser"],
-                ["Super + Q", "Close the window"]
-            ]
+                { action: "search", label: I18n.tr("Search") },
+                { keys: "Hold Super", label: I18n.tr("Show the workspaces in the bar") },
+                { action: "home", label: I18n.tr("Home") },
+                { action: "overview", label: I18n.tr("Workspace overview") },
+                { action: "controlCenter", label: I18n.tr("Control center") },
+                { action: "controlCenterEdit", label: I18n.tr("Customize the control center") },
+                { action: "dnd", label: I18n.tr("Do not disturb") },
+                { action: "coral", label: I18n.tr("Coral") },
+                { action: "coralApp", label: I18n.tr("The Coral app") },
+                { action: "dictate", label: I18n.tr("Dictation") },
+                { action: "settings", label: I18n.tr("Settings") },
+                { action: "shortcuts", label: I18n.tr("Keyboard shortcuts") },
+                { action: "keyboardNext", label: I18n.tr("Next keyboard layout") },
+                { action: "island", label: I18n.tr("Open the Island") },
+                { action: "islandSwap", label: I18n.tr("Swap the Island's activities") },
+                { action: "clipboard", label: I18n.tr("Clipboard") },
+                { action: "shelf", label: I18n.tr("Shelf") },
+                { action: "tools", label: I18n.tr("Tools") },
+                { action: "emoji", label: I18n.tr("Emoji") },
+                { action: "colorPicker", label: I18n.tr("Pick a color") },
+                { action: "editMode", label: I18n.tr("Edit home") },
+                { action: "focusBar", label: I18n.tr("Move into the bar") },
+                { action: "dive", label: I18n.tr("Game overlay") },
+                { action: "screenshot", label: I18n.tr("Screenshot of a region") },
+                { action: "screenshotScreen", label: I18n.tr("Screenshot of the screen") },
+                { action: "screenshotWindow", label: I18n.tr("Screenshot of a window") },
+                { action: "record", label: I18n.tr("Record the screen (again to stop)") },
+                { action: "recordSound", label: I18n.tr("Record with sound") },
+                { action: "lock", label: I18n.tr("Lock") },
+                { action: "power", label: I18n.tr("Power actions") },
+                { action: "switcher", label: I18n.tr("Switch windows") },
+                { keys: "Super + Return", label: I18n.tr("Terminal") },
+                { keys: "Super + E", label: I18n.tr("Files") },
+                { keys: "Super + W", label: I18n.tr("Browser") },
+                { keys: "Super + Q", label: I18n.tr("Close the window") }
+            ].map(r => r.action ? Object.assign({}, r, { keys: KeyBinds.all(r.action) }) : r).filter(r => r.keys !== "")
             Item {
                 required property var modelData
                 width: parent.width
                 height: Tokens.chipHeight
                 Accessible.role: Accessible.StaticText
-                Accessible.name: `${modelData[1]}: ${modelData[0]}`
+                Accessible.name: modelData.label + ": " + modelData.keys
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "rowLabel"
-                    text: modelData[1]
+                    text: modelData.label
                 }
                 Rectangle {
                     anchors.right: parent.right
@@ -217,7 +222,7 @@ Column {
                         id: keys
                         anchors.centerIn: parent
                         style: "monoMd"
-                        text: modelData[0]
+                        text: modelData.keys
                     }
                 }
             }

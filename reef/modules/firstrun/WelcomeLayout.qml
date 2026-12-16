@@ -20,7 +20,8 @@ Column {
         wrapMode: Text.Wrap
         style: "bodyLg"
         color: Colors.on.surfaceVariant
-        text: I18n.tr("Where things sit. Edit mode (Super+E) changes any of it later.")
+        text: KeyBinds.of("editMode") !== "" ? I18n.tr("Where things sit. Edit mode (%1) changes any of it later.", KeyBinds.of("editMode"))
+            : I18n.tr("Where things sit. Edit mode changes any of it later.")
     }
 
     Label { text: I18n.tr("Shape") }

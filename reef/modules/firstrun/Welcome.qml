@@ -6,7 +6,7 @@ import qs.services
 import qs.components
 
 // The welcome (screens/Welcome), on one monitor, over the real desktop dimmed by the scrim:
-// hello (the Pearl, Welcome to Reef, Get started, the language), then a card
+// hello (the Reef mark, Welcome to Reef, Get started, the language), then a card
 // (welcome-card-width, radius-2xl, surface-container-low) for Your look, Your layout, Meet
 // Coral and Done, with the step dots on top and Back / Next at the foot. Each choice applies
 // at once, so the desktop behind the card (lighter dim, welcome-card-scrim) shows it. Skip
@@ -76,7 +76,7 @@ PanelWindow {
             visible: opacity > 0.01
             scale: 1 - Tokens.space2 / Tokens.welcomeCardWidth * carded.value * 4
 
-            // The Pearl, breathing.
+            // The Reef mark on its disc, a halo breathing round it.
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Tokens.welcomePearl * 1.5
@@ -105,10 +105,14 @@ PanelWindow {
                     width: Tokens.welcomePearl
                     height: width
                     radius: Tokens.pill(width)
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Colors.primary }
-                        GradientStop { position: 1; color: Colors.primaryContainer }
+                    color: Colors.primaryContainer
+                    Logo {
+                        anchors.centerIn: parent
+                        size: Tokens.welcomeLogo
+                        color: Colors.on.primaryContainer
                     }
+                    Accessible.role: Accessible.Graphic
+                    Accessible.name: I18n.tr("Reef")
                 }
             }
             Item {

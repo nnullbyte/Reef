@@ -247,7 +247,8 @@ Column {
         SwitchRow {
             width: parent.width
             text: I18n.tr("Dictation")
-            description: I18n.tr("Super+K: hold to talk, or tap to keep listening. What you say is typed where you are.")
+            description: KeyBinds.of("dictate") !== "" ? I18n.tr("%1: hold to talk, or tap to keep listening. What you say is typed where you are.", KeyBinds.of("dictate"))
+                : I18n.tr("Hold the dictation key to talk, or tap it to keep listening. What you say is typed where you are.")
             checked: root.dictation.enabled
             onToggled: Config.options.coral.dictation.enabled = !checked
         }
@@ -355,7 +356,8 @@ Column {
         SwitchRow {
             width: parent.width
             text: I18n.tr("Voice")
-            description: I18n.tr("Talk to Coral with Super+A and hear it answer.")
+            description: KeyBinds.of("coral") !== "" ? I18n.tr("Talk to Coral with %1 and hear it answer.", KeyBinds.of("coral"))
+                : I18n.tr("Talk to Coral and hear it answer.")
             checked: root.coral.voice
             onToggled: Config.options.coral.voice = !checked
         }

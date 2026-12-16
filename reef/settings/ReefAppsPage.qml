@@ -646,7 +646,7 @@ Column {
             wrapMode: Text.Wrap
             style: "bodyMd"
             color: Colors.on.surfaceVariant
-            text: I18n.tr("The game overlay, on Super+G.")
+            text: KeyBinds.of("dive") !== "" ? I18n.tr("The game overlay, on %1.", KeyBinds.of("dive")) : I18n.tr("The game overlay.")
         }
         StyledText {
             width: parent.width

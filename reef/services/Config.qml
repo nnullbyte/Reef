@@ -648,7 +648,7 @@ Singleton {
                     property list<string> speechLanguages: ["en"]   // what the cloud voice can speak; others use piper
                 }
                 property bool actions: true              // Coral may offer buttons that act (they run only when pressed)
-                property bool voice: true                // voice mode (Super+A)
+                property bool voice: true                // voice mode (Super+C)
                 property bool wake: false                // listen for "hey Coral" / "oye Coral"
                 property string wakeWith: "local"        // local (whisper-server, tiny model) | cloud (coral.cloud)
                 property int wakePort: 39471             // whisper-server's port on 127.0.0.1

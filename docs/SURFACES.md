@@ -522,7 +522,7 @@ Mockups: `apps/Dive.png`, `html/dive-Overlay.html`
 Mockups: `screens/Welcome.png` and `parts/CoachMark.png`. Code: `services/FirstRun`, `modules/firstrun`.
 
 **The welcome.** It opens by itself welcome-delay after the shell is up on a new config, on the focused monitor, over the real desktop.
-- **Hello:** the desktop is dimmed by the scrim at welcome-scrim. On it sit the breathing Pearl (welcome-pearl), *Welcome to Reef* (display-sm), one line of body-lg, **Get started** and the language (a tap steps through Reef's languages).
+- **Hello:** the desktop is dimmed by the scrim at welcome-scrim. On it sit the Reef mark (welcome-logo, on-primary-container) on a primary-container disc (welcome-pearl) with a breathing halo, *Welcome to Reef* (display-sm), one line of body-lg, **Get started** and the language (a tap steps through Reef's languages).
 - **The card:** the rest of the welcome is a card that rises in: welcome-card-width by welcome-card-height, radius-2xl, surface-container-low. The scrim lightens to welcome-card-scrim, so the changes show behind it.
   - **Step dots** run along the top. The current one is a welcome-step-active pill that springs open.
   - **Back** and **Next** sit at the foot.
@@ -538,7 +538,7 @@ Mockups: `screens/Welcome.png` and `parts/CoachMark.png`. Code: `services/FirstR
 **The tour.** Coach marks show one at a time:
 - **The mark:** a card on inverse-surface (Reef talking, not a menu), coach-mark-width wide and radius-xl. It holds a title (title-md), a line of body-md with any key in bold, *n of m*, **End tour** and **Next** (**Done** on the last).
 - **Pointing at something** (the Island, a cay in the first bar): the mark rings it (coach-ring, coach-ring-gap outside) and dims the rest of the screen (coach-scrim) around a hole. The hole and the ring spring from one mark to the next, and a coach-tail square points at the target.
-- **About a key** (Super, Super+Tab, Super+E): the mark sits in the middle.
+- **About a key** (search, the overview, edit mode; named by the keys the config really binds, through `KeyBinds`): the mark sits in the middle.
 - **What's skipped:** a target that isn't on screen, such as an Island moved out of the way or turned off.
 - **Seen once:** marks don't come back. **Settings → About → Show the introduction again** (or `reef welcome`) brings the welcome and the tour back.
 - **Config:** `firstRun { version, welcomed, toured }`. A config from before first run is marked done once, so people already using Reef aren't welcomed.

@@ -83,12 +83,13 @@ Singleton {
     }
 
     // ── the tour ─────────────────────────────────────────────────
-    // Each mark: what it's about, and what it points at (a target key) or a key to press.
+    // Each mark: what it's about, and what it points at (a target key) or the action whose key
+    // it names (as the config binds it: KeyBinds; a mark whose action has no key isn't shown).
     readonly property var marks: [
         { id: "island", target: "island", title: I18n.tr("The Island"), text: I18n.tr("Music, timers and notifications live here. Click it for the Shelf, the clipboard and Coral.") },
-        { id: "search", key: "Super", title: I18n.tr("Search everything"), text: I18n.tr("Press %1 and start typing: apps, files, settings, sums and Coral.") },
-        { id: "windows", key: "Super+Tab", title: I18n.tr("Your windows"), text: I18n.tr("%1 shows every window; let go on the one you want.") },
-        { id: "edit", key: "Super+E", title: I18n.tr("Make it yours"), text: I18n.tr("%1 opens edit mode: move widgets, bars and cays, and change the wallpaper.") },
+        { id: "search", action: "search", title: I18n.tr("Search everything"), text: I18n.tr("Press %1 and start typing: apps, files, settings, sums and Coral.") },
+        { id: "windows", action: "overview", title: I18n.tr("Your windows"), text: I18n.tr("%1 shows every window and workspace; click one to go there.") },
+        { id: "edit", action: "editMode", title: I18n.tr("Make it yours"), text: I18n.tr("%1 opens edit mode: move widgets, bars and cays, and change the wallpaper.") },
         { id: "cays", target: "cays", title: I18n.tr("Cays"), text: I18n.tr("Each little group in the bar is a cay. Click one for its quick menu.") }
     ]
     // The marks this screen can show (the Island's only while it's shown there).
@@ -97,9 +98,25 @@ Singleton {
     property int markIndex: 0
     readonly property var mark: touring ? (tourMarks[markIndex] ?? null) : null
 
+    // The keys are read once, on first use: a tour asked for before that waits for them.
+    property bool _tourWaiting: false
+    Connections {
+        target: KeyBinds
+        function onLoadedChanged() {
+            if (KeyBinds.loaded && root._tourWaiting) {
+                root._tourWaiting = false;
+                root.tour();
+            }
+        }
+    }
     function tour() {
+        if (!KeyBinds.loaded) {
+            _tourWaiting = true;
+            return;
+        }
         screen = Monitors.focused;
-        tourMarks = marks.filter(m => !m.target || targetRect(screen, m.target) !== null);
+        tourMarks = marks.filter(m => m.target ? targetRect(screen, m.target) !== null : KeyBinds.of(m.action) !== "")
+            .map(m => m.action ? Object.assign({}, m, { key: KeyBinds.of(m.action) }) : m);
         markIndex = 0;
         touring = tourMarks.length > 0;
     }
