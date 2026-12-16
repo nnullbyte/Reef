@@ -580,6 +580,9 @@ Singleton {
                 property string chat: "coral"            // the language model: coral | local | cloud
                 property string listen: "local"          // speech to text: whisper.cpp, or the cloud's transcriptions
                 property string speech: "local"          // text to speech: piper, or the cloud's speech (falls back to piper)
+                // Agent mode (a conversation with a folder): ask before edits and commands,
+                // allow edits inside the folder (edits), or allow anything (yolo).
+                property string agentMode: "ask"
                 // Coral's daemon (coral.chat "coral"): started when chat needs it.
                 property JsonObject daemon: JsonObject {
                     property int port: 8098

@@ -149,12 +149,20 @@ class Daemon:
         for m in CATALOG:
             p = planner.best(m, self.s, v, r)
             out.append({"key": m.key, "name": m.name, "maker": m.maker, "tier": m.tier, "params": m.params_label,
+                        "moe": m.moe, "total_b": m.total_b, "active_b": m.active_b,
                         "ctx": m.ctx, "released": m.released, "iq": m.iq, "code": m.code, "tags": list(m.tags),
                         "blurb": m.blurb, "installed": dl.installed_quants(m),
-                        "quants": [self._quant(m, q, gb, v, r) for q, gb in m.quants()],
+                        "quants": [self._quant(m, q, gb, v, r) for q, gb in self._quants(m)],
                         "best": None if not p else {"quant": p.quant, "fit": p.fit, "tps": p.tps,
                                                     "size_gb": p.size_gb, "gpu_pct": p.gpu_pct}})
         return out
+
+    @staticmethod
+    def _quants(m) -> list[tuple[str, float]]:
+        """The catalog's quants, and any downloaded one it doesn't list (BF16, say)."""
+        qs = m.quants()
+        have = {q for q, _ in qs}
+        return qs + [(q, gb) for q, gb in m.sizes.items() if q not in have and q in dl.installed_quants(m)]
 
     def _quant(self, m, q: str, gb: float, v: float, r: float) -> dict:
         p = planner.plan(m, q, self.s, v, r)

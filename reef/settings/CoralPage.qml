@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -6,7 +7,8 @@ import qs.components
 // Settings → Coral: where each part runs (chat, listening, speaking: on this computer or
 // in the cloud), the local server, the cloud service (Groq by default) and its key, and
 // voice. The key is saved to ~/.config/reef/keys/cloud (only you can read it), never to
-// config.json; the field never shows it back.
+// config.json; the field never shows it back. With Coral's daemon: how freely Coral may
+// act in a folder at first, and the MCP servers it connects to there (~/.config/coral/mcp.json).
 Column {
     id: root
 
@@ -170,6 +172,58 @@ Column {
         PillButton {
             text: I18n.tr("Ask Coral")
             onClicked: Actions.islandRequested("coral")
+        }
+    }
+
+    // Agent mode and its MCP servers (Coral's daemon only).
+    property var mcpServers: []
+    Component.onCompleted: CoralEngine._call("GET", "/coral/mcp", null, (ok, r) => mcpServers = ok ? r.servers ?? [] : [])
+
+    SettingsSection {
+        width: parent.width
+        visible: root.coral.chat === "coral"
+        title: I18n.tr("Working in folders")
+        Choice {
+            text: I18n.tr("A new folder starts with")
+            options: [{ value: "ask", label: I18n.tr("Ask first") }, { value: "edits", label: I18n.tr("Edits allowed") }, { value: "yolo", label: I18n.tr("Anything goes") }]
+            current: root.coral.agentMode
+            onSelected: v => Config.options.coral.agentMode = v
+        }
+        StyledText {
+            width: parent.width
+            style: "rowLabel"
+            text: I18n.tr("MCP servers")
+        }
+        Repeater {
+            model: root.mcpServers
+            ListRow {
+                required property var modelData
+                width: root.width
+                icon: modelData.kind === "http" ? "cloud" : "extension"
+                title: modelData.name
+                subtitle: modelData.target
+            }
+        }
+        StyledText {
+            width: parent.width
+            visible: root.mcpServers.length === 0
+            style: "bodySm"
+            color: Colors.on.surfaceVariant
+            text: I18n.tr("None yet")
+        }
+        Row {
+            spacing: Tokens.space2
+            PillButton {
+                text: I18n.tr("Edit MCP servers")
+                onClicked: Qt.openUrlExternally("file://" + (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/coral/mcp.json")
+            }
+            PillButton {
+                text: I18n.tr("Models")
+                onClicked: {
+                    Coral.appPage = "models";
+                    Coral.openApp();
+                }
+            }
         }
     }
 

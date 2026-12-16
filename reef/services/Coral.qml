@@ -31,6 +31,10 @@ import qs.theme
 //   Coral.attach(["/path/a.png"]); Coral.ask("What's in this?")   // sends the attachments
 //   Coral.regenerate(); Coral.edit(index, "new question")
 //
+// Agent mode: a conversation given a folder (Coral.setFolder) works there with tools and MCP
+// through Coral's daemon (services/CoralAgent); its messages also hold the tool steps
+// ({ role: "tool" }), which the chat requests leave out.
+//
 // Actions: Coral may end a reply with buttons, written as [[Label|action]] or
 // [[Label|action:value]]. Only the actions below are shown, values are checked, and an
 // action runs only when the user presses its button. They're the same handlers Reef's
@@ -63,6 +67,8 @@ Singleton {
         model = id || (target?.model ?? "");
         if (chatId !== "")
             _update(chatId, { model: id });
+        if (agentOn)
+            CoralAgent.setModel();
     }
 
     // What the endpoint offers for chat (refreshModels() fills it).
@@ -155,6 +161,14 @@ Singleton {
             return;
         stop();
         pending = pending.filter(f => !f.ready);
+        if (agentOn) {
+            // The agent reads files itself: attachments become @mentions it inlines.
+            const said = [text].concat(files.map(f => "@" + f.path)).filter(t => t !== "").join(" ");  // i18n: keep (for the model)
+            messages = messages.concat([{ role: "user", text: text, time: Date.now(), files: files }]);
+            _store();
+            CoralAgent.send(said);
+            return;
+        }
         messages = messages.concat([{ role: "user", text: text, time: Date.now(), files: files }, { role: "assistant", text: "", actions: [] }]);
         _store();
         _go();
@@ -175,6 +189,14 @@ Singleton {
         if (messages.length === 0)
             return;
         stop();
+        if (agentOn) {
+            let i = messages.length - 1;
+            while (i >= 0 && messages[i].role !== "user")
+                i--;
+            if (i >= 0)
+                edit(i, messages[i].text);
+            return;
+        }
         let m = messages.slice();
         if (m[m.length - 1].role === "assistant")
             m = m.slice(0, -1);
@@ -190,6 +212,14 @@ Singleton {
         if (!q || q.role !== "user" || (text ?? "").trim() === "")
             return;
         stop();
+        if (agentOn) {
+            // The session's history no longer matches: a new one from here.
+            CoralAgent.reset();
+            messages = messages.slice(0, index).concat([Object.assign({}, q, { text: text.trim(), time: Date.now() })]);
+            _store();
+            CoralAgent.send(text.trim());
+            return;
+        }
         messages = messages.slice(0, index).concat([Object.assign({}, q, { text: text.trim(), time: Date.now() }), { role: "assistant", text: "", actions: [] }]);
         _store();
         _go();
@@ -197,6 +227,10 @@ Singleton {
 
     function stop() {
         _stopping = true;
+        if (CoralAgent.running) {
+            CoralAgent.stop();
+            _agentDone();
+        }
         if (_req) {
             const r = _req;
             _req = null;
@@ -212,12 +246,53 @@ Singleton {
     }
     property bool _stopping: false
 
+    // An agent turn ended (or was stopped).
+    function _agentDone() {
+        if (status === "idle")
+            return;
+        status = "idle";
+        _store();
+        if (!_stopping) {
+            if (!_watching)
+                unread = true;
+            Sounds.play("reply");
+            _nameChat();
+        }
+    }
+
+    // ── agent mode ──────────────────────────────────────────────
+    // The conversation's folder ("" = plain chat) and how freely the agent may act there:
+    // ask (before edits and commands), edits (edits inside the folder without asking) or
+    // yolo (anything).
+    property string folder: ""
+    property string agentMode: options?.agentMode ?? "ask"
+    readonly property bool agentAvailable: options?.chat === "coral"
+    readonly property bool agentOn: folder !== "" && agentAvailable
+    function setFolder(path) {
+        path = (path ?? "").replace(/^file:\/\//, "");
+        if (path === folder)
+            return;
+        stop();
+        CoralAgent.reset();
+        folder = path;
+        if (chatId !== "" && chats.some(c => c.id === chatId))
+            _update(chatId, { folder: folder });
+    }
+    function setAgentMode(mode) {
+        agentMode = mode;
+        CoralAgent.setMode(mode);
+        if (chatId !== "" && chats.some(c => c.id === chatId))
+            _update(chatId, { mode: mode });
+    }
+
     function clear() {
         newChat();
     }
 
     // The Coral app's window (shell.qml builds it only while open).
     property bool appOpen: false
+    // The Coral app's page: chat, models or dashboard.
+    property string appPage: "chat"
     function openApp() {
         appOpen = true;
     }
@@ -236,6 +311,8 @@ Singleton {
         model = target?.model ?? "";
         pending = [];
         unread = false;
+        folder = "";
+        agentMode = options?.agentMode ?? "ask";
     }
     function openChat(id) {
         const c = chats.find(c => c.id === id);
@@ -247,6 +324,8 @@ Singleton {
         chatModel = c.model ?? "";
         model = chatModel || (target?.model ?? "");
         pending = [];
+        folder = c.folder ?? "";
+        agentMode = c.mode ?? (options?.agentMode ?? "ask");
     }
     function deleteChat(id) {
         if (id === chatId)
@@ -283,9 +362,9 @@ Singleton {
         const now = Date.now();
         if (chatId === "" || !chats.some(c => c.id === chatId)) {
             chatId = chatId || _newId();
-            chats = [{ id: chatId, title: _fallbackTitle(messages), titled: false, created: now, updated: now, model: chatModel, messages: messages }].concat(chats);
+            chats = [{ id: chatId, title: _fallbackTitle(messages), titled: false, created: now, updated: now, model: chatModel, messages: messages, folder: folder, mode: agentMode }].concat(chats);
         } else {
-            const c = Object.assign({}, chats.find(c => c.id === chatId), { updated: now, messages: messages, model: chatModel });
+            const c = Object.assign({}, chats.find(c => c.id === chatId), { updated: now, messages: messages, model: chatModel, folder: folder, mode: agentMode });
             chats = [c].concat(chats.filter(x => x.id !== chatId));
         }
         _save();
@@ -561,7 +640,7 @@ Singleton {
     }
 
     function _body(images) {
-        const history = messages.slice(0, -1).filter(m => !m.error && (m.text !== "" || (m.files ?? []).length > 0)).map(m => ({
+        const history = messages.slice(0, -1).filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text !== "" || (m.files ?? []).length > 0)).map(m => ({
                     role: m.role,
                     content: m.role === "assistant" ? m.raw ?? m.text : root._content(m, images)
                 }));

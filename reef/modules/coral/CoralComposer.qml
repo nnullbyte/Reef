@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -7,7 +8,8 @@ import qs.components
 // (thumbnails or file chips, each with a remove button; reading ones dimmed, failed ones in
 // error), the question (it grows to coral-composer-max, then scrolls; Enter asks,
 // Shift+Enter starts a new line), and Attach, Speak (voice mode) and Send (Stop while Coral
-// answers).
+// answers). With Coral's daemon, a folder (agent mode: the folder, how freely Coral may act
+// there, and leaving it) sits beside Attach.
 Rectangle {
     id: root
 
@@ -22,6 +24,13 @@ Rectangle {
         input.forceActiveFocus();
         input.cursorPosition = input.length;
     }
+    function pickFolder() {
+        FilePicker.open({ title: I18n.tr("Coral works in"), directory: true, folder: Coral.folder || Quickshell.env("HOME") }, paths => {
+            if (paths.length > 0)
+                Coral.setFolder(paths[0]);
+        });
+    }
+
     function send() {
         if (Coral.busy) {
             Coral.stop();
@@ -167,12 +176,55 @@ Rectangle {
             width: parent.width
             height: Tokens.coralButton
 
-            CoralToolButton {
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
-                size: Tokens.coralButton
-                icon: "attach_file"
-                label: I18n.tr("Attach files")
-                onClicked: root.attachRequested()
+                spacing: Tokens.space1
+                CoralToolButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: Tokens.coralButton
+                    icon: "attach_file"
+                    label: I18n.tr("Attach files")
+                    onClicked: root.attachRequested()
+                }
+                // Agent mode: the folder Coral works in, and how freely.
+                CoralToolButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Coral.agentAvailable && Coral.folder === ""
+                    size: Tokens.coralButton
+                    icon: "folder_open"
+                    label: I18n.tr("Work in a folder")
+                    onClicked: root.pickFolder()
+                }
+                CoralPill {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Coral.agentOn
+                    size: Tokens.coralButton
+                    icon: "folder"
+                    readonly property string full: Coral.folder.replace(Quickshell.env("HOME"), "~")
+                    // A long path keeps its last folder.
+                    text: full.length > 28 ? "…/" + full.split("/").pop() : full
+                    label: I18n.tr("Working in %1. Change the folder", full)
+                    onClicked: root.pickFolder()
+                }
+                CoralPill {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Coral.agentOn
+                    size: Tokens.coralButton
+                    readonly property var modes: ({ ask: ["shield", I18n.tr("Ask first")], edits: ["edit_note", I18n.tr("Edits allowed")], yolo: ["bolt", I18n.tr("Anything goes")] })
+                    icon: modes[Coral.agentMode]?.[0] ?? "shield"
+                    text: modes[Coral.agentMode]?.[1] ?? ""
+                    tone: Coral.agentMode === "yolo" ? "tonal" : "neutral"
+                    label: I18n.tr("Permissions: %1. Change", text)
+                    onClicked: Coral.setAgentMode(({ ask: "edits", edits: "yolo", yolo: "ask" })[Coral.agentMode] ?? "ask")
+                }
+                CoralToolButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: Coral.agentOn
+                    size: Tokens.coralButton
+                    icon: "close"
+                    label: I18n.tr("Stop working in a folder")
+                    onClicked: Coral.setFolder("")
+                }
             }
             Row {
                 anchors.right: parent.right

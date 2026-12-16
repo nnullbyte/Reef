@@ -169,8 +169,11 @@ Column {
                     required property int index
                     readonly property bool mine: modelData.role === "user"
                     readonly property bool last: index === Coral.messages.length - 1
+                    // Agent steps show in the Coral app only.
+                    readonly property bool step: modelData.role === "tool"
                     width: chat.width
-                    height: mine ? bubble.height : reply.implicitHeight
+                    height: step ? 0 : mine ? bubble.height : reply.implicitHeight
+                    visible: !step
 
                     // A question: right, in a bubble with a small corner by the edge.
                     Rectangle {

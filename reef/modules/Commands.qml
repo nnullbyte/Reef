@@ -48,6 +48,7 @@ Scope {
         return out;
     }
 
+
     IpcHandler {
         target: "reef"
 
@@ -257,6 +258,14 @@ Scope {
         }
         function open(): void { Actions.islandRequested("coral"); }
         function app(): void { Coral.openApp(); }
+        function models(): void {
+            Coral.appPage = "models";
+            Coral.openApp();
+        }
+        function dashboard(): void {
+            Coral.appPage = "dashboard";
+            Coral.openApp();
+        }
         function closeApp(): void { Coral.appOpen = false; }
         function voice(): void { CoralVoice.start(); }
         function stop(): void {

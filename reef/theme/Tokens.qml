@@ -211,6 +211,14 @@ Singleton {
     readonly property real coralAppTool: 32 * zoom
     readonly property real coralComposerMax: 200 * zoom
     readonly property real coralMenuWidth: 300 * zoom
+    readonly property real coralModelRow: 88 * zoom
+    readonly property real coralBar: 8 * zoom
+    readonly property real coralSpark: 48 * zoom
+    readonly property real coralCardMin: 300 * zoom
+    readonly property real coralDiffLine: 24 * zoom
+    readonly property real coralChip: 30 * zoom
+    readonly property real coralQuant: 36 * zoom
+    readonly property real coralSpeedCol: 104 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom
     readonly property real osdHeight: 260 * zoom
@@ -843,6 +851,7 @@ Singleton {
     readonly property real clockBackdropOpacity: 0.2
     readonly property real pearlRingTrackOpacity: 0.45
     readonly property real coralOutlineOpacity: 0.45
+    readonly property real coralDiffTintOpacity: 0.16
     readonly property real lockScrimOpacity: 0.25
     readonly property real lockClockOverlapOpacity: 0.82
     readonly property real lockClockShadowOpacity: 0.3
@@ -897,6 +906,8 @@ Singleton {
     readonly property real passwordSpin: -120
     readonly property real coralBeat: 520
     readonly property real coralBeatAngle: 60
+    readonly property real coralPoll: 2000
+    readonly property real coralDownloadPoll: 1000
     readonly property real coralPulse: 0.32
     readonly property real lockCaptureWait: 800
     readonly property real notesSaveDelay: 600

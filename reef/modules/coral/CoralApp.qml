@@ -17,6 +17,10 @@ import qs.components
 // conversation, Ctrl+1…9 open the first nine; Escape closes the model menu, clears the
 // search or stops a reply. It shares its conversations with the Island's Coral tab and
 // voice mode.
+//
+// Above the conversations, Models and Dashboard (apps/CoralFramework) open Coral's engine:
+// the catalog with what fits this computer, and how the loaded model runs (CoralModels,
+// CoralDashboard, both on services/CoralEngine). Coral.appPage says which page shows.
 AppWindow {
     id: root
 
@@ -32,13 +36,16 @@ AppWindow {
     onClosed: Coral.appOpen = false
     onCloseRequested: Coral.appOpen = false
     onActionTriggered: {
+        Coral.appPage = "chat";
         Coral.newChat();
         composer.focusField();
     }
     onPageRequested: index => {
         const chats = groups.flatMap(g => g.chats);
-        if (index < chats.length)
+        if (index < chats.length) {
+            Coral.appPage = "chat";
             Coral.openChat(chats[index].id);
+        }
     }
     Component.onCompleted: {
         Coral.watching(true);
@@ -103,6 +110,35 @@ AppWindow {
 
     // ── sidebar ─────────────────────────────────────────────────
     navItems: [
+        Column {
+            width: parent.width
+            spacing: Tokens.spaceHalf
+            bottomPadding: Tokens.space2
+            Repeater {
+                model: [{ page: "models", icon: "deployed_code", tint: "primary", text: I18n.tr("Models"),
+                        trail: CoralEngine.installedCount > 0 ? String(CoralEngine.installedCount) : "" },
+                    { page: "dashboard", icon: "monitoring", tint: "tertiary", text: I18n.tr("Dashboard"),
+                        trail: CoralEngine.decode > 0 ? I18n.tr("%1 tok/s", Math.round(CoralEngine.decode)) : "" }]
+                AppNavRow {
+                    required property var modelData
+                    required property int index
+                    icon: modelData.icon
+                    tint: modelData.tint
+                    text: modelData.text
+                    first: index === 0
+                    last: index === 1
+                    current: Coral.appPage === modelData.page
+                    onClicked: Coral.appPage = modelData.page
+                    StyledText {
+                        anchors.verticalCenter: parent?.verticalCenter
+                        visible: !root.folded && text !== ""
+                        style: "labelLg"
+                        color: Colors.on.surfaceVariant
+                        text: modelData.trail
+                    }
+                }
+            }
+        },
         StyledText {
             visible: root.groups.length === 0
             leftPadding: Tokens.space3_5
@@ -150,9 +186,12 @@ AppWindow {
                         text: chat.title
                         first: index === 0
                         last: index === group.modelData.chats.length - 1
-                        current: chat.id === Coral.chatId
+                        current: Coral.appPage === "chat" && chat.id === Coral.chatId
                         showLabel: !root.folded && !renaming
-                        onClicked: Coral.openChat(chat.id)
+                        onClicked: {
+                            Coral.appPage = "chat";
+                            Coral.openChat(chat.id);
+                        }
                         onDoubleClicked: startRename()
                         Accessible.role: Accessible.ListItem
                         Keys.onDeletePressed: confirming ? Coral.deleteChat(chat.id) : (confirming = true)
@@ -216,9 +255,25 @@ AppWindow {
     ]
 
     // ── the conversation ────────────────────────────────────────
+    Loader {
+        anchors.fill: parent
+        active: Coral.appPage === "models"
+        visible: active
+        sourceComponent: CoralModels {}
+    }
+    Loader {
+        anchors.fill: parent
+        active: Coral.appPage === "dashboard"
+        visible: active
+        sourceComponent: CoralDashboard {
+            onModelsRequested: Coral.appPage = "models"
+        }
+    }
+
     Item {
         id: main
         anchors.fill: parent
+        visible: Coral.appPage === "chat"
 
         // Header: title, model, where it runs.
         Item {
@@ -320,13 +375,35 @@ AppWindow {
                 width: 1
                 height: Tokens.space4
             }
-            delegate: Item {
+            delegate: Loader {
+                id: slot
                 required property int index
+                readonly property bool step: Coral.messages[index]?.role === "tool"
                 width: messages.width
-                height: message.implicitHeight
+                height: item?.implicitHeight ?? 0
+                sourceComponent: step ? stepRow : messageRow
+            }
+        }
+
+        Component {
+            id: messageRow
+            Item {
+                implicitHeight: message.implicitHeight
                 CoralMessage {
                     id: message
-                    index: parent.index
+                    index: parent.parent.index
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(messages.width - Tokens.space6 * 2, Tokens.coralAppColumn)
+                }
+            }
+        }
+        Component {
+            id: stepRow
+            Item {
+                implicitHeight: stepItem.implicitHeight
+                CoralStep {
+                    id: stepItem
+                    index: parent.parent.index
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(messages.width - Tokens.space6 * 2, Tokens.coralAppColumn)
                 }

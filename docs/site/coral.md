@@ -47,6 +47,21 @@ While Coral thinks or replies the Island shows it, and an unseen reply waits as 
 
 Conversations are shared between the app, the Island and voice mode, and saved in `~/.local/share/reef/coral/chats.json`.
 
+With Coral on this computer, the app also runs it:
+
+- **Models**: the catalog with what fits your GPU and RAM, how fast each one runs here (measured once you've used it), and the quants to pick from. Download, Load, Unload or delete with one button.
+- **Dashboard**: how fast the loaded model writes and reads, how full the context is, how much of it sits on the GPU and in RAM, and the GPU's load and heat.
+- **Working in a folder** (agent mode): press the folder button under the question to give a conversation a folder. Coral can then read, search, edit files and run commands there, and use your MCP servers. It asks before an edit or a command (showing the change) unless you allow edits or everything; the shield button under the question steps through Ask first, Edits allowed and Anything goes.
+
+MCP servers use the same file as Claude Code: `~/.config/coral/mcp.json` (Settings → Coral → Edit MCP servers), or a `.mcp.json` in the folder.
+
+```json
+{"mcpServers": {
+  "fs":  {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/me/code"]},
+  "web": {"url": "http://localhost:3000/mcp"}
+}}
+```
+
 ## Voice mode
 
 `Super + C`, the Coral tile in the control center, or `reef coral voice`. The Island turns into the Pearl, which pulses as you speak and as Coral answers. Coral stops listening after a pause, writes down what you said, answers, and reads the reply aloud in a voice for the language you used. It then listens a few seconds longer for a follow-up before folding back into the Island.
