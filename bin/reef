@@ -755,7 +755,7 @@ cmd_doctor() {
     )
     local opt=(
         "cava:the visualizer" "gpu-screen-recorder:screen recording" "hyprpicker:the color picker"
-        "btop:the system monitor" "wtype:typing the newest clipboard entry" "whisper-cli:Coral listening locally"
+        "btop:the system monitor" "wtype:typing the clipboard, dictation and Coral" "ydotool:Coral clicking (computer use)" "whisper-cli:Coral listening locally"
         "piper-tts:Coral speaking locally" "pdftotext:PDF attachments" "sddm:the login screen"
         "qalc:units and functions in search's calculator"
     )

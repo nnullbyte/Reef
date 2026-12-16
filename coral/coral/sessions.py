@@ -4,19 +4,21 @@ A session is one Agent (agent.py: tools, MCP, permissions, compaction) working i
 It talks to the daemon's own /v1, so a local model loads on demand and its speed shows on the
 Dashboard like any chat.
 
-    POST /coral/agent                {cwd, model?, mode?, history?}   → session
+    POST /coral/agent                {cwd, model?, mode?, history?, computer?, display?} → session
     GET  /coral/agent                sessions
     GET  /coral/agent/<id>           session (MCP servers and their tools, todos, context)
     POST /coral/agent/<id>/send      {text} → server-sent events until the turn ends:
                                      text, think, tool_call, tool_result, ask, stats, info,
                                      error, done (one JSON object per `data:` line)
     POST /coral/agent/<id>/answer    {ask, answer: yes | always | no}
-    POST /coral/agent/<id>/set       {mode?, model?}
+    POST /coral/agent/<id>/set       {mode?, model?, computer?, display?}
     POST /coral/agent/<id>/stop
     POST /coral/agent/<id>/close
 
 A tool that needs permission sends an `ask` event (the tool, its arguments and a preview: a
-diff for edits, the command for bash) and waits for /answer. A client that goes away
+diff for edits, the command for bash, what the pointer or keyboard will do) and waits for
+/answer. `computer: true` lets the agent see the screen and use the pointer and keyboard
+(computer.py); `display` is {WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE}. A client that goes away
 mid-turn stops the turn and denies what it was asked.
 """
 from __future__ import annotations
@@ -29,7 +31,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import providers
+from . import computer, providers
 from .agent import Agent, Event
 from .mcp import MCPManager, load_config
 
@@ -60,6 +62,15 @@ class Session:
         self.agent.local = p.local
         self.agent.model_name = self.model
 
+    def allow_computer(self, on: bool, display: dict | None = None) -> None:
+        """Computer use (computer.py) on or off; `display` is the client's Wayland session."""
+        if on:
+            self.agent.computer = self.agent.computer or computer.Computer()
+            self.agent.computer.set_display(display)
+        else:
+            self.agent.computer = None
+            self.agent.always -= computer.NAMES
+
     def start_mcp(self) -> None:
         self._mcp_task = asyncio.create_task(self.mcp.start_all(self.cwd))
 
@@ -67,6 +78,7 @@ class Session:
         servers = [{"name": n, "status": sv.status, "error": sv.error, "tools": [t.get("name", "") for t in sv.tools]}
                    for n, sv in self.mcp.servers.items()]
         return {"id": self.id, "cwd": str(self.cwd), "model": self.model, "mode": self.agent.mode, "busy": self.busy,
+                "computer": self.agent.computer is not None,
                 "ctx": self.agent.ctx, "ctx_used": self.agent.last_prompt_tokens, "todos": self.agent.ws.todos,
                 "mcp": servers, "mcp_ready": self._mcp_task is None or self._mcp_task.done(),
                 "messages": len(self.agent.messages)}

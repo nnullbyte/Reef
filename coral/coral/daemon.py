@@ -445,6 +445,7 @@ class Daemon:
                 x.agent.temperature, x.agent.max_rounds = self.s.temperature, self.s.max_tool_rounds
                 x.agent.ctx = self.server.ctx or self.s.ctx
                 sessions.seed(x.agent, b.get("history") or [])
+                x.allow_computer(bool(b.get("computer")), b.get("display"))
                 x.start_mcp()
                 self.sessions[x.id] = x
                 return await self._json(w, 200, x.info())
@@ -490,6 +491,8 @@ class Daemon:
                 x.agent.mode = b["mode"]
             if "model" in b:
                 x.use(self.s, str(b.get("model") or ""))
+            if "computer" in b:
+                x.allow_computer(bool(b["computer"]), b.get("display"))
             return await self._json(w, 200, x.info())
         if action == "stop":
             x.agent.stop()

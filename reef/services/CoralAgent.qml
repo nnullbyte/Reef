@@ -17,6 +17,9 @@ import qs.theme
 //   CoralAgent.answer(index, "yes" | "always" | "no")
 //   CoralAgent.stop(); CoralAgent.reset()       // reset: a new session (after an edit)
 //
+// With coral.computerUse the agent may also look at the screen and use the pointer and keyboard
+// (screenshot, pointer, keyboard, windows, focus_window), asking before each step.
+//
 // One session per conversation while the daemon runs; a daemon that restarted gets a new
 // one, given the conversation so far.
 Singleton {
@@ -50,7 +53,7 @@ Singleton {
             .filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text ?? "") !== "")
             .map(m => ({ role: m.role, content: m.text }));
         Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
-        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder, model: _model(), mode: Coral.agentMode, history: history }, (ok, r) => {
+        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder, model: _model(), mode: Coral.agentMode, history: history, computer: computerUse, display: _display() }, (ok, r) => {
             if (!ok) {
                 _fail(I18n.tr("Coral couldn't start working in %1: %2", Coral.folder, r));
                 return;
@@ -80,6 +83,16 @@ Singleton {
         if (sid)
             CoralEngine._call("POST", "/coral/agent/" + sid + "/set", { mode: mode }, () => {});
     }
+    // Computer use (coral.computerUse): every session hears when it's turned on or off.
+    readonly property bool computerUse: Coral.options?.computerUse ?? false
+    onComputerUseChanged: {
+        for (const chat in _sessions)
+            CoralEngine._call("POST", "/coral/agent/" + _sessions[chat] + "/set", { computer: computerUse, display: _display() }, () => {});
+    }
+    function _display() {
+        return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "" };
+    }
+
     function setModel() {
         const sid = _sessions[Coral.chatId];
         if (sid)

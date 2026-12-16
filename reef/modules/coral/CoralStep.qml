@@ -22,7 +22,8 @@ Item {
 
     readonly property var a: msg.args ?? {}
     readonly property bool mcp: (msg.tool ?? "").startsWith("mcp__")
-    readonly property string kindOf: msg.tool === "edit_file" || msg.tool === "write_file" ? "edit" : msg.tool === "bash" ? "exec" : mcp ? "mcp" : "read"
+    readonly property bool computer: ["screenshot", "pointer", "keyboard", "windows", "focus_window"].includes(msg.tool ?? "")
+    readonly property string kindOf: msg.tool === "edit_file" || msg.tool === "write_file" ? "edit" : msg.tool === "bash" ? "exec" : mcp ? "mcp" : computer ? "computer" : "read"
 
     // icon, what it did, what on
     readonly property var look: {
@@ -39,6 +40,14 @@ Item {
         case "web_fetch": return ["public", I18n.tr("Fetched"), a.url ?? ""];
         case "todo_write": return ["checklist", I18n.tr("Updated the plan"), ""];
         case "info": return ["info", msg.result ?? "", ""];
+        case "screenshot": return ["screenshot_monitor", I18n.tr("Looked at the screen"), a.monitor ?? ""];
+        case "windows": return ["select_window", I18n.tr("Listed the windows"), ""];
+        case "focus_window": return ["select_window", I18n.tr("Focused a window"), a.address ?? ""];
+        case "keyboard": return ["keyboard", a.text ? I18n.tr("Typed") : I18n.tr("Pressed"), a.text ?? a.keys ?? ""];
+        case "pointer": return ["mouse", ({ move: I18n.tr("Moved the pointer"), click: I18n.tr("Clicked"), double_click: I18n.tr("Double-clicked"),
+                right_click: I18n.tr("Right-clicked"), middle_click: I18n.tr("Middle-clicked"), drag: I18n.tr("Dragged"),
+                scroll: I18n.tr("Scrolled") })[a.action] ?? a.action ?? "",
+            a.action === "scroll" ? (a.direction ?? "") : a.action === "drag" ? a.x + ", " + a.y + " → " + a.to_x + ", " + a.to_y : (a.x ?? "") + ", " + (a.y ?? "")];
         }
         if (mcp) {
             const parts = t.split("__");
@@ -247,7 +256,8 @@ Item {
                     onClicked: CoralAgent.answer(root.index, "yes")
                 }
                 CoralPill {
-                    text: root.kindOf === "edit" ? I18n.tr("Allow edits here") : root.kindOf === "exec" ? I18n.tr("Allow commands here") : I18n.tr("Always allow this tool")
+                    text: root.kindOf === "edit" ? I18n.tr("Allow edits here") : root.kindOf === "exec" ? I18n.tr("Allow commands here")
+                        : root.kindOf === "computer" ? I18n.tr("Allow this for the conversation") : I18n.tr("Always allow this tool")
                     tone: "tonal"
                     onClicked: CoralAgent.answer(root.index, "always")
                 }

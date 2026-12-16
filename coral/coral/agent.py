@@ -11,6 +11,7 @@ from typing import AsyncIterator, Awaitable, Callable
 
 import httpx
 
+from . import computer as computer_use
 from .mcp import MCPManager
 from .tools import KIND, SCHEMAS, Workspace
 
@@ -62,6 +63,7 @@ class Agent:
         self.last_prompt_tokens = 0
         self.total_generated = 0
         self.think = True
+        self.computer: computer_use.Computer | None = None   # computer use, when the session allows it
         self._stop = False
 
     # ── prompt ─────────────────────────────────────────────────────────
@@ -77,7 +79,8 @@ class Agent:
                 break
         return SYSTEM.format(cwd=self.ws.cwd, os=f"{platform.system()} {platform.release()}",
                              date=dt.date.today().isoformat(), model=self.model_name,
-                             where="local, via llama.cpp" if self.local else "through an API", memory="".join(mem))
+                             where="local, via llama.cpp" if self.local else "through an API", memory="".join(mem)) \
+            + (computer_use.PROMPT if self.computer else "")
 
     def use(self, provider, model: str, ctx: int | None = None) -> None:
         """Talk to `model` on `provider` (providers.Provider) from the next turn on."""
@@ -87,7 +90,7 @@ class Agent:
             self.ctx = ctx
 
     def tools(self) -> list[dict]:
-        return SCHEMAS + self.mcp.tool_schemas()
+        return SCHEMAS + (computer_use.SCHEMAS if self.computer else []) + self.mcp.tool_schemas()
 
     def clear(self) -> None:
         self.messages.clear()
@@ -110,7 +113,11 @@ class Agent:
 
     # ── permission policy ──────────────────────────────────────────────
     def needs_ok(self, name: str, args: dict) -> bool:
-        if name in self.always or self.mode == "yolo":
+        if name in self.always:
+            return False
+        if self.computer is not None and name in computer_use.NAMES:
+            return True               # the screen, pointer and keyboard ask even in yolo
+        if self.mode == "yolo":
             return False
         kind = KIND.get(name, "mcp")
         if kind == "read":
@@ -138,6 +145,7 @@ class Agent:
             self.messages.append(msg)
             if not calls or self._stop:
                 break
+            shot = None
             for c in msg["tool_calls"]:
                 name = c["function"]["name"]
                 try:
@@ -145,8 +153,10 @@ class Agent:
                 except json.JSONDecodeError:
                     args = {}
                 yield Event("tool_call", name, {"args": args, "id": c["id"]})
+                at_computer = self.computer is not None and name in computer_use.NAMES
                 if self.needs_ok(name, args):
-                    ans = await ask(name, args, self.ws.preview(name, args))
+                    preview = self.computer.preview(name, args) if at_computer else self.ws.preview(name, args)
+                    ans = await ask(name, args, preview)
                     if ans == "always":
                         self.always.add(name)
                     if ans == "no":
@@ -154,17 +164,35 @@ class Agent:
                         self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
                         yield Event("tool_result", name, {"result": result, "denied": True})
                         continue
+                image = None
                 if name.startswith("mcp__"):
                     result = await self.mcp.call(name, args)
+                elif at_computer:
+                    result = await self.computer.run(name, args)
+                    if isinstance(result, dict):
+                        result, image = result["text"], result["image"]
                 else:
                     result = await self.ws.run(name, args)
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
+                if image:
+                    shot = image          # attached after this round's tool results
                 yield Event("tool_result", name, {"result": result, "args": args})
                 if self._stop:
                     break
+            if shot:
+                self._attach(shot)
             if self._stop:
                 break
         yield Event("done")
+
+    def _attach(self, image: str) -> None:
+        """A screenshot goes to the model as the user's image (tool results are text); only the
+        latest one is kept, so the context doesn't fill with pictures."""
+        for m in self.messages:
+            if m.get("role") == "user" and isinstance(m.get("content"), list):
+                m["content"] = "[an earlier screenshot, removed]"
+        self.messages.append({"role": "user", "content": [
+            {"type": "text", "text": "The screenshot:"}, {"type": "image_url", "image_url": {"url": image}}]})
 
     async def _stream(self, calls: dict[int, dict], msg: dict) -> AsyncIterator[Event]:
         body = {
@@ -223,7 +251,7 @@ class Agent:
         while keep and keep[0]["role"] == "tool":
             keep.pop(0)
         old = self.messages[: len(self.messages) - len(keep)]
-        transcript = "\n".join(f"[{m['role']}] {(m.get('content') or json.dumps(m.get('tool_calls', '')))[:3000]}" for m in old)
+        transcript = "\n".join(f"[{m['role']}] {(m['content'] if isinstance(m.get('content'), str) else ('[a screenshot]' if m.get('content') else json.dumps(m.get('tool_calls', ''))))[:3000]}" for m in old)
         body = {"model": self.model_name, "stream": False, "temperature": 0.2, "max_tokens": 1200,
                 **({"chat_template_kwargs": {"enable_thinking": False}} if self.local else {}),
                 "messages": [{"role": "user", "content":

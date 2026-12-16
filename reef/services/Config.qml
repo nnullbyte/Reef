@@ -583,7 +583,10 @@ Singleton {
                 // Agent mode (a conversation with a folder): ask before edits and commands,
                 // allow edits inside the folder (edits), or allow anything (yolo).
                 property string agentMode: "ask"
-                // Dictation (Super+D: hold to talk, tap to keep listening): what you say is
+                // Computer use: in agent mode Coral may look at the screen and use the pointer and
+                // keyboard (coral/coral/computer.py), asking before each step.
+                property bool computerUse: false
+                // Dictation (Super+K: hold to talk, tap to keep listening): what you say is
                 // typed into the focused window. Language: auto or a code; tidy: Coral's model
                 // fixes punctuation and drops filler words first; position: the island's edge.
                 property JsonObject dictation: JsonObject {

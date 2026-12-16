@@ -53,6 +53,8 @@ With Coral on this computer, the app also runs it:
 - **Dashboard**: how fast the loaded model writes and reads, how full the context is, how much of it sits on the GPU and in RAM, and the GPU's load and heat.
 - **Working in a folder** (agent mode): press the folder button under the question to give a conversation a folder. Coral can then read, search, edit files and run commands there, and use your MCP servers. It asks before an edit or a command (showing the change) unless you allow edits or everything; the shield button under the question steps through Ask first, Edits allowed and Anything goes.
 
+- **Using the computer** (Settings → Coral → Use the computer, off by default): in a folder conversation Coral can also look at the screen and use the pointer and keyboard: take a screenshot, click, drag, scroll, type and press keys, list and focus windows. It asks before every step, even under Anything goes, showing what it will do ("click at 640, 360", "type: …"); **Allow this for the conversation** stops the asking for that one kind of step. Clicks need `ydotoold`, which Coral starts when it first clicks (`systemctl --user enable --now ydotool` keeps it running). Screenshots go to the model you chose, so with a cloud model they leave this computer. A model that can see images is needed for screenshots; any model can use the window list and the keyboard.
+
 MCP servers use the same file as Claude Code: `~/.config/coral/mcp.json` (Settings → Coral → Edit MCP servers), or a `.mcp.json` in the folder.
 
 ```json

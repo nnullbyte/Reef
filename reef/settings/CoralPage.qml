@@ -193,6 +193,13 @@ Column {
             current: root.coral.agentMode
             onSelected: v => Config.options.coral.agentMode = v
         }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Use the computer")
+            description: I18n.tr("Coral may look at the screen and use the pointer and keyboard. It asks before each step, whatever the folder allows.")
+            checked: root.coral.computerUse ?? false
+            onToggled: Config.options.coral.computerUse = !checked
+        }
         StyledText {
             width: parent.width
             style: "rowLabel"

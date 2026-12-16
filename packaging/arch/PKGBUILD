@@ -53,7 +53,8 @@ optdepends=(
     'sddm: the login screen (reef install --greeter)'
     'hyprpicker: the color picker'
     'btop: a terminal system monitor instead of Task Manager (apps.monitor in variables.lua)'
-    'wtype: typing the newest clipboard entry'
+    'wtype: typing the newest clipboard entry, dictation and Coral typing'
+    'ydotool: Coral clicking and scrolling (computer use)'
     'adw-gtk-theme: GTK apps in the Reef colors'
 )
 makedepends=('git' 'python')   # python: reef/scripts/build-sddm.py builds the login screen
