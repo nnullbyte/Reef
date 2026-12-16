@@ -109,14 +109,16 @@ Scope {
     // Coral's voice mode (the Pearl at the top center, on the monitor it started on).
     VoiceWindow { modelData: root.modelData }
 
-    // The edge waves and dictation's island (screens/Dictation): built only while dictating
-    // or talking to Coral here, and until they've faded away.
+    // The edge waves, dictation's island (screens/Dictation) and Coral in control's
+    // (screens/ComputerUse): built only while dictating or talking to Coral here, or while
+    // Coral uses the computer, and until they've faded away.
     Scope {
         id: edgeScope
         property bool showing: false
         readonly property string here: root.modelData?.name ?? ""
         LazyLoader {
-            active: (Dictation.active && Dictation.screen === edgeScope.here) || (CoralVoice.active && CoralVoice.screen === edgeScope.here) || edgeScope.showing
+            active: (Dictation.active && Dictation.screen === edgeScope.here) || (CoralVoice.active && CoralVoice.screen === edgeScope.here)
+                || (CoralAgent.inControl && (Config.options.coral?.control?.sign ?? true)) || edgeScope.showing
             EdgeWindow {
                 modelData: root.modelData
                 onVisibleChanged: edgeScope.showing = visible

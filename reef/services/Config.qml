@@ -604,6 +604,15 @@ Singleton {
                 // Computer use: in agent mode Coral may look at the screen and use the pointer and
                 // keyboard (coral/coral/computer.py), asking before each step.
                 property bool computerUse: false
+                // Coral in control (screens/ComputerUse): while the agent uses the computer, a
+                // black island says what it's doing, with Stop (coralStop's key stops it too).
+                // sign: show it (and the edge waves, waves.control); ask: its questions wait on
+                // the island as well, to answer there; position: the island's edge.
+                property JsonObject control: JsonObject {
+                    property bool sign: true
+                    property bool ask: true
+                    property string position: "bottom"   // bottom | top
+                }
                 // Dictation (Super+K: hold to talk, tap to keep listening): what you say is
                 // typed into the focused window. Language: auto or a code; tidy: Coral's model
                 // fixes punctuation and drops filler words first; position: the island's edge.
@@ -620,6 +629,7 @@ Singleton {
                 property JsonObject waves: JsonObject {
                     property bool dictation: true
                     property bool voice: true
+                    property bool control: true          // while Coral is in control
                     property string colors: "scheme"
                     property real thickness: 0.5
                     property real waviness: 0.5

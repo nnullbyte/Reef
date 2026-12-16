@@ -20,6 +20,12 @@ import qs.theme
 // With coral.computerUse the agent may also look at the screen and use the pointer and keyboard
 // (screenshot, pointer, keyboard, windows, focus_window), asking before each step.
 //
+// Coral in control (screens/ComputerUse): from the first computer step of a turn until it
+// ends, inControl is true and step is what it's doing (or asking); modules/coral/EdgeWindow
+// shows the sign. Before each screenshot the daemon asks for the sign to be hidden
+// (signHidden) and waits for /hidden, so the picture never shows it. stop() (the coralStop
+// key) ends the turn at once.
+//
 // One session per conversation while the daemon runs; a daemon that restarted gets a new
 // one, given the conversation so far.
 Singleton {
@@ -36,7 +42,81 @@ Singleton {
         return m || "default";
     }
 
+    // ── Coral in control ────────────────────────────────────────
+    readonly property var computerTools: ["screenshot", "pointer", "keyboard", "windows", "focus_window"]
+    property bool _touched: false        // a computer step was taken this turn
+    readonly property bool inControl: running && _touched
+    property bool signHidden: false      // hidden for a screenshot, until it's taken
+    readonly property var _control: Coral.options?.control
+    readonly property bool sign: _control?.sign ?? true
+    onSignChanged: _setDisplay()
+    // The step under way: the last tool message still running or asking.
+    readonly property int stepIndex: {
+        const m = Coral.messages;
+        for (let i = m.length - 1; i >= 0; i--)
+            if (m[i].role === "tool" && (m[i].state === "running" || m[i].state === "asking"))
+                return i;
+        return -1;
+    }
+    readonly property var step: stepIndex >= 0 ? Coral.messages[stepIndex] : null
+    readonly property bool asking: step?.state === "asking" && !(step?.ask?.answered)
+
+    // What a step does, in a few words.
+    function describe(m) {
+        if (!m)
+            return I18n.tr("Thinking");
+        const a = m.args ?? {};
+        const where = ActiveWindow.present && ActiveWindow.appName !== "" ? ActiveWindow.appName : "";
+        switch (m.tool) {
+        case "screenshot":
+            return I18n.tr("Looking at the screen");
+        case "windows":
+            return I18n.tr("Looking at the open windows");
+        case "focus_window":
+            return I18n.tr("Switching windows");
+        case "keyboard":
+            if (a.text)
+                return I18n.tr("Typing: %1", String(a.text).replace(/\s+/g, " "));
+            return I18n.tr("Pressing %1", String(a.keys ?? "").split("+").map(k => KeyBinds.pretty(k)).join("+"));
+        case "pointer":
+            switch (a.action) {
+            case "move":
+                return I18n.tr("Moving the pointer");
+            case "drag":
+                return where !== "" ? I18n.tr("Dragging in %1", where) : I18n.tr("Dragging");
+            case "scroll":
+                return where !== "" ? I18n.tr("Scrolling in %1", where) : I18n.tr("Scrolling");
+            case "double_click":
+                return where !== "" ? I18n.tr("Double-clicking in %1", where) : I18n.tr("Double-clicking");
+            case "right_click":
+                return where !== "" ? I18n.tr("Right-clicking in %1", where) : I18n.tr("Right-clicking");
+            default:
+                return where !== "" ? I18n.tr("Clicking in %1", where) : I18n.tr("Clicking");
+            }
+        }
+        // Another tool (a command, an edit…): the daemon's preview, its first line.
+        const p = String(m.ask?.preview ?? "").split("\n")[0];
+        return p !== "" ? p : m.tool;
+    }
+
+    function _setDisplay() {
+        for (const chat in _sessions)
+            CoralEngine._call("POST", "/coral/agent/" + _sessions[chat] + "/set", { computer: computerUse, display: _display() }, () => {});
+    }
+
+    Timer {
+        id: hideSettle
+        interval: Tokens.controlHideSettle
+        onTriggered: {
+            const sid = root._sessions[Coral.chatId];
+            if (sid)
+                CoralEngine._call("POST", "/coral/agent/" + sid + "/hidden", {}, () => {});
+        }
+    }
+
     function send(text) {
+        _touched = false;
+        signHidden = false;
         Coral.status = "thinking";
         _text = text;
         const sid = _sessions[Coral.chatId];
@@ -85,12 +165,9 @@ Singleton {
     }
     // Computer use (coral.computerUse): every session hears when it's turned on or off.
     readonly property bool computerUse: Coral.options?.computerUse ?? false
-    onComputerUseChanged: {
-        for (const chat in _sessions)
-            CoralEngine._call("POST", "/coral/agent/" + _sessions[chat] + "/set", { computer: computerUse, display: _display() }, () => {});
-    }
+    onComputerUseChanged: _setDisplay()
     function _display() {
-        return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "" };
+        return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "", sign: sign };
     }
 
     function setModel() {
@@ -109,6 +186,9 @@ Singleton {
     }
 
     function stop() {
+        _touched = false;
+        signHidden = false;
+        hideSettle.stop();
         const sid = _sessions[Coral.chatId];
         if (sid)
             CoralEngine._call("POST", "/coral/agent/" + sid + "/stop", {}, () => {});
@@ -202,7 +282,17 @@ Singleton {
             }
             Coral.status = "replying";
             break;
+        case "sign":
+            if (ev.text === "hide") {
+                signHidden = true;
+                hideSettle.restart();
+            } else {
+                signHidden = false;
+            }
+            break;
         case "tool_call":
+            if (computerTools.includes(ev.text))
+                _touched = true;
             _push({ role: "tool", tool: ev.text, args: ev.data?.args ?? {}, state: "running", time: Date.now() });
             Coral.status = "replying";
             break;
@@ -233,6 +323,8 @@ Singleton {
     }
 
     function _finish(sid) {
+        _touched = false;
+        signHidden = false;
         if (_status === 404 && _retry) {
             // The daemon restarted and forgot the session: a new one, once.
             const s = Object.assign({}, _sessions);

@@ -41,6 +41,7 @@ You can see this list at any time with `Super + /` (Settings → Keyboard & shor
 | `Super + Shift + C` | The Coral app |
 | `Super + K` | Dictation: hold and speak, or tap to keep listening; typed where you are |
 | `Super + Shift + K` | Cancel dictation |
+| `Super + Shift + Escape` | Stop Coral while it's using the computer |
 | `Super + G` | Dive, the game overlay |
 
 ## Screenshots and recording

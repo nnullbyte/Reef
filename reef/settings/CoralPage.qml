@@ -200,6 +200,37 @@ Column {
             checked: root.coral.computerUse ?? false
             onToggled: Config.options.coral.computerUse = !checked
         }
+        // Coral in control (screens/ComputerUse).
+        SwitchRow {
+            width: parent.width
+            visible: root.coral.computerUse ?? false
+            text: I18n.tr("Show when Coral is in control")
+            description: I18n.tr("The edge waves and a black island with what it's doing.")
+            checked: root.coral.control.sign
+            onToggled: Config.options.coral.control.sign = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            visible: (root.coral.computerUse ?? false) && root.coral.control.sign
+            text: I18n.tr("Ask on the island")
+            description: I18n.tr("Allow or stop each step without opening Coral.")
+            checked: root.coral.control.ask
+            onToggled: Config.options.coral.control.ask = !checked
+        }
+        ListRow {
+            width: parent.width
+            visible: (root.coral.computerUse ?? false) && KeyBinds.of("coralStop") !== ""
+            icon: "keyboard"
+            title: I18n.tr("Stop Coral")
+            subtitle: I18n.tr("%1 stops it at once, wherever you are.", KeyBinds.of("coralStop"))
+        }
+        Choice {
+            visible: (root.coral.computerUse ?? false) && root.coral.control.sign
+            text: I18n.tr("Island")
+            options: [{ value: "bottom", label: I18n.tr("Bottom") }, { value: "top", label: I18n.tr("Top") }]
+            current: root.coral.control.position
+            onSelected: v => Config.options.coral.control.position = v
+        }
         StyledText {
             width: parent.width
             style: "rowLabel"
@@ -313,6 +344,12 @@ Column {
             text: I18n.tr("While Coral listens and speaks")
             checked: root.waves.voice
             onToggled: Config.options.coral.waves.voice = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("While Coral is in control")
+            checked: root.waves.control
+            onToggled: Config.options.coral.waves.control = !checked
         }
         Choice {
             text: I18n.tr("Colors")

@@ -23,6 +23,7 @@ Singleton {
             coralApp: ["The Coral app", "M8"],
             dictate: ["Dictation: hold to talk, tap to keep listening", "M25"],
             dictateCancel: ["Cancel dictation", "M25"],
+            coralStop: ["Stop Coral (when it's using the computer)", "M25"],
             dive: ["Dive, the game overlay", "M13"],
             clock: ["Clock: alarms, timers, stopwatch, world clock", "M14"],
             notes: ["Notes: Markdown notes in a folder", "M15"],
@@ -75,7 +76,7 @@ Singleton {
         })
 
     // Actions with a global shortcut (bound in hypr/reef.lua).
-    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "shelf", "tools", "emoji", "coral", "coralApp", "dictateCancel", "dive", "controlCenter", "controlCenterEdit", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "shortcuts", "home", "dnd", "keyboardNext", "colorPicker", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
+    readonly property var shortcuts: ["search", "island", "islandSwap", "clipboard", "shelf", "tools", "emoji", "coral", "coralApp", "dictateCancel", "coralStop", "dive", "controlCenter", "controlCenterEdit", "overview", "switcher", "switcherBack", "editMode", "lock", "power", "focusBar", "volumeUp", "volumeDown", "volumeMute", "brightnessUp", "brightnessDown", "screenshot", "screenshotScreen", "screenshotWindow", "record", "recordSound", "recordRegion", "clearNotifications", "sleep", "micMute", "settings", "shortcuts", "home", "dnd", "keyboardNext", "colorPicker", "mediaToggle", "mediaNext", "mediaPrevious", "mediaStop"]
 
     // Surfaces listen to these.
     signal focusBarRequested
@@ -110,6 +111,11 @@ Singleton {
             // From IPC or `reef run`: start, or finish what's being said.
             dictate: () => Dictation.active ? Dictation.done() : Dictation.start(),
             dictateCancel: () => Dictation.cancel(),
+            // At once: the agent's turn ends, what's running is killed, what waits is refused.
+            coralStop: () => {
+                if (CoralAgent.running)
+                    Coral.stop();
+            },
             dive: () => Dive.toggle(),
             clock: () => Clock.appOpen ? Clock.close() : Clock.open(""),
             notes: () => Notes.appOpen ? Notes.close() : Notes.open(""),

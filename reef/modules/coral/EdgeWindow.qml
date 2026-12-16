@@ -12,6 +12,9 @@ import qs.components
 // (island-accent), the voice as bars, the words so far (the start fading out, at most
 // dictation-transcript-width), the language, Pause, Cancel and Done. It never takes the
 // keyboard, so what's said is typed where you were; only the island takes the pointer.
+// While Coral is in control (screens/ComputerUse, coral.control.sign) the waves show on
+// every monitor and ControlIsland on the focused one; all of it is hidden while Coral takes
+// a screenshot (CoralAgent.signHidden).
 PanelWindow {
     id: root
 
@@ -22,8 +25,11 @@ PanelWindow {
     readonly property var waves: Config.options.coral?.waves
     readonly property bool dictating: Dictation.active && Dictation.screen === name
     readonly property bool voicing: CoralVoice.active && CoralVoice.screen === name
+    readonly property bool controlling: CoralAgent.inControl && (Config.options.coral?.control?.sign ?? true)
+    readonly property bool controlHere: controlling && Monitors.focused === name
     readonly property bool wavesOn: (dictating && (waves?.dictation ?? true)) || (voicing && (waves?.voice ?? true))
-    readonly property bool wanted: wavesOn || dictating
+        || (controlling && (waves?.control ?? true))
+    readonly property bool wanted: wavesOn || dictating || controlHere
 
     anchors {
         top: true
@@ -33,12 +39,16 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    visible: wanted || edge.visible || islandForm.value > 0.01
+    // Hidden at once for Coral's screenshots, so they never show it.
+    visible: !CoralAgent.signHidden && (wanted || edge.visible || islandForm.value > 0.01 || controlForm.value > 0.01)
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "reef-edge"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {
         item: island
+        Region {
+            item: control
+        }
     }
 
     EdgeWaves {
@@ -46,7 +56,26 @@ PanelWindow {
         anchors.fill: parent
         radius: Tokens.radiusXl
         shown: root.wavesOn
-        level: root.dictating ? Dictation.level : CoralVoice.level
+        // In control the band is steady (no voice to follow).
+        level: root.dictating ? Dictation.level : root.voicing ? CoralVoice.level : 0
+    }
+
+    // ── Coral in control ────────────────────────────────────────
+    Spring {
+        id: controlForm
+        spec: root.controlHere ? Motion.spatialBouncy : Motion.spatialDefault
+        target: root.controlHere ? 1 : 0
+    }
+    readonly property bool controlTop: (Config.options.coral?.control?.position ?? "bottom") === "top"
+    ControlIsland {
+        id: control
+        anchors.horizontalCenter: parent.horizontalCenter
+        // Clear of dictation's island when both are up on the same edge.
+        readonly property real shift: root.dictating && root.controlTop === root.top ? Tokens.dictationIslandHeight + Tokens.space3 : 0
+        y: root.controlTop ? (Tokens.dictationMargin + shift) * controlForm.value - height * (1 - controlForm.value)
+            : root.height - (Tokens.dictationMargin + shift) * controlForm.value - height * controlForm.value
+        opacity: Math.min(1, controlForm.value * 2)
+        visible: controlForm.value > 0.01
     }
 
     // ── the island ──────────────────────────────────────────────

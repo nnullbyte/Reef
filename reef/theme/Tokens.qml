@@ -228,6 +228,8 @@ Singleton {
     readonly property real dictationBar: 4 * zoom
     readonly property real dictationBarsHeight: 36 * zoom
     readonly property real dictationMargin: 72 * zoom
+    readonly property real controlStepWidth: 340 * zoom
+    readonly property real controlKeyHeight: 24 * zoom
     readonly property real coralSpeedCol: 104 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom
@@ -669,6 +671,8 @@ Singleton {
             "islandContainerHigh": "#2c2c2e",
             "islandAccent": "#a9caef",
             "onIslandAccent": "#043350",
+            "islandStop": "#ffb3ad",
+            "onIslandStop": "#680012",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#80000000",
@@ -716,6 +720,8 @@ Singleton {
             "islandContainerHigh": "#2c2c2e",
             "islandAccent": "#a9caef",
             "onIslandAccent": "#043350",
+            "islandStop": "#ffb3ad",
+            "onIslandStop": "#680012",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#52000000",
@@ -763,6 +769,8 @@ Singleton {
             "islandContainerHigh": "#2c2c2e",
             "islandAccent": "#a9caef",
             "onIslandAccent": "#043350",
+            "islandStop": "#ffb3ad",
+            "onIslandStop": "#680012",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#80000000",
@@ -810,6 +818,8 @@ Singleton {
             "islandContainerHigh": "#2c2c2e",
             "islandAccent": "#a9caef",
             "onIslandAccent": "#043350",
+            "islandStop": "#ffb3ad",
+            "onIslandStop": "#680012",
             "islandTrack": "#3a3a3c",
             "onArtTint": "#ffffff",
             "scrim": "#52000000",
@@ -818,7 +828,7 @@ Singleton {
         }
     })
     // Roles that never change with the wallpaper (the Island family).
-    readonly property var fixedRoles: ["island", "onIsland", "onIslandVariant", "islandContainer", "islandContainerHigh", "islandAccent", "onIslandAccent", "islandTrack", "scrim", "screenCorner", "scrimHeavy"]
+    readonly property var fixedRoles: ["island", "onIsland", "onIslandVariant", "islandContainer", "islandContainerHigh", "islandAccent", "onIslandAccent", "islandStop", "onIslandStop", "islandTrack", "scrim", "screenCorner", "scrimHeavy"]
     // Classic palettes: { id: { name, dark: { surface, …, primary, secondary, tertiary, error }, light } }
     readonly property var palettes: ({
         "gruvbox": {"name": "Gruvbox", "dark": {"surface": "#282828", "surfaceContainerLowest": "#1d2021", "surfaceContainerLow": "#32302f", "surfaceContainer": "#3c3836", "surfaceContainerHigh": "#504945", "surfaceContainerHighest": "#665c54", "onSurface": "#ebdbb2", "onSurfaceVariant": "#bdae93", "outline": "#928374", "outlineVariant": "#504945", "primary": "#fabd2f", "secondary": "#83a598", "tertiary": "#8ec07c", "error": "#fb4934"}, "light": {"surface": "#fbf1c7", "surfaceContainerLowest": "#f9f5d7", "surfaceContainerLow": "#f2e5bc", "surfaceContainer": "#ebdbb2", "surfaceContainerHigh": "#e0cfa9", "surfaceContainerHighest": "#d5c4a1", "onSurface": "#3c3836", "onSurfaceVariant": "#665c54", "outline": "#7c6f64", "outlineVariant": "#bdae93", "primary": "#af3a03", "secondary": "#076678", "tertiary": "#427b58", "error": "#9d0006"}},
@@ -862,6 +872,7 @@ Singleton {
     readonly property real pearlRingTrackOpacity: 0.45
     readonly property real coralOutlineOpacity: 0.45
     readonly property real coralDiffTintOpacity: 0.16
+    readonly property real controlKeyOpacity: 0.14
     readonly property real lockScrimOpacity: 0.25
     readonly property real lockClockOverlapOpacity: 0.82
     readonly property real lockClockShadowOpacity: 0.3
@@ -923,6 +934,7 @@ Singleton {
     readonly property real coralDownloadPoll: 1000
     readonly property real dictationTap: 350
     readonly property real dictationPartial: 2500
+    readonly property real controlHideSettle: 80
     readonly property real welcomeDelay: 1500
     readonly property real welcomeCardWidth: 880
     readonly property real welcomeCardHeight: 640

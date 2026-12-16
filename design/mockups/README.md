@@ -45,4 +45,4 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Dive: overlay, pinned cards, library | apps/Dive.png | Dive (game overlay) |
 | Coral app: Models, Dashboard, agent mode | apps/CoralFramework.png | Coral (M25 Phase 3b) |
 | Dictation, edge waves, their settings | screens/Dictation.png | Coral → Dictation (M25 Phase 4) |
-| Coral in control (computer use): the sign, asking on the island, screenshots without it, its settings | screens/ComputerUse.png | Coral → Computer use (M25 Phase 5, proposed) |
+| Coral in control (computer use): the sign, asking on the island, screenshots without it, its settings | screens/ComputerUse.png | Coral → Coral in control (M25 Phase 5) |

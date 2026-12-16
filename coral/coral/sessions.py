@@ -12,13 +12,16 @@ Dashboard like any chat.
                                      error, done (one JSON object per `data:` line)
     POST /coral/agent/<id>/answer    {ask, answer: yes | always | no}
     POST /coral/agent/<id>/set       {mode?, model?, computer?, display?}
-    POST /coral/agent/<id>/stop
+    POST /coral/agent/<id>/hidden    the client's sign is hidden: a waiting screenshot goes ahead
+    POST /coral/agent/<id>/stop      stops the turn at once (what's running is killed)
     POST /coral/agent/<id>/close
 
 A tool that needs permission sends an `ask` event (the tool, its arguments and a preview: a
 diff for edits, the command for bash, what the pointer or keyboard will do) and waits for
 /answer. `computer: true` lets the agent see the screen and use the pointer and keyboard
-(computer.py); `display` is {WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE}. A client that goes away
+(computer.py); `display` is {WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE, sign?}. With `sign` the
+client shows that Coral is in control: before each screenshot it gets a `sign` event ("hide"),
+hides it and answers /hidden; after, a `sign` event "show". A client that goes away
 mid-turn stops the turn and denies what it was asked.
 """
 from __future__ import annotations
@@ -52,6 +55,10 @@ class Session:
         self.asks: dict[int, asyncio.Future] = {}
         self._ids = itertools.count(1)
         self._mcp_task: asyncio.Task | None = None
+        self.task: asyncio.Task | None = None     # the turn under way
+        self.sign = False                          # the client shows a sign while in control
+        self._emit = None                          # the turn's emit, while there is one
+        self._hidden: asyncio.Event | None = None
 
     def use(self, s, model: str) -> None:
         """Every request goes through the daemon; only whether llama.cpp's own fields may be sent
@@ -67,6 +74,9 @@ class Session:
         if on:
             self.agent.computer = self.agent.computer or computer.Computer()
             self.agent.computer.set_display(display)
+            if isinstance(display, dict) and "sign" in display:
+                self.sign = bool(display["sign"])
+            self.agent.computer.hide, self.agent.computer.show = self._hide_sign, self._show_sign
         else:
             self.agent.computer = None
             self.agent.always -= computer.NAMES
@@ -100,6 +110,26 @@ class Session:
         fut.set_result(answer)
         return True
 
+    async def _hide_sign(self) -> None:
+        if not (self.sign and self._emit):
+            return
+        self._hidden = asyncio.Event()
+        await self._emit({"kind": "sign", "text": "hide", "data": {}})
+        try:
+            await asyncio.wait_for(self._hidden.wait(), computer.SIGN_WAIT)
+        except asyncio.TimeoutError:
+            pass
+        finally:
+            self._hidden = None
+
+    async def _show_sign(self) -> None:
+        if self.sign and self._emit:
+            await self._emit({"kind": "sign", "text": "show", "data": {}})
+
+    def hidden(self) -> None:
+        if self._hidden:
+            self._hidden.set()
+
     def deny_all(self) -> None:
         for fut in list(self.asks.values()):
             if not fut.done():
@@ -108,6 +138,7 @@ class Session:
     async def turn(self, text: str, emit) -> None:
         """Run one turn, handing every event to `emit` (which raises when the client is gone)."""
         self.busy = True
+        self._emit = emit
         try:
             async for ev in self.agent.run(text, lambda n, a, p: self.ask(n, a, p, emit)):
                 await emit(_plain(ev))
@@ -117,8 +148,17 @@ class Session:
             raise
         finally:
             self.busy = False
+            self._emit = None
+
+    def stop(self) -> None:
+        """Stop now: the turn is cancelled where it is (a running tool's process is killed)."""
+        self.agent.stop()
+        self.deny_all()
+        if self.task and not self.task.done():
+            self.task.cancel()
 
     async def close(self) -> None:
+        self.stop()
         self.agent.stop()
         self.deny_all()
         if self._mcp_task and not self._mcp_task.done():

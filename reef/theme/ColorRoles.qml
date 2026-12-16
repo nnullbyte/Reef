@@ -34,6 +34,7 @@ Singleton {
     readonly property color islandContainer: roles.islandContainer ?? "transparent"
     readonly property color islandContainerHigh: roles.islandContainerHigh ?? "transparent"
     readonly property color islandAccent: roles.islandAccent ?? "transparent"
+    readonly property color islandStop: roles.islandStop ?? "transparent"
     readonly property color islandTrack: roles.islandTrack ?? "transparent"
     readonly property color scrim: roles.scrim ?? "transparent"
     readonly property color screenCorner: roles.screenCorner ?? "transparent"
@@ -52,6 +53,7 @@ Singleton {
         readonly property color island: root.roles.onIsland ?? "transparent"
         readonly property color islandVariant: root.roles.onIslandVariant ?? "transparent"
         readonly property color islandAccent: root.roles.onIslandAccent ?? "transparent"
+        readonly property color islandStop: root.roles.onIslandStop ?? "transparent"
         readonly property color artTint: root.roles.onArtTint ?? "transparent"
     }
 }

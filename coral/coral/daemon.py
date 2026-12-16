@@ -472,8 +472,18 @@ class Daemon:
                 data = sessions.sse(obj)
                 w.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
                 await w.drain()
+            x.task = asyncio.create_task(x.turn(text, emit))
             try:
-                await x.turn(text, emit)
+                await x.task
+            except asyncio.CancelledError:
+                # Stopped (/stop); if the connection itself is being cancelled, that goes on.
+                if asyncio.current_task().cancelling():
+                    raise
+            except (ConnectionError, OSError):
+                return
+            finally:
+                x.task = None
+            try:
                 w.write(b"0\r\n\r\n")
                 await w.drain()
             except (ConnectionError, OSError):
@@ -494,9 +504,11 @@ class Daemon:
             if "computer" in b:
                 x.allow_computer(bool(b["computer"]), b.get("display"))
             return await self._json(w, 200, x.info())
+        if action == "hidden":
+            x.hidden()
+            return await self._json(w, 200, {"ok": True})
         if action == "stop":
-            x.agent.stop()
-            x.deny_all()
+            x.stop()
             return await self._json(w, 200, x.info())
         if action == "close":
             await x.close()

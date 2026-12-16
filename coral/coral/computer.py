@@ -14,6 +14,10 @@ Every tool here asks first unless the person chose "always" for it or the sessio
     windows          what's open (hyprctl clients and monitors), for models that can't see
     focus_window     raise one of them by its address
 
+A client that shows a sign while Coral is in control (Reef) sets `sign` in the display it passes:
+before a screenshot the session asks it to hide the sign and waits until it says it's gone
+(Computer.hide / Computer.show, at most SIGN_WAIT seconds), so the picture never shows it.
+
 Nothing runs without a Wayland session: the client passes WAYLAND_DISPLAY and
 HYPRLAND_INSTANCE_SIGNATURE when it creates the session (they go stale after Hyprland restarts).
 """
@@ -26,6 +30,7 @@ import os
 import shutil
 
 SHOT_MAX = 1280
+SIGN_WAIT = 1.0         # seconds a screenshot waits for the client to hide its sign
 
 S, I = {"type": "string"}, {"type": "integer"}
 
@@ -74,6 +79,8 @@ class Computer:
     def __init__(self):
         self.env: dict[str, str] = {}
         self.shot: dict | None = None      # {monitor, x, y, factor, width, height}
+        self.hide = None                   # async (): the client's sign is hidden when it returns
+        self.show = None                   # async (): it may show again
 
     def set_display(self, d: dict | None) -> None:
         for k in ("WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE"):
@@ -115,7 +122,13 @@ class Computer:
         p = await asyncio.create_subprocess_exec(
             *cmd, stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, env=os.environ | self.env)
-        out, err = await asyncio.wait_for(p.communicate(stdin), timeout=20)
+        try:
+            out, err = await asyncio.wait_for(p.communicate(stdin), timeout=20)
+        except BaseException:
+            # Stopped (or too slow): what it was doing stops too.
+            if p.returncode is None:
+                p.kill()
+            raise
         if p.returncode != 0:
             raise ToolError(f"{cmd[0]}: {(err or out).decode(errors='replace').strip()[:300] or p.returncode}")
         return out
@@ -138,7 +151,13 @@ class Computer:
         lw = (m["height"] if rotated else m["width"]) / m["scale"]
         lh = (m["width"] if rotated else m["height"]) / m["scale"]
         factor = min(1.0, SHOT_MAX / max(lw, lh))
-        png = await self._exec("grim", "-s", f"{factor:.4f}", "-l", "3", "-o", m["name"], "-")
+        if self.hide:
+            await self.hide()
+        try:
+            png = await self._exec("grim", "-s", f"{factor:.4f}", "-l", "3", "-o", m["name"], "-")
+        finally:
+            if self.show:
+                await self.show()
         w, h = round(lw * factor), round(lh * factor)
         self.shot = {"monitor": m["name"], "x": m["x"], "y": m["y"], "factor": factor, "width": w, "height": h}
         return {"text": f"Screenshot of {m['name']}: {w}x{h} px (attached).",

@@ -78,6 +78,8 @@ local keys = {
     -- Dictation: hold to talk (or tap, then tap again), typed where you are; Shift cancels.
     dictate       = { "SUPER + K" },
     dictateCancel = { "SUPER + SHIFT + K" },
+    -- Stop Coral at once while it uses the computer (screens/ComputerUse).
+    coralStop     = { "SUPER + SHIFT + Escape" },
     -- The control center, its tiles to customize, Do not disturb.
     controlCenter = { { "SUPER + N", "SUPER + A" } },
     controlCenterEdit = { "CTRL + SUPER + N" },

@@ -82,6 +82,9 @@ ColorRoles {
         const genDark = Scheme.scheme ? Scheme.scheme.dark : null;
         out.islandAccent = genDark?.primary ?? darkRef.primary;
         out.onIslandAccent = genDark?.onPrimary ?? darkRef.onPrimary;
+        // Stop on the Island (Coral in control): the dark scheme's error, the same way.
+        out.islandStop = genDark?.error ?? darkRef.error;
+        out.onIslandStop = genDark?.onError ?? darkRef.onError;
         // The Island's color (Settings → Bar & Island → Island color): black unless a
         // lighter one is picked for visibility. "@role" comes from the dark scheme; a light
         // Island takes the light scheme's primary as its accent so it keeps its contrast.
@@ -97,6 +100,8 @@ ColorRoles {
             const genLight = Scheme.scheme ? Scheme.scheme.light : null;
             out.islandAccent = genLight?.primary ?? lightRef.primary;
             out.onIslandAccent = genLight?.onPrimary ?? lightRef.onPrimary;
+            out.islandStop = genLight?.error ?? lightRef.error;
+            out.onIslandStop = genLight?.onError ?? lightRef.onError;
         }
         // The heavy scrim (power actions): the scheme's surface at the token's alpha.
         const heavy = Qt.color(ref.scrimHeavy), base = Qt.color(out.surfaceContainer);
