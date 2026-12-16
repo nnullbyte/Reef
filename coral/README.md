@@ -5,12 +5,13 @@ and Reef's Coral app, a terminal app and a command line all sit on it. It starte
 Nox (a separate local-AI forge), renamed; Nox itself is untouched and keeps its own folders, so
 both can be installed side by side.
 
-It is tuned for an **RTX 3080 10 GB · 32 GB RAM · i5‑12400** for now (other GPUs come with
-Phase 2 of `docs/PLAN-additions.md`). With Reef installed, the terminal app takes Reef's colors
+It reads the GPU it finds: NVIDIA through NVML (llama.cpp built with CUDA), AMD and Intel
+through the kernel's DRM files (built with Vulkan), or the CPU alone. Threads and memory
+bandwidth are sized for the machine unless set in the config. With Reef installed, the terminal app takes Reef's colors
 (set `CORAL_THEME=coral` for Coral's own).
 
-* **Engine:** llama.cpp `llama-server` built from source with CUDA for your GPU (sm_86).
-  It uses `--fit` to fill free VRAM exactly, offloads MoE experts to RAM, enables flash-attention, uses a q8_0 KV cache and runs 6 P-core threads.
+* **Engine:** llama.cpp `llama-server` built from source for your GPU (CUDA or Vulkan) or CPU.
+  It uses `--fit` to fill free VRAM exactly, offloads MoE experts to RAM, enables flash-attention, uses a q8_0 KV cache and one thread per physical core.
 * **TUI:** Textual with three tabs.
 
 | Tab | What you get |
@@ -36,10 +37,46 @@ To put `coral` on your PATH, use `uv tool install -e .`. To update llama.cpp, ru
 
 ```text
 coral                       TUI
+coral setup [--backend B]   build llama.cpp for this machine: cuda (NVIDIA), vulkan (AMD, Intel) or cpu
 coral ls                    catalog with the recommended quant, fit and tok/s for this machine
 coral pull <key> [quant]    download (resumable, split-GGUF aware). HF_TOKEN is honoured
-coral serve <key> [quant]   headless OpenAI-compatible server at http://127.0.0.1:8099/v1
+coral serve [key [quant]]   the daemon: http://127.0.0.1:8098 (systemd/coral.service runs it)
 ```
+
+## The daemon
+
+`coral serve` is what Reef (and any OpenAI client) talks to. It runs llama-server behind it on
+8099 and loads models on demand.
+
+| | |
+|---|---|
+| `GET /v1/models` | downloaded local models, and `provider/model` for each provider |
+| `POST /v1/chat/completions` | `"model": "<catalog key>"` loads it if needed; `"provider/model"` goes to that provider; `""` or `"default"` uses what's loaded |
+| `GET /coral/status` | engine and hardware |
+| `GET /coral/catalog` | the catalog with downloaded quants and the best quant's fit and speed here |
+| `POST /coral/load`, `/coral/unload` | `{model, quant?, ctx?}` |
+| `GET`/`POST /coral/downloads`, `POST /coral/downloads/<id>` | list, queue `{model, quant?}`, `{action: pause\|resume\|cancel}` |
+| `POST /coral/delete` | `{model, quant}` |
+| `GET /coral/providers` | providers, without their keys |
+
+It listens on 127.0.0.1 only and refuses requests that carry a browser `Origin` or another
+`Host`, so web pages can't drive it.
+
+## Providers
+
+Local llama.cpp is one provider; others are any OpenAI-compatible API, named in `providers`
+in `~/.config/coral/config.json`. Presets: `openai`, `anthropic`, `groq`, `openrouter`, `ollama`.
+
+```json
+{"providers": [
+  {"preset": "groq"},
+  {"name": "claude", "preset": "anthropic", "key_env": "ANTHROPIC_API_KEY"},
+  {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": ""}
+]}
+```
+
+Keys come from the preset's environment variable (`GROQ_API_KEY`…), `key_env`, or `key`. In
+the TUI, `/providers` lists them and `/model groq/llama-3.3-70b-versatile` chats through one.
 
 ## How fit and speed are estimated
 
@@ -70,7 +107,12 @@ They are for ranking only; they are not an official leaderboard. The intelligenc
 | `kv_quant` | q8_0 | `f16`, `q8_0`, `q4_0` |
 | `vram_reserve_mb` | 900 | VRAM left for your desktop |
 | `ram_reserve_gb` | 5 | RAM left for the OS |
-| `ram_bandwidth_gbs` | 45 | set ~60 if you have DDR5 |
+| `ram_bandwidth_gbs` | 0 (45) | set ~60 if you have DDR5 |
+| `gpu_bandwidth_gbs` | 0 (measured) | the GPU's memory bandwidth |
+| `threads` / `batch_threads` | 0 (cores) | generation / batch threads |
+| `backend` | "" (detected) | `cuda`, `vulkan` or `cpu` |
+| `daemon_port` | 8098 | `coral serve` |
+| `providers` | [] | see Providers |
 | `vision` | false | also download/load the `mmproj` for image input |
 | `extra_args` | "" | appended to llama-server, e.g. `--spec-type ngram-mod` |
 | `permission_mode` | ask | `ask`, `edits` or `yolo` |
@@ -91,7 +133,9 @@ coral/app.py       TUI (dashboard, chat, models)       coral/agent.py    agent l
 coral/catalog.py   46 curated models                    coral/tools.py    built-in tools
 coral/planner.py   fit / quant / tok/s estimator        coral/mcp.py      MCP client
 coral/server.py    llama-server launcher                coral/download.py HF downloader
-coral/hardware.py  NVML + psutil telemetry              coral/ui.py       coral theme + bars
+coral/hardware.py  GPU (NVML, sysfs), CPU, backend      coral/ui.py       coral theme + bars
+coral/daemon.py    `coral serve` HTTP API               coral/providers.py local + OpenAI-compatible
+systemd/coral.service  user unit for the daemon
 ```
 
 Models live in `~/.local/share/coral/models/`, and llama.cpp is in `~/.local/share/coral/llama.cpp/`.

@@ -20,17 +20,24 @@ MCP_FILE = CONFIG_DIR / "mcp.json"
 class Settings:
     # --- engine -----------------------------------------------------------
     llama_server: str = ""            # explicit path; empty = auto-detect
-    port: int = 8099
+    port: int = 8099                  # llama-server (behind the daemon)
+    daemon_port: int = 8098           # `coral serve`: what Reef and other clients talk to
+    backend: str = ""                 # cuda | vulkan | cpu; empty = what hardware.backend() finds
     ctx: int = 32768                  # default context window
     kv_quant: str = "q8_0"            # KV cache type (f16 | q8_0 | q4_0)
-    threads: int = 6                  # i5-12400: 6 P-cores, no E-cores
-    batch_threads: int = 12
+    threads: int = 0                  # 0 = the CPU's physical cores
+    batch_threads: int = 0            # 0 = every logical core
     vram_reserve_mb: int = 900        # left free on the GPU for desktop/compositor
     ram_reserve_gb: float = 5.0       # left free for the OS + Coral itself
-    ram_bandwidth_gbs: float = 45.0   # DDR4-3200 dual channel ~= 51 GB/s peak
-    gpu_bandwidth_gbs: float = 760.0  # RTX 3080 10GB
+    ram_bandwidth_gbs: float = 0.0    # 0 = a cautious guess (hardware.ram_bandwidth_gbs); ~60 for DDR5
+    gpu_bandwidth_gbs: float = 0.0    # 0 = measured (NVML) or guessed
     extra_args: str = ""              # appended to llama-server, e.g. "--spec-type ngram-mod"
     vision: bool = False              # also download/load mmproj for vision models
+    # --- providers ----------------------------------------------------------
+    # Engines other than the local llama.cpp, all OpenAI-compatible (providers.py):
+    # [{"name": "groq", "preset": "groq", "key_env": "GROQ_API_KEY"},
+    #  {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": ""}]
+    providers: list = field(default_factory=list)
     # --- agent ------------------------------------------------------------
     permission_mode: str = "ask"      # ask | edits | yolo
     temperature: float = 0.6
@@ -46,6 +53,26 @@ class Settings:
             return cls(**known)
         except Exception:
             return cls()
+
+    # The engine numbers with "auto" resolved for this machine.
+    def gen_threads(self) -> int:
+        from .hardware import physical_cores
+        return self.threads or physical_cores()
+
+    def all_threads(self) -> int:
+        return self.batch_threads or os.cpu_count() or 4
+
+    def gpu_bw(self) -> float:
+        from .hardware import gpu_bandwidth_gbs
+        return self.gpu_bandwidth_gbs or gpu_bandwidth_gbs()
+
+    def ram_bw(self) -> float:
+        from .hardware import ram_bandwidth_gbs
+        return self.ram_bandwidth_gbs or ram_bandwidth_gbs()
+
+    def engine(self) -> str:
+        from .hardware import backend
+        return self.backend or backend()
 
     def save(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)

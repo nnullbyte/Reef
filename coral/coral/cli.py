@@ -1,10 +1,9 @@
-"""`coral` command line: TUI by default, plus setup / ls / pull / serve / bench."""
+"""`coral` command line: TUI by default, plus setup / ls / pull / serve (the daemon)."""
 from __future__ import annotations
 
 import argparse
 import asyncio
 import os
-import shutil
 import subprocess
 import sys
 
@@ -13,27 +12,28 @@ from .catalog import BY_KEY, CATALOG
 from .config import LLAMA_DIR, Settings, ensure_dirs
 
 
-def setup(update: bool) -> int:
-    """Clone + build llama.cpp with CUDA for this GPU (sm_86 for RTX 30xx)."""
+def setup(update: bool, kind: str | None = None) -> int:
+    """Clone + build llama.cpp for this machine: CUDA (NVIDIA), Vulkan (AMD, Intel) or CPU."""
     ensure_dirs()
+    s = Settings.load()
+    kind = kind or s.engine()
     if not LLAMA_DIR.exists():
         subprocess.check_call(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp", str(LLAMA_DIR)])
     elif update:
         subprocess.check_call(["git", "-C", str(LLAMA_DIR), "pull", "--ff-only"])
-    cuda = "/opt/cuda/bin" if os.path.isdir("/opt/cuda/bin") else "/usr/local/cuda/bin"
-    env = os.environ | {"PATH": f"{cuda}:{os.environ['PATH']}"}
-    cc = "86"
-    try:
-        cc = subprocess.run(["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
-                            capture_output=True, text=True).stdout.split()[0].replace(".", "")
-    except Exception:
-        pass
-    subprocess.check_call(["cmake", "-B", "build", "-DGGML_CUDA=ON", f"-DCMAKE_CUDA_ARCHITECTURES={cc}",
+    env = dict(os.environ)
+    if kind == "cuda" and (cuda := hardware.cuda_path()):
+        env["PATH"] = f"{cuda}:{env['PATH']}"
+    print(f"building llama.cpp for {kind} ({hardware.gpu().name})")
+    subprocess.check_call(["cmake", "-B", "build", *hardware.cmake_flags(kind),
                            "-DGGML_NATIVE=ON", "-DLLAMA_CURL=OFF", "-DCMAKE_BUILD_TYPE=Release",
                            "-DCMAKE_BUILD_RPATH_USE_ORIGIN=ON"], cwd=LLAMA_DIR, env=env)
     subprocess.check_call(["cmake", "--build", "build", f"-j{os.cpu_count()}", "--target", "llama-server", "llama-bench"],
                           cwd=LLAMA_DIR, env=env)
-    print(f"\n✔ llama-server built at {LLAMA_DIR / 'build/bin/llama-server'}")
+    if s.backend != kind:
+        s.backend = kind
+        s.save()
+    print(f"\n✔ llama-server ({kind}) built at {LLAMA_DIR / 'build/bin/llama-server'}")
     return 0
 
 
@@ -75,53 +75,34 @@ async def _pull(key: str, quant: str | None) -> int:
     return 0 if j.state == "done" else 1
 
 
-async def _serve(key: str, quant: str | None, ctx: int | None) -> int:
-    from .download import installed_quants
-    from .server import Server
-    s = Settings.load()
-    m = BY_KEY[key]
-    q = quant or (installed_quants(m) or [None])[0]
-    if not q:
-        print("not installed — run `coral pull`")
-        return 1
-    sv = Server()
-    await sv.start(m, q, s, ctx or min(s.ctx, m.ctx))
-    print("\n".join(list(sv.log)[-15:]))
-    if sv.state != "ready":
-        print("failed")
-        return 1
-    print(f"\n● {m.name} ready — OpenAI API at {sv.url}/v1  (Ctrl+C to stop)")
-    try:
-        await sv.proc.wait()
-    finally:
-        await sv.stop()
-    return 0
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(prog="coral", description="Coral — local AI forge")
     sub = ap.add_subparsers(dest="cmd")
-    sp = sub.add_parser("setup", help="build llama.cpp with CUDA")
+    sp = sub.add_parser("setup", help="build llama.cpp for this machine (CUDA, Vulkan or CPU)")
     sp.add_argument("--update", action="store_true")
+    sp.add_argument("--backend", choices=["cuda", "vulkan", "cpu"], help="default: what this machine has")
     sub.add_parser("ls", help="list catalog with fit/speed for this machine")
     pp = sub.add_parser("pull", help="download a model")
     pp.add_argument("key", choices=list(BY_KEY))
     pp.add_argument("quant", nargs="?")
-    sv = sub.add_parser("serve", help="run a model as an OpenAI-compatible server (headless)")
-    sv.add_argument("key", choices=list(BY_KEY))
+    sv = sub.add_parser("serve", help="run the Coral daemon (OpenAI-compatible API on 127.0.0.1:8098)")
+    sv.add_argument("key", nargs="?", choices=list(BY_KEY), help="a model to load at once")
     sv.add_argument("quant", nargs="?")
     sv.add_argument("--ctx", type=int)
+    sv.add_argument("--port", type=int)
     a = ap.parse_args()
     if a.cmd == "setup":
-        sys.exit(setup(a.update))
+        sys.exit(setup(a.update, a.backend))
     if a.cmd == "ls":
         sys.exit(ls())
     if a.cmd == "pull":
         sys.exit(asyncio.run(_pull(a.key, a.quant)))
     if a.cmd == "serve":
-        sys.exit(asyncio.run(_serve(a.key, a.quant, a.ctx)))
-    if not shutil.which("nvidia-smi"):
-        print("warning: nvidia-smi not found; GPU telemetry disabled", file=sys.stderr)
+        from .daemon import serve
+        try:
+            sys.exit(asyncio.run(serve(a.key, a.quant, a.ctx, a.port)))
+        except KeyboardInterrupt:
+            sys.exit(0)
     from .app import run
     run()
 

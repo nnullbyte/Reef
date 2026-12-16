@@ -98,7 +98,7 @@ def plan(m: Model, quant: str, s: Settings, vram_gb: float, ram_gb: float, ctx: 
         cpu_b = active_gb * (cpu_w / size)
     gpu_b = active_gb - cpu_b
     # 2.5 ms fixed per-token overhead (kernel launches, sampling, CPU↔GPU sync)
-    t = 0.0025 + gpu_b / (s.gpu_bandwidth_gbs * 0.62) + cpu_b / (s.ram_bandwidth_gbs * 0.6)
+    t = 0.0025 + gpu_b / (s.gpu_bw() * 0.62) + cpu_b / (s.ram_bw() * 0.6)
     if fit == "Tight":
         overflow = cpu_w - ram_gb
         t += (cpu_b * overflow / max(cpu_w, 0.01)) / 2.5   # paged from NVMe

@@ -180,7 +180,7 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 2. ~~Store hosting~~: decided, free on GitHub (repo + Releases + Actions + jsDelivr; 7.3).
 3. ~~First translation language~~: Spanish (done). Next language: open.
 4. The store repo's name and owner (`nnullbyte/reef-store`?), and who reviews mod submissions.
-5. Coral's daemon port and whether Coral installs with `uv` or as a system package (6.0).
+5. ~~Coral's daemon port and install~~: decided, port **8098** (llama-server stays on 8099 behind it) and **Arch packages** (python-textual, python-httpx, python-psutil, python-pynvml; Coral into site-packages), no uv.
 
 ---
 
@@ -200,7 +200,7 @@ In the order to do them. Each is one phase: build it, keep the shell runnable, u
 
 **C. Project 5: First run.** Mockups first (`screens/Welcome.png`, `parts/CoachMark.png`), approval, then the welcome sequence, coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
 
-**D. Project 6: Coral framework (M25).** Phase 0 done (`cf0c666`); Phase 1 done: package, CLI, paths (`~/.config/coral`, `~/.local/share/coral`, `$CORAL_HOME`), `CORAL.md`, the TUI's title, wordmark and theme (Reef's live scheme, `CORAL_THEME=coral` for its own), README; the TUI and `coral ls` checked in a scratch venv. Phases 0–4 above. Phase 0 copies `~/Documents/ai/nox` into `coral/` unchanged and commits it; Nox itself is never modified.
+**D. Project 6: Coral framework (M25).** Phase 0 done (`cf0c666`); Phase 1 done: package, CLI, paths (`~/.config/coral`, `~/.local/share/coral`, `$CORAL_HOME`), `CORAL.md`, the TUI's title, wordmark and theme (Reef's live scheme, `CORAL_THEME=coral` for its own), README; the TUI and `coral ls` checked in a scratch venv. Phase 2 done: `providers.py` (local + OpenAI-compatible presets: openai, anthropic, groq, openrouter, ollama; `provider/model` names; `/providers` and `/model p/m` in the TUI), `hardware.py` reads NVIDIA (NVML), AMD and Intel (DRM sysfs) and picks cuda/vulkan/cpu for `coral setup`, threads and bandwidths auto, and `coral serve` is the daemon on 127.0.0.1:8098 (`daemon.py`, plain asyncio, no new dependency; `systemd/coral.service`). Checked with a mock provider and a stand-in llama-server (routing, streaming, load on demand, the origin/host refusal); not with a real model. Agent sessions and voice over the daemon come with Phases 3 and 4. The TUI still runs its own llama-server on 8099, so it shouldn't run beside the daemon until Phase 3 moves it onto the daemon. Phases 0–4 above. Phase 0 copies `~/Documents/ai/nox` into `coral/` unchanged and commits it; Nox itself is never modified.
 
 **E. Project 7: Mods and the Store.** Phases 1–5 above, on the GitHub hosting decided in 7.3. Phase 3 needs the user to create the store repo (or say where it lives). Phase 5 waits for D.
 

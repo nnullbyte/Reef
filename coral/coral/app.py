@@ -19,7 +19,7 @@ from textual.widgets import (Button, Collapsible, DataTable, Footer, Input, Mark
                              Static, TabbedContent, TabPane)
 from textual.widgets.option_list import Option
 
-from . import hardware, planner
+from . import hardware, planner, providers
 from .agent import Agent
 from .catalog import BY_KEY, CATALOG, TIER_D, TIER_L, TIER_M, Model
 from .config import DATA_DIR, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs
@@ -36,7 +36,8 @@ SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode ask", "/mode edits", "/mod
 HELP = """### Coral chat — commands
 | Command | What it does |
 |---|---|
-| `/model <key> [quant]` | load a model (Tab-complete from the Models tab) |
+| `/model <key> [quant]` | load a local model (Tab-complete from the Models tab) |
+| `/model <provider>/<model>` | chat with a model through a provider instead (`/providers` lists them) |
 | `/unload` | stop the engine and free VRAM |
 | `/cd <dir>` | change the agent's working folder |
 | `/mode ask\\|edits\\|yolo` | permissions: ask for edits+shell · auto-edit, ask for shell · never ask |
@@ -184,6 +185,7 @@ class Coral(App):
         ensure_dirs()
         self.s = Settings.load()
         self.server = Server()
+        self.remote = ""          # "provider/model" while chatting through a provider
         self.jobs: list[dl.Job] = []
         self._jstate: dict[str, str] = {}
         self.drop_open = False
@@ -325,7 +327,7 @@ class Coral(App):
         self._jstate = {j.id: j.state for j in self.jobs}
         self.run_worker(self.start_mcp(), exclusive=False)
         if not find_binary(self.s):
-            self.notify("llama-server not found. Run `coral setup` to build llama.cpp with CUDA.", severity="error", timeout=15)
+            self.notify("llama-server not found. Run `coral setup` to build llama.cpp for this machine.", severity="error", timeout=15)
         elif self.s.last_model in BY_KEY and installed_quants(BY_KEY[self.s.last_model]):
             m = BY_KEY[self.s.last_model]
             self.run_worker(self.load_model(m, self.sel.get(m.key) or installed_quants(m)[0]), group="load")
@@ -351,19 +353,23 @@ class Coral(App):
         t = Text()
         t.append(" ◌ coral", style=ACCENT)
         t.append("    ", style=MUTED)
-        st = self.server.state
+        st = "ready" if self.remote else self.server.state
         dot = {"ready": ACCENT, "loading": SOFT, "error": BRIGHT}.get(st, DIM)
         t.append("● ", style=dot)
-        if self.server.model:
+        if self.remote:
+            t.append(self.remote, style=TEXT)
+            t.append("  via api", style=DIM)
+        elif self.server.model:
             t.append(f"{self.server.model.name}", style=TEXT)
             t.append(f"  {self.server.quant}", style=DIM)
             if st == "loading":
                 t.append("  loading…", style=SOFT)
         else:
             t.append("no model loaded", style=MUTED)
-        t.append("      vram ", style=DIM)
-        t.append_text(bar(g.mem_used / max(g.mem_total, 1), 8))
-        t.append(f" {g.mem_used / 1024:.1f}/{g.mem_total / 1024:.0f}G", style=TEXT)
+        if g.mem_total:
+            t.append("      vram ", style=DIM)
+            t.append_text(bar(g.mem_used / max(g.mem_total, 1), 8))
+            t.append(f" {g.mem_used / 1024:.1f}/{g.mem_total / 1024:.0f}G", style=TEXT)
         t.append("      ram ", style=DIM)
         t.append_text(bar(s.ram_used / s.ram_total, 8))
         t.append(f" {s.ram_used:.0f}/{s.ram_total:.0f}G", style=TEXT)
@@ -393,7 +399,7 @@ class Coral(App):
             kv("Load", bar(s.cpu / 100, W) + Text(f" {s.cpu:>3.0f}%")),
             kv("Threads", cores + Text(f"  {len(s.per_core)} threads", style=MUTED)),
             kv("Clock", f"{s.cpu_freq / 1000:.2f} GHz"),
-            kv("Engine", f"{self.s.threads} gen / {self.s.batch_threads} batch threads", MUTED),
+            kv("Engine", f"{self.s.engine()} · {self.s.gen_threads()} gen / {self.s.all_threads()} batch threads", MUTED),
         )
         self.query_one("#cpu-info", Static).update(cpu)
         self.query_one("#sp-cpu", Sparkline).data = list(self.h["cpu"])
@@ -786,7 +792,8 @@ class Coral(App):
             self.server.state = "error"
             self.server.log.append(str(e))
         if self.server.state == "ready":
-            self.agent.base_url, self.agent.model_name, self.agent.ctx = self.server.url, m.key, ctx
+            self.agent.use(providers.all_providers(self.s)[0], m.key, ctx)
+            self.remote = ""
             self.s.last_model = m.key
             self.s.save()
             self.notify(f"{m.name} is ready.", title="● Engine ready")
@@ -878,7 +885,7 @@ class Coral(App):
         if self.busy:
             self.notify("Still working — Esc to stop first.", severity="warning")
             return
-        if self.server.state != "ready":
+        if self.server.state != "ready" and not self.remote:
             self.sys_note("No model is running. Open **Models** (F3), download one and press **Load** — or `/model qwen4-35b-a3b`.")
             return
         log = self.query_one("#log", VerticalScroll)
@@ -1018,6 +1025,25 @@ class Coral(App):
         elif cmd == "/think":
             a.think = arg != "off"
             self.sys_note(f"Reasoning **{'on' if a.think else 'off'}**.")
+        elif cmd == "/providers":
+            rows = []
+            for p in providers.all_providers(self.s):
+                if p.local:
+                    rows.append(f"- `local` — llama.cpp on this machine ({self.server.state})")
+                else:
+                    names = await p.list_models()
+                    rows.append(f"- `{p.name}` — {p.base_url}" + ("" if p.key or "127.0.0.1" in p.base_url else " · **no key**")
+                                + (f"\n  {', '.join(names[:12])}{' …' if len(names) > 12 else ''}" if names else " · no models listed"))
+            self.sys_note("### Providers\n" + "\n".join(rows) + "\n\nAdd more under `providers` in `~/.config/coral/config.json`.")
+        elif cmd == "/model" and "/" in (arg.split() or [""])[0]:
+            p, name = providers.resolve(self.s, arg.split()[0])
+            if p.local:
+                self.sys_note(f"No provider called `{arg.split()[0].split('/')[0]}`. `/providers` lists them.")
+                return
+            self.agent.use(p, name)
+            self.remote = f"{p.name}/{name}"
+            self.sys_note(f"Chatting with **{name}** through **{p.name}**. `/model <key>` goes back to a local model.")
+            self.update_topbar()
         elif cmd == "/model":
             parts = arg.split()
             m = BY_KEY.get(parts[0]) if parts else None

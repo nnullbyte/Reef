@@ -262,8 +262,12 @@ coral/                        (M25) Coral, the local-AI framework (Python, from 
   coral/                        the package: cli (coral setup|ls|pull|serve), app (Textual TUI: dashboard,
                                 chat/code agent, models) + app.tcss, ui (palette: Reef's live scheme from
                                 ~/.cache/reef/scheme.json, else its own), agent, tools, mcp, catalog, planner,
-                                server (llama-server), download + dlworker, hardware, config
-                                (~/.config/coral, ~/.local/share/coral or $CORAL_HOME)
+                                server (llama-server), download + dlworker, hardware (NVIDIA through NVML,
+                                AMD/Intel through DRM sysfs; backend cuda|vulkan|cpu), providers (local +
+                                OpenAI-compatible presets), daemon (`coral serve`, 127.0.0.1:8098: /v1 and
+                                /coral/*, refuses browser Origins), config (~/.config/coral,
+                                ~/.local/share/coral or $CORAL_HOME)
+  systemd/coral.service         the daemon as a user service
 ```
 
 ## Key technical pieces

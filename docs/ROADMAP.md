@@ -167,7 +167,7 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a copy of Nox (`~/Documents/ai/nox` itself is never touched).
 - [x] Phase 0: Nox copied unchanged into `coral/` (diffed against Nox).
 - [ ] Phase 1: renamed to Coral (package, CLI, paths, TUI, docs), with Reef's colors. Checked headless (Textual's pilot, screenshots of the three tabs) and `coral ls`; not yet in a real terminal.
-- [ ] Phase 2: providers, any GPU, `coral serve` as the daemon.
+- [ ] Phase 2: providers, any GPU, `coral serve` as the daemon (127.0.0.1:8098). Checked with a mock provider and a stand-in llama-server; not with a real model or GPU build.
 - [ ] Phase 3: Reef's Coral on the daemon; Models, Dashboard and agent mode in the Coral app; `coral` on PATH.
 - [ ] Phase 4: voice in the daemon; the dictation overlay.
 

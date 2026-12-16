@@ -1,4 +1,4 @@
-"""Agent loop: OpenAI-compatible streaming chat against llama-server, with tools,
+"""Agent loop: OpenAI-compatible streaming chat (llama-server or any provider), with tools,
 permissions, MCP, project memory files and automatic context compaction."""
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ You work inside the user's working directory using tools. Be direct and concise.
 # Environment
 - Working directory: {cwd}
 - OS: {os}   Shell: bash   Date: {date}
-- Model: {model} (local, via llama.cpp)
+- Model: {model} ({where})
 {memory}"""
 
 
@@ -52,7 +52,9 @@ class Agent:
         self.messages: list[dict] = []
         self.mode = "ask"                 # ask | edits | yolo
         self.always: set[str] = set()     # tools approved for the session
-        self.base_url = "http://127.0.0.1:8099"
+        self.api_base = "http://127.0.0.1:8099/v1"   # the provider's …/v1
+        self.api_headers: dict = {}
+        self.local = True                  # llama-server: its own fields (timings, thinking switch) are sent
         self.model_name = "local"
         self.ctx = 32768
         self.temperature = 0.6
@@ -74,7 +76,15 @@ class Agent:
             if mem:
                 break
         return SYSTEM.format(cwd=self.ws.cwd, os=f"{platform.system()} {platform.release()}",
-                             date=dt.date.today().isoformat(), model=self.model_name, memory="".join(mem))
+                             date=dt.date.today().isoformat(), model=self.model_name,
+                             where="local, via llama.cpp" if self.local else "through an API", memory="".join(mem))
+
+    def use(self, provider, model: str, ctx: int | None = None) -> None:
+        """Talk to `model` on `provider` (providers.Provider) from the next turn on."""
+        self.api_base, self.api_headers, self.local = provider.base_url, provider.headers(), provider.local
+        self.model_name = model
+        if ctx:
+            self.ctx = ctx
 
     def tools(self) -> list[dict]:
         return SCHEMAS + self.mcp.tool_schemas()
@@ -161,14 +171,16 @@ class Agent:
             "model": self.model_name,
             "messages": [{"role": "system", "content": self.system_prompt()}, *self.messages],
             "tools": self.tools(), "stream": True, "temperature": self.temperature,
-            "stream_options": {"include_usage": True}, "timings_per_token": False,
+            "stream_options": {"include_usage": True},
         }
-        if not self.think:
+        if self.local:
+            body["timings_per_token"] = False
+        if not self.think and self.local:
             body["chat_template_kwargs"] = {"enable_thinking": False}
             body["reasoning_effort"] = "low"
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(10, read=600)) as c:
-                async with c.stream("POST", f"{self.base_url}/v1/chat/completions", json=body) as r:
+                async with c.stream("POST", f"{self.api_base}/chat/completions", json=body, headers=self.api_headers) as r:
                     if r.status_code != 200:
                         err = (await r.aread()).decode(errors="replace")[:600]
                         yield Event("error", f"server {r.status_code}: {err}")
@@ -200,7 +212,8 @@ class Agent:
                                 slot["function"]["name"] += f.get("name") or ""
                                 slot["function"]["arguments"] += f.get("arguments") or ""
         except httpx.HTTPError as e:
-            yield Event("error", f"Can't reach the model server ({type(e).__name__}). Load a model in the Models tab.")
+            yield Event("error", f"Can't reach the model server ({type(e).__name__})."
+                        + (" Load a model in the Models tab." if self.local else ""))
 
     async def compact(self) -> str:
         """Summarise older turns into one message, keep the last few verbatim."""
@@ -212,13 +225,13 @@ class Agent:
         old = self.messages[: len(self.messages) - len(keep)]
         transcript = "\n".join(f"[{m['role']}] {(m.get('content') or json.dumps(m.get('tool_calls', '')))[:3000]}" for m in old)
         body = {"model": self.model_name, "stream": False, "temperature": 0.2, "max_tokens": 1200,
-                "chat_template_kwargs": {"enable_thinking": False},
+                **({"chat_template_kwargs": {"enable_thinking": False}} if self.local else {}),
                 "messages": [{"role": "user", "content":
                               "Summarise this coding session so work can continue: goals, decisions, files touched, "
                               "current state, open todos. Be specific and terse.\n\n" + transcript[-60000:]}]}
         try:
             async with httpx.AsyncClient(timeout=300) as c:
-                r = await c.post(f"{self.base_url}/v1/chat/completions", json=body)
+                r = await c.post(f"{self.api_base}/chat/completions", json=body, headers=self.api_headers)
                 summary = r.json()["choices"][0]["message"]["content"]
         except Exception as e:
             return f"Compaction failed: {e}"

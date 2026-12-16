@@ -56,7 +56,7 @@ def build_args(binary: str, m: Model, quant: str, s: Settings, ctx: int, n_cpu_m
         raise FileNotFoundError(f"{m.name} {quant} is not downloaded")
     h = help_text(binary)
     a = [binary, "-m", str(w), "--host", "127.0.0.1", "--port", str(s.port), "-c", str(ctx),
-         "-t", str(s.threads), "-tb", str(s.batch_threads), "--jinja", "--metrics",
+         "-t", str(s.gen_threads()), "-tb", str(s.all_threads()), "--jinja", "--metrics",
          "-b", "2048", "-ub", "1024"]
     a += ["-fa", "on"] if "--flash-attn" in h else []
     if s.kv_quant != "f16":
