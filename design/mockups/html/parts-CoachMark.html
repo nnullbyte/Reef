@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Coach marks</title><style>
+@font-face{font-family:'Google Sans Flex';src:url('../../fonts/GoogleSansFlex-latin-full.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+@font-face{font-family:'Material Symbols Rounded';src:url('../../fonts/material-symbols-rounded.woff2') format('woff2');font-weight:100 700}
+:root{--bg:#130d0b;--low:#221715;--con:#291d1a;--high:#302220;--on:#f9e0db;--var:#bca6a2;--outline:#563933;
+--pri:#f9b7a8;--onpri:#561f13;--pcon:#61342a;--onpcon:#ffdbd4;--scon:#51342e;--onscon:#ffdbd4;--inv:#f9e0db;--oninv:#392e2c;--invpri:#904a3b}
+body{margin:0;background:#0b0706;font-family:'Google Sans Flex',system-ui,sans-serif;color:var(--on)}
+.sheet{width:1330px;padding:25px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.cap{font-size:14px;color:#8a7672;margin:0 0 -12px 4px}
+.frame{width:1280px;height:400px;position:relative;overflow:hidden;border-radius:28px;background:var(--bg)}
+.icon{font-family:'Material Symbols Rounded';font-size:24px;line-height:1;font-variation-settings:'FILL' 1}
+.island{position:absolute;width:120px;height:32px;border-radius:9999px;background:#000}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;height:48px;border-radius:9999px;background:var(--low);display:flex;align-items:center;padding:0 10px;gap:10px}
+.bar span{width:32px;height:32px;border-radius:9999px;background:var(--high)}
+/* The coach mark: inverse surface, so it reads as Reef talking, not as a menu */
+.mark{position:absolute;width:340px;border-radius:24px;background:var(--inv);color:var(--oninv);padding:20px 20px 14px;box-sizing:border-box;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.mark .t{font-size:18px;line-height:24px;font-weight:500;margin:0 0 6px}
+.mark .b{font-size:14px;line-height:20px;margin:0}
+.mark .k{display:inline-block;padding:0 7px;border-radius:6px;background:rgba(57,46,44,.12);font-weight:600}
+.mark .f{display:flex;align-items:center;margin-top:14px;gap:6px}
+.mark .n{font-size:12px;font-weight:500;opacity:.7}
+.mark .btn{height:40px;padding:0 18px;border-radius:9999px;display:inline-flex;align-items:center;font-size:14px;font-weight:500}
+.mark .go{background:var(--invpri);color:#fff}
+.mark .quiet{color:var(--invpri)}
+.tail{position:absolute;width:20px;height:20px;background:var(--inv);transform:rotate(45deg);border-radius:4px}
+/* The ring around what it points at */
+.ring{position:absolute;border-radius:9999px;outline:3px solid var(--pri);outline-offset:4px;box-shadow:0 0 0 9999px rgba(19,13,11,.55)}
+</style></head><body><div class="sheet">
+
+<p class="cap">The Island: a ring around the real thing, the rest of the screen dimmed a little; one mark at a time.</p>
+<div class="frame" role="img" aria-label="Coach mark pointing at the Island">
+  <svg width="1280" height="400" style="position:absolute;inset:0"><circle cx="1060" cy="90" r="300" fill="#3c2520"/><circle cx="160" cy="420" r="220" fill="#4a3413"/></svg>
+  <div class="island" style="left:580px;top:8px"></div>
+  <div class="bar"><span></span><span></span><span></span><div style="flex:1"></div><span></span><span></span></div>
+  <div class="ring" style="left:580px;top:8px;width:120px;height:32px"></div>
+  <div class="tail" style="left:630px;top:62px"></div>
+  <div class="mark" style="left:470px;top:68px" role="dialog" aria-label="Tip: the Island">
+    <p class="t">The Island</p>
+    <p class="b">Music, timers and notifications live here. Click it for the Shelf, the clipboard and Coral.</p>
+    <div class="f"><span class="n">1 of 5</span><div style="flex:1"></div><div class="btn quiet">End tour</div><div class="btn go">Next</div></div>
+  </div>
+</div>
+
+<p class="cap">A key, not a thing on screen: the mark sits above the bar without a ring, and the key shows as a keycap.</p>
+<div class="frame" role="img" aria-label="Coach mark about search">
+  <svg width="1280" height="400" style="position:absolute;inset:0"><circle cx="1060" cy="90" r="300" fill="#3c2520"/><circle cx="160" cy="420" r="220" fill="#4a3413"/></svg>
+  <div class="island" style="left:580px;top:8px"></div>
+  <div class="bar"><span></span><span></span><span></span><div style="flex:1"></div><span></span><span></span></div>
+  <div style="position:absolute;inset:0;background:rgba(19,13,11,.4)"></div>
+  <div class="mark" style="left:470px;top:150px" role="dialog" aria-label="Tip: search">
+    <p class="t">Search everything</p>
+    <p class="b">Press <span class="k">Super</span> and start typing: apps, files, settings, sums and Coral.</p>
+    <div class="f"><span class="n">3 of 5</span><div style="flex:1"></div><div class="btn quiet">End tour</div><div class="btn go">Next</div></div>
+  </div>
+</div>
+
+<p class="cap">The last mark points at a cay in the bar and ends the tour; seen marks never come back (Settings → About → Show the introduction again).</p>
+<div class="frame" role="img" aria-label="Coach mark pointing at a cay">
+  <svg width="1280" height="400" style="position:absolute;inset:0"><circle cx="1060" cy="90" r="300" fill="#3c2520"/><circle cx="160" cy="420" r="220" fill="#4a3413"/></svg>
+  <div class="island" style="left:580px;top:8px"></div>
+  <div class="bar"><span></span><span></span><span></span><div style="flex:1"></div><span></span><span></span></div>
+  <div class="ring" style="left:1190px;top:352px;width:76px;height:32px"></div>
+  <div class="tail" style="left:1218px;top:296px"></div>
+  <div class="mark" style="left:920px;top:150px" role="dialog" aria-label="Tip: cays">
+    <p class="t">Cays</p>
+    <p class="b">Each little group in the bar is a cay. Click one for its quick menu; Super+E rearranges them.</p>
+    <div class="f"><span class="n">5 of 5</span><div style="flex:1"></div><div class="btn go">Done</div></div>
+  </div>
+</div>
+
+</div></body></html>

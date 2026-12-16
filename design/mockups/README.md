@@ -38,6 +38,8 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Weather | apps/Weather.png | Weather |
 | Weather scenes | apps/WeatherScenes.png | Weather → Living backdrop |
 | Calendar: month, week and event dialog | apps/Calendar.png | Calendar |
+| Welcome: hello, your look, your layout, Coral (proposed, awaiting approval) | screens/Welcome.png | First run (PLAN-additions Project 5) |
+| Coach marks: on the Island, a key, a cay (proposed, awaiting approval) | parts/CoachMark.png | First run (PLAN-additions Project 5) |
 | Notes | apps/Notes.png | Notes |
 | Photos: album with selection, viewer | apps/Photos.png | Photos |
 | Dive: overlay, pinned cards, library | apps/Dive.png | Dive (game overlay) |

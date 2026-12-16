@@ -173,6 +173,17 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 - [ ] Phase 4: voice in the daemon (Settings → Coral → Listening/Speaking: Coral); dictation (hold or tap Super+K) with a floating island of controls, and edge waves in the shell's colors for dictation and Coral's voice. Mockup: `design/mockups/screens/Dictation.png`. Checked on a test shell (the island and waves drawn, a recording written down and handed to a stand-in wtype, the settings' preview); not yet with the microphone or typing into a real window.
 - [ ] Phase 5: computer use for Coral's agent. Built: `coral/coral/computer.py` (screenshot through grim of the focused monitor, scaled to 1280 px with its offset kept so coordinates land; pointer through hyprctl's `movecursor` and ydotool, started on demand; keyboard through wtype; the window list and focus through hyprctl), only the latest screenshot kept in the context, every step asking even in yolo, `coral.computerUse` in Settings → Coral, the steps' rows in the Coral app. Checked with stand-ins for ydotool, wtype and hyprctl's dispatch (coordinates, keys, the asking, the message order); not yet with a model that sees, nor on the real pointer.
 
+## M26 — First run (Project 5 in `docs/PLAN-additions.md`)
+- [ ] Mockups: `screens/Welcome.png` (hello, your look, your layout, Coral) and `parts/CoachMark.png` (on the Island, a key, a cay). Made, waiting for approval.
+- [ ] The welcome sequence, the coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
+
+## M27 — Mods and the Store (Project 7 in `docs/PLAN-additions.md`)
+- [ ] Phase 1: the SDK (`reef/sdk/`: `Reef`, `ModContext` with permission-checked calls, `ReefWidget`, `ReefCay`, `ReefTile`), `docs/SDK.md` and the template mod. Built and checked in a scratch shell; the shell doesn't load mods until Phase 2.
+- [ ] Phase 2: mods loaded locally (`services/Mods`, safe mode, Settings → Mods; mockup first).
+- [ ] Phase 3: presets and wallpapers from the store (needs the store repo's name and owner).
+- [ ] Phase 4: mods in the store (checks, signatures, permissions on install).
+- [ ] Phase 5: the widget and cay maker with Coral.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).

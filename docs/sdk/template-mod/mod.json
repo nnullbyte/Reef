@@ -1,0 +1,30 @@
+{
+  "id": "dev.example.tea-timer",
+  "name": "Tea timer",
+  "version": "1.0.0",
+  "author": "[Your name]",
+  "sdk": 1,
+  "icon": "emoji_food_beverage",
+  "description": "A widget and a cay that count down a cup of tea.",
+  "provides": {
+    "widgets": [
+      {
+        "id": "timer",
+        "name": "Tea timer",
+        "file": "TeaWidget.qml",
+        "sizes": ["small", "medium"],
+        "options": [
+          { "key": "minutes", "label": "Minutes", "type": "choice", "default": 4,
+            "choices": [{ "value": 3, "label": "3" }, { "value": 4, "label": "4" }, { "value": 5, "label": "5" }] }
+        ]
+      }
+    ],
+    "cays": [{ "id": "timer", "name": "Tea timer", "file": "TeaCay.qml" }],
+    "tiles": [],
+    "lockFaces": [],
+    "apps": []
+  },
+  "permissions": {
+    "notify": true
+  }
+}

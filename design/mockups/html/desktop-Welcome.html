@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Welcome</title><style>
+@font-face{font-family:'Google Sans Flex';src:url('../../fonts/GoogleSansFlex-latin-full.woff2') format('woff2');font-weight:1 1000;font-stretch:25% 151%}
+@font-face{font-family:'Material Symbols Rounded';src:url('../../fonts/material-symbols-rounded.woff2') format('woff2');font-weight:100 700}
+/* Reference coral scheme (dark, tinted), as the other mockups */
+:root{--bg:#130d0b;--low:#221715;--con:#291d1a;--high:#302220;--highest:#3b2b28;--on:#f9e0db;--var:#bca6a2;--outline:#563933;
+--pri:#f9b7a8;--onpri:#561f13;--pcon:#61342a;--onpcon:#ffdbd4;--scon:#51342e;--onscon:#ffdbd4;--ter:#fdd494;--tcon:#644815}
+body{margin:0;background:#0b0706;font-family:'Google Sans Flex',system-ui,sans-serif;color:var(--on)}
+.sheet{width:1330px;padding:25px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.cap{font-size:14px;color:#8a7672;margin:0 0 -12px 4px;letter-spacing:.2px}
+.frame{width:1280px;height:800px;position:relative;overflow:hidden;border-radius:28px;background:var(--bg)}
+.wall{position:absolute;inset:0}
+.dim{position:absolute;inset:0;background:rgba(19,13,11,.62)}
+.icon{font-family:'Material Symbols Rounded';font-weight:400;font-size:24px;line-height:1;font-variation-settings:'FILL' 1}
+.card{position:absolute;left:200px;top:90px;width:880px;height:620px;border-radius:28px;background:var(--low);box-shadow:0 8px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;box-sizing:border-box;padding:40px 48px 32px}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{display:block;height:6px;width:6px;border-radius:9999px;background:var(--outline)}
+.steps i.on{width:28px;background:var(--pri)}
+.steps i.done{background:var(--var)}
+.h1{font-size:45px;line-height:52px;font-weight:400;margin:28px 0 8px}
+.h2{font-size:32px;line-height:40px;font-weight:400;margin:24px 0 6px}
+.sub{font-size:16px;line-height:24px;color:var(--var);margin:0}
+.foot{margin-top:auto;display:flex;align-items:center;gap:12px}
+.btn{height:48px;padding:0 24px;border-radius:9999px;display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+.filled{background:var(--pri);color:var(--onpri)}
+.tonal{background:var(--scon);color:var(--onscon)}
+.text{color:var(--pri)}
+.label{font-size:14px;line-height:20px;font-weight:500;color:var(--var);margin:22px 0 10px}
+.seg{display:flex;gap:4px}
+.seg div{flex:1;height:48px;border-radius:9999px;background:var(--high);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500}
+.seg div:first-child{border-radius:9999px 10px 10px 9999px}.seg div:last-child{border-radius:10px 9999px 9999px 10px}
+.seg div.sel{background:var(--pri);color:var(--onpri)}
+.row{display:flex;gap:16px}
+.thumb{width:178px;height:112px;border-radius:16px;position:relative;overflow:hidden}
+.thumb.sel{outline:3px solid var(--pri);outline-offset:3px}
+.swatch{width:48px;height:48px;border-radius:9999px;position:relative;display:flex;align-items:center;justify-content:center}
+.swatch.sel{outline:3px solid var(--on);outline-offset:3px}
+.tile{flex:1;border-radius:20px;background:var(--con);padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.tile.sel{background:var(--pcon);color:var(--onpcon)}
+.mini{height:84px;border-radius:12px;background:#1a1110;position:relative;overflow:hidden}
+.switchrow{display:flex;align-items:center;gap:16px;background:var(--con);border-radius:20px;padding:16px 20px}
+.switch{margin-left:auto;width:52px;height:32px;border-radius:9999px;background:var(--pri);position:relative}
+.switch::after{content:'';position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:9999px;background:var(--onpri)}
+.switch.off{background:var(--highest);outline:2px solid var(--outline);outline-offset:-2px}
+.switch.off::after{left:8px;top:8px;width:16px;height:16px;background:var(--var)}
+.island{position:absolute;left:580px;top:8px;width:120px;height:32px;border-radius:9999px;background:#000}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;height:48px;border-radius:9999px;background:var(--low);display:flex;align-items:center;padding:0 10px;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.bar span{width:32px;height:32px;border-radius:9999px;background:var(--high)}
+.skip{position:absolute;right:28px;top:22px}
+</style></head><body><div class="sheet">
+
+<!-- ───────────── 1 · Hello ───────────── -->
+<p class="cap">1 · Hello: over the real desktop, dimmed. The Pearl breathes; Enter starts.</p>
+<div class="frame" role="img" aria-label="Welcome, first step">
+  <svg class="wall" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#130d0b"/><circle cx="1060" cy="140" r="360" fill="#3c2520"/><circle cx="180" cy="760" r="300" fill="#4a3413"/><circle cx="420" cy="-40" r="150" fill="#2a1c19"/></svg>
+  <div class="island"></div>
+  <div class="bar"><span></span><span></span><span></span><div style="flex:1"></div><span></span><span></span></div>
+  <div class="dim"></div>
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+      <defs><radialGradient id="g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffdbd4"/><stop offset=".55" stop-color="#f9b7a8"/><stop offset="1" stop-color="#e8735a"/></radialGradient></defs>
+      <circle cx="66" cy="66" r="64" fill="#f9b7a8" opacity=".14"/><circle cx="66" cy="66" r="44" fill="url(#g)"/>
+    </svg>
+    <div style="font-size:57px;line-height:64px;margin-top:28px">Welcome to Reef</div>
+    <p class="sub" style="font-size:18px;line-height:28px;margin-top:10px;max-width:520px">Let's make it yours. Six short steps, and you can change everything later in Settings.</p>
+    <div style="display:flex;gap:12px;margin-top:36px">
+      <div class="btn filled">Get started <span class="icon" style="font-size:20px">arrow_forward</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:22px;align-items:center;color:var(--var);font-size:14px">
+      <span class="icon" style="font-size:18px">translate</span> English <span class="icon" style="font-size:18px">expand_more</span>
+    </div>
+  </div>
+  <div class="skip btn text">Skip</div>
+</div>
+
+<!-- ───────────── 2 · Your look ───────────── -->
+<p class="cap">2 · Your look: wallpaper and color, applied live behind the card (the scheme follows at once).</p>
+<div class="frame" role="img" aria-label="Welcome, choosing a wallpaper and color">
+  <svg class="wall" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#130d0b"/><circle cx="1060" cy="140" r="360" fill="#3c2520"/><circle cx="180" cy="760" r="300" fill="#4a3413"/></svg>
+  <div class="island"></div>
+  <div class="dim" style="background:rgba(19,13,11,.35)"></div>
+  <div class="card">
+    <div class="steps"><i class="done"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="h2">Your look</div>
+    <p class="sub">Pick a wallpaper. Reef takes its colors from it, or from a palette.</p>
+    <div class="label">Wallpaper</div>
+    <div class="row">
+      <div class="thumb sel"><svg viewBox="0 0 178 112" width="178" height="112"><rect width="178" height="112" fill="#130d0b"/><circle cx="150" cy="18" r="56" fill="#3c2520"/><circle cx="20" cy="110" r="48" fill="#4a3413"/></svg></div>
+      <div class="thumb"><svg viewBox="0 0 178 112" width="178" height="112"><rect width="178" height="112" fill="#0d1620"/><circle cx="40" cy="20" r="60" fill="#1e3a52"/><circle cx="160" cy="100" r="40" fill="#2c5370"/></svg></div>
+      <div class="thumb"><svg viewBox="0 0 178 112" width="178" height="112"><rect width="178" height="112" fill="#10160e"/><circle cx="120" cy="60" r="62" fill="#2a3d22"/><circle cx="30" cy="20" r="30" fill="#3f5a32"/></svg></div>
+      <div class="thumb" style="background:var(--con);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--var);font-size:14px"><span class="icon">add_photo_alternate</span>Your own</div>
+    </div>
+    <div class="label">Colors</div>
+    <div class="row" style="gap:14px;align-items:center">
+      <div class="swatch sel" style="background:conic-gradient(#f9b7a8 0 50%,#fdd494 0 75%,#61342a 0)"><span class="icon" style="color:#561f13;font-size:20px">wallpaper</span></div>
+      <div class="swatch" style="background:#a9caef"></div>
+      <div class="swatch" style="background:#9bd1c6"></div>
+      <div class="swatch" style="background:#c9bfff"></div>
+      <div class="swatch" style="background:#ffb4c8"></div>
+      <div class="swatch" style="background:#d4c890"></div>
+      <div style="margin-left:auto" class="seg"><div class="sel" style="width:120px;flex:none"><span class="icon" style="font-size:18px">dark_mode</span>Dark</div><div style="width:120px;flex:none"><span class="icon" style="font-size:18px">light_mode</span>Light</div></div>
+    </div>
+    <div class="foot"><div class="btn text"><span class="icon" style="font-size:20px">arrow_back</span>Back</div><div style="flex:1"></div><div class="btn filled">Next</div></div>
+  </div>
+  <div class="skip btn text">Skip</div>
+</div>
+
+<!-- ───────────── 3 · Your layout ───────────── -->
+<p class="cap">3 · Shape, bar and Island in one step: each choice previews on the desktop as it's picked.</p>
+<div class="frame" role="img" aria-label="Welcome, choosing the layout">
+  <svg class="wall" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#130d0b"/><circle cx="1060" cy="140" r="360" fill="#3c2520"/><circle cx="180" cy="760" r="300" fill="#4a3413"/></svg>
+  <div class="island"></div>
+  <div class="bar"><span></span><span></span><span></span><div style="flex:1"></div><span></span><span></span></div>
+  <div class="dim" style="background:rgba(19,13,11,.35)"></div>
+  <div class="card" style="top:50px;height:700px">
+    <div class="steps"><i class="done"></i><i class="done"></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="h2">Your layout</div>
+    <p class="sub">Where things sit. Edit mode (Super+E) changes any of it later.</p>
+    <div class="label">Shape</div>
+    <div class="seg" style="width:400px"><div class="sel"><span class="icon" style="font-size:18px">rounded_corner</span>Rounded</div><div><span class="icon" style="font-size:18px">square</span>Squared</div></div>
+    <div class="label">Bar</div>
+    <div class="row">
+      <div class="tile sel"><div class="mini"><div style="position:absolute;left:8px;right:8px;bottom:6px;height:12px;border-radius:9999px;background:#61342a"></div><div style="position:absolute;left:84px;top:5px;width:26px;height:8px;border-radius:9999px;background:#000"></div></div><div style="font-size:15px;font-weight:500">Floating, bottom</div></div>
+      <div class="tile"><div class="mini"><div style="position:absolute;left:0;right:0;top:0;height:12px;background:#302220"></div><div style="position:absolute;left:84px;top:2px;width:26px;height:8px;border-radius:9999px;background:#000"></div></div><div style="font-size:15px;font-weight:500">Menu bar</div></div>
+      <div class="tile"><div class="mini"><div style="position:absolute;left:6px;top:8px;bottom:8px;width:12px;border-radius:9999px;background:#302220"></div><div style="position:absolute;left:84px;top:5px;width:26px;height:8px;border-radius:9999px;background:#000"></div></div><div style="font-size:15px;font-weight:500">Side</div></div>
+      <div class="tile"><div class="mini"><div style="position:absolute;left:60px;right:60px;bottom:6px;height:14px;border-radius:9999px;background:#302220"></div><div style="position:absolute;left:84px;top:5px;width:26px;height:8px;border-radius:9999px;background:#000"></div></div><div style="font-size:15px;font-weight:500">Dock</div></div>
+    </div>
+    <div class="label">The Island</div>
+    <div class="switchrow"><span class="icon" style="color:var(--pri)">pill</span><div><div style="font-size:16px">Show the Island</div><div style="font-size:14px;color:var(--var)">Music, timers, notifications and Coral at the top of the screen</div></div><div class="switch"></div></div>
+    <div class="foot"><div class="btn text"><span class="icon" style="font-size:20px">arrow_back</span>Back</div><div style="flex:1"></div><div class="btn filled">Next</div></div>
+  </div>
+  <div class="skip btn text">Skip</div>
+</div>
+
+<!-- ───────────── 4 · Coral, then done ───────────── -->
+<p class="cap">4 · Coral: where it runs (this computer, a server, the cloud, or off). The last step, Done, offers the tour.</p>
+<div class="frame" role="img" aria-label="Welcome, setting up Coral">
+  <svg class="wall" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#130d0b"/><circle cx="1060" cy="140" r="360" fill="#3c2520"/><circle cx="180" cy="760" r="300" fill="#4a3413"/></svg>
+  <div class="island"></div>
+  <div class="dim" style="background:rgba(19,13,11,.35)"></div>
+  <div class="card">
+    <div class="steps"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i></div>
+    <div class="h2">Meet Coral</div>
+    <p class="sub">Reef's assistant: chat, voice, dictation (Super+K) and help in your folders. It runs where you choose.</p>
+    <div class="label">Coral runs</div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="switchrow" style="background:var(--pcon);color:var(--onpcon);border-radius:20px 20px 8px 8px"><span class="icon">computer</span><div><div style="font-size:16px">On this computer</div><div style="font-size:14px;opacity:.8">Private. Fits a model to your memory and graphics: Qwen3 4B, about 2.6 GB</div></div><span class="icon" style="margin-left:auto">radio_button_checked</span></div>
+      <div class="switchrow" style="border-radius:8px"><span class="icon" style="color:var(--var)">cloud</span><div><div style="font-size:16px">In the cloud</div><div style="font-size:14px;color:var(--var)">An OpenAI-compatible service and your key</div></div><span class="icon" style="margin-left:auto;color:var(--var)">radio_button_unchecked</span></div>
+      <div class="switchrow" style="border-radius:8px 8px 20px 20px"><span class="icon" style="color:var(--var)">block</span><div><div style="font-size:16px">Not now</div><div style="font-size:14px;color:var(--var)">Settings → Coral when you want it</div></div><span class="icon" style="margin-left:auto;color:var(--var)">radio_button_unchecked</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:18px;color:var(--var);font-size:14px">
+      <div style="flex:1;height:6px;border-radius:9999px;background:var(--high);overflow:hidden"><div style="width:38%;height:100%;background:var(--pri);border-radius:9999px"></div></div>Downloading, 1.0 of 2.6 GB. You can go on meanwhile.
+    </div>
+    <div class="foot"><div class="btn text"><span class="icon" style="font-size:20px">arrow_back</span>Back</div><div style="flex:1"></div><div class="btn filled">Next</div></div>
+  </div>
+  <div class="skip btn text">Skip</div>
+</div>
+
+</div></body></html>
