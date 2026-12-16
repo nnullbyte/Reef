@@ -330,6 +330,11 @@ install_system() {
     done
     [ -e "$SYS/reef/assets/icons/reef-coral.svg" ] && root install -Dm644 "$SYS/reef/assets/icons/reef-coral.svg" "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
     ok "reef-session and the Reef session entry; the reef and coral commands in /usr/local/bin; Settings, Coral and Dive as apps"
+    # A running daemon keeps the code it started with: restart it on the new copy.
+    if [ -z "$ROOTDIR" ] && [ "$(id -u)" != 0 ] && systemctl --user is-active coral.service >/dev/null 2>&1; then
+        run systemctl --user daemon-reload
+        run systemctl --user restart coral.service && ok "Coral's daemon restarted on the new copy"
+    fi
 }
 
 # ── the shell ───────────────────────────────────────────────────
