@@ -7,6 +7,7 @@
 #   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
 #                                bluetooth, coral, keyboard, power, accessibility, about
 #   reef coral [ask "…" | app | voice | stop | new]
+#   reef coral tui | setup | ls | pull | serve | status   Coral's own command (coral/README.md)
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
 #   reef music [now | lyrics | songs | albums | artists | close | status]   the Music app
@@ -232,6 +233,8 @@ PKGS_CORE=(
     cava poppler btop gpu-screen-recorder
     qt6-multimedia qt6-multimedia-ffmpeg kimageformats
 )
+# Coral, the local AI (coral/): the daemon, the terminal app and the CLI.
+PKGS_CORAL=( python-httpx python-psutil python-textual )
 PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol mpv mpv-mpris )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )
 PKGS_GREETER=( sddm )
@@ -239,7 +242,9 @@ PKGS_GREETER=( sddm )
 install_packages() {
     step "Packages"
     have pacman || { warn "not Arch (no pacman): install what \`reef doctor\` lists yourself"; return 0; }
-    local want=("${PKGS_CORE[@]}" "${PKGS_LOOK[@]}")
+    local want=("${PKGS_CORE[@]}" "${PKGS_CORAL[@]}" "${PKGS_LOOK[@]}")
+    # NVIDIA's GPU readings for Coral (other GPUs are read from sysfs).
+    lspci 2>/dev/null | grep -qi 'vga.*nvidia\|3d.*nvidia' && want+=(python-nvidia-ml-py)
     [ "$APPS" = 1 ] && want+=("${PKGS_APPS[@]}")
     [ "$GREETER" = yes ] && want+=("${PKGS_GREETER[@]}")
     have qs || want+=(quickshell)
@@ -279,7 +284,7 @@ copy_tree() {   # copy_tree DEST: Reef's runtime files (no docs, mockups or cach
     local dest="$1"
     run mkdir -p "$dest"
     local d
-    for d in reef hypr config sddm session bin; do
+    for d in reef hypr config sddm session bin coral; do
         run rm -rf "$dest/$d"
         run cp -rL "$SRC/$d" "$dest/$d"
     done
@@ -315,13 +320,16 @@ install_system() {
     root install -Dm755 "$SYS/session/reef-session" "$ROOTDIR/usr/local/bin/reef-session"
     root install -Dm644 "$SYS/session/reef.desktop" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop"
     root ln -sfn "$SYS/bin/reef" "$ROOTDIR/usr/local/bin/reef"
+    # Coral: its command and its daemon as a user service (started when Reef's chat needs it).
+    root install -Dm755 "$SYS/session/coral" "$ROOTDIR/usr/local/bin/coral"
+    root install -Dm644 "$SYS/coral/systemd/coral.service" "$ROOTDIR/usr/local/lib/systemd/user/coral.service"
     # Settings, Coral and Dive as apps (search, the Dock and other launchers find them).
     local app
     for app in "$SYS"/session/applications/*.desktop; do
         [ -e "$app" ] && root install -Dm644 "$app" "$ROOTDIR/usr/local/share/applications/$(basename "$app")"
     done
     [ -e "$SYS/reef/assets/icons/reef-coral.svg" ] && root install -Dm644 "$SYS/reef/assets/icons/reef-coral.svg" "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
-    ok "reef-session and the Reef session entry; the reef command in /usr/local/bin; Settings, Coral and Dive as apps"
+    ok "reef-session and the Reef session entry; the reef and coral commands in /usr/local/bin; Settings, Coral and Dive as apps"
 }
 
 # ── the shell ───────────────────────────────────────────────────
@@ -733,6 +741,18 @@ cmd_doctor() {
     for e in "${opt[@]}"; do have "${e%%:*}" || info "${D}optional: ${e%%:*} (${e#*:})$R"; done
     have qs && info "${D}$(qs --version 2>/dev/null | head -1) (Reef is built against 0.3.2)$R"
 
+    step "Coral"
+    if have coral && python3 -c 'import httpx, psutil' 2>/dev/null; then
+        ok "coral (the daemon and the CLI)"
+        python3 -c 'import textual' 2>/dev/null && ok "coral's terminal app (python-textual)" || info "${D}optional: python-textual (coral's terminal app)$R"
+        [ -x "${XDG_DATA_HOME:-$HOME/.local/share}/coral/llama.cpp/build/bin/llama-server" ] || have llama-server &&
+            ok "llama.cpp is built" || info "${D}llama.cpp isn't built: coral setup (for models on this computer)$R"
+        systemctl --user is-active coral.service >/dev/null 2>&1 && ok "the daemon is running (127.0.0.1:8098)" ||
+            info "${D}the daemon starts when Reef's chat needs it (systemctl --user start coral)$R"
+    else
+        warn "Coral isn't installed or python-httpx / python-psutil are missing (reef install)"
+    fi
+
     step "Files"
     local shell="$CONFIG_HOME/quickshell/reef"
     [ -f "$shell/shell.qml" ] && ok "shell: ${shell/#$HOME/\~} → $(readlink -f "$shell")" || { fail "the shell isn't installed (reef install)"; bad=1; }
@@ -852,6 +872,8 @@ cmd_prefix() {
     run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
     run mkdir -p "$p/usr/bin" "$p/etc/xdg/quickshell" "$p/usr/share/licenses/reef"
     run ln -sfn "$SYS/bin/reef" "$p/usr/bin/reef"
+    run install -Dm755 "$SRC/session/coral" "$p/usr/bin/coral"
+    run install -Dm644 "$SRC/coral/systemd/coral.service" "$p/usr/lib/systemd/user/coral.service"
     run ln -sfn "$SYS/reef" "$p/etc/xdg/quickshell/reef"
     run cp "$SRC"/LICENSE "$SRC"/design/fonts/LICENSE-*.txt "$p/usr/share/licenses/reef/"
 }
@@ -895,6 +917,9 @@ cmd_shell() {
                 voice) ipc coral voice ;;
                 stop) ipc coral stop ;;
                 new|clear) ipc coral clear ;;
+                tui) shift; exec coral "$@" ;;
+                setup|ls|pull|serve) exec coral "$@" ;;
+                status) curl -fsS "http://127.0.0.1:8098/coral/status" 2>/dev/null || die "Coral's daemon isn't running (systemctl --user start coral)" ;;
                 *) ipc coral ask "$*" ;;
             esac ;;
         notes)

@@ -14,11 +14,14 @@ Column {
 
     readonly property var coral: Config.options.coral
     readonly property var where: [{ value: "local", label: I18n.tr("This computer") }, { value: "cloud", label: I18n.tr("Cloud") }]
+    readonly property var chatWhere: [{ value: "coral", label: I18n.tr("Coral") }, { value: "local", label: I18n.tr("Another server") },
+        { value: "cloud", label: I18n.tr("Cloud") }]
 
     component Choice: Column {
         id: choice
         property string text: ""
         property string current: ""
+        property var options: root.where
         signal selected(string value)
         width: parent.width
         spacing: Tokens.space2
@@ -30,7 +33,7 @@ Column {
         SegmentedButtons {
             width: parent.width
             label: choice.text
-            options: root.where
+            options: choice.options
             current: choice.current
             onSelected: v => choice.selected(v)
         }
@@ -41,6 +44,7 @@ Column {
         title: I18n.tr("Where Coral runs")
         Choice {
             text: I18n.tr("Chat")
+            options: root.chatWhere
             current: root.coral.chat
             onSelected: v => Config.options.coral.chat = v
         }
@@ -129,6 +133,15 @@ Column {
         title: I18n.tr("This computer")
         TextFieldRow {
             width: parent.width
+            visible: root.coral.chat === "coral"
+            text: I18n.tr("Coral's model")
+            placeholder: I18n.tr("What's loaded, or the last one used")
+            value: root.coral.daemon.model
+            onCommitted: v => Config.options.coral.daemon.model = v.trim()
+        }
+        TextFieldRow {
+            width: parent.width
+            visible: root.coral.chat !== "coral"
             text: I18n.tr("Local server")
             placeholder: "http://localhost:11434/v1"
             value: root.coral.local.endpoint
@@ -136,6 +149,7 @@ Column {
         }
         TextFieldRow {
             width: parent.width
+            visible: root.coral.chat !== "coral"
             text: I18n.tr("Local model")
             placeholder: I18n.tr("The server's first model")
             value: root.coral.local.model

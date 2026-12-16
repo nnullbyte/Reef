@@ -26,6 +26,7 @@ from .config import DATA_DIR, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs
 from . import download as dl
 from .download import ACTIVE, delete, disk_usage_gb, installed_quants
 from .mcp import MCPManager
+from .client import DaemonServer, daemon_running
 from .server import Server, find_binary
 from .ui import (ACCENT, BRIGHT, DIM, FAINT, FIT_STYLE, LOGO, MUTED, SOFT, TEXT, THEME, bar, chip, fmt_ctx,
                  fmt_gb, heat, kv, score_bar, spaced)
@@ -184,7 +185,8 @@ class Coral(App):
         super().__init__()
         ensure_dirs()
         self.s = Settings.load()
-        self.server = Server()
+        # With Coral's daemon running, it owns the engine (Reef may be using the same model).
+        self.server = DaemonServer(self.s) if daemon_running(self.s) else Server()
         self.remote = ""          # "provider/model" while chatting through a provider
         self.jobs: list[dl.Job] = []
         self._jstate: dict[str, str] = {}
@@ -326,7 +328,15 @@ class Coral(App):
         self.tick_downloads()
         self._jstate = {j.id: j.state for j in self.jobs}
         self.run_worker(self.start_mcp(), exclusive=False)
-        if not find_binary(self.s):
+        if getattr(self.server, "remote", False):
+            await self.server.sync()
+            if self.server.state == "ready" and self.server.model:
+                m = self.server.model
+                self.agent.use(providers.Provider("local", f"{self.server.url}/v1", local=True), m.key, self.server.ctx)
+                self.notify(f"Using Coral's daemon: {m.name} is loaded.", title="engine")
+            else:
+                self.notify("Using Coral's daemon (127.0.0.1:%d)." % self.s.daemon_port, title="engine")
+        elif not find_binary(self.s):
             self.notify("llama-server not found. Run `coral setup` to build llama.cpp for this machine.", severity="error", timeout=15)
         elif self.s.last_model in BY_KEY and installed_quants(BY_KEY[self.s.last_model]):
             m = BY_KEY[self.s.last_model]
@@ -338,6 +348,8 @@ class Coral(App):
 
     # ── periodic refresh ───────────────────────────────────────────────
     def tick(self) -> None:
+        if getattr(self.server, "remote", False):
+            self.run_worker(self.server.sync(), group="sync", exclusive=True)
         s = self.snap = hardware.snapshot(str(MODELS_DIR))
         g = s.gpu
         vfrac = g.mem_used / g.mem_total if g.mem_total else 0
@@ -792,7 +804,7 @@ class Coral(App):
             self.server.state = "error"
             self.server.log.append(str(e))
         if self.server.state == "ready":
-            self.agent.use(providers.all_providers(self.s)[0], m.key, ctx)
+            self.agent.use(providers.Provider("local", f"{self.server.url}/v1", local=True), m.key, ctx)
             self.remote = ""
             self.s.last_model = m.key
             self.s.save()

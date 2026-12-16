@@ -575,10 +575,16 @@ Singleton {
 
             // Settings → Coral
             property JsonObject coral: JsonObject {
-                // Where each part runs: "local" (on this computer) or "cloud" (coral.cloud).
-                property string chat: "local"            // the language model
+                // Where each part runs: "local" (on this computer) or "cloud" (coral.cloud). Chat can
+                // also be "coral": Coral's daemon on this computer (coral/, `coral serve`).
+                property string chat: "coral"            // the language model: coral | local | cloud
                 property string listen: "local"          // speech to text: whisper.cpp, or the cloud's transcriptions
                 property string speech: "local"          // text to speech: piper, or the cloud's speech (falls back to piper)
+                // Coral's daemon (coral.chat "coral"): started when chat needs it.
+                property JsonObject daemon: JsonObject {
+                    property int port: 8098
+                    property string model: ""            // empty: what's loaded, or the last model used
+                }
                 // A local OpenAI-compatible server (Ollama, llama.cpp, LM Studio…).
                 property JsonObject local: JsonObject {
                     property string endpoint: "http://localhost:11434/v1"

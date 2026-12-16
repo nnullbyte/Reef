@@ -6,11 +6,22 @@ Coral is Reef's assistant. It works with **any OpenAI-compatible service**: a mo
 
 ## Setting it up
 
-Open Settings → Coral (`reef settings coral`). For each part (**Chat**, **Listening** and **Speaking**) choose where it runs: **This computer** or **Cloud**.
+Open Settings → Coral (`reef settings coral`). For each part (**Chat**, **Listening** and **Speaking**) choose where it runs. Chat can run on **Coral** (Reef's own local AI, on this computer), **Another server** or the **Cloud**; listening and speaking on **This computer** or the **Cloud**.
 
-### On this computer
+### Coral, on this computer
 
-Coral talks to `http://localhost:11434/v1` by default, which is Ollama. If Ollama is running with a model pulled, Coral works with no setup. For another server, change the endpoint under "This computer". With no model chosen, Coral uses the server's first one.
+Coral comes with Reef: a daemon on `http://127.0.0.1:8098` that runs models with llama.cpp. It starts by itself the first time you chat. Once, build llama.cpp for your GPU and download a model:
+
+```bash
+reef coral setup        # CUDA for NVIDIA, Vulkan for AMD and Intel, or the CPU (several minutes)
+reef coral tui          # Coral's terminal app: F3 lists the models that fit, with download and load
+```
+
+With no model chosen, Coral uses the one that's loaded, or the last one used. Coral can also chat through other services (Groq, OpenRouter, Anthropic, Ollama…): see `coral/README.md` → Providers. `reef coral status` shows what's loaded.
+
+### Another server
+
+Any OpenAI-compatible server on your computer: Ollama (`http://localhost:11434/v1`), LM Studio, a llama.cpp you run yourself. Set its endpoint under "This computer". With no model chosen, Coral uses the server's first one.
 
 ### In the cloud
 

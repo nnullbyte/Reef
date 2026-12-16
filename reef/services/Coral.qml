@@ -12,8 +12,10 @@ import qs.theme
 //   Coral.stop()                                  // stop the reply where it is
 //   Coral.clear()                                 // a new conversation
 //
-// Chat runs locally (coral.local: Ollama, llama.cpp…) or in the cloud (coral.cloud: Groq
-// or any OpenAI-compatible service), per coral.chat. The cloud key is saved with saveKey()
+// Chat runs on Coral's daemon (coral.chat "coral": coral/, 127.0.0.1:8098, started as a user
+// service when needed; "default" is the model it has loaded or used last), on another local
+// server (coral.local: Ollama, LM Studio…) or in the cloud (coral.cloud: Groq or any
+// OpenAI-compatible service), per coral.chat. The cloud key is saved with saveKey()
 // to ~/.config/reef/keys/cloud (mode 600), or read from the variable in coral.cloud.keyEnv,
 // and handed to curl on a pipe, never in its arguments (which every process can read).
 // Endpoints may be pasted whole (…/v1/chat/completions): curl() trims them to the base.
@@ -48,7 +50,10 @@ Singleton {
     property bool unread: false
     // Where chat runs, and the model in use (the setting, or what the endpoint offered).
     readonly property bool cloudChat: options.chat === "cloud"
-    readonly property var target: cloudChat ? options.cloud : options.local
+    // Coral's daemon (coral/: `coral serve`), when chat is "coral".
+    readonly property string daemonBase: "http://127.0.0.1:" + options.daemon.port + "/v1"
+    readonly property var target: cloudChat ? options.cloud
+        : options.chat === "coral" ? { endpoint: daemonBase, model: options.daemon.model || "default" } : options.local
     property string model: target?.model ?? ""
     onTargetChanged: model = chatModel || (target?.model ?? "")
     // This conversation's model ("" = the setting, or the endpoint's first).
@@ -133,8 +138,14 @@ Singleton {
     readonly property string _curl: "f=$1; v=$2; url=$3; shift 3; k=; [ -n \"$f\" ] && k=$(cat \"$f\" 2>/dev/null); "
         + "[ -z \"$k\" ] && [ -n \"$v\" ] && k=$(printenv \"$v\" 2>/dev/null); "
         + "if [ -n \"$k\" ]; then exec 3<<EOF\nAuthorization: Bearer $k\nEOF\nexec curl -sS -N -H @/dev/fd/3 \"$@\" \"$url\"; fi; exec curl -sS -N \"$@\" \"$url\""
+    // Calls to Coral's daemon start it first (a user service; nothing if it's running) and
+    // wait for it to answer.
     function curl(cloud, endpoint, path, args) {
-        return ["sh", "-c", _curl, "sh", cloud ? keyFile : "", cloud ? keyEnv : "", base(endpoint) + "/" + path].concat(args ?? []);
+        const daemon = !cloud && base(endpoint) === daemonBase;
+        if (daemon)
+            Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
+        return ["sh", "-c", _curl, "sh", cloud ? keyFile : "", cloud ? keyEnv : "", base(endpoint) + "/" + path]
+            .concat(daemon ? ["--retry-connrefused", "--retry", "10", "--retry-delay", "1"] : [], args ?? []);
     }
 
     function ask(text) {

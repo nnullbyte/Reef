@@ -37,7 +37,8 @@ Two binds may share it. `reef doctor` lists clashes, and `reef binds` shows ever
 
 ## Coral says it can't connect
 
-- **Local**: make sure the server is running (`ollama serve`) and has a model (`ollama pull <model>`). Check the endpoint in Settings → Coral → This computer.
+- **Coral**: `reef coral status` shows whether the daemon answers and what's loaded; `systemctl --user status coral` and `journalctl --user -u coral` show why it didn't start. Build llama.cpp with `reef coral setup` and download a model in `reef coral tui` (F3).
+- **Another server**: make sure the server is running (`ollama serve`) and has a model (`ollama pull <model>`). Check the endpoint in Settings → Coral → This computer.
 - **Cloud**: check the endpoint and that a key is saved (or that the environment variable named there is set in your session).
 - Errors show in the chat with an **Open Settings** button.
 

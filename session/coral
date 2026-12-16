@@ -1,0 +1,6 @@
+#!/bin/sh
+# coral: Coral's command (coral/README.md). The Python package lives in Reef's folder and runs
+# on the system's Python with the repo packages (python-textual, python-httpx, python-psutil).
+dir="${REEF_HOME:-/usr/share/reef}/coral"
+[ -d "$dir/coral" ] || { echo "coral: Coral isn't installed in $dir" >&2; exit 1; }
+exec env PYTHONPATH="$dir${PYTHONPATH:+:$PYTHONPATH}" python3 -m coral.cli "$@"

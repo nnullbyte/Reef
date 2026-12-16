@@ -267,7 +267,8 @@ coral/                        (M25) Coral, the local-AI framework (Python, from 
                                 OpenAI-compatible presets), daemon (`coral serve`, 127.0.0.1:8098: /v1 and
                                 /coral/*, refuses browser Origins), config (~/.config/coral,
                                 ~/.local/share/coral or $CORAL_HOME)
-  systemd/coral.service         the daemon as a user service
+  systemd/coral.service         the daemon as a user service (installed, not enabled: services/Coral starts
+                                it when chat is "coral"; session/coral is the `coral` launcher)
 ```
 
 ## Key technical pieces

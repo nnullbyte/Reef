@@ -29,6 +29,7 @@ depends=(
     'uwsm' 'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk'
     'networkmanager' 'polkit' 'gnome-keyring' 'libnotify' 'lua' 'python-gobject'
     'kitty' 'fastfetch' 'starship' 'nautilus' 'xdg-desktop-portal-gnome'
+    'python-httpx' 'python-psutil' 'python-textual'   # Coral (coral/): daemon, terminal app, CLI
 )
 optdepends=(
     'cava: the audio visualizer'
@@ -40,6 +41,10 @@ optdepends=(
     'piper-tts: Coral speaking on this computer'
     'poppler: PDF attachments in Coral'
     'nvidia-utils: GPU temperature and load in the system widget and Spotlight'
+    'python-nvidia-ml-py: Coral reading an NVIDIA GPU (VRAM, load) to fit models'
+    "vulkan-headers: building Coral's llama.cpp for AMD and Intel GPUs (coral setup)"
+    "shaderc: building Coral's llama.cpp for AMD and Intel GPUs (coral setup)"
+    "cmake: building Coral's llama.cpp (coral setup)"
     'libqalculate: units and functions in the search calculator (=)'
     'gpu-screen-recorder: screen recording'
     'network-manager-applet: advanced Wi-Fi settings'

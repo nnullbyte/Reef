@@ -97,7 +97,7 @@ class Daemon:
         return {
             "engine": {"state": sv.state, "model": sv.model.key if sv.model else "", "name": sv.model.name if sv.model else "",
                        "quant": sv.quant, "ctx": sv.ctx, "uptime": sv.uptime, "offload": sv.offload,
-                       "backend": self.s.engine(), "built": bool(find_binary(self.s))},
+                       "backend": self.s.engine(), "built": bool(find_binary(self.s)), "log": list(sv.log)[-30:]},
             "hardware": {"gpu": asdict(snap.gpu), "cpu": snap.cpu, "cpu_name": hardware.cpu_name(),
                          "cores": hardware.physical_cores(), "ram_used": snap.ram_used, "ram_total": snap.ram_total,
                          "swap_used": snap.swap_used, "disk_free": snap.disk_free},

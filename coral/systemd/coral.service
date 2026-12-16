@@ -3,7 +3,7 @@ Description=Coral, Reef's local AI (OpenAI-compatible API on 127.0.0.1:8098)
 Documentation=https://github.com/nnullbyte/Reef/tree/main/coral
 
 [Service]
-ExecStart=/usr/bin/coral serve
+ExecStart=coral serve
 Restart=on-failure
 RestartSec=3
 
