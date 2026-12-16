@@ -170,7 +170,7 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 - [ ] Phase 2: providers, any GPU, `coral serve` as the daemon (127.0.0.1:8098). Checked with a mock provider and a stand-in llama-server; not with a real model or GPU build.
 - [ ] Phase 3a: Reef's chat on the daemon (Settings → Coral → Chat: Coral, started on demand), `coral` and the user unit installed, `reef coral …`, `reef doctor`, the TUI on the daemon. Checked on a test shell (the target, the settings page) and with a stand-in engine; not yet installed for real.
 - [ ] Phase 3b: Models, Dashboard and agent mode in the Coral app (`CoralEngine`, `CoralAgent`, the daemon's agent sessions and live stats), MCP servers in Settings → Coral. Mockup: `design/mockups/apps/CoralFramework.png`. Checked on a test shell with a stand-in engine (pages, a search, an edit allowed from its card); not with a real model.
-- [ ] Phase 4: voice in the daemon; dictation (hold or tap Super+D) with a floating island of controls, and edge waves in the scheme's accents for dictation and Coral's voice. Mockup: `design/mockups/screens/Dictation.png` (`html/desktop-Dictation.html`), waiting on approval.
+- [ ] Phase 4: voice in the daemon (Settings → Coral → Listening/Speaking: Coral); dictation (hold or tap Super+K) with a floating island of controls, and edge waves in the shell's colors for dictation and Coral's voice. Mockup: `design/mockups/screens/Dictation.png`. Checked on a test shell (the island and waves drawn, a recording written down and handed to a stand-in wtype, the settings' preview); not yet with the microphone or typing into a real window.
 - [ ] Phase 5: computer use for Coral's agent (pointer and keyboard), asked for after Phase 4.
 
 ## v1.0 release

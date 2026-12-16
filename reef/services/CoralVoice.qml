@@ -160,6 +160,8 @@ Singleton {
     function start() {
         if (active)
             return;
+        if (Dictation.active)
+            Dictation.cancel();
         if (!available) {
             if (options.voice)
                 Toasts.show({ text: I18n.tr("Coral's voice needs %1", missing), icon: "mic_off" });
@@ -336,29 +338,45 @@ Singleton {
     function _transcribe(file) {
         file = file ?? runDir + "/coral-in.wav";
         stt._out = "";
-        if (coralListen) {
+        stt.command = sttCommand(file, root.listenLanguage, (Date.now() - _listenStart) / 1000, "coral-in");
+        stt.running = true;
+    }
+
+    // The command that writes `file` down (`seconds` long) the way coral.listen says: Coral's
+    // daemon, the cloud, or whisper-cli here (`name`: its output file in runDir). `model`
+    // overrides whisper's model (dictation's quick passes use the tiny one). Its output goes
+    // to parseStt(). Dictation uses these too.
+    function sttCommand(file, language, seconds, name, model) {
+        if (coralListen && !model) {
             Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
-            stt.command = ["curl", "-sS", "-m", "120", "--retry-connrefused", "--retry", "5", "--retry-delay", "1",
-                "-H", "Content-Type: application/json", "-d", JSON.stringify({ path: file, language: root.listenLanguage }),
+            return ["curl", "-sS", "-m", "120", "--retry-connrefused", "--retry", "5", "--retry-delay", "1",
+                "-H", "Content-Type: application/json", "-d", JSON.stringify({ path: file, language: language }),
                 CoralEngine.base + "/coral/listen"];
-            stt.running = true;
-            return;
         }
-        if (cloudListen) {
-            const lang = root.listenLanguage;
-            stt.command = Coral.curl(true, options.cloud.endpoint, "audio/transcriptions",
+        if (cloudListen && !model)
+            return Coral.curl(true, options.cloud.endpoint, "audio/transcriptions",
                 ["-m", "60", "-F", "file=@" + file, "-F", "model=" + options.cloud.listenModel,
-                    "-F", "response_format=verbose_json"].concat(lang !== "auto" ? ["-F", "language=" + lang] : []));
-            stt.running = true;
-            return;
-        }
+                    "-F", "response_format=verbose_json"].concat(language !== "auto" ? ["-F", "language=" + language] : []));
         // whisper encodes a 30 s window by default; a window as long as the clip (50 frames
         // a second, with a margin) is much faster on a CPU. No temperature fallback either.
-        const seconds = (Date.now() - _listenStart) / 1000;
         const ctx = Math.max(128, Math.min(1500, Math.ceil(seconds * 50) + 64));
-        stt.command = ["sh", "-c", "\"$1\" -m \"$2\" -f \"$4\" -l " + root.listenLanguage
-            + " -t $(nproc) -ac " + ctx + " -nf -oj -of \"$3/coral-in\" >/dev/null 2>&1 && cat \"$3/coral-in.json\"", "sh", sttBin, sttModel, runDir, file];
-        stt.running = true;
+        return ["sh", "-c", "\"$1\" -m \"$2\" -f \"$4\" -l \"$5\" -t $(nproc) -ac " + ctx
+            + " -nf -oj -of \"$3/$6\" >/dev/null 2>&1 && cat \"$3/$6.json\"", "sh", sttBin, model || sttModel, runDir, file, language || "auto", name];
+    }
+    // { text, language, error } from what sttCommand printed: whisper-cli's JSON, the cloud's
+    // verbose_json or the daemon's answer. Noise tags ([BLANK_AUDIO], (music)) are dropped.
+    function parseStt(out, remote) {
+        let text = "", lang = "", error = "";
+        try {
+            const r = JSON.parse(out);
+            lang = _code(r.result?.language ?? r.language ?? "");
+            text = r.transcription ? r.transcription.map(t => t.text).join(" ") : (r.text ?? "");
+            error = r.error?.message ?? "";
+        } catch (e) {
+            error = remote ? (out.trim().split("\n")[0] || "no answer") : "";
+        }
+        text = text.replace(/\[[^\]]*\]|\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+        return { text: text, language: lang, error: error };
     }
 
     Process {
@@ -371,23 +389,14 @@ Singleton {
         onExited: {
             if (root.phase !== "transcribing")
                 return;
-            let text = "", lang = "", error = "";
-            try {
-                const r = JSON.parse(_out);
-                // whisper-cli's JSON, or the cloud's verbose_json.
-                lang = root._code(r.result?.language ?? r.language ?? "");
-                text = r.transcription ? r.transcription.map(t => t.text).join(" ") : (r.text ?? "");
-                error = r.error?.message ?? "";
-            } catch (e) {
-                error = root.cloudListen || root.coralListen ? (_out.trim().split("\n")[0] || "no answer") : "";
-            }
-            if (error !== "") {
+            const r = root.parseStt(_out, root.cloudListen || root.coralListen);
+            let text = r.text;
+            const lang = r.language;
+            if (r.error !== "") {
                 root.cancel();
-                Toasts.show({ text: I18n.tr("Couldn't write it down: %1", error), icon: "error" });
+                Toasts.show({ text: I18n.tr("Couldn't write it down: %1", r.error), icon: "error" });
                 return;
             }
-            // whisper marks noise as [BLANK_AUDIO], (music) and the like.
-            text = text.replace(/\[[^\]]*\]|\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
             if (root._fromWake) {
                 root._fromWake = false;
                 text = CoralWake.strip(text);

@@ -6,6 +6,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ### Added
 - **Coral, Reef's own local AI** (from Nox): a daemon on 127.0.0.1:8098 that runs models with llama.cpp on NVIDIA, AMD, Intel or the CPU, a terminal app and a CLI (`reef coral tui`, `setup`, `pull`), and other providers (Groq, OpenRouter, Anthropic, Ollama) through one API. Coral is the default for chat in new setups.
+- **Dictation**: hold Super+K and speak, and it's typed where you are (tap to keep listening). The screen's edges wave in the shell's colors while you speak, and while Coral's voice mode listens and talks.
 - **The Coral app runs Coral**: **Models** (what fits this computer, with each quant's speed, downloads, load and unload), a **Dashboard** (speed, context, where the model sits, the GPU) and **agent mode** (a conversation works in a folder with tools and MCP servers, asking before edits and commands, with the diff).
 - **Music**: a Reef app with Now playing, Lyrics, the players, and a **local library** (Songs, Albums, Artists from your music folders, played with mpv). The visualizer can take its color from the album art.
 - **Photos plays videos** (play, seek, mute), animates GIFs and WebPs, and opens RAW, HEIF, AVIF, JXL, PSD, XCF and more.

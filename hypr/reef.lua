@@ -75,6 +75,9 @@ local keys = {
     -- Coral: voice (the chat until voice is set up), and the app.
     coral         = { "SUPER + C" },
     coralApp      = { "SUPER + SHIFT + C" },
+    -- Dictation: hold to talk (or tap, then tap again), typed where you are; Shift cancels.
+    dictate       = { "SUPER + K" },
+    dictateCancel = { "SUPER + SHIFT + K" },
     -- The control center, its tiles to customize, Do not disturb.
     controlCenter = { { "SUPER + N", "SUPER + A" } },
     controlCenterEdit = { "CTRL + SUPER + N" },

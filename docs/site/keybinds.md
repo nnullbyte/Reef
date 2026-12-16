@@ -39,6 +39,8 @@ You can see this list at any time with `Super + /` (Settings → Keyboard & shor
 | `Super + Shift + P` | Pick a color from the screen |
 | `Super + C` | Coral voice mode (the Island chat until voice is set up) |
 | `Super + Shift + C` | The Coral app |
+| `Super + K` | Dictation: hold and speak, or tap to keep listening; typed where you are |
+| `Super + Shift + K` | Cancel dictation |
 | `Super + G` | Dive, the game overlay |
 
 ## Screenshots and recording

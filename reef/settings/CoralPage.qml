@@ -231,6 +231,117 @@ Column {
         }
     }
 
+    readonly property var dictation: root.coral.dictation
+    readonly property var waves: root.coral.waves
+
+    SettingsSection {
+        width: parent.width
+        title: I18n.tr("Dictation")
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Dictation")
+            description: I18n.tr("Super+K: hold to talk, or tap to keep listening. What you say is typed where you are.")
+            checked: root.dictation.enabled
+            onToggled: Config.options.coral.dictation.enabled = !checked
+        }
+        Choice {
+            visible: root.dictation.enabled
+            text: I18n.tr("Language")
+            options: [{ value: "auto", label: I18n.tr("Detect") }, { value: "es", label: I18n.tr("Español") }, { value: "en", label: I18n.tr("English") }]
+            current: root.dictation.language
+            onSelected: v => Config.options.coral.dictation.language = v
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.dictation.enabled
+            text: I18n.tr("Tidy up with Coral")
+            description: I18n.tr("Punctuation and filler words, by Coral's model, before it's typed.")
+            checked: root.dictation.tidy
+            onToggled: Config.options.coral.dictation.tidy = !checked
+        }
+        Choice {
+            visible: root.dictation.enabled
+            text: I18n.tr("Controls")
+            options: [{ value: "bottom", label: I18n.tr("Bottom") }, { value: "top", label: I18n.tr("Top") }]
+            current: root.dictation.position
+            onSelected: v => Config.options.coral.dictation.position = v
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: I18n.tr("Edge waves")
+        // A small screen with the waves as they'll look, moving.
+        Rectangle {
+            id: wavesPreview
+            width: Math.min(parent.width, Tokens.coralCardMin)
+            height: width * 10 / 16
+            radius: Tokens.radiusLg
+            color: Colors.surfaceContainerLowest
+            clip: true
+            Accessible.role: Accessible.Graphic
+            Accessible.name: I18n.tr("Preview of the edge waves")
+            // A voice rising and falling, so Follow the voice shows.
+            property real t: 0
+            FrameAnimation {
+                running: wavesPreview.visible && !Motion.reduceMotion
+                onTriggered: wavesPreview.t += frameTime
+            }
+            EdgeWaves {
+                anchors.fill: parent
+                radius: Tokens.radiusLg
+                size: wavesPreview.width / Tokens.coralAppWidth
+                level: 0.5 + 0.5 * Math.sin(wavesPreview.t * 2.2)
+            }
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("While dictating")
+            checked: root.waves.dictation
+            onToggled: Config.options.coral.waves.dictation = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("While Coral listens and speaks")
+            checked: root.waves.voice
+            onToggled: Config.options.coral.waves.voice = !checked
+        }
+        Choice {
+            text: I18n.tr("Colors")
+            options: [{ value: "scheme", label: I18n.tr("Shell colors") }, { value: "wallpaper", label: I18n.tr("Wallpaper") }, { value: "one", label: I18n.tr("One color") }]
+            current: root.waves.colors
+            onSelected: v => Config.options.coral.waves.colors = v
+        }
+        SliderRow {
+            width: parent.width
+            text: I18n.tr("Thickness")
+            value: root.waves.thickness
+            format: v => Math.round(v * 100) + "%"
+            onMoved: v => Config.options.coral.waves.thickness = v
+        }
+        SliderRow {
+            width: parent.width
+            text: I18n.tr("Waves")
+            value: root.waves.waviness
+            format: v => Math.round(v * 100) + "%"
+            onMoved: v => Config.options.coral.waves.waviness = v
+        }
+        SliderRow {
+            width: parent.width
+            text: I18n.tr("Speed")
+            value: root.waves.speed
+            format: v => Math.round(v * 100) + "%"
+            onMoved: v => Config.options.coral.waves.speed = v
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Follow the voice")
+            description: I18n.tr("Louder makes the waves bigger.")
+            checked: root.waves.followVoice
+            onToggled: Config.options.coral.waves.followVoice = !checked
+        }
+    }
+
     SettingsSection {
         width: parent.width
         title: I18n.tr("Voice")

@@ -583,6 +583,28 @@ Singleton {
                 // Agent mode (a conversation with a folder): ask before edits and commands,
                 // allow edits inside the folder (edits), or allow anything (yolo).
                 property string agentMode: "ask"
+                // Dictation (Super+D: hold to talk, tap to keep listening): what you say is
+                // typed into the focused window. Language: auto or a code; tidy: Coral's model
+                // fixes punctuation and drops filler words first; position: the island's edge.
+                property JsonObject dictation: JsonObject {
+                    property bool enabled: true
+                    property string language: "auto"
+                    property bool tidy: false
+                    property string position: "bottom"   // bottom | top
+                }
+                // The waves along the screen's edges while dictating and while Coral's voice
+                // listens or speaks. colors: scheme (the shell's colors, from the palette or the
+                // wallpaper), wallpaper (the wallpaper's own colors) or one (primary).
+                // thickness, waviness and speed run 0..1 (0.5 is the default look).
+                property JsonObject waves: JsonObject {
+                    property bool dictation: true
+                    property bool voice: true
+                    property string colors: "scheme"
+                    property real thickness: 0.5
+                    property real waviness: 0.5
+                    property real speed: 0.5
+                    property bool followVoice: true
+                }
                 // Coral's daemon (coral.chat "coral"): started when chat needs it.
                 property JsonObject daemon: JsonObject {
                     property int port: 8098

@@ -218,6 +218,16 @@ Singleton {
     readonly property real coralDiffLine: 24 * zoom
     readonly property real coralChip: 30 * zoom
     readonly property real coralQuant: 36 * zoom
+    readonly property real wavesThickness: 10 * zoom
+    readonly property real wavesAmplitude: 9 * zoom
+    readonly property real wavesGlow: 28 * zoom
+    readonly property real dictationIslandHeight: 64 * zoom
+    readonly property real dictationMic: 48 * zoom
+    readonly property real dictationButton: 44 * zoom
+    readonly property real dictationTranscriptWidth: 300 * zoom
+    readonly property real dictationBar: 4 * zoom
+    readonly property real dictationBarsHeight: 36 * zoom
+    readonly property real dictationMargin: 72 * zoom
     readonly property real coralSpeedCol: 104 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom
@@ -908,6 +918,8 @@ Singleton {
     readonly property real coralBeatAngle: 60
     readonly property real coralPoll: 2000
     readonly property real coralDownloadPoll: 1000
+    readonly property real dictationTap: 350
+    readonly property real dictationPartial: 2500
     readonly property real coralPulse: 0.32
     readonly property real lockCaptureWait: 800
     readonly property real notesSaveDelay: 600

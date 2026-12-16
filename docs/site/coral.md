@@ -62,6 +62,12 @@ MCP servers use the same file as Claude Code: `~/.config/coral/mcp.json` (Settin
 }}
 ```
 
+## Dictation
+
+Hold `Super + K` and speak: when you let go, what you said is typed where you were (any app). Tap it instead to keep listening until you tap it again or press Done. `Super + Shift + K` cancels. While it listens, the screen's edges glow and wave in your shell's colors, louder as you speak, and a small black island shows the words so far, the language, and Pause, Cancel and Done.
+
+It listens the way Coral does (Settings → Coral → Listening). **Tidy up with Coral** has Coral's model fix the punctuation and drop the "um"s before it's typed. The waves' colors (the shell's, the wallpaper's or one), thickness, waviness and speed are in Settings → Coral → Edge waves; the same waves show while Coral's voice mode listens and speaks.
+
 ## Voice mode
 
 `Super + C`, the Coral tile in the control center, or `reef coral voice`. The Island turns into the Pearl, which pulses as you speak and as Coral answers. Coral stops listening after a pause, writes down what you said, answers, and reads the reply aloud in a voice for the language you used. It then listens a few seconds longer for a follow-up before folding back into the Island.

@@ -50,6 +50,7 @@ Scope {
 
 
 
+
     IpcHandler {
         target: "reef"
 
@@ -692,6 +693,16 @@ Scope {
             description: Actions.actions[modelData][0]
             onPressed: Actions.run(modelData)
         }
+    }
+
+    // Dictation (hypr/reef.lua binds Super+K's press and release to this): held, it listens
+    // until let go; tapped, until pressed again.
+    GlobalShortcut {
+        appid: "reef"
+        name: "dictate"
+        description: I18n.tr("Dictation: hold to talk, tap to keep listening")
+        onPressed: Dictation.pressed()
+        onReleased: Dictation.released()
     }
 
     // Holding Super (hypr/reef.lua binds Super's press to this): the Navigator shows the
