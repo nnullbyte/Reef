@@ -126,7 +126,7 @@ Singleton {
             list = list.filter(f => f.dir === album);
         const q = query.trim().toLowerCase();
         if (q !== "")
-            list = list.filter(f => (f.name + " " + Qt.formatDate(new Date(f.date), "dddd d MMMM yyyy MMM")).toLowerCase().includes(q));
+            list = list.filter(f => (f.name + " " + I18n.date(new Date(f.date), "dddd d MMMM yyyy MMM")).toLowerCase().includes(q));
         return list;
     }
     function count(dir) {
@@ -368,12 +368,12 @@ Singleton {
         const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()), today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
         const n = Math.round((today - day) / 86400000);
         if (n === 0)
-            return { key: "d" + day.getTime(), title: I18n.tr("Today"), sub: Qt.formatDate(d, "ddd d MMM") };
+            return { key: "d" + day.getTime(), title: I18n.tr("Today"), sub: I18n.date(d, "ddd d MMM") };
         if (n === 1)
-            return { key: "d" + day.getTime(), title: I18n.tr("Yesterday"), sub: Qt.formatDate(d, "ddd d MMM") };
+            return { key: "d" + day.getTime(), title: I18n.tr("Yesterday"), sub: I18n.date(d, "ddd d MMM") };
         if (n > 1 && n < 7)
-            return { key: "d" + day.getTime(), title: Qt.formatDate(d, "dddd d MMMM"), sub: "" };
-        return { key: "m" + d.getFullYear() + "-" + d.getMonth(), title: Qt.formatDate(d, "MMMM yyyy"), sub: "" };
+            return { key: "d" + day.getTime(), title: I18n.date(d, "dddd d MMMM"), sub: "" };
+        return { key: "m" + d.getFullYear() + "-" + d.getMonth(), title: I18n.date(d, "MMMM yyyy"), sub: "" };
     }
     function length(s) {
         const m = Math.floor(s / 60), r = s % 60;

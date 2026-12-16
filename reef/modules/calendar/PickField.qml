@@ -19,7 +19,7 @@ Item {
     property bool readOnly: false
     signal picked(date value)
 
-    readonly property string shown: mode === "date" ? Qt.formatDate(value, value.getFullYear() === new Date().getFullYear() ? "ddd d MMM" : "ddd d MMM yyyy")
+    readonly property string shown: mode === "date" ? I18n.date(value, value.getFullYear() === new Date().getFullYear() ? "ddd d MMM" : "ddd d MMM yyyy")
         : Calendar.timeText(value)
 
     implicitWidth: Math.max(input.contentWidth, metrics.width) + Tokens.space3_5 * 2

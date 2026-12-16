@@ -86,7 +86,7 @@ Singleton {
                     { icon: "calendar_month", text: I18n.tr("Open Calendar"), run: () => Calendar.open("", "") },
                     { icon: "alarm", text: I18n.tr("Open Clock"), run: () => Clock.open("") }
                 ], [
-                    { icon: "content_copy", text: I18n.tr("Copy date and time"), run: () => Quickshell.clipboardText = Qt.formatDateTime(new Date(), "dddd d MMMM yyyy, " + bar.clockFormat) },
+                    { icon: "content_copy", text: I18n.tr("Copy date and time"), run: () => Quickshell.clipboardText = I18n.date(new Date(), "dddd d MMMM yyyy") + ", " + I18n.date(new Date(), bar.clockFormat) },
                     { icon: "schedule", text: I18n.tr("24-hour clock"), checked: check(!Clock.twelveHour), run: () => bar.clockFormat = Clock.twelveHour ? "hh:mm" : "h:mm AP" }
                 ]];
         case "wifi":

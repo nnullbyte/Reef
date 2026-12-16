@@ -75,7 +75,7 @@ Item {
     }
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: "Time " + Time.time + (date ? ", " + Qt.formatDate(Time.now, "dddd d MMMM") : "")
+    Accessible.name: I18n.tr("Time %1", Time.time) + (date ? ", " + I18n.date(Time.now, "dddd d MMMM") : "")
 
     implicitWidth: Math.max(dateText.visible ? dateText.implicitWidth : 0, face.width)
     implicitHeight: (dateText.visible ? dateText.height + Tokens.space3 : 0) + face.height
@@ -133,7 +133,7 @@ Item {
         visible: root.date
         style: "lockClockDate"
         color: root.ink
-        text: Qt.formatDate(Time.now, "dddd d MMMM")
+        text: I18n.date(Time.now, "dddd d MMMM")
         opacity: dateIn.value
     }
 

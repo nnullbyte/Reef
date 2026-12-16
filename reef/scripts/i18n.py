@@ -21,6 +21,8 @@
 Counts use I18n.trn("%1 window", "%1 windows", n): the language file keeps a list of forms
 under the singular, chosen by its "_plural" rule (a JS expression of n giving the index).
 I18n.trc("weather", "Clear") is the same English in another sense, keyed "weather|Clear".
+I18n.date(d, "dddd d MMMM") formats dates in the language's locale; the format is a key,
+so a language can reorder it or add words ("dddd, d 'de' MMMM").
 Keys starting with "_" are the file's settings, not strings.
 """
 import glob
@@ -35,6 +37,8 @@ PROPS = r"(?:text|label|title|placeholder|placeholderText|subtitle|description|a
 LITERAL = re.compile(r'(?<![\w.])(' + PROPS + r'\s*:\s*)"((?:[^"\\\n]|\\.)*)"' + r'(?!\s*[+.\[])')
 TR = re.compile(r'I18n\.tr\(\s*"((?:[^"\\\n]|\\.)*)"')
 TRC = re.compile(r'I18n\.trc\(\s*"([\w.-]+)"\s*,\s*"((?:[^"\\\n]|\\.)*)"')
+# I18n.date(d, "dddd d MMMM"): the format is a key too (a language reorders it).
+DATEFMT = re.compile(r'I18n\.(?:date|time)\((?:[^"()]|\([^()]*\))*?,\s*(?:[^,"]*\?\s*)?"((?:[^"\\\n]|\\.)*)"(?:\s*:\s*"((?:[^"\\\n]|\\.)*)")?')
 TRN = re.compile(r'I18n\.trn\(\s*"((?:[^"\\\n]|\\.)*)"')
 # Window titles Hyprland's rules match (hypr/config/reef/rules.lua): never translated.
 KEEP = re.compile(r'^(Choose a (wallpaper|logo|picture)|Attach to the conversation|Coral)$')
@@ -174,6 +178,8 @@ def used():
         src = open(f).read()
         for m in TR.finditer(src):
             keys.add(json.loads('"' + m.group(1) + '"'))
+        for m in DATEFMT.finditer(src):
+            keys.update(json.loads('"' + g + '"') for g in m.groups() if g)
         for m in TRC.finditer(src):
             keys.add(m.group(1) + "|" + json.loads('"' + m.group(2) + '"'))
         for m in TRN.finditer(src):

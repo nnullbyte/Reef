@@ -67,10 +67,11 @@ Singleton {
     readonly property bool twelveHour: /a/i.test(Config.options.bar.clockFormat)
     function timeText(hour, minute) {
         const d = new Date(2000, 0, 1, hour, minute);
-        return Qt.formatTime(d, twelveHour ? "h:mm AP" : "hh:mm");
+        return I18n.date(d, twelveHour ? "h:mm AP" : "hh:mm");
     }
     // "Every day", "Weekdays", "Weekends", "Once", else the days ("Mon, Wed").
-    readonly property var dayNames: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    // Monday first, as alarms keep their days.
+    readonly property var dayNames: [1, 2, 3, 4, 5, 6, 0].map(d => I18n.dayName(d, true))
     function daysText(days) {
         const on = (days ?? []).map((v, i) => v ? i : -1).filter(i => i >= 0);
         if (on.length === 0)
@@ -158,7 +159,7 @@ Singleton {
         for (const a of due) {
             // Long overdue (the computer slept through it): missed, not rung.
             if (now - a.next > Tokens.alarmRingLength)
-                _notify("Missed alarm", `${timeText(a.hour, a.minute)}${a.label ? " · " + a.label : ""}`);
+                _notify(I18n.tr("Missed alarm"), timeText(a.hour, a.minute) + (a.label ? " · " + a.label : ""));
             else
                 ring("alarm", a.id, a.label || "Alarm", timeText(a.hour, a.minute));
             _afterRing(a);
@@ -493,14 +494,14 @@ Singleton {
             // Rang (or should have) while Reef wasn't running.
             for (const a of alarmsIn)
                 if (a.on && a.next > 0 && a.next < t - 60000)
-                    _notify("Missed alarm", `${timeText(a.hour, a.minute)}${a.label ? " · " + a.label : ""}`);
+                    _notify(I18n.tr("Missed alarm"), timeText(a.hour, a.minute) + (a.label ? " · " + a.label : ""));
             alarms = _plan(alarmsIn.map(a => {
                 const once = !(a.days ?? []).some(v => v);
                 const missed = a.on && a.next > 0 && a.next < t - 60000;
                 return Object.assign({}, a, { snoozedUntil: a.snoozedUntil > t ? a.snoozedUntil : 0, on: missed && once ? false : a.on });
             }));
             for (const tm of Countdown.restore(s.timers))
-                _notify("Timer done", `${tm.name} ended at ${Qt.formatTime(new Date(tm.endsAt), twelveHour ? "h:mm AP" : "hh:mm")}`);
+                _notify(I18n.tr("Timer done"), I18n.tr("%1 ended at %2", tm.name, I18n.date(new Date(tm.endsAt), twelveHour ? "h:mm AP" : "hh:mm")));
             Stopwatch.restore(s.stopwatch);
             cities = s.cities ?? [];
             here = s.here ?? null;

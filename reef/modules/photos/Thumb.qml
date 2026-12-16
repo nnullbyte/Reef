@@ -25,7 +25,7 @@ Item {
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: file.name + ", " + Qt.formatDateTime(new Date(file.date), "d MMMM yyyy, hh:mm")
+    Accessible.name: file.name + ", " + I18n.date(new Date(file.date), "d MMMM yyyy, hh:mm")
         + (file.kind === "video" ? ", " + I18n.tr("recording, %1", Photos.length(file.duration)) : "") + (picked ? ", " + I18n.tr("selected") : "")
     Accessible.selected: picked
     Keys.onReturnPressed: Photos.selecting ? Photos.toggle(file.path) : opened(root)

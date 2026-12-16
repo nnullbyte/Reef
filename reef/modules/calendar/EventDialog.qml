@@ -115,7 +115,7 @@ Item {
     }
 
     // ── repeats ──
-    readonly property var dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    readonly property var dayNames: [0, 1, 2, 3, 4, 5, 6].map(d => I18n.dayName(d, false))
     readonly property var dayCodes: ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
     function _setRule(r) {
         originalRule = r;
@@ -184,9 +184,9 @@ Item {
             : freq === "MONTHLY" ? (one ? I18n.tr("Every month") : I18n.tr("Every %1 months", interval))
             : (one ? I18n.tr("Every year") : I18n.tr("Every %1 years", interval));
         if (freq === "WEEKLY")
-            t = I18n.tr("%1 on %2", t, dayNames.filter((n, i) => days[i]).map(n => n.slice(0, 3)).join(", "));
+            t = I18n.tr("%1 on %2", t, [0, 1, 2, 3, 4, 5, 6].filter(i => days[i]).map(i => I18n.dayName(i, true)).join(", "));
         if (ending === "until")
-            t += " · " + I18n.tr("until %1", Qt.formatDate(until, "d MMM yyyy"));
+            t += " · " + I18n.tr("until %1", I18n.date(until, "d MMM yyyy"));
         else if (ending === "count")
             t += " · " + I18n.trn("once", "%1 times", count);
         return t;

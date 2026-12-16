@@ -120,7 +120,7 @@ Column {
                             style: "bodySm"
                             color: Colors.on.surfaceVariant
                             elide: Text.ElideRight
-                            text: [row.modelData.created ? Qt.formatDateTime(new Date(row.modelData.created), "d MMM yyyy, hh:mm") : "",
+                            text: [row.modelData.created ? I18n.date(new Date(row.modelData.created), "d MMM yyyy, hh:mm") : "",
                                 row.modelData.wallpaperName].filter(t => t !== "").join(" · ")
                         }
                     }

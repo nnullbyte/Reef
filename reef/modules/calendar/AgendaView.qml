@@ -62,7 +62,7 @@ Item {
             return I18n.tr("Tomorrow");
         if (n === -1)
             return I18n.tr("Yesterday");
-        return Qt.formatDate(d, d.getFullYear() === t.getFullYear() ? "ddd d MMM" : "ddd d MMM yyyy");
+        return I18n.date(d, d.getFullYear() === t.getFullYear() ? "ddd d MMM" : "ddd d MMM yyyy");
     }
 
     ListView {

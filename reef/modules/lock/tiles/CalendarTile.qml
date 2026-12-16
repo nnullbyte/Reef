@@ -14,7 +14,7 @@ LockTile {
     readonly property color ink: size === "large" ? Colors.on.surface : Colors.on.primaryContainer
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Qt.formatDate(today, "dddd d MMMM") + (Calendar.next ? ", next " + Calendar.next.title : "")
+    Accessible.name: I18n.date(today, "dddd d MMMM") + (Calendar.next ? ", " + I18n.tr("next %1", Calendar.next.title) : "")
 
     // Small and wide: the day.
     Column {
@@ -24,18 +24,18 @@ LockTile {
         StyledText {
             style: "labelLg"
             color: root.ink
-            text: Qt.formatDate(root.today, "dddd")
+            text: I18n.date(root.today, "dddd")
         }
         StyledText {
             style: "lockTileBig"
             color: root.ink
-            text: Qt.formatDate(root.today, "d")
+            text: I18n.date(root.today, "d")
         }
         StyledText {
             style: "labelMd"
             color: root.ink
             opacity: Tokens.widgetSecondaryOpacity
-            text: Qt.formatDate(root.today, "MMMM")
+            text: I18n.date(root.today, "MMMM")
         }
     }
     // Wide: the next event.
@@ -95,7 +95,7 @@ LockTile {
 
         StyledText {
             style: "labelLg"
-            text: Qt.formatDate(root.today, "MMMM yyyy")
+            text: I18n.date(root.today, "MMMM yyyy")
         }
         Grid {
             columns: 7

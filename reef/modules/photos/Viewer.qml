@@ -495,7 +495,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "bodyMd"
                     color: Colors.on.islandVariant
-                    text: root.file ? Qt.formatDateTime(new Date(root.file.date), "ddd d MMM · hh:mm") : ""
+                    text: root.file ? I18n.date(new Date(root.file.date), "ddd d MMM · hh:mm") : ""
                 }
             }
         }
@@ -784,7 +784,7 @@ Item {
             spacing: Tokens.space3
             Repeater {
                 model: root.file ? [
-                    ["calendar_today", Qt.formatDateTime(new Date(root.file.date), "dddd d MMMM yyyy, hh:mm")],
+                    ["calendar_today", I18n.date(new Date(root.file.date), "dddd d MMMM yyyy, hh:mm")],
                     ["photo_size_select_large", root.file.w > 0 ? `${root.file.w} × ${root.file.h}` + (root.file.kind === "video" ? " · " + Photos.length(root.file.duration) : "") : ""],
                     ["description", Photos.sizeText(root.file.size)],
                     ["photo_camera", root.file.camera],

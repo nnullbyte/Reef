@@ -791,7 +791,7 @@ PanelWindow {
             }
             StyledText {
                 style: "bodyLg"
-                text: Qt.formatDate(Time.now, "dddd, d MMMM") + (Battery.present ? " · battery " + Battery.percent : "")
+                text: I18n.date(Time.now, "dddd, d MMMM") + (Battery.present ? " · " + I18n.tr("battery %1", Battery.percent) : "")
             }
         }
     }

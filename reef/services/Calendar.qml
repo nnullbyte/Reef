@@ -228,13 +228,13 @@ Singleton {
     // ── words ──
     readonly property bool twelveHour: /a/i.test(Config.options.bar.clockFormat)
     function timeText(d) {
-        return Qt.formatTime(d, twelveHour ? "h:mm AP" : "hh:mm");
+        return I18n.date(d, twelveHour ? "h:mm AP" : "hh:mm");
     }
     function describe(e) {
         if (!e)
             return "";
-        const day = Qt.formatDate(e.start, "ddd d");
-        return e.allDay ? `${day} · All day` : `${day} · ${Qt.formatTime(e.start, Config.options.bar.clockFormat)}`;
+        const day = I18n.date(e.start, "ddd d");
+        return day + " · " + (e.allDay ? I18n.tr("All day") : I18n.date(e.start, Config.options.bar.clockFormat));
     }
     function startsIn(e) {
         const m = Math.round((e.start.getTime() - now) / 60000);
@@ -542,7 +542,7 @@ Singleton {
                 const key = o.key + "|" + min;
                 if (at > since && at <= t && !_fired.some(f => f.k === key)) {
                     const late = t - at > 5 * 60000;
-                    _notify((late ? "Missed: " : "") + o.title, (o.allDay ? Qt.formatDate(o.start, "ddd d MMM") + " · All day" : describe(o) + " – " + timeText(o.end)) + (o.location ? " · " + o.location : ""));
+                    _notify(late ? I18n.tr("Missed: %1", o.title) : o.title, (o.allDay ? I18n.date(o.start, "ddd d MMM") + " · " + I18n.tr("All day") : describe(o) + " – " + timeText(o.end)) + (o.location ? " · " + o.location : ""));
                     _fired = _fired.concat([{ k: key, at: at }]);
                     sent = true;
                 }

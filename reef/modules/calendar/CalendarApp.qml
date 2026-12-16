@@ -87,14 +87,13 @@ AppWindow {
             return I18n.tr("Search");
         const f = Calendar.focusDate;
         if (Calendar.view === "month")
-            return Qt.formatDate(f, "MMMM yyyy");
+            return I18n.date(f, "MMMM yyyy");
         if (Calendar.view === "agenda")
             return I18n.tr("Agenda");
         const s = new Date(f.getFullYear(), f.getMonth(), f.getDate() - (f.getDay() - Calendar.firstDay + 7) % 7);
         const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
         const year = e.getFullYear() !== new Date().getFullYear() ? " " + e.getFullYear() : "";
-        return s.getMonth() === e.getMonth() ? `${s.getDate()} – ${Qt.formatDate(e, "d MMM")}${year}`
-            : `${Qt.formatDate(s, "d MMM")} – ${Qt.formatDate(e, "d MMM")}${year}`;
+        return (s.getMonth() === e.getMonth() ? I18n.date(s, "d") : I18n.date(s, "d MMM")) + " – " + I18n.date(e, "d MMM") + year;
     }
     readonly property string unit: Calendar.view === "month" ? "month" : "week"
 

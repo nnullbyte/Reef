@@ -315,7 +315,7 @@ Item {
                         height: cardColumn.implicitHeight + Tokens.appCardPadding * 2
                         activeFocusOnTab: true
                         Accessible.role: Accessible.StaticText
-                        Accessible.name: `${modelData.name}, ${time ? Qt.formatTime(time, Clock.twelveHour ? "h:mm AP" : "hh:mm") : ""}, ${relation}`
+                        Accessible.name: modelData.name + ", " + (time ? I18n.date(time, Clock.twelveHour ? "h:mm AP" : "hh:mm") : "") + ", " + relation
                         Keys.onDeletePressed: if (!local) Clock.removeCity(modelData.index)
 
                         HoverHandler {
@@ -369,7 +369,7 @@ Item {
                             }
                             StyledText {
                                 style: "appNumeral"
-                                text: card.time ? Qt.formatTime(card.time, Clock.twelveHour ? "h:mm AP" : "hh:mm") : "–"
+                                text: card.time ? I18n.date(card.time, Clock.twelveHour ? "h:mm AP" : "hh:mm") : "–"
                             }
 
                             // Night, day, night across 24 h, and a dot at now.

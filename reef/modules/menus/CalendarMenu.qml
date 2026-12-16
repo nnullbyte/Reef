@@ -35,7 +35,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - prev.width - next.width - clockButton.width - calendarButton.width - parent.spacing * 4
             style: "cardTitle"
-            text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
+            text: I18n.date(new Date(root.year, root.month, 1), "MMMM yyyy")
         }
         // The bar's clock opens this menu: the Calendar and Clock apps are a click away.
         CayButton {
@@ -77,7 +77,7 @@ Column {
 
         Repeater {
             // 2023-01-01 was a Sunday.
-            model: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.formatDate(new Date(2023, 0, 1 + (Calendar.firstDay + i) % 7), "ddd").slice(0, 1))
+            model: [0, 1, 2, 3, 4, 5, 6].map(i => I18n.dayName((Calendar.firstDay + i) % 7, true).slice(0, 1).toUpperCase())
             StyledText {
                 required property string modelData
                 width: grid.cell
@@ -105,7 +105,7 @@ Column {
                 height: Tokens.calendarDay
 
                 Accessible.role: Accessible.StaticText
-                Accessible.name: real ? Qt.formatDate(date, "dddd d MMMM") + (isToday ? ", today" : "") + (hasEvents ? ", has events" : "") : ""
+                Accessible.name: real ? I18n.date(date, "dddd d MMMM") + (isToday ? ", " + I18n.tr("today") : "") + (hasEvents ? ", " + I18n.tr("has events") : "") : ""
 
                 ShapeItem {
                     anchors.centerIn: parent

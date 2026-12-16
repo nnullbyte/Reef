@@ -17,6 +17,10 @@ import Quickshell.Io
 //                                      ({ "%1 window": ["%1 ventana", "%1 ventanas"] }) and
 //                                      picks one with its "_plural" rule ("n != 1": 0 or 1).
 //   I18n.language                      the code in use ("en", "es", …)
+//   I18n.date(d, "dddd d MMMM")        a date or time in the language's locale; the format is
+//                                      itself translated ("dddd, d 'de' MMMM" in Spanish)
+//   I18n.dayName(0, true)              "Sun"/"dom.": a day (0 Sunday) in the locale
+//   I18n.locale                        the Qt locale for numbers and names
 Singleton {
     id: root
 
@@ -32,6 +36,26 @@ Singleton {
         return languages.some(l => l.code === want) ? want : "en";
     }
     property var _map: ({})
+    // The system's own locale when it speaks the language in use (keeps its region), else
+    // the language's.
+    readonly property var locale: language === systemLanguage ? Qt.locale() : Qt.locale(language)
+
+    // Dates and times for people (never for file names or commands: those use Qt.formatDate).
+    function date(d, format) {
+        if (d === undefined || d === null || d === "")
+            return "";
+        const t = d instanceof Date ? d : new Date(d);
+        return isNaN(t.getTime()) ? "" : t.toLocaleString(locale, tr(format));
+    }
+    function time(d, format) {
+        return date(d, format);
+    }
+    function dayName(day, short) {
+        return locale.dayName(day, short ? Locale.ShortFormat : Locale.LongFormat);
+    }
+    function monthName(month, short) {
+        return locale.standaloneMonthName(month, short ? Locale.ShortFormat : Locale.LongFormat);
+    }
     // The language's plural rule as a function of n giving the form's index.
     readonly property var _form: {
         const rule = typeof _map._plural === "string" ? _map._plural : "n != 1";

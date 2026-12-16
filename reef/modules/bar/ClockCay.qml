@@ -17,7 +17,7 @@ MenuCay {
     readonly property string show: Config.options.bar.clockShow
     readonly property bool showTime: show !== "date"
     readonly property bool showDate: show !== "time"
-    label: (showTime ? Time.time : "") + (showTime && showDate ? ", " : "") + (showDate ? Qt.formatDate(Time.now, "dddd d MMMM") : "") + ". Calendar"
+    label: (showTime ? Time.time : "") + (showTime && showDate ? ", " : "") + (showDate ? I18n.date(Time.now, "dddd d MMMM") : "") + ". " + I18n.tr("Calendar")
 
     // (A hidden face has no size: the cay measures its children.)
     Row {
@@ -31,7 +31,7 @@ MenuCay {
             // Alone, the date is the cay's title.
             style: root.showTime ? "barSubtitle" : "barTitle"
             color: root.showTime ? Colors.on.surfaceVariant : Colors.on.surface
-            text: Qt.formatDate(Time.now, Config.options.bar.dateFormat)
+            text: I18n.date(Time.now, Config.options.bar.dateFormat)
         }
         StyledText {
             visible: root.showTime
@@ -53,13 +53,13 @@ MenuCay {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: "barSubtitle"
                 color: Colors.on.surfaceVariant
-                text: Qt.formatDate(Time.now, "ddd")
+                text: I18n.date(Time.now, "ddd")
             }
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: root.showTime ? "barSubtitle" : "barClockVertical"
                 wdth: 75
-                text: Qt.formatDate(Time.now, "d")
+                text: I18n.date(Time.now, "d")
             }
         }
         Repeater {

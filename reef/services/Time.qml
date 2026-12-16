@@ -7,8 +7,8 @@ Singleton {
     id: root
 
     readonly property date now: clock.date
-    readonly property string time: Qt.formatTime(clock.date, Config.options.bar.clockFormat)
-    readonly property string date: Qt.formatDate(clock.date, "dddd d MMMM")
+    readonly property string time: I18n.date(clock.date, Config.options.bar.clockFormat)
+    readonly property string date: I18n.date(clock.date, "dddd d MMMM")
 
     SystemClock {
         id: clock

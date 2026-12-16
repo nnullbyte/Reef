@@ -60,7 +60,7 @@ Item {
                     style: "calendarWeekday"
                     color: Colors.on.surfaceVariant
                     // 2023-01-01 was a Sunday.
-                    text: Qt.formatDate(new Date(2023, 0, 1 + (Calendar.firstDay + index) % 7), "ddd")
+                    text: I18n.dayName((Calendar.firstDay + index) % 7, true)
                 }
             }
         }
@@ -81,7 +81,7 @@ Item {
 
             activeFocusOnTab: true
             Accessible.role: Accessible.Table
-            Accessible.name: Qt.formatDate(root.first, "MMMM yyyy")
+            Accessible.name: I18n.date(root.first, "MMMM yyyy")
             Keys.onLeftPressed: root.move(-1)
             Keys.onRightPressed: root.move(1)
             Keys.onUpPressed: root.move(-7)
@@ -113,7 +113,7 @@ Item {
                     clip: true
 
                     Accessible.role: Accessible.Cell
-                    Accessible.name: Qt.formatDate(day, "dddd d MMMM") + (isToday ? ", today" : "")
+                    Accessible.name: I18n.date(day, "dddd d MMMM") + (isToday ? ", " + I18n.tr("today") : "")
                         + (list.length > 0 ? ", " + list.length + (list.length === 1 ? " event" : " events") : "")
                     Accessible.selected: isSelected
 
@@ -225,7 +225,7 @@ Item {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Show all of " + Qt.formatDate(cell.day, "dddd d MMMM")
+                                Accessible.name: I18n.tr("Show all of %1", I18n.date(cell.day, "dddd d MMMM"))
                                 onClicked: {
                                     Calendar.focusDate = cell.day;
                                     Calendar.view = "week";

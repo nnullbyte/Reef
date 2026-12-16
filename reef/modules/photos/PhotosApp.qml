@@ -145,7 +145,7 @@ AppWindow {
                         visible: libRow.showLabel && Photos.loaded
                         style: "labelMd"
                         color: Colors.on.surfaceVariant
-                        text: libRow.modelData.count.toLocaleString(Qt.locale(), "f", 0)
+                        text: libRow.modelData.count.toLocaleString(I18n.locale, "f", 0)
                     }
                 }
             }
@@ -335,7 +335,7 @@ AppWindow {
                 color: Colors.on.surfaceVariant
                 text: {
                     const n = Photos.shown.length;
-                    const what = n === 1 ? "1 picture" : n.toLocaleString(Qt.locale(), "f", 0) + " pictures";
+                    const what = I18n.trn("%2 picture", "%2 pictures", n, n.toLocaleString(I18n.locale, "f", 0));
                     return Photos.loading && !Photos.loaded ? I18n.tr("Looking for pictures…")
                         : Photos.view === "album" && Photos.query === "" ? what + " · " + Photos.album.replace(Photos.home, "~") : what;
                 }

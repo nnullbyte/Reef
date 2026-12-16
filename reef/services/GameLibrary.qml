@@ -81,6 +81,6 @@ Singleton {
         if (min < 60 * 24)
             return I18n.tr("Played %1 h ago", Math.round(min / 60));
         const days = Math.round(min / 60 / 24);
-        return days === 1 ? "Played yesterday" : days < 30 ? "Played " + days + " days ago" : "Played " + Qt.formatDate(new Date(game.lastPlayed), "d MMM yyyy");
+        return days === 1 ? I18n.tr("Played yesterday") : days < 30 ? I18n.tr("Played %1 days ago", days) : I18n.tr("Played %1", I18n.date(new Date(game.lastPlayed), "d MMM yyyy"));
     }
 }

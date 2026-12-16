@@ -77,7 +77,7 @@ Cay {
             media: Media.artist,
             timer: Countdown.paused ? I18n.tr("Paused") : Countdown.label,
             stopwatch: Stopwatch.running ? I18n.tr("Stopwatch") : I18n.tr("Paused"),
-            event: event ? (Calendar.startsIn(event) === "Now" || event.start.getTime() - Date.now() <= Tokens.eventSoon ? Calendar.startsIn(event) : Qt.formatTime(event.start, Config.options.bar.clockFormat)) : "",
+            event: event ? (event.start.getTime() <= Date.now() || event.start.getTime() - Date.now() <= Tokens.eventSoon ? Calendar.startsIn(event) : I18n.date(event.start, Config.options.bar.clockFormat)) : "",
             weather: Weather.ready ? Weather.description : Weather.error,
             system: I18n.tr("RAM %1", SystemStats.memText)
         })[kind] ?? ""

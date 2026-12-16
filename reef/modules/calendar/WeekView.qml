@@ -155,9 +155,9 @@ Item {
                         elide: Text.ElideRight
                         style: "labelLg"
                         color: parent.isToday ? Colors.on.primary : Colors.on.surfaceVariant
-                        text: Qt.formatDate(parent.day, "ddd d")
+                        text: I18n.date(parent.day, "ddd d")
                         Accessible.role: Accessible.ColumnHeader
-                        Accessible.name: Qt.formatDate(parent.day, "dddd d MMMM") + (parent.isToday ? ", today" : "")
+                        Accessible.name: I18n.date(parent.day, "dddd d MMMM") + (parent.isToday ? ", " + I18n.tr("today") : "")
                     }
                 }
             }
@@ -241,7 +241,7 @@ Item {
                         horizontalAlignment: Text.AlignRight
                         style: "labelMd"
                         color: Colors.on.surfaceVariant
-                        text: Calendar.twelveHour ? Qt.formatTime(new Date(2000, 0, 1, root.fromHour + index), "h AP") : ("0" + (root.fromHour + index)).slice(-2)
+                        text: Calendar.twelveHour ? I18n.date(new Date(2000, 0, 1, root.fromHour + index), "h AP") : ("0" + (root.fromHour + index)).slice(-2)
                     }
                 }
 

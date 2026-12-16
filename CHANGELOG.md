@@ -10,7 +10,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **Moving wallpapers**: a video or GIF as the wallpaper, its colors from a still frame, pausing with windows open, in fullscreen or never (Settings → Look).
 - **Clock faces**: the lock screen's six expressive clocks (Pixel, Inflate, Metro, Overlap, Thin, Line) on the desktop clock, and a shape of its own for analog and digital clocks.
 - **Behind the subject**: a widget can sit between the wallpaper and its subject (on by default for clocks; `reef depth install` fetches the model).
-- **Languages**: Spanish, and Settings → Language (System, English, Español). Counts, times and names inside sentences are translated too ("3 ventanas", "Quitar Notas").
+- **Languages**: Spanish, and Settings → Language (System, English, Español). Counts, times and names inside sentences are translated too ("3 ventanas", "Quitar Notas"), and dates follow the language ("miércoles, 16 de diciembre").
 - **Island off** (all monitors or one), **Squared** shape (Settings → Look, windows included), **search in the center** (Settings → Search & tools), and a **preview mode** in Notes (Ctrl+Shift+E).
 
 ### Changed

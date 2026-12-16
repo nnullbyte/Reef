@@ -29,7 +29,7 @@ Item {
     implicitWidth: size
     implicitHeight: size
     Accessible.role: Accessible.StaticText
-    Accessible.name: "Time " + Time.time + (date ? ", " + Qt.formatDate(Time.now, "dddd d MMMM") : "")
+    Accessible.name: I18n.tr("Time %1", Time.time) + (date ? ", " + I18n.date(Time.now, "dddd d MMMM") : "")
 
     // Weather reads only while someone holds it.
     readonly property bool reading: weather && visible
@@ -102,7 +102,7 @@ Item {
                 font.pixelSize: Type.size("clockDigitalLabel") * root.k
                 lineHeight: Type.lineHeight("clockDigitalLabel") * root.k
                 color: root.onAccent
-                text: Qt.formatDate(Time.now, "ddd d MMM")
+                text: I18n.date(Time.now, "ddd d MMM")
             }
         }
     }

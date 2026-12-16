@@ -246,8 +246,8 @@ Column {
             SegmentedButtons {
                 width: parent.width
                 label: I18n.tr("Date format")
-                options: [{ value: "ddd d MMM", label: Qt.formatDate(Time.now, "ddd d MMM") }, { value: "d MMM", label: Qt.formatDate(Time.now, "d MMM") },
-                    { value: "dddd d MMMM", label: Qt.formatDate(Time.now, "dddd d MMMM") }, { value: "dd/MM", label: Qt.formatDate(Time.now, "dd/MM") }]
+                options: [{ value: "ddd d MMM", label: I18n.date(Time.now, "ddd d MMM") }, { value: "d MMM", label: I18n.date(Time.now, "d MMM") },
+                    { value: "dddd d MMMM", label: I18n.date(Time.now, "dddd d MMMM") }, { value: "dd/MM", label: I18n.date(Time.now, "dd/MM") }]
                 current: root.bar.dateFormat
                 onSelected: v => Config.options.bar.dateFormat = v
             }

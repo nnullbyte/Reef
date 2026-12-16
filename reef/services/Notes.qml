@@ -309,8 +309,8 @@ Singleton {
         if (days === 1)
             return I18n.tr("Yesterday");
         if (days < 7)
-            return Qt.formatDate(t, "ddd");
-        return Qt.formatDate(t, t.getFullYear() === today.getFullYear() ? "d MMM" : "d MMM yyyy");
+            return I18n.date(t, "ddd");
+        return I18n.date(t, t.getFullYear() === today.getFullYear() ? "d MMM" : "d MMM yyyy");
     }
     function showInFiles(rel) {
         const uri = "file://" + abs(rel).split("/").map(encodeURIComponent).join("/");

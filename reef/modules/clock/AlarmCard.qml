@@ -100,7 +100,7 @@ Item {
                     border.color: Colors.primary
                     activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][index]
+                    Accessible.name: I18n.dayName((index + 1) % 7, false)
                     Accessible.checked: dayOn
                     function flip() {
                         const d = (root.alarm.days ?? [false, false, false, false, false, false, false]).slice();

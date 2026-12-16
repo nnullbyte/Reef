@@ -48,7 +48,7 @@ GlassCard {
                     anchors.verticalCenter: parent.verticalCenter
                     style: "bodyLg"
                     color: root.ink
-                    text: row.today ? I18n.tr("Today") : W.dayText(row.modelData.time + 43200000, root.reading.offset)
+                    text: row.today ? I18n.tr("Today") : I18n.dayName(W.local(row.modelData.time + 43200000, root.reading.offset).getUTCDay(), true)
                 }
                 Icon {
                     id: dayIcon

@@ -22,7 +22,7 @@ Rectangle {
     color: tone === "primary" ? Colors.primaryContainer : tone === "tertiary" ? Colors.tertiaryContainer : Colors.secondaryContainer
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: Qt.formatDate(Time.now, "dddd d MMMM yyyy")
+    Accessible.name: I18n.date(Time.now, "dddd d MMMM yyyy")
 
     Column {
         anchors.centerIn: parent
@@ -32,7 +32,7 @@ Rectangle {
             style: "labelLg"
             font.capitalization: Font.AllUppercase
             color: root.ink
-            text: Qt.formatDate(Time.now, "dddd")
+            text: I18n.date(Time.now, "dddd")
         }
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -46,7 +46,7 @@ Rectangle {
             style: "optionLabel"
             color: root.ink
             opacity: Tokens.widgetSecondaryOpacity
-            text: Qt.formatDate(Time.now, root.options.year ? "MMMM yyyy" : "MMMM")
+            text: I18n.date(Time.now, root.options.year ? "MMMM yyyy" : "MMMM")
         }
     }
 }
