@@ -162,6 +162,15 @@ Built and checked on a temporary second shell with generated media (an mp4 and a
 - [x] Languages: `I18n.tr()` across the shell (~1,900 call sites), `scripts/i18n.py`, Spanish (1,243 strings), Settings → Language. Checked on a test shell in Spanish (every Settings page, app and the control center open without errors). The login screen follows the language Reef exports (`translations.js`, checked in `sddm-greeter-qt6 --test-mode`).
 - [ ] Languages, second pass: text with values as one string (`I18n.tr("Remove %1", name)`, `i18n.py mixed`), plurals (`I18n.trn`, `_plural`), contexts (`I18n.trc`), weather scenes and compass points, dates and day names in the language's locale (`I18n.date`, formats translated); Spanish for all 1,500 strings. Checked on a test shell in Spanish (every Settings page, app page and panel opened over IPC with no QML errors; plurals, contexts and the Task Manager's subtitle read back); not yet by hand.
 
+## M25 — Coral framework (Project 6 in `docs/PLAN-additions.md`)
+
+One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a copy of Nox (`~/Documents/ai/nox` itself is never touched).
+- [ ] Phase 0: Nox copied unchanged into `coral/`.
+- [ ] Phase 1: renamed to Coral (package, CLI, paths, TUI, docs), with Reef's colors.
+- [ ] Phase 2: providers, any GPU, `coral serve` as the daemon.
+- [ ] Phase 3: Reef's Coral on the daemon; Models, Dashboard and agent mode in the Coral app; `coral` on PATH.
+- [ ] Phase 4: voice in the daemon; the dictation overlay.
+
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:
 - [x] A license (GPL-3.0-or-later), a user-facing README, the user guide (`docs/site/`), CONTRIBUTING, SECURITY, a CHANGELOG, issue and PR templates, and CI (`.github/workflows/checks.yml`: generated tokens, contrast, keybinds, the login screen build, the shell scripts, the package layout).
