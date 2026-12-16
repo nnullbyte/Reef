@@ -180,7 +180,7 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 ## M27 — Mods and the Store (Project 7 in `docs/PLAN-additions.md`)
 - [ ] Phase 1: the SDK (`reef/sdk/`: `Reef`, `ModContext` with permission-checked calls, `ReefWidget`, `ReefCay`, `ReefTile`), `docs/SDK.md` and the template mod. Built and checked in a scratch shell; the shell doesn't load mods until Phase 2.
 - [ ] Phase 2: mods loaded locally (`services/Mods`, safe mode, Settings → Mods; mockup first).
-- [ ] Phase 3: presets and wallpapers from the store (needs the store repo's name and owner).
+- [ ] Phase 3: presets and wallpapers from the store (`nnullbyte/ReefStore`, created with `gh`).
 - [ ] Phase 4: mods in the store (checks, signatures, permissions on install).
 - [ ] Phase 5: the widget and cay maker with Coral.
 
