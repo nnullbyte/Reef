@@ -99,7 +99,9 @@ Singleton {
                 bar: pick(c.bar, ["unified", "clockFormat"]),
                 battery: c.battery,
                 notifications: c.notifications,
-                sounds: pick(c.sounds, ["enabled", "volume", "typing"])
+                sounds: pick(c.sounds, ["enabled", "volume", "typing"]),
+                // The language in use, not "system": the greeter runs with SDDM's own $LANG.
+                region: { language: I18n.language }
             },
             scheme: ownColors ? _ownScheme : Scheme.scheme,
             people: people

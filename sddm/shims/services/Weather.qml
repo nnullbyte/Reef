@@ -27,7 +27,16 @@ Singleton {
     readonly property real tempC: _summary?.tempC ?? 0
     readonly property real tempF: _summary?.tempF ?? 0
     readonly property int code: _summary?.code ?? 0
-    readonly property string description: _summary?.description ?? error
+    readonly property string description: _summary ? (_sceneText[W.scene(_summary.code)] ?? _summary.description) : error
+    // As services/Weather's: the scenes' names in the exported language.
+    readonly property var _sceneText: ({
+        "clear": I18n.trc("weather", "Clear"), "mostly-clear": I18n.tr("Mostly clear"),
+        "partly-cloudy": I18n.tr("Partly cloudy"), "overcast": I18n.tr("Overcast"), "fog": I18n.tr("Fog"),
+        "drizzle": I18n.tr("Drizzle"), "rain": I18n.tr("Rain"), "heavy-rain": I18n.tr("Heavy rain"),
+        "freezing-rain": I18n.tr("Freezing rain"), "snow": I18n.tr("Snow"), "heavy-snow": I18n.tr("Heavy snow"),
+        "sleet": I18n.tr("Sleet"), "thunderstorm": I18n.tr("Thunderstorm"),
+        "thunderstorm-hail": I18n.tr("Thunderstorm with hail")
+    })
     readonly property string place: homeCity?.name ?? ""
     readonly property bool night: _summary?.night ?? false
     readonly property real feelsC: _summary?.feelsC ?? 0
