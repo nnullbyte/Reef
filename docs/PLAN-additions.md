@@ -1,6 +1,6 @@
 # Plan: Additions and fixes after 1.5.0
 
-Status: Projects 1 (Quick wins, **M20**) and 2 (Music, **M21**) are built, with Photos' video and formats as **M22** and Project 3 (moving wallpapers, clock faces and depth) as **M23** in `docs/ROADMAP.md`; the rest is planning only. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
+Status: Projects 1 (Quick wins, **M20**), 2 (Music, **M21**), 3 (moving wallpapers, clock faces and depth, **M23**) and most of 4 (memory and Spanish, **M24**) are built, with Photos' video and formats as **M22**. Projects 5–7 and Project 4's leftovers are planning only; see **What's left** at the end. The next session starts from `docs/ADDITIONS-PROMPT.md`. Each project becomes its own roadmap milestone when it starts, and each phase lands as its own runnable change.
 
 The wishlist is split into **seven projects**. Projects 1–5 are ordered from easiest to hardest and can mostly run in any order. Projects 6 (Coral framework, from Nox) and 7 (Mods and the Store) are large, separate efforts; 7's last phase depends on 6.
 
@@ -159,12 +159,13 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 
 ### Phase 3: Presets and wallpapers store (no code yet)
 - Presets (`services/Presets` already exists) and wallpapers carry no code, so they're the safe first content.
-- Decide hosting: a GitHub repo with an index JSON and releases (cheap, reviewable through PRs) vs. a server of its own (accounts, ratings, uploads from inside Reef). Recommendation: start with the GitHub index.
+- **Hosting (decided: free, on GitHub).** A public `reef-store` repo is the catalog: one folder per item (`store.json` manifest: id, kind `preset | wallpaper | mod`, name, author, version, sdk, permissions, files, sha256) and a generated `index.json` that Reef downloads. Large files (wallpapers, videos) are **GitHub Releases** assets (up to 2 GB a file, free downloads); the repo stays small (files under 100 MB, the repo under ~1 GB). `index.json` and small files are served through **jsDelivr** (`cdn.jsdelivr.net/gh/<owner>/reef-store@<tag>/…`) for speed. A browsable page is **GitHub Pages** from the same repo. Submissions are **pull requests**; a **GitHub Actions** workflow validates the manifest, sizes and hashes (and, from Phase 4, runs the mod checks), and merging publishes. No accounts, ratings or download counts: those need a server (later, e.g. Cloudflare Workers' free tier), and the catalog doesn't change if one is added. Fallbacks if GitHub isn't wanted: Codeberg (same model, smaller limits) or Cloudflare Pages + R2 (10 GB free, no egress fees; build the review flow yourself).
+- Reef side: `services/Store` fetches `index.json` (cached, refreshed on open, never polled), downloads with the manifest's sha256 checked, installs presets to `~/.local/share/reef/presets/` and wallpapers to `~/Pictures/Wallpapers/Reef Store/` (or `store.wallpaperFolder`), and records what it installed in `~/.local/share/reef/store.json` so uninstall removes exactly that.
 - Store app on `AppWindow`: browse, preview (live preview for presets, as edit mode's presets do), install, uninstall, update.
 
 ### Phase 4: Mods in the store
 - **Upload**: a mod package is only the mod's own folder, never the shell. `reef mod pack` builds it, `reef mod publish` submits it.
-- **Checks** before listing: a static scan (forbidden imports and calls outside the SDK, `Process`, `XMLHttpRequest`, `Qt.openUrlExternally`, obfuscation, binary blobs), the permissions in `mod.json` matched against what the code uses, and human review for anything asking for more than UI permissions. Signed by the store; Reef refuses unsigned mods unless "Allow unsigned mods" is on.
+- **Checks** before listing (the store repo's Actions workflow, `scripts/mod-check.py` shared with Reef so the same rules run locally before `publish`): a static scan (forbidden imports and calls outside the SDK, `Process`, `XMLHttpRequest`, `Qt.openUrlExternally`, obfuscation, binary blobs), the permissions in `mod.json` matched against what the code uses, and human review for anything asking for more than UI permissions. Signed by the store; Reef refuses unsigned mods unless "Allow unsigned mods" is on.
 - Install shows the permissions before it starts. Updates that add permissions ask again.
 
 ### Phase 5: Widget/Cay maker with Coral (needs Project 6)
@@ -176,5 +177,32 @@ Done when: one Coral install serves the Coral app, the Island chat, the TUI, the
 ## Open questions (yours to decide)
 
 1. Dependencies are approved (mpv and mpv-mpris added; `rembg`/`onnxruntime` (3.2) when those land; `wtype` is already a dependency).
-2. Store hosting: GitHub index, or a server of its own? (7.3)
-3. First translation language. (4.2)
+2. ~~Store hosting~~: decided, free on GitHub (repo + Releases + Actions + jsDelivr; 7.3).
+3. ~~First translation language~~: Spanish (done). Next language: open.
+4. The store repo's name and owner (`nnullbyte/reef-store`?), and who reviews mod submissions.
+5. Coral's daemon port and whether Coral installs with `uv` or as a system package (6.0).
+
+---
+
+## What's left (as of 2026-12-16)
+
+In the order to do them. Each is one phase: build it, keep the shell runnable, update the docs in the same change, commit, then stop for a hand check.
+
+**A. Hand checks (no new code; tick in `docs/ROADMAP.md`).** M20 (Island off, Squared windows and edit mode, search in the center, Notes preview ticking), M21 (artwork-colored visualizer moving, the Music app), M23 depth on the live desktop after `reef install`, and the older M5–M19 items. Ask the user to click; never send synthetic input.
+
+**B. Project 4 leftovers.**
+1. Strings built with `+` or template literals (`"3 windows"`, `"Stop " + name`, fragments like `"Last "`): rewrite as `I18n.tr("%1 windows", n)`; find them with a third `i18n.py` pass that reports (not rewrites) expressions mixing literals and values; add Spanish.
+2. Plurals: `I18n.trn("%1 window", "%1 windows", n)` with per-language plural rules in the JSON (`"_plural": "n != 1"`).
+3. Dates and times through `Qt.locale(I18n.locale)`: day and month names, the clock widget's date, the calendar, the lock screen.
+4. The login screen: copy `reef/i18n/` into the SDDM theme (`build-sddm.py`) and have the shim read `region.language` from the exported config.
+5. CI: `python3 reef/scripts/i18n.py check` and `extract` (no empty Spanish strings) in a GitHub Actions workflow.
+6. Memory: the ~70 MB kept after opening every app once (measure with `scripts/measure-memory.py`; try unloading app windows' image caches and `gc()` after an app closes).
+
+**C. Project 5: First run.** Mockups first (`screens/Welcome.png`, `parts/CoachMark.png`), approval, then the welcome sequence, coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again.
+
+**D. Project 6: Coral framework.** Phases 0–4 above. Phase 0 copies `~/Documents/ai/nox` into `coral/` unchanged and commits it; Nox itself is never modified.
+
+**E. Project 7: Mods and the Store.** Phases 1–5 above, on the GitHub hosting decided in 7.3. Phase 3 needs the user to create the store repo (or say where it lives). Phase 5 waits for D.
+
+**F. v1.0.** M5–M10 checked and ticked, `./install.sh` on a fresh Arch install with a real SDDM login, then tag `v1.0.0`, date the CHANGELOG and publish the release with screenshots.
+
