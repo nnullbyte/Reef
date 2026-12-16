@@ -38,6 +38,15 @@ class Settings:
     # [{"name": "groq", "preset": "groq", "key_env": "GROQ_API_KEY"},
     #  {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": ""}]
     providers: list = field(default_factory=list)
+    # --- voice (voice.py) ----------------------------------------------------
+    voice_dir: str = ""               # whisper models and piper voices; "" = coral/voice or reef/voice
+    listen: str = "local"             # local (whisper.cpp) or a provider's name
+    listen_model: str = "whisper-large-v3-turbo"
+    speech: str = "local"             # local (piper) or a provider's name
+    speech_model: str = "playai-tts"
+    speech_voice: str = "Fritz-PlayAI"
+    speech_languages: list = field(default_factory=lambda: ["en"])   # what the provider's voice speaks
+    voice_language: str = "en"        # the local voice for a language with none of its own
     # --- agent ------------------------------------------------------------
     permission_mode: str = "ask"      # ask | edits | yolo
     temperature: float = 0.6

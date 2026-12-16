@@ -1,9 +1,10 @@
-"""`coral` command line: TUI by default, plus setup / ls / pull / serve (the daemon)."""
+"""`coral` command line: TUI by default, plus setup / ls / pull / serve (the daemon) / listen / say."""
 from __future__ import annotations
 
 import argparse
 import asyncio
 import os
+import shutil
 import subprocess
 import sys
 
@@ -75,6 +76,34 @@ async def _pull(key: str, quant: str | None) -> int:
     return 0 if j.state == "done" else 1
 
 
+async def _listen(path: str, language: str) -> int:
+    from . import voice
+    try:
+        r = await voice.transcribe(Settings.load(), path, language)
+    except voice.VoiceError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(r["text"])
+    return 0
+
+
+async def _say(text: str, language: str, out: str) -> int:
+    from . import voice
+    try:
+        path = await voice.speak(Settings.load(), text, language)
+    except voice.VoiceError as e:
+        print(e, file=sys.stderr)
+        return 1
+    if out:
+        shutil.move(path, out)
+        return 0
+    try:
+        subprocess.run(["ffplay", "-nodisp", "-autoexit", "-loglevel", "error", path], check=False)
+    finally:
+        os.unlink(path)
+    return 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="coral", description="Coral — local AI forge")
     sub = ap.add_subparsers(dest="cmd")
@@ -90,7 +119,18 @@ def main() -> None:
     sv.add_argument("quant", nargs="?")
     sv.add_argument("--ctx", type=int)
     sv.add_argument("--port", type=int)
+    lp = sub.add_parser("listen", help="write down a recording (whisper.cpp or a provider)")
+    lp.add_argument("file")
+    lp.add_argument("--language", default="auto")
+    yp = sub.add_parser("say", help="say something (piper or a provider); --out keeps the WAV")
+    yp.add_argument("text")
+    yp.add_argument("--language", default="")
+    yp.add_argument("--out", default="")
     a = ap.parse_args()
+    if a.cmd == "listen":
+        sys.exit(asyncio.run(_listen(a.file, a.language)))
+    if a.cmd == "say":
+        sys.exit(asyncio.run(_say(a.text, a.language, a.out)))
     if a.cmd == "setup":
         sys.exit(setup(a.update, a.backend))
     if a.cmd == "ls":

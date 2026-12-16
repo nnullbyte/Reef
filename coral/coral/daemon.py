@@ -20,6 +20,13 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
     POST /coral/downloads/<id>      {action: pause | resume | cancel}
     POST /coral/delete              {model, quant} delete a downloaded quant
     GET  /coral/providers           providers (never their keys)
+    GET  /coral/voice               what can listen and speak here (voice.py)
+    POST /coral/listen              {path, language?} → {text, language}
+    POST /coral/speak               {text, language?, out?} → {path} (a WAV in the runtime folder)
+    POST /v1/audio/transcriptions   OpenAI's (multipart, `file`), on the same voice
+    POST /v1/audio/speech           OpenAI's ({input}), a WAV back
+    GET  /coral/mcp                 configured MCP servers (never their env or headers)
+    …    /coral/agent…              agent sessions (sessions.py)
 
 It's a small HTTP/1.1 server on asyncio (no extra dependency): JSON in and out, and
 streamed answers passed through as chunked server-sent events. Requests carrying a browser
@@ -28,22 +35,33 @@ Origin, or a Host that isn't this machine, are refused, so a web page can't driv
 from __future__ import annotations
 
 import asyncio
+import collections
 import json
+import tempfile
 import time
 from dataclasses import asdict
+from pathlib import Path
 
 import httpx
 
 from . import download as dl
-from . import hardware, planner, providers
+from . import hardware, planner, providers, sessions, voice
 from .catalog import BY_KEY, CATALOG
-from .config import Settings, ensure_dirs
+from .config import DATA_DIR, Settings, ensure_dirs
 from .server import Server, find_binary
 
 REASONS = {200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
            409: "Conflict", 413: "Payload Too Large", 500: "Internal Server Error", 502: "Bad Gateway",
-           503: "Service Unavailable"}
+           422: "Unprocessable Content", 503: "Service Unavailable"}
 MAX_BODY = 64 * 2**20
+MEASURED = DATA_DIR / "measured.json"     # "key:quant" → decode tok/s, shared with the TUI
+
+
+def load_measured() -> dict:
+    try:
+        return json.loads(MEASURED.read_text())
+    except Exception:
+        return {}
 
 
 class HTTPError(Exception):
@@ -59,6 +77,10 @@ class Daemon:
         self.lock = asyncio.Lock()          # one load at a time
         self._models_cache: tuple[float, list] = (0.0, [])
         self.port = self.s.daemon_port
+        self.sessions: dict[str, sessions.Session] = {}
+        # The last answers' speeds (llama.cpp's timings), for the Dashboard.
+        self.stats = {"decode": 0.0, "prefill": 0.0, "ctx_used": 0, "history": collections.deque(maxlen=12), "at": 0.0}
+        self.measured = load_measured()
 
     # ── the engine ─────────────────────────────────────────────────────
     def _budgets(self) -> tuple[float, float]:
@@ -92,12 +114,30 @@ class Daemon:
             await self.server.stop()
             self.server.model = None
 
+    def _plan(self) -> dict | None:
+        sv = self.server
+        if not sv.model or sv.quant not in sv.model.sizes:
+            return None
+        v, r = self._budgets()
+        p = planner.plan(sv.model, sv.quant, self.s, v, r, sv.ctx or None)
+        return {"fit": p.fit, "tps": p.tps, "pp_tps": p.pp_tps, "gpu_gb": round(p.gpu_gb, 1), "cpu_gb": round(p.cpu_gb, 1),
+                "kv_gb": round(p.kv_gb, 2), "size_gb": p.size_gb}
+
     def status(self) -> dict:
         sv, snap = self.server, hardware.snapshot()
+        st = self.stats
         return {
             "engine": {"state": sv.state, "model": sv.model.key if sv.model else "", "name": sv.model.name if sv.model else "",
-                       "quant": sv.quant, "ctx": sv.ctx, "uptime": sv.uptime, "offload": sv.offload,
-                       "backend": self.s.engine(), "built": bool(find_binary(self.s)), "log": list(sv.log)[-30:]},
+                       "maker": sv.model.maker if sv.model else "",
+                       "quant": sv.quant, "ctx": sv.ctx, "uptime": sv.uptime,
+                       "since": sv.started if sv.state == "ready" else 0, "offload": sv.offload,
+                       "layers": list(sv.layers), "gpu_gb": round(sv.buffers["gpu"] / 1024, 1),
+                       "cpu_gb": round(sv.buffers["cpu"] / 1024, 1), "kv_quant": self.s.kv_quant,
+                       "threads": self.s.gen_threads(), "batch_threads": self.s.all_threads(),
+                       "plan": self._plan(), "backend": self.s.engine(), "built": bool(find_binary(self.s)),
+                       "log": list(sv.log)[-30:]},
+            "stats": {"decode": st["decode"], "prefill": st["prefill"], "ctx_used": st["ctx_used"],
+                      "history": list(st["history"]), "at": st["at"]},
             "hardware": {"gpu": asdict(snap.gpu), "cpu": snap.cpu, "cpu_name": hardware.cpu_name(),
                          "cores": hardware.physical_cores(), "ram_used": snap.ram_used, "ram_total": snap.ram_total,
                          "swap_used": snap.swap_used, "disk_free": snap.disk_free},
@@ -111,10 +151,37 @@ class Daemon:
             out.append({"key": m.key, "name": m.name, "maker": m.maker, "tier": m.tier, "params": m.params_label,
                         "ctx": m.ctx, "released": m.released, "iq": m.iq, "code": m.code, "tags": list(m.tags),
                         "blurb": m.blurb, "installed": dl.installed_quants(m),
-                        "quants": [{"quant": q, "size_gb": gb} for q, gb in m.quants()],
+                        "quants": [self._quant(m, q, gb, v, r) for q, gb in m.quants()],
                         "best": None if not p else {"quant": p.quant, "fit": p.fit, "tps": p.tps,
                                                     "size_gb": p.size_gb, "gpu_pct": p.gpu_pct}})
         return out
+
+    def _quant(self, m, q: str, gb: float, v: float, r: float) -> dict:
+        p = planner.plan(m, q, self.s, v, r)
+        return {"quant": q, "size_gb": gb, "fit": p.fit, "tps": self.measured.get(f"{m.key}:{q}", p.tps),
+                "measured": f"{m.key}:{q}" in self.measured, "iq": planner.effective_iq(m, p)}
+
+    def _timings(self, t: dict) -> None:
+        """llama.cpp's timings for an answer: the Dashboard's speeds, and the measured speed of
+        the loaded model (kept with the TUI's, so estimates give way to real numbers)."""
+        dec, pre = float(t.get("predicted_per_second") or 0), float(t.get("prompt_per_second") or 0)
+        st = self.stats
+        if dec > 0 and t.get("predicted_n", 0) >= 8:
+            st["decode"] = round(dec, 1)
+            st["history"].append(round(dec, 1))
+            sv = self.server
+            if sv.model:
+                k = f"{sv.model.key}:{sv.quant}"
+                self.measured = load_measured()
+                self.measured[k] = round(dec if k not in self.measured else self.measured[k] * 0.7 + dec * 0.3, 1)
+                try:
+                    MEASURED.write_text(json.dumps(self.measured, indent=1))
+                except OSError:
+                    pass
+        if pre > 0 and t.get("prompt_n", 0) >= 32:
+            st["prefill"] = round(pre)
+        st["ctx_used"] = int(t.get("prompt_n", 0)) + int(t.get("cache_n", 0)) + int(t.get("predicted_n", 0))
+        st["at"] = time.time()
 
     async def models(self) -> list[dict]:
         t, cached = self._models_cache
@@ -155,7 +222,7 @@ class Daemon:
                 method, path, headers, body = req
                 try:
                     self._check_origin(headers)
-                    await self._dispatch(method, path, body, writer)
+                    await self._dispatch(method, path, body, writer, headers)
                 except HTTPError as e:
                     await self._json(writer, e.status, {"error": {"message": str(e), "code": e.status}})
                 except Exception as e:   # a bug, not the client's fault
@@ -202,7 +269,7 @@ class Daemon:
         if headers.get("origin"):
             raise HTTPError(403, "Coral doesn't take requests from web pages")
 
-    async def _dispatch(self, method: str, path: str, raw: bytes, w) -> None:
+    async def _dispatch(self, method: str, path: str, raw: bytes, w, headers: dict | None = None) -> None:
         def body() -> dict:
             if not raw:
                 return {}
@@ -262,6 +329,35 @@ class Daemon:
             return await self._json(w, 200, {"deleted": f"{m.key}:{q}"})
         if route == ("GET", "/coral/providers"):
             return await self._json(w, 200, {"providers": [p.public() for p in providers.all_providers(self.s)]})
+        if route == ("GET", "/coral/voice"):
+            return await self._json(w, 200, voice.info(self.s))
+        if route == ("POST", "/coral/listen"):
+            b = body()
+            try:
+                return await self._json(w, 200, await voice.transcribe(self.s, str(b.get("path") or ""), str(b.get("language") or "auto")))
+            except voice.VoiceError as e:
+                raise HTTPError(422, str(e))
+        if route == ("POST", "/coral/speak"):
+            b = body()
+            try:
+                return await self._json(w, 200, {"path": await voice.speak(self.s, str(b.get("text") or ""), str(b.get("language") or ""), str(b.get("out") or ""))})
+            except voice.VoiceError as e:
+                raise HTTPError(422, str(e))
+        if route == ("POST", "/v1/audio/transcriptions"):
+            return await self._transcription(raw, (headers or {}).get("content-type", ""), w)
+        if route == ("POST", "/v1/audio/speech"):
+            b = body()
+            try:
+                out = await voice.speak(self.s, str(b.get("input") or ""), str(b.get("language") or ""))
+            except voice.VoiceError as e:
+                raise HTTPError(422, str(e))
+            data = Path(out).read_bytes()
+            Path(out).unlink(missing_ok=True)
+            return await self._raw(w, 200, data, "audio/wav")
+        if route == ("GET", "/coral/mcp"):
+            return await self._json(w, 200, {"servers": sessions.mcp_servers()})
+        if path.startswith("/coral/agent"):
+            return await self._agent(method, path.rstrip("/"), body, w)
         if route == ("GET", "/"):
             return await self._json(w, 200, {"coral": "ok", "port": self.port})
         raise HTTPError(404, f"no {method} {path}")
@@ -274,20 +370,140 @@ class Daemon:
             try:
                 if not out.get("stream"):
                     r = await c.post(url, json=out, headers=p.headers())
+                    if p.local:
+                        try:
+                            if t := r.json().get("timings"):
+                                self._timings(t)
+                        except ValueError:
+                            pass
                     return await self._raw(w, r.status_code, r.content, r.headers.get("content-type", "application/json"))
                 async with c.stream("POST", url, json=out, headers=p.headers()) as r:
                     if r.status_code != 200:
                         return await self._raw(w, r.status_code, await r.aread(),
                                                r.headers.get("content-type", "application/json"))
                     await self._head(w, 200, "text/event-stream", chunked=True)
+                    tail = b""
                     async for chunk in r.aiter_raw():
                         if chunk:
                             w.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
                             await w.drain()
+                            if p.local:
+                                tail = self._scan(tail + chunk)
                     w.write(b"0\r\n\r\n")
                     await w.drain()
             except httpx.HTTPError as e:
                 raise HTTPError(502, f"{p.name} didn't answer ({type(e).__name__})")
+
+    async def _transcription(self, raw: bytes, ctype: str, w) -> None:
+        """OpenAI's multipart form: the `file` part (and `language`) on Coral's voice."""
+        from email import policy
+        from email.parser import BytesParser
+        if "multipart/form-data" not in ctype:
+            raise HTTPError(400, "send multipart/form-data with a file")
+        msg = BytesParser(policy=policy.default).parsebytes(f"Content-Type: {ctype}\r\n\r\n".encode() + raw)
+        fields, audio, name = {}, None, "audio.wav"
+        for part in msg.iter_parts() if msg.is_multipart() else []:
+            n = part.get_param("name", header="content-disposition")
+            if n == "file":
+                audio, name = part.get_payload(decode=True), part.get_filename() or name
+            elif n:
+                fields[n] = (part.get_payload(decode=True) or b"").decode(errors="replace")
+        if not audio:
+            raise HTTPError(400, "no file in the form")
+        with tempfile.NamedTemporaryFile(dir=voice.run_dir(), suffix=Path(name).suffix or ".wav") as f:
+            f.write(audio)
+            f.flush()
+            try:
+                r = await voice.transcribe(self.s, f.name, fields.get("language") or "auto")
+            except voice.VoiceError as e:
+                raise HTTPError(422, str(e))
+        await self._json(w, 200, r)
+
+    # ── agent sessions ───────────────────────────────────────────────
+    async def _agent(self, method: str, path: str, body, w) -> None:
+        parts = path.split("/")[3:]          # /coral/agent/<id>/<action>
+        if not parts:
+            if method == "GET":
+                return await self._json(w, 200, {"sessions": [x.info() for x in self.sessions.values()]})
+            if method == "POST":
+                b = body()
+                try:
+                    cwd = sessions.folder(str(b.get("cwd") or "~"))
+                except ValueError as e:
+                    raise HTTPError(400, str(e))
+                x = sessions.Session(cwd, f"http://127.0.0.1:{self.port}/v1")
+                x.use(self.s, str(b.get("model") or ""))
+                x.agent.mode = b.get("mode") if b.get("mode") in sessions.MODES else self.s.permission_mode
+                x.agent.temperature, x.agent.max_rounds = self.s.temperature, self.s.max_tool_rounds
+                x.agent.ctx = self.server.ctx or self.s.ctx
+                sessions.seed(x.agent, b.get("history") or [])
+                x.start_mcp()
+                self.sessions[x.id] = x
+                return await self._json(w, 200, x.info())
+            raise HTTPError(405, "GET or POST")
+        x = self.sessions.get(parts[0])
+        if not x:
+            raise HTTPError(404, "no such session (the daemon may have restarted)")
+        action = parts[1] if len(parts) > 1 else ""
+        if method == "GET" and not action:
+            return await self._json(w, 200, x.info())
+        if method != "POST":
+            raise HTTPError(405, "POST")
+        if action == "send":
+            text = str(body().get("text") or "").strip()
+            if not text:
+                raise HTTPError(400, "nothing to send")
+            if x.busy:
+                raise HTTPError(409, "this session is still working: stop it first")
+            if self.server.state == "ready":
+                x.agent.ctx = self.server.ctx
+            await self._head(w, 200, "text/event-stream", chunked=True)
+
+            async def emit(obj: dict) -> None:
+                data = sessions.sse(obj)
+                w.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+                await w.drain()
+            try:
+                await x.turn(text, emit)
+                w.write(b"0\r\n\r\n")
+                await w.drain()
+            except (ConnectionError, OSError):
+                pass
+            return
+        if action == "answer":
+            b = body()
+            ok = x.answer(int(b.get("ask") or 0), str(b.get("answer") or ""))
+            if not ok:
+                raise HTTPError(409, "nothing is waiting for that answer")
+            return await self._json(w, 200, {"ok": True})
+        if action == "set":
+            b = body()
+            if b.get("mode") in sessions.MODES:
+                x.agent.mode = b["mode"]
+            if "model" in b:
+                x.use(self.s, str(b.get("model") or ""))
+            return await self._json(w, 200, x.info())
+        if action == "stop":
+            x.agent.stop()
+            x.deny_all()
+            return await self._json(w, 200, x.info())
+        if action == "close":
+            await x.close()
+            self.sessions.pop(x.id, None)
+            return await self._json(w, 200, {"closed": x.id})
+        raise HTTPError(404, f"no {action!r} for a session")
+
+    def _scan(self, buf: bytes) -> bytes:
+        """Look through streamed lines for llama.cpp's timings; return the unfinished line."""
+        *lines, rest = buf.split(b"\n")
+        for line in lines:
+            if line.startswith(b"data: ") and b'"timings"' in line:
+                try:
+                    if t := json.loads(line[6:]).get("timings"):
+                        self._timings(t)
+                except ValueError:
+                    pass
+        return rest[-65536:]
 
     async def _head(self, w, status: int, ctype: str, length: int | None = None, chunked: bool = False) -> None:
         lines = [f"HTTP/1.1 {status} {REASONS.get(status, 'Status')}", f"Content-Type: {ctype}", "Cache-Control: no-store"]

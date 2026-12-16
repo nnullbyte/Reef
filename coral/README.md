@@ -41,6 +41,8 @@ coral setup [--backend B]   build llama.cpp for this machine: cuda (NVIDIA), vul
 coral ls                    catalog with the recommended quant, fit and tok/s for this machine
 coral pull <key> [quant]    download (resumable, split-GGUF aware). HF_TOKEN is honoured
 coral serve [key [quant]]   the daemon: http://127.0.0.1:8098 (systemd/coral.service runs it)
+coral listen <file>         write a recording down (whisper.cpp or a provider)
+coral say "<text>"          say it (piper or a provider); --out file.wav keeps it
 ```
 
 ## The daemon
@@ -58,9 +60,25 @@ coral serve [key [quant]]   the daemon: http://127.0.0.1:8098 (systemd/coral.ser
 | `GET`/`POST /coral/downloads`, `POST /coral/downloads/<id>` | list, queue `{model, quant?}`, `{action: pause\|resume\|cancel}` |
 | `POST /coral/delete` | `{model, quant}` |
 | `GET /coral/providers` | providers, without their keys |
+| `GET /coral/voice`, `POST /coral/listen`, `/coral/speak` | voice: what's installed, `{path}` → `{text, language}`, `{text}` → a WAV path |
+| `POST /v1/audio/transcriptions`, `/v1/audio/speech` | the same voice, OpenAI's way |
+| `GET /coral/mcp` | the configured MCP servers, without their env or headers |
+| `POST /coral/agent`, `…/<id>/send`, `/answer`, `/set`, `/stop`, `/close` | agent sessions: tools and MCP in a folder; `send` streams events, an edit or a command waits for `answer` |
+
+The status carries the last answer's speeds (decode and prompt tok/s, how much of the
+context it used) and where the loaded weights sit (GPU and RAM, layers on the GPU); each
+quant in the catalog has its fit and speed, measured once you've used it.
 
 It listens on 127.0.0.1 only and refuses requests that carry a browser `Origin` or another
 `Host`, so web pages can't drive it.
+
+## Voice
+
+Listening is whisper.cpp (`whisper-cli`), speaking is piper (`piper-tts`), with models in
+`~/.local/share/coral/voice` (or Reef's `~/.local/share/reef/voice`): `ggml-*.bin` for whisper,
+`<lang>_<REGION>-<name>-<quality>.onnx` (with its `.onnx.json`) for piper, one voice per
+language. Set `listen` or `speech` to a provider's name to use its audio API instead (Groq's
+`whisper-large-v3-turbo`, for one); a provider that fails to speak falls back to piper.
 
 ## Providers
 
@@ -116,6 +134,10 @@ They are for ranking only; they are not an official leaderboard. The intelligenc
 | `vision` | false | also download/load the `mmproj` for image input |
 | `extra_args` | "" | appended to llama-server, e.g. `--spec-type ngram-mod` |
 | `permission_mode` | ask | `ask`, `edits` or `yolo` |
+| `voice_dir` | "" | whisper models and piper voices |
+| `listen` / `speech` | local | `local` or a provider's name |
+| `listen_model`, `speech_model`, `speech_voice` | Groq's | the provider's models and voice |
+| `speech_languages` | ["en"] | what the provider's voice speaks (others use piper) |
 
 MCP servers use the same format as Claude Code. Coral reads them from `~/.config/coral/mcp.json` and from `./.mcp.json` in the working folder:
 
@@ -135,6 +157,7 @@ coral/planner.py   fit / quant / tok/s estimator        coral/mcp.py      MCP cl
 coral/server.py    llama-server launcher                coral/download.py HF downloader
 coral/hardware.py  GPU (NVML, sysfs), CPU, backend      coral/ui.py       coral theme + bars
 coral/daemon.py    `coral serve` HTTP API               coral/providers.py local + OpenAI-compatible
+coral/sessions.py  agent sessions over the daemon       coral/voice.py    whisper.cpp, piper, providers
 systemd/coral.service  user unit for the daemon
 ```
 

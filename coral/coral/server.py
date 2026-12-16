@@ -91,6 +91,8 @@ class Server:
         self.log: collections.deque[str] = collections.deque(maxlen=400)
         self.started = 0.0
         self.offload = ""          # human summary parsed from the log
+        self.layers = (0, 0)       # (on the GPU, in all) from "offloaded n/m layers to GPU"
+        self.buffers = {"gpu": 0.0, "cpu": 0.0}   # MiB of weights on each side, from the log
         self.args: list[str] = []
         self._reader: asyncio.Task | None = None
 
@@ -118,6 +120,7 @@ class Server:
         self.args = build_args(binary, m, quant, s, ctx)
         self.model, self.quant, self.ctx = m, quant, ctx
         self.state, self.offload = "loading", ""
+        self.layers, self.buffers = (0, 0), {"gpu": 0.0, "cpu": 0.0}
         self.log.append("$ " + " ".join(Path(x).name if i == 0 else x for i, x in enumerate(self.args)))
         self.proc = await asyncio.create_subprocess_exec(
             *self.args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, preexec_fn=_die_with_parent,
@@ -138,7 +141,12 @@ class Server:
             low = line.lower()
             if "offloaded" in low and "layers to gpu" in low:
                 self.offload = line.split(":", 1)[-1].strip()
-            elif "cuda0 model buffer size" in low or "cpu_mapped model buffer size" in low:
+                if m := re.search(r"offloaded (\d+)/(\d+) layers", low):
+                    self.layers = (int(m[1]), int(m[2]))
+            if m := re.search(r"(\w+?)\d* model buffer size\s*=\s*([\d.]+) mib", low):
+                side = "cpu" if m[1].startswith("cpu") else "gpu"
+                self.buffers[side] += float(m[2])
+            if "cuda0 model buffer size" in low or "cpu_mapped model buffer size" in low:
                 self.offload += ("  " if self.offload else "") + line.split("load_tensors:")[-1].strip()
 
     async def _wait_ready(self, timeout: float = 900) -> bool:
