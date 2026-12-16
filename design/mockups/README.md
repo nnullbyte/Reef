@@ -41,3 +41,4 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Notes | apps/Notes.png | Notes |
 | Photos: album with selection, viewer | apps/Photos.png | Photos |
 | Dive: overlay, pinned cards, library | apps/Dive.png | Dive (game overlay) |
+| Coral app: Models, Dashboard, agent mode (proposed, awaiting approval) | apps/CoralFramework.png | Coral (M25 Phase 3b) |

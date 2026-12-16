@@ -1,0 +1,238 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Coral app · Models, Dashboard, agent mode</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Coral app pages on the shared window. New tokens: coral-model-row (88), coral-bar (8),
+   coral-spark (48), coral-diff-line (24). */
+.navrow-sub{font-size:13px;color:var(--on-surface-variant);font-weight:500}
+.filters{display:flex;gap:12px;align-items:center}
+.list{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mrow{background:var(--sch);border-radius:4px;min-height:88px;padding:14px 18px;display:grid;grid-template-columns:1fr 178px 104px 132px;gap:16px;align-items:center}
+.list>.mrow:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.mrow:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.mrow.sel{background:var(--schh)}
+.mname{font-size:18px;font-weight:600;line-height:24px}
+.mmeta{font-size:14px;color:var(--on-surface-variant);margin-top:2px}
+.fit{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:9999px;padding:0 12px;font-size:14px;font-weight:600}
+.fit .ms{font-size:18px}
+.fit.gpu{background:var(--primary-container);color:var(--on-primary-container)}
+.fit.hyb{background:var(--secondary-container);color:var(--on-secondary-container)}
+.fit.tight{background:var(--schh);color:var(--on-surface-variant);box-shadow:inset 0 0 0 1px var(--outline-variant)}
+.speed{font-size:20px;font-weight:600}
+.speed small{font-size:13px;color:var(--on-surface-variant);font-weight:500;margin-left:4px}
+.score{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--on-surface-variant)}
+.bar{height:8px;width:100%;border-radius:9999px;background:var(--sc);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9999px;background:var(--primary)}
+.bar i.s{background:var(--secondary)}
+.bar i.t{background:var(--tertiary)}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--schh);display:flex;align-items:center;justify-content:center}
+.ibtn.p{background:var(--primary);color:var(--on-primary)}
+.ibtn .ms{font-size:22px}
+.quants{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.q{height:36px;border-radius:12px;background:var(--sc);display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}
+.q.on{background:var(--primary);color:var(--on-primary)}
+.q small{font-weight:500;opacity:.8}
+.dl{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--on-surface-variant)}
+.dl>.bar{flex:1}
+
+/* dashboard */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;overflow:hidden}
+.kv{display:flex;justify-content:space-between;font-size:15px;line-height:30px}
+.kv span:first-child{color:var(--on-surface-variant)}
+.big{font-size:40px;line-height:48px;font-weight:500}
+.big small{font-size:16px;color:var(--on-surface-variant);margin-left:6px}
+.spark{height:48px;display:flex;align-items:flex-end;gap:3px;margin-top:8px}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:var(--primary-container)}
+.spark i:last-child{background:var(--primary)}
+.split{display:flex;height:8px;border-radius:9999px;overflow:hidden;gap:2px;margin:10px 0 6px}
+.split i:first-child{background:var(--primary)}
+.split i:last-child{background:var(--tertiary-container)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--on-surface-variant)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* agent */
+.msgs{flex:1;display:flex;flex-direction:column;gap:14px;max-width:780px;width:100%;margin:0 auto;overflow:hidden}
+.qb{align-self:flex-end;max-width:600px;background:var(--sch);border-radius:24px 24px 6px 24px;padding:14px 18px;font-size:17px;line-height:24px}
+.a{font-size:17px;line-height:26px}
+.tool{background:var(--sc);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:15px;width:auto;height:auto;color:var(--on-surface);justify-content:flex-start}
+.tool .ms{font-size:20px;color:var(--on-surface-variant)}
+.tool .mono{font-size:14px;color:var(--on-surface-variant)}
+.tool .ok{margin-left:auto;color:var(--primary)}
+.ask{background:var(--sch);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 2px var(--primary-container)}
+.ask-head{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.ask-head .ms{color:var(--primary)}
+.diff{background:var(--sclowest);border-radius:12px;padding:8px 0;font-family:'Google Sans Code';font-size:14px;line-height:24px;overflow:hidden}
+.diff div{padding:0 14px;white-space:pre}
+.diff .del{background:rgba(249,115,134,.14);color:#ffb3bd}
+.diff .add{background:rgba(249,183,168,.16);color:var(--on-primary-container)}
+.diff .ctx{color:var(--on-surface-variant)}
+.ask-acts{display:flex;gap:8px}
+.composer{max-width:780px;width:100%;margin:0 auto 20px;background:var(--sch);border-radius:28px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;font-size:17px;color:var(--on-surface-variant)}
+.composer .send{width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.folder{height:36px;border-radius:9999px;background:var(--schh);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:600;color:var(--on-surface)}
+.folder .ms{font-size:18px}
+</style></head><body>
+
+<p class="caption">Coral app · Models: the catalog with what fits this computer · one selected (its quants), one downloading · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head">
+    <div><h1 class="title">Models</h1><p class="sub">[GeForce RTX 3080] · 10 GB VRAM · 32 GB RAM · CUDA</p></div>
+   </div>
+   <div class="filters">
+    <div class="seg"><span class="on"><span class="ms" style="font-size:18px">check</span>Fits</span><span>Downloaded</span><span>All</span></div>
+    <div class="seg"><span class="on">Smartest</span><span>Best at code</span><span>Fastest</span></div>
+   </div>
+   <div class="list">
+    <div class="mrow sel">
+     <div><div class="mname">[Qwen3.6 35B A3B]</div><div class="mmeta">[Qwen] · MoE 35B · 3B active · 256K context</div></div>
+     <div><span class="fit hyb"><span class="ms">contrast</span>GPU + RAM</span></div>
+     <div class="speed">~38<small>tok/s</small></div>
+     <div class="acts"><button class="ibtn" aria-label="Delete"><span class="ms">delete</span></button><button class="btn p"><span class="ms">play_arrow</span>Load</button></div>
+     <div class="quants">
+      <span class="q">Q6_K <small>28.6 GB</small></span><span class="q on"><span class="ms" style="font-size:18px">check</span>UD-Q4_K_XL <small>20.9 GB</small></span><span class="q">IQ4_XS <small>18.1 GB</small></span><span class="q">UD-Q3_K_XL <small>15.7 GB</small></span>
+     </div>
+     <div class="dl" style="gap:28px"><div class="score" style="flex:1">Intelligence<div class="bar"><i style="width:78%"></i></div></div><div class="score" style="flex:1">Code<div class="bar"><i class="s" style="width:84%"></i></div></div></div>
+    </div>
+    <div class="mrow">
+     <div><div class="mname">[Gemma 4 12B]</div><div class="mmeta">[Google] · dense 12B · 128K context</div></div>
+     <div><span class="fit gpu"><span class="ms f">bolt</span>On the GPU</span></div>
+     <div class="speed">~61<small>tok/s</small></div>
+     <div class="acts"><button class="btn"><span class="ms">download</span>8.1 GB</button></div>
+    </div>
+    <div class="mrow">
+     <div><div class="mname">[GLM 4.7 Air]</div><div class="mmeta">[Z.ai] · MoE 106B · 12B active</div></div>
+     <div><span class="fit hyb"><span class="ms">contrast</span>GPU + RAM</span></div>
+     <div class="speed">~11<small>tok/s</small></div>
+     <div class="acts"><button class="ibtn" aria-label="Pause"><span class="ms">pause</span></button><button class="ibtn" aria-label="Cancel"><span class="ms">close</span></button></div>
+     <div class="dl"><div class="bar"><i class="t" style="width:42%"></i></div><span class="mono">27.4 / 65.2 GB · 48 MB/s · 13 min</span></div>
+    </div>
+    <div class="mrow">
+     <div><div class="mname">[Kimi Linear 48B]</div><div class="mmeta">[Moonshot] · MoE 48B · 3B active</div></div>
+     <div><span class="fit tight"><span class="ms">hard_drive</span>Partly from disk</span></div>
+     <div class="speed">~4<small>tok/s</small></div>
+     <div class="acts"><button class="btn"><span class="ms">download</span>29.8 GB</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Coral app · Dashboard: the engine, its speed, and where the model sits · Unload frees the GPU</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row cur"><span class="ic t-t"><span class="ms f">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head">
+    <div><h1 class="title">Dashboard</h1><p class="sub">[Qwen3.6 35B A3B] · UD-Q4_K_XL · up [1 h 12 min]</p></div>
+    <div class="tools"><button class="btn"><span class="ms">eject</span>Unload</button></div>
+   </div>
+   <div class="grid">
+    <div class="card">
+     <div class="card-title">Speed</div>
+     <div class="big">14.2<small>tok/s writing</small></div>
+     <div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:52%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:80%"></i><i style="height:74%"></i><i style="height:78%"></i><i style="height:90%"></i><i style="height:85%"></i><i style="height:88%"></i><i style="height:92%"></i></div>
+     <div class="kv" style="margin-top:8px"><span>Reading the prompt</span><span>[412 tok/s]</span></div>
+     <div class="kv"><span>Estimate for this computer</span><span>~38 tok/s</span></div>
+    </div>
+    <div class="card">
+     <div class="card-title">Context</div>
+     <div class="big">18%<small>of 32K</small></div>
+     <div class="bar" style="margin-top:20px"><i style="width:18%"></i></div>
+     <div class="kv" style="margin-top:12px"><span>KV cache</span><span>q8_0 · 1.2 GB</span></div>
+     <div class="kv"><span>Engine</span><span>CUDA · 6 / 12 threads</span></div>
+    </div>
+    <div class="card">
+     <div class="card-title">Where the model is</div>
+     <div class="split"><i style="flex:44"></i><i style="flex:56"></i></div>
+     <div class="legend"><span><b style="background:var(--primary)"></b>GPU 9.1 GB</span><span><b style="background:var(--tertiary-container)"></b>RAM 11.8 GB</span></div>
+     <div class="kv" style="margin-top:8px"><span>Experts in RAM</span><span>[34 of 48 layers]</span></div>
+    </div>
+    <div class="card">
+     <div class="card-title">[GeForce RTX 3080]</div>
+     <div class="kv"><span>VRAM</span><span>9.4 / 10 GB</span></div>
+     <div class="bar"><i style="width:94%"></i></div>
+     <div class="kv" style="margin-top:6px"><span>Load · Heat · Power</span><span>87% · 71 °C · 262 W</span></div>
+     <div class="kv"><span>RAM</span><span>19.6 / 32 GB</span></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<p class="caption">Coral app · agent mode: a conversation that works in a folder with tools · an edit waiting for permission, with its diff</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head">
+    <div><h1 class="title">Fix the weather icon</h1></div>
+    <div class="tools"><button class="btn" style="height:40px"><span class="ms">memory</span>[Qwen3.6 35B A3B] <span class="mono muted" style="font-size:13px">local</span><span class="ms">expand_more</span></button>
+    <button class="tool" style="width:40px;height:40px;justify-content:center;padding:0;background:var(--sch)" aria-label="More"><span class="ms">more_vert</span></button></div>
+   </div>
+   <div class="msgs">
+    <div class="qb">The bar's weather icon is the day sun at night. Fix it.</div>
+    <div class="tool"><span class="ms">search</span>Searched <span class="mono">"sceneIcon"</span><span class="ms ok">check</span></div>
+    <div class="tool"><span class="ms">description</span>Read <span class="mono">reef/services/Weather.qml</span><span class="ms ok">check</span></div>
+    <div class="a">The icon is picked before <code class="mono" style="font-size:15px">night</code> is known. Passing it fixes it:</div>
+    <div class="ask">
+     <div class="ask-head"><span class="ms f">edit_document</span>Edit <span class="mono" style="font-weight:500;font-size:15px">reef/services/Weather.qml</span></div>
+     <div class="diff">
+      <div class="ctx">  readonly property bool night: _summary?.night ?? false</div>
+      <div class="del">- readonly property string icon: W.sceneIcon(scene, false)</div>
+      <div class="add">+ readonly property string icon: W.sceneIcon(scene, night)</div>
+     </div>
+     <div class="ask-acts"><button class="btn p"><span class="ms">check</span>Allow</button><button class="btn">Allow edits here</button><button class="btn">Don't</button></div>
+    </div>
+   </div>
+   <div class="composer"><span class="folder"><span class="ms">folder</span>~/Documents/Reef</span><span class="folder"><span class="ms">shield</span>Ask first</span><span style="flex:1;padding-left:6px">Reply…</span><span class="ms">mic</span><span class="send"><span class="ms">arrow_upward</span></span></div>
+  </div>
+ </section>
+</div>
+</body></html>
