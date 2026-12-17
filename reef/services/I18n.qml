@@ -36,9 +36,12 @@ Singleton {
         return languages.some(l => l.code === want) ? want : "en";
     }
     property var _map: ({})
-    // The system's own locale when it speaks the language in use (keeps its region), else
-    // the language's.
-    readonly property var locale: language === systemLanguage ? Qt.locale() : Qt.locale(language)
+    // The system's locale for messages (LC_MESSAGES, else LANG: "en_US") when it speaks the
+    // language in use, keeping its region; else the language's. Not Qt.locale(): its day and
+    // month names come from LC_TIME, which may be another language (LC_TIME=es_AR with
+    // LANG=en_US gave Spanish dates in an English shell).
+    readonly property string _systemLocale: (Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || "").split(".")[0].split("@")[0]
+    readonly property var locale: Qt.locale(_systemLocale.slice(0, 2).toLowerCase() === language && _systemLocale.length > 2 ? _systemLocale : language)
 
     // Dates and times for people (never for file names or commands: those use Qt.formatDate).
     function date(d, format) {

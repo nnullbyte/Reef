@@ -26,6 +26,9 @@ import qs.services
 // window asks Hyprland to resize it (it finds itself by pid and title). The minimum size
 // never exceeds the window, or Qt would draw past the edge the compositor set.
 //
+// Tiled (tiled: true, the Coral app): Hyprland's layout sets the size, so the window never
+// resizes itself and its minimum is only the rail and a little content.
+//
 // Keys: Ctrl+F searches, Ctrl+W closes (closeRequested), Ctrl+1…9 emit pageRequested(0…8),
 // Escape emits escapePressed (the app decides: clear the search, close a dialog, close).
 FloatingWindow {
@@ -37,6 +40,7 @@ FloatingWindow {
     property real navRow: Tokens.appNavRow
     property real minimumContentWidth: designWidth / 3
     readonly property real textScale: Tokens.appTextScale
+    property bool tiled: false
 
     property string searchPlaceholder: ""
     property alias searchText: search.text
@@ -69,7 +73,8 @@ FloatingWindow {
     readonly property int wantHeight: Math.round(Math.min(designHeight, screenHeight - Tokens.cayHeight - Tokens.space6 * 2))
     implicitWidth: wantWidth
     implicitHeight: wantHeight
-    minimumSize: Qt.size(Math.min(wantWidth, navWidth + minimumContentWidth), Math.min(wantHeight, designHeight / 2))
+    minimumSize: tiled ? Qt.size(Tokens.appRailWidth + Tokens.space12, Tokens.space12)
+        : Qt.size(Math.min(wantWidth, navWidth + minimumContentWidth), Math.min(wantHeight, designHeight / 2))
     color: Colors.surfaceContainerLow
 
     function focusSearch() {
@@ -78,13 +83,15 @@ FloatingWindow {
     }
 
     // Once mapped, in case the compositor chose another size.
-    Component.onCompleted: fit.restart()
+    Component.onCompleted: if (!tiled) fit.restart()
     onWantWidthChanged: fit.restart()
     onWantHeightChanged: fit.restart()
     Timer {
         id: fit
         interval: 250        // let a burst of zoom changes settle, and the window map
         onTriggered: {
+            if (root.tiled)
+                return;
             if (Math.abs(root.width - root.wantWidth) < 2 && Math.abs(root.height - root.wantHeight) < 2)
                 return;
             clients.running = false;
@@ -98,8 +105,8 @@ FloatingWindow {
             onStreamFinished: {
                 try {
                     const own = JSON.parse(text).find(c => c.pid === Quickshell.processId && c.title === root.title);
-                    if (!own)
-                        return;
+                    if (!own || !own.floating)
+                        return;      // tiled by the user: the layout decides
                     const w = root.wantWidth, h = root.wantHeight;
                     Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.resize({ x = ${w}, y = ${h}, window = "address:${own.address}" })`
                         : `resizewindowpixel exact ${w} ${h},address:${own.address}`);  // i18n: keep

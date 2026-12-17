@@ -25,6 +25,8 @@ AppWindow {
     id: root
 
     title: "Coral"
+    // A tiling window like any app (hypr rules.lua no longer floats it).
+    tiled: true
     designWidth: Tokens.coralAppWidth
     designHeight: Tokens.coralAppHeight
     minimumContentWidth: Tokens.coralAppColumn / 2

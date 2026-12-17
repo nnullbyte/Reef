@@ -64,8 +64,7 @@ for i, class in ipairs({ "^(org.gnome.Nautilus)$", "^(xdg-desktop-portal-gnome|x
     }, sized(0.45, 0.55))
 end
 
--- Reef's own windows (Settings sizes itself; reef.lua floats it).
-rule("reef-coral", { class = "^(org.quickshell|quickshell)$", title = "^Coral$" }, { float = true, center = true })
+-- Reef's own windows: Settings floats (reef.lua) and sizes itself; Coral tiles like any app.
 
 -- Picture in picture: small, pinned, bottom right, aspect kept.
 rule("pip", { title = "^(Picture[- ]in[- ][Pp]icture)$" }, {

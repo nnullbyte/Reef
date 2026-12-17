@@ -197,7 +197,7 @@ Rectangle {
                 }
                 CoralPill {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: Coral.agentOn
+                    visible: Coral.agentOn && Coral.folder !== ""
                     size: Tokens.coralButton
                     icon: "folder"
                     readonly property string full: Coral.folder.replace(Quickshell.env("HOME"), "~")
@@ -219,7 +219,7 @@ Rectangle {
                 }
                 CoralToolButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: Coral.agentOn
+                    visible: Coral.agentOn && Coral.folder !== ""
                     size: Tokens.coralButton
                     icon: "close"
                     label: I18n.tr("Stop working in a folder")

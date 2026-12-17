@@ -133,9 +133,9 @@ Singleton {
             .filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text ?? "") !== "")
             .map(m => ({ role: m.role, content: m.text }));
         Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
-        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder, model: _model(), mode: Coral.agentMode, history: history, computer: computerUse, display: _display() }, (ok, r) => {
+        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder || "~", model: _model(), mode: Coral.agentMode, history: history, computer: computerUse, display: _display() }, (ok, r) => {
             if (!ok) {
-                _fail(I18n.tr("Coral couldn't start working in %1: %2", Coral.folder, r));
+                _fail(I18n.tr("Coral couldn't start working in %1: %2", Coral.folder || "~", r));
                 return;
             }
             const s = Object.assign({}, _sessions);
