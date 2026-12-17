@@ -46,4 +46,4 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Coral app: Models, Dashboard, agent mode | apps/CoralFramework.png | Coral (M25 Phase 3b) |
 | Dictation, edge waves, their settings | screens/Dictation.png | Coral → Dictation (M25 Phase 4) |
 | Coral in control (computer use): the sign, asking on the island, screenshots without it, its settings | screens/ComputerUse.png | Coral → Coral in control (M25 Phase 5) |
-| Coral app: model settings (context, thinking, creativity, KV cache, longest reply, llama-server options; the model menu; a cloud model) | apps/CoralModelSettings.png | Coral → Models (proposed) |
+| Coral app: model settings (context, thinking, creativity, KV cache, longest reply, llama-server options; the model menu; a cloud model) | apps/CoralModelSettings.png | Coral → Models (M25) |

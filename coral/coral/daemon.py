@@ -13,7 +13,12 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
     GET  /coral/status              engine (state, model, quant, ctx, backend) and hardware
     GET  /coral/catalog             every catalog model with its downloaded quants and the
                                     recommended quant's fit and speed on this machine
-    POST /coral/load                {model, quant?, ctx?}
+    POST /coral/load                {model, quant?, ctx?, reload?} (reload: start again even when
+                                    it's loaded, for changed settings)
+    GET  /coral/model-settings      {settings: {model: {ctx, kv_quant, think, effort, temperature,
+                                    max_tokens, extra_args}}}: each model's own (config.py)
+    POST /coral/model-settings      {model, settings} (null or {} resets it to the defaults)
+    POST /coral/plan                {model, quant?, ctx?, kv_quant?} → fit, speed and memory there
     POST /coral/unload
     GET  /coral/downloads           download jobs
     POST /coral/downloads           {model, quant?} queue a download
@@ -39,7 +44,7 @@ import collections
 import json
 import tempfile
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import httpx
@@ -47,7 +52,7 @@ import httpx
 from . import download as dl
 from . import hardware, planner, providers, sessions, voice
 from .catalog import BY_KEY, CATALOG
-from .config import DATA_DIR, Settings, ensure_dirs
+from .config import DATA_DIR, Settings, clean_model_settings, ensure_dirs, model_settings
 from .server import Server, find_binary
 
 REASONS = {200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
@@ -87,7 +92,15 @@ class Daemon:
         snap = hardware.snapshot()
         return planner.budgets(self.s, snap.gpu.mem_total, snap.ram_total)
 
-    async def load(self, key: str, quant: str | None = None, ctx: int | None = None) -> None:
+    def engine_settings(self, key: str) -> Settings:
+        """The settings a model starts with: its own KV cache and options over the defaults."""
+        o = model_settings(self.s, key)
+        return replace(self.s, kv_quant=o.get("kv_quant", self.s.kv_quant), extra_args=o.get("extra_args", self.s.extra_args))
+
+    def default_ctx(self, m) -> int:
+        return min(model_settings(self.s, m.key).get("ctx") or self.s.ctx, m.ctx)
+
+    async def load(self, key: str, quant: str | None = None, ctx: int | None = None, reload: bool = False) -> None:
         m = BY_KEY.get(key)
         if not m:
             raise HTTPError(404, f"no model called {key!r} in the catalog")
@@ -99,9 +112,9 @@ class Daemon:
             raise HTTPError(503, "llama-server isn't built: run `coral setup`")
         async with self.lock:
             sv = self.server
-            if sv.model is m and sv.quant == quant and sv.state == "ready" and (not ctx or ctx == sv.ctx):
+            if not reload and sv.model is m and sv.quant == quant and sv.state == "ready" and (not ctx or ctx == sv.ctx):
                 return
-            await sv.start(m, quant, self.s, ctx or min(self.s.ctx, m.ctx))
+            await sv.start(m, quant, self.engine_settings(key), ctx or self.default_ctx(m))
             if sv.state != "ready":
                 tail = "\n".join(list(sv.log)[-8:])
                 raise HTTPError(500, f"{m.name} didn't start:\n{tail}")
@@ -119,7 +132,7 @@ class Daemon:
         if not sv.model or sv.quant not in sv.model.sizes:
             return None
         v, r = self._budgets()
-        p = planner.plan(sv.model, sv.quant, self.s, v, r, sv.ctx or None)
+        p = planner.plan(sv.model, sv.quant, self.engine_settings(sv.model.key), v, r, sv.ctx or None)
         return {"fit": p.fit, "tps": p.tps, "pp_tps": p.pp_tps, "gpu_gb": round(p.gpu_gb, 1), "cpu_gb": round(p.cpu_gb, 1),
                 "kv_gb": round(p.kv_gb, 2), "size_gb": p.size_gb}
 
@@ -209,7 +222,7 @@ class Daemon:
         want = str(body.get("model") or "")
         p, name = providers.resolve(self.s, want)
         if not p.local:
-            return p, {**body, "model": name}
+            return p, self._apply(f"{p.name}/{name}", {**body, "model": name}, local=False)
         if name in ("", "default", "local"):
             if self.server.state == "ready" and self.server.model:
                 name = self.server.model.key
@@ -218,7 +231,22 @@ class Daemon:
             else:
                 raise HTTPError(409, "no model is loaded: name one, or POST /coral/load")
         await self.load(name)
-        return p, {**body, "model": name}
+        return p, self._apply(name, {**body, "model": name}, local=True)
+
+    def _apply(self, model: str, body: dict, local: bool) -> dict:
+        """A model's own settings (the Coral app's) over what the client sent: they're the
+        person's explicit choice for that model."""
+        o = model_settings(self.s, model)
+        if "temperature" in o:
+            body["temperature"] = o["temperature"]
+        if "max_tokens" in o:
+            body["max_tokens"] = o["max_tokens"]
+            body.pop("max_completion_tokens", None)
+        if local and "think" in o:
+            body["chat_template_kwargs"] = {**(body.get("chat_template_kwargs") or {}), "enable_thinking": o["think"]}
+        if not local and "effort" in o:
+            body["reasoning_effort"] = o["effort"]
+        return body
 
     # ── HTTP ──────────────────────────────────────────────────────────
     async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -300,8 +328,48 @@ class Daemon:
             return await self._json(w, 200, {"models": self.catalog()})
         if route == ("POST", "/coral/load"):
             b = body()
-            await self.load(str(b.get("model") or ""), b.get("quant"), b.get("ctx"))
+            await self.load(str(b.get("model") or ""), b.get("quant"), b.get("ctx"), bool(b.get("reload")))
             return await self._json(w, 200, self.status()["engine"])
+        if route == ("GET", "/coral/model-settings"):
+            return await self._json(w, 200, {"settings": {k: clean_model_settings(v) for k, v in self.s.model_settings.items()},
+                                             "defaults": {"ctx": self.s.ctx, "kv_quant": self.s.kv_quant, "temperature": self.s.temperature,
+                                                          "extra_args": self.s.extra_args}})
+        if route == ("POST", "/coral/model-settings"):
+            b = body()
+            key = str(b.get("model") or "").strip()
+            if not key:
+                raise HTTPError(400, "name the model")
+            clean = clean_model_settings(b.get("settings") or {})
+            ms = dict(self.s.model_settings)
+            if clean:
+                ms[key] = clean
+            else:
+                ms.pop(key, None)
+            self.s.model_settings = ms
+            self.s.save()
+            return await self._json(w, 200, {"model": key, "settings": clean})
+        if route == ("POST", "/coral/plan"):
+            b = body()
+            m = BY_KEY.get(str(b.get("model") or ""))
+            if not m:
+                raise HTTPError(404, "no such model in the catalog")
+            inst = dl.installed_quants(m)
+            quant = b.get("quant") or self.s.last_quant.get(m.key) or (inst or [None])[0]
+            if quant not in m.sizes:
+                v, r = self._budgets()
+                best = planner.best(m, self.s, v, r)
+                quant = best.quant if best else ""
+            if quant not in m.sizes:
+                raise HTTPError(409, f"{m.name} has no quant to plan for")
+            ctx = b.get("ctx") if isinstance(b.get("ctx"), int) and b["ctx"] > 0 else self.default_ctx(m)
+            es = self.engine_settings(m.key)
+            if b.get("kv_quant") in ("f16", "q8_0", "q4_0"):
+                es = replace(es, kv_quant=b["kv_quant"])
+            v, r = self._budgets()
+            p = planner.plan(m, quant, es, v, r, min(ctx, m.ctx))
+            return await self._json(w, 200, {"model": m.key, "quant": quant, "ctx": min(ctx, m.ctx), "max_ctx": m.ctx,
+                                             "fit": p.fit, "tps": p.tps, "kv_gb": round(p.kv_gb, 2),
+                                             "gpu_gb": round(p.gpu_gb, 1), "cpu_gb": round(p.cpu_gb, 1)})
         if route == ("POST", "/coral/unload"):
             await self.unload()
             return await self._json(w, 200, self.status()["engine"])

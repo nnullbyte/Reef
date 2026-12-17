@@ -13,6 +13,7 @@ Column {
     property string value: ""
     property string placeholder: ""
     property bool secret: false
+    property string label: ""        // for screen readers when there's no text above it
     signal committed(string value)
     // Every change while typing (a filter that narrows as you type).
     signal edited(string value)
@@ -26,6 +27,7 @@ Column {
 
     StyledText {
         width: parent.width
+        visible: root.text !== ""
         style: "rowLabel"
         text: root.text
     }
@@ -54,7 +56,7 @@ Column {
             text: root.value
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: root.text
+            Accessible.name: root.text || root.label
             onEditingFinished: if (text !== root.value) root.committed(text)
             onTextEdited: root.edited(text)
 

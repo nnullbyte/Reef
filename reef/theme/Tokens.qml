@@ -230,6 +230,10 @@ Singleton {
     readonly property real dictationMargin: 72 * zoom
     readonly property real controlStepWidth: 340 * zoom
     readonly property real controlKeyHeight: 24 * zoom
+    readonly property real coralSettingsRow: 60 * zoom
+    readonly property real coralSettingsSlider: 220 * zoom
+    readonly property real coralSettingsField: 300 * zoom
+    readonly property real coralCostChip: 24 * zoom
     readonly property real coralSpeedCol: 104 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom

@@ -12,6 +12,10 @@ import qs.theme
 //   CoralEngine.load("qwen3.6-35b-a3b", "UD-Q4_K_XL");  CoralEngine.unload()
 //   CoralEngine.download(key, quant); CoralEngine.control(id, "pause" | "resume" | "cancel")
 //   CoralEngine.remove(key, quant)
+//   CoralEngine.modelSettings[key]        // a model's own settings (apps/CoralModelSettings):
+//   CoralEngine.setModelSettings(key, {ctx, kv_quant, think, effort, temperature, max_tokens, extra_args})
+//   CoralEngine.plan(key, ctx, kvQuant, cb)  // cb({fit, tps, kv_gb, max_ctx}) for the context row
+//   CoralEngine.reload(key)                  // start the loaded model again with its settings
 //
 // Nothing is asked while no page watches. Requests go through curl (like services/Coral),
 // which sends no browser Origin, so the daemon takes them.
@@ -34,6 +38,9 @@ Singleton {
     property var downloads: []
     // A load or an unload under way (the model's key, or "unload"), and what it was told.
     property string pending: ""
+    // /coral/model-settings: { key: {…} } and the defaults ({ctx, kv_quant, temperature}).
+    property var modelSettings: ({})
+    property var modelDefaults: ({})
     property string lastError: ""
 
     readonly property bool ready: engine.state === "ready"
@@ -104,6 +111,7 @@ Singleton {
             if (ok)
                 catalog = r.models ?? [];
         });
+        refreshModelSettings();
         _downloads();
     }
     function _downloads() {
@@ -116,6 +124,52 @@ Singleton {
             if (was.some(id => downloads.find(d => d.id === id)?.state === "done"))
                 refreshCatalog();
         });
+    }
+
+    // ── a model's own settings ──────────────────────────────────
+    function refreshModelSettings() {
+        _call("GET", "/coral/model-settings", null, (ok, r) => {
+            if (!ok)
+                return;
+            modelSettings = r.settings ?? {};
+            modelDefaults = r.defaults ?? {};
+        });
+    }
+    // Changes some settings of a model (a value of null drops that one); {} resets them all.
+    function setModelSettings(key, changes) {
+        const next = Object.assign({}, modelSettings[key] ?? {});
+        for (const k in changes) {
+            if (changes[k] === null || changes[k] === undefined)
+                delete next[k];
+            else
+                next[k] = changes[k];
+        }
+        if (Object.keys(changes).length === 0)
+            for (const k in next)
+                delete next[k];
+        const all = Object.assign({}, modelSettings);
+        if (Object.keys(next).length > 0)
+            all[key] = next;
+        else
+            delete all[key];
+        modelSettings = all;            // at once, so the rows follow
+        _call("POST", "/coral/model-settings", { model: key, settings: next }, (ok, r) => {
+            if (!ok)
+                lastError = r;
+        });
+    }
+    function plan(key, ctx, kvQuant, cb) {
+        _call("POST", "/coral/plan", { model: key, ctx: ctx, kv_quant: kvQuant }, (ok, r) => cb(ok ? r : null));
+    }
+    function reload(key) {
+        pending = key;
+        lastError = "";
+        _call("POST", "/coral/load", { model: key, quant: engine.quant, reload: true }, (ok, r) => {
+            pending = "";
+            if (!ok)
+                lastError = r;
+            refresh();
+        }, true);
     }
 
     // ── actions ─────────────────────────────────────────────────

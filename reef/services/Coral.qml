@@ -292,8 +292,19 @@ Singleton {
 
     // The Coral app's window (shell.qml builds it only while open).
     property bool appOpen: false
-    // The Coral app's page: chat, models or dashboard.
+    // The Coral app's page: chat, models, dashboard or modelSettings (settingsModel's).
     property string appPage: "chat"
+    property string settingsModel: ""
+    function openModelSettings(key) {
+        settingsModel = key;
+        appPage = "modelSettings";
+    }
+    // The model this conversation talks to, as Coral's daemon names it ("" while unknown):
+    // the one chosen, else the daemon's default, else what's loaded.
+    readonly property string currentModel: {
+        const m = chatModel || (options?.daemon?.model ?? "");
+        return m !== "" && m !== "default" ? m : (CoralEngine.engine.model ?? "");
+    }
     function openApp() {
         appOpen = true;
     }

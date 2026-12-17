@@ -5,6 +5,7 @@ import asyncio
 import json
 import time
 from collections import deque
+from dataclasses import replace
 from pathlib import Path
 
 from rich.console import Group
@@ -22,7 +23,7 @@ from textual.widgets.option_list import Option
 from . import hardware, planner, providers
 from .agent import Agent
 from .catalog import BY_KEY, CATALOG, TIER_D, TIER_L, TIER_M, Model
-from .config import DATA_DIR, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs
+from .config import DATA_DIR, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs, model_settings
 from . import download as dl
 from .download import ACTIVE, delete, disk_usage_gb, installed_quants
 from .mcp import MCPManager
@@ -792,14 +793,15 @@ class Coral(App):
     # ── engine ─────────────────────────────────────────────────────────
     async def load_model(self, m: Model, q: str) -> None:
         prev = self.plans.get(m.key)
-        ctx = prev.ctx if prev and prev.quant == q and prev.ctx else min(self.s.ctx, m.ctx)
+        own = model_settings(self.s, m.key)      # the model's own settings (the Coral app's)
+        ctx = prev.ctx if prev and prev.quant == q and prev.ctx else min(own.get("ctx") or self.s.ctx, m.ctx)
         self.sel[m.key] = q
         self.plans[m.key] = planner.plan(m, q, self.s, self.vram_gb, self.ram_gb, ctx)
         self.notify(f"Loading {m.name} {q} · {fmt_ctx(ctx)} ctx…", title="engine")
         self.server.model, self.server.quant = m, q
         self.update_topbar()
         try:
-            await self.server.start(m, q, self.s, ctx)
+            await self.server.start(m, q, replace(self.s, kv_quant=own.get("kv_quant", self.s.kv_quant), extra_args=own.get("extra_args", self.s.extra_args)), ctx)
         except Exception as e:
             self.server.state = "error"
             self.server.log.append(str(e))

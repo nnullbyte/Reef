@@ -52,6 +52,11 @@ class Settings:
     temperature: float = 0.6
     max_tool_rounds: int = 40
     last_model: str = ""
+    # --- per model (the Coral app's model settings) --------------------------
+    # {"qwen3-coder-30b": {"ctx": 65536, "kv_quant": "q8_0", "think": false, "temperature": 0.6,
+    #   "max_tokens": 8192, "extra_args": "…"}, "groq/openai/gpt-oss-120b": {"effort": "high"}}
+    # Anything left out follows the settings above (or the service). See model_settings().
+    model_settings: dict = field(default_factory=dict)
     last_quant: dict = field(default_factory=dict)
 
     @classmethod
@@ -86,6 +91,38 @@ class Settings:
     def save(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(json.dumps(asdict(self), indent=2))
+
+
+# What a model's settings may hold, and the values each takes.
+KV_QUANTS = ("f16", "q8_0", "q4_0")
+EFFORTS = ("low", "medium", "high")
+
+
+def clean_model_settings(raw: dict) -> dict:
+    """Only the known keys, with sane values (a bad one is dropped, not guessed)."""
+    out: dict = {}
+    if not isinstance(raw, dict):
+        return out
+    if isinstance(raw.get("ctx"), int) and 1024 <= raw["ctx"] <= 1 << 21:
+        out["ctx"] = raw["ctx"]
+    if raw.get("kv_quant") in KV_QUANTS:
+        out["kv_quant"] = raw["kv_quant"]
+    if isinstance(raw.get("think"), bool):
+        out["think"] = raw["think"]
+    if raw.get("effort") in EFFORTS:
+        out["effort"] = raw["effort"]
+    t = raw.get("temperature")
+    if isinstance(t, (int, float)) and not isinstance(t, bool) and 0 <= t <= 2:
+        out["temperature"] = round(float(t), 2)
+    if isinstance(raw.get("max_tokens"), int) and 0 < raw["max_tokens"] <= 1 << 20:
+        out["max_tokens"] = raw["max_tokens"]
+    if isinstance(raw.get("extra_args"), str) and raw["extra_args"].strip():
+        out["extra_args"] = raw["extra_args"].strip()[:500]
+    return out
+
+
+def model_settings(s: "Settings", model: str) -> dict:
+    return clean_model_settings(s.model_settings.get(model) or {})
 
 
 def ensure_dirs() -> None:

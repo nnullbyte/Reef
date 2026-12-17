@@ -9,13 +9,15 @@ import qs.components
 // surface-container-high (coral-model-row): name and maker, size and context; a fit chip;
 // the speed (measured once used, else estimated); and Load, Unload, the download size or
 // the download's Pause and Cancel. Clicking a row opens it: its quants as chips (the
-// chosen one primary) and its intelligence and code scores as bars.
+// chosen one primary) and its intelligence and code scores as bars. A downloaded model's
+// tune button opens its settings under the row (CoralModelSettings, apps/CoralModelSettings).
 Item {
     id: root
 
     property string filter: "fits"
     property string order: "smart"
     property string open: ""                // the row that shows its quants
+    property string tuning: ""              // the row that shows its settings
     property var chosen: ({})              // key → quant picked on its row
 
     Component.onCompleted: CoralEngine.watch(true)
@@ -307,6 +309,16 @@ Item {
                         }
                         CoralToolButton {
                             anchors.verticalCenter: parent.verticalCenter
+                            visible: (row.m.installed ?? []).length > 0
+                            icon: "tune"
+                            label: I18n.tr("Settings for %1", row.m.name)
+                            color: root.tuning === row.m.key ? Colors.on.secondaryContainer : Colors.on.surfaceVariant
+                            fill: root.tuning === row.m.key ? Colors.secondaryContainer : Qt.alpha(Colors.surfaceContainerHigh, 0)
+                            filled: root.tuning === row.m.key
+                            onClicked: root.tuning = root.tuning === row.m.key ? "" : row.m.key
+                        }
+                        CoralToolButton {
+                            anchors.verticalCenter: parent.verticalCenter
                             visible: row.installed
                             icon: row.confirming ? "delete_forever" : "delete"
                             label: row.confirming ? I18n.tr("Delete %1 for good", row.quant) : I18n.tr("Delete %1", row.quant)
@@ -331,6 +343,26 @@ Item {
                             icon: row.job?.state === "paused" ? "play_arrow" : "pause"
                             label: row.job?.state === "paused" ? I18n.tr("Resume the download") : I18n.tr("Pause the download")
                             onClicked: CoralEngine.control(row.job.id, row.job.state === "paused" ? "resume" : "pause")
+                        }
+                    }
+                }
+
+                // Its settings (the tune button).
+                Loader {
+                    width: parent.width
+                    active: root.tuning === row.m.key
+                    visible: active
+                    sourceComponent: Item {
+                        width: parent?.width ?? 0
+                        implicitHeight: panel.implicitHeight
+                        // Clicks here don't fold the row.
+                        MouseArea {
+                            anchors.fill: parent
+                        }
+                        CoralModelSettings {
+                            id: panel
+                            width: parent.width
+                            modelKey: row.m.key
                         }
                     }
                 }

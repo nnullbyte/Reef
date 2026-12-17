@@ -272,6 +272,60 @@ AppWindow {
         }
     }
 
+    // A model's settings (the chat's model menu → Model settings…).
+    Loader {
+        anchors.fill: parent
+        active: Coral.appPage === "modelSettings" && Coral.settingsModel !== ""
+        visible: active
+        sourceComponent: Flickable {
+            id: settingsPage
+            contentHeight: settingsCol.implicitHeight + Tokens.space8
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Component.onCompleted: CoralEngine.watch(true)
+            Component.onDestruction: CoralEngine.watch(false)
+            Column {
+                id: settingsCol
+                x: Tokens.appPagePadding
+                y: Tokens.space4
+                width: settingsPage.width - Tokens.appPagePadding * 2
+                spacing: Tokens.space1
+                StyledText {
+                    style: "settingsTitle"
+                    color: Colors.on.surface
+                    text: I18n.tr("Model settings")
+                    Accessible.role: Accessible.Heading
+                }
+                StyledText {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    style: "bodyMd"
+                    color: Colors.on.surfaceVariant
+                    readonly property var entry: CoralEngine.catalog.find(m => m.key === Coral.settingsModel)
+                    text: Coral.settingsModel.includes("/") ? I18n.tr("%1 · a cloud model", Coral.settingsModel)
+                        : I18n.tr("%1 · on this computer", entry?.name ?? Coral.settingsModel)
+                }
+                Item {
+                    width: 1
+                    height: Tokens.space3
+                }
+                CoralModelSettings {
+                    width: parent.width
+                    modelKey: Coral.settingsModel
+                }
+                StyledText {
+                    width: parent.width
+                    visible: Coral.settingsModel.includes("/")
+                    topPadding: Tokens.space3
+                    wrapMode: Text.Wrap
+                    style: "bodyMd"
+                    color: Colors.on.surfaceVariant
+                    text: I18n.tr("Context and memory belong to the service; only models on this computer have them.")
+                }
+            }
+        }
+    }
+
     Item {
         id: main
         anchors.fill: parent
@@ -521,6 +575,17 @@ AppWindow {
                     modelMenu.model = root.modelChoices();
             }
         }
+        Connections {
+            target: CoralEngine
+            function onModelSettingsChanged() {
+                if (modelMenu.open)
+                    modelMenu.model = root.modelChoices();
+            }
+            function onEngineChanged() {
+                if (modelMenu.open)
+                    modelMenu.model = root.modelChoices();
+            }
+        }
     }
 
     function modelChoices() {
@@ -529,7 +594,16 @@ AppWindow {
             .concat(Coral.models.map(m => ({ text: m, checked: chosen === m ? true : undefined, run: () => Coral.setModel(m) })));
         if (Coral.models.length === 0)
             rows.push({ text: I18n.tr("Looking for models…"), enabled: false });
-        return [rows];
+        // The model's own settings (Coral's daemon only).
+        const key = Coral.currentModel;
+        if (Coral.options?.chat !== "coral" || key === "")
+            return [rows];
+        const own = CoralEngine.modelSettings[key] ?? {};
+        const extra = [];
+        if (!key.includes("/"))
+            extra.push({ icon: "psychology", text: I18n.tr("Thinking"), checked: own.think ?? true, run: () => CoralEngine.setModelSettings(key, { think: !(own.think ?? true) }) });
+        extra.push({ icon: "tune", text: I18n.tr("Model settings…"), run: () => Coral.openModelSettings(key) });
+        return [rows, extra];
     }
     function toggleMenu() {
         if (modelMenu.open) {
@@ -537,6 +611,8 @@ AppWindow {
             return;
         }
         Coral.refreshModels();
+        CoralEngine.refresh();
+        CoralEngine.refreshModelSettings();
         modelMenu.show(modelChoices(), { beside: modelButton, side: "below" });
     }
 }

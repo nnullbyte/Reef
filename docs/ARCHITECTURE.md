@@ -264,7 +264,9 @@ coral/                        (M25) Coral, the local-AI framework (Python, from 
                                 ~/.cache/reef/scheme.json, else its own), agent, tools, mcp, catalog, planner,
                                 server (llama-server), download + dlworker, hardware (NVIDIA through NVML,
                                 AMD/Intel through DRM sysfs; backend cuda|vulkan|cpu), providers (local +
-                                OpenAI-compatible presets), daemon (`coral serve`, 127.0.0.1:8098: /v1 and
+                                OpenAI-compatible presets), daemon (`coral serve`, 127.0.0.1:8098; each model's own settings, `model_settings` in Coral's config,
+                                are applied by the daemon: ctx, kv_quant and extra_args when it starts, temperature,
+                                max_tokens, enable_thinking or reasoning_effort on every request it routes: /v1 and
                                 /coral/*, refuses browser Origins), config (~/.config/coral,
                                 ~/.local/share/coral or $CORAL_HOME)
   systemd/coral.service         the daemon as a user service (installed, not enabled: services/Coral starts
