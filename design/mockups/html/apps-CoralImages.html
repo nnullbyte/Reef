@@ -1,0 +1,239 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Coral · Images (ComfyUI)</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Coral app pages on the shared window. New tokens: coral-model-row (88), coral-bar (8),
+   coral-spark (48), coral-diff-line (24). */
+.navrow-sub{font-size:13px;color:var(--on-surface-variant);font-weight:500}
+.filters{display:flex;gap:12px;align-items:center}
+.list{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mrow{background:var(--sch);border-radius:4px;min-height:88px;padding:14px 18px;display:grid;grid-template-columns:1fr 178px 104px 132px;gap:16px;align-items:center}
+.list>.mrow:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.mrow:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.mrow.sel{background:var(--schh)}
+.mname{font-size:18px;font-weight:600;line-height:24px}
+.mmeta{font-size:14px;color:var(--on-surface-variant);margin-top:2px}
+.fit{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:9999px;padding:0 12px;font-size:14px;font-weight:600}
+.fit .ms{font-size:18px}
+.fit.gpu{background:var(--primary-container);color:var(--on-primary-container)}
+.fit.hyb{background:var(--secondary-container);color:var(--on-secondary-container)}
+.fit.tight{background:var(--schh);color:var(--on-surface-variant);box-shadow:inset 0 0 0 1px var(--outline-variant)}
+.speed{font-size:20px;font-weight:600}
+.speed small{font-size:13px;color:var(--on-surface-variant);font-weight:500;margin-left:4px}
+.score{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--on-surface-variant)}
+.bar{height:8px;width:100%;border-radius:9999px;background:var(--sc);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9999px;background:var(--primary)}
+.bar i.s{background:var(--secondary)}
+.bar i.t{background:var(--tertiary)}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--schh);display:flex;align-items:center;justify-content:center}
+.ibtn.p{background:var(--primary);color:var(--on-primary)}
+.ibtn .ms{font-size:22px}
+.quants{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.q{height:36px;border-radius:12px;background:var(--sc);display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}
+.q.on{background:var(--primary);color:var(--on-primary)}
+.q small{font-weight:500;opacity:.8}
+.dl{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--on-surface-variant)}
+.dl>.bar{flex:1}
+
+/* dashboard */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;overflow:hidden}
+.kv{display:flex;justify-content:space-between;font-size:15px;line-height:30px}
+.kv span:first-child{color:var(--on-surface-variant)}
+.big{font-size:40px;line-height:48px;font-weight:500}
+.big small{font-size:16px;color:var(--on-surface-variant);margin-left:6px}
+.spark{height:48px;display:flex;align-items:flex-end;gap:3px;margin-top:8px}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:var(--primary-container)}
+.spark i:last-child{background:var(--primary)}
+.split{display:flex;height:8px;border-radius:9999px;overflow:hidden;gap:2px;margin:10px 0 6px}
+.split i:first-child{background:var(--primary)}
+.split i:last-child{background:var(--tertiary-container)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--on-surface-variant)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* agent */
+.msgs{flex:1;display:flex;flex-direction:column;gap:14px;max-width:780px;width:100%;margin:0 auto;overflow:hidden}
+.qb{align-self:flex-end;max-width:600px;background:var(--sch);border-radius:24px 24px 6px 24px;padding:14px 18px;font-size:17px;line-height:24px}
+.a{font-size:17px;line-height:26px}
+.tool{background:var(--sc);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:15px;width:auto;height:auto;color:var(--on-surface);justify-content:flex-start}
+.tool .ms{font-size:20px;color:var(--on-surface-variant)}
+.tool .mono{font-size:14px;color:var(--on-surface-variant)}
+.tool .ok{margin-left:auto;color:var(--primary)}
+.ask{background:var(--sch);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 2px var(--primary-container)}
+.ask-head{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.ask-head .ms{color:var(--primary)}
+.diff{background:var(--sclowest);border-radius:12px;padding:8px 0;font-family:'Google Sans Code';font-size:14px;line-height:24px;overflow:hidden}
+.diff div{padding:0 14px;white-space:pre}
+.diff .del{background:rgba(249,115,134,.14);color:#ffb3bd}
+.diff .add{background:rgba(249,183,168,.16);color:var(--on-primary-container)}
+.diff .ctx{color:var(--on-surface-variant)}
+.ask-acts{display:flex;gap:8px}
+.composer{max-width:780px;width:100%;margin:0 auto 20px;background:var(--sch);border-radius:28px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;font-size:17px;color:var(--on-surface-variant)}
+.composer .send{width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.folder{height:36px;border-radius:9999px;background:var(--schh);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:600;color:var(--on-surface)}
+.folder .ms{font-size:18px}
+</style>
+<style>
+/* Images (proposed): Coral's image generation on ComfyUI, run by Coral's daemon. */
+.prompt{background:var(--sch);border-radius:28px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.prompt .text{font-size:18px;line-height:26px;min-height:52px}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{height:36px;border-radius:12px;background:var(--schh);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:600}
+.chip .ms{font-size:18px}
+.chip.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.gen{display:grid;grid-template-columns:200px 1fr;gap:18px;background:var(--sc);border-radius:24px;padding:14px;align-items:center}
+.gen .pic{height:200px;border-radius:16px;background:radial-gradient(circle at 30% 40%,#e8a48f55,transparent 60%),radial-gradient(circle at 70% 70%,#5fa89a55,transparent 55%),#2a1c19;filter:blur(1.5px)}
+.gal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gal i{display:block;aspect-ratio:1;border-radius:14px}
+.wf{display:grid;grid-template-columns:1fr 180px 150px;gap:16px;align-items:center;background:var(--sch);border-radius:4px;padding:12px 18px;min-height:64px}
+.list>.wf:first-child{border-top-left-radius:24px;border-top-right-radius:24px}
+.list>.wf:last-child{border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+.tag{height:26px;border-radius:9999px;padding:0 10px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.tag.reef{background:var(--primary-container);color:var(--on-primary-container)}
+.tag.yours{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.tag.miss{background:var(--error-container);color:var(--on-error-container)}
+.h2{font-size:15px;font-weight:600;color:var(--primary);margin:14px 4px 8px}
+.imgmsg{width:300px;height:300px;border-radius:20px;background:radial-gradient(circle at 70% 30%,#f3b28a,transparent 45%),linear-gradient(#2b4d6e,#14283d 60%,#0d1a26);position:relative;overflow:hidden}
+.imgmsg::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:radial-gradient(ellipse at 30% 100%,#c9705e,transparent 60%),radial-gradient(ellipse at 75% 100%,#5fa89a,transparent 55%)}
+</style>
+<style>.sg>*:first-child{border-top-left-radius:28px!important;border-top-right-radius:28px!important}.sg>*:last-child{border-bottom-left-radius:28px!important;border-bottom-right-radius:28px!important}</style>
+</head><body>
+<p class="caption">Coral app · Images: the prompt, the workflow, a size, steps and seed, and Generate · one being made (its live preview and steps) · today's images · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row cur"><span class="ic t-t"><span class="ms f">imagesmode</span></span>Images<span class="trail">[42]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><div><h1 class="title">Images</h1><p class="sub">ComfyUI on this computer · CUDA · [Z-Image Turbo] ready</p></div>
+    <div class="tools"><button class="btn" style="height:40px"><span class="ms">account_tree</span>Workflows &amp; models</button></div></div>
+   <div class="prompt">
+    <div class="text">A coral reef at dusk seen from the surface, warm light through the water, a small black island on the horizon</div>
+    <div class="prow">
+     <span class="chip on"><span class="ms">account_tree</span>[Z-Image Turbo]<span class="ms">expand_more</span></span>
+     <span class="chip"><span class="ms">crop_square</span>Square</span><span class="chip"><span class="ms">crop_portrait</span>Portrait</span><span class="chip on"><span class="ms">crop_landscape</span>Wallpaper · 1920×1080</span>
+     <span class="chip"><span class="ms">tune</span>9 steps</span><span class="chip"><span class="ms">casino</span>Random seed</span><span class="chip"><span class="ms">filter_4</span>×1</span>
+     <span style="flex:1"></span><button class="btn"><span class="ms">auto_awesome</span>Improve with Coral</button><button class="btn p"><span class="ms">brush</span>Generate</button>
+    </div>
+   </div>
+   <div class="gen" style="margin-top:14px"><div class="pic" aria-label="Preview, still forming"></div>
+    <div><div style="font-size:17px;font-weight:600">Step 6 of 9 · 4 s left</div><div class="bar" style="margin:10px 0"><i style="width:66%"></i></div>
+     <div style="font-size:14px;color:var(--on-surface-variant)">[Z-Image Turbo] · 1920×1080 · seed 81604 · the chat model stays loaded (fits beside it)</div>
+     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn"><span class="ms">stop</span>Stop</button></div></div></div>
+   <div class="h2">Today</div>
+   <div class="gal"><i style="background:linear-gradient(135deg,#f3b28a,#2b4d6e)"></i><i style="background:linear-gradient(135deg,#5fa89a,#14283d)"></i><i style="background:linear-gradient(135deg,#c9705e,#2a1c19)"></i><i style="background:linear-gradient(135deg,#a9caef,#3c4856)"></i><i style="background:linear-gradient(135deg,#e8a48f,#51342e)"></i><i style="background:linear-gradient(135deg,#78d7c7,#0d1a26)"></i><i style="background:linear-gradient(135deg,#ffb4ab,#3c2520)"></i><i style="background:linear-gradient(135deg,#98cbff,#1a2028)"></i><i style="background:linear-gradient(135deg,#d6e4f5,#5fa89a)"></i><i style="background:linear-gradient(135deg,#f9b7a8,#130d0b)"></i></div>
+  </div>
+ </section>
+</div>
+<p class="caption">Coral app · Workflows &amp; models: Reef's workflows and yours, what each needs and what's missing (one click downloads it), the models on disk, Import, and ComfyUI's own editor for the rest · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row cur"><span class="ic t-t"><span class="ms f">imagesmode</span></span>Images<span class="trail">[42]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><div><h1 class="title">Workflows &amp; models</h1><p class="sub">ComfyUI 0.48 · ~/.local/share/coral/comfyui · 19 GB of models</p></div>
+    <div class="tools"><button class="btn" style="height:40px"><span class="ms">upload_file</span>Import workflow</button><button class="btn" style="height:40px"><span class="ms">open_in_new</span>Open ComfyUI</button></div></div>
+   <div class="h2" style="margin-top:4px">Workflows</div>
+   <div class="list">
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">[Z-Image Turbo] <span class="tag reef">Reef</span></div><div style="font-size:14px;color:var(--on-surface-variant)">Fast and sharp · 9 steps · 6 GB</div></div><span class="tag" style="background:var(--schh)">Default</span><span></span></div>
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">[Ideogram 4.6] <span class="tag yours">Yours</span></div><div style="font-size:14px;color:var(--on-surface-variant)">ideogram_4.6_int8 · qwen3vl_8b text encoder · flux2-vae · magic-prompt LoRA</div></div><span></span><button class="btn">Use</button></div>
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">[Z-Image Turbo with Prompt Gen] <span class="tag yours">Yours</span></div><div style="font-size:14px;color:var(--on-surface-variant)">Its prompt step now asks Coral (was Ollama)</div></div><span class="tag miss">Missing 2 models</span><button class="btn"><span class="ms">download</span>6.1 GB</button></div>
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">[SDXL] <span class="tag reef">Reef</span></div><div style="font-size:14px;color:var(--on-surface-variant)">The classic: LoRAs and checkpoints from the community</div></div><span></span><button class="btn"><span class="ms">download</span>6.9 GB</button></div>
+   </div>
+   <div class="h2">Models</div>
+   <div class="list">
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">Diffusion </div><div style="font-size:14px;color:var(--on-surface-variant)">ideogram_4.6_int8_convrot · 9.6 GB</div></div><span></span><span></span></div>
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">Text encoders </div><div style="font-size:14px;color:var(--on-surface-variant)">qwen3vl_8b_int8_convrot · 9.4 GB</div></div><span></span><span></span></div>
+    <div class="wf"><div><div style="font-size:17px;font-weight:600">VAE · LoRAs · upscalers </div><div style="font-size:14px;color:var(--on-surface-variant)">flux2-vae · magic-prompt LoRA · RealESRGAN x4</div></div><span></span><span></span></div>
+   </div>
+  </div>
+ </section>
+</div>
+<p class="caption">Coral app · in a chat: Coral makes the image itself (the tool row, the picture, Set as wallpaper, Open in Photos) and asks before changing a workflow, showing the change · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">imagesmode</span></span>Images<span class="trail">[42]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><div><h1 class="title">[New wallpaper]</h1></div>
+    <div class="tools"><button class="btn" style="height:40px"><span class="ms">memory</span>[Qwen4 35B-A3B] <span class="mono muted" style="font-size:13px">local</span><span class="ms">expand_more</span></button></div></div>
+   <div class="msgs">
+    <div class="qb">Make me a wallpaper of a reef at dusk, and then a portrait version for my phone</div>
+    <div class="tool"><span class="ms">brush</span>Made an image with <span class="mono">[Z-Image Turbo]</span> · 1920×1080<span class="ms ok">check</span></div>
+    <div style="display:flex;gap:14px;align-items:flex-end"><div class="imgmsg" role="img" aria-label="A reef at dusk"></div>
+     <div style="display:flex;flex-direction:column;gap:8px"><button class="btn pc"><span class="ms">wallpaper</span>Set as wallpaper</button><button class="btn"><span class="ms">photo_library</span>Open in Photos</button></div></div>
+    <div class="ask">
+     <div class="ask-head"><span class="ms f">account_tree</span>Change the workflow <span class="mono" style="font-weight:500;font-size:15px">[Z-Image Turbo]</span></div>
+     <div class="diff">
+      <div class="del">- size  1920×1080      steps  9</div>
+      <div class="add">+ size  1080×2400      steps 12</div>
+     </div>
+     <div class="ask-acts"><button class="btn p"><span class="ms">check</span>Allow</button><button class="btn">Allow workflow changes here</button><button class="btn">Don't</button></div>
+    </div>
+   </div>
+   <div class="composer"><span style="flex:1;padding-left:6px">Reply…</span><span class="ms">mic</span><span class="send"><span class="ms">arrow_upward</span></span></div>
+  </div>
+ </section>
+</div>
+<p class="caption">Settings → Coral → Images</p>
+<div class="frame wide" style="height:600px"><div class="win" style="left:40px;top:16px;width:1200px;height:560px"><div class="main" style="padding:20px 32px"><div style="font-size:32px;line-height:40px">Coral</div>
+<div style="font-size:15px;font-weight:600;color:var(--primary);padding:16px 4px 8px">Images</div><div class="sg" style="display:flex;flex-direction:column;gap:2px;max-width:760px">
+<div style="display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 20px;background:var(--sch);border-radius:4px"><div style="flex:1"><div style="font-size:17px">Image generation</div><div style="font-size:14px;color:var(--on-surface-variant)">ComfyUI on this computer, run by Coral</div></div><span class="switch on"></span></div>
+<div style="display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 20px;background:var(--sch);border-radius:4px"><div style="flex:1"><div style="font-size:17px">Coral can make images in chats</div><div style="font-size:14px;color:var(--on-surface-variant)">It asks before changing a workflow</div></div><span class="switch on"></span></div>
+<div style="display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 20px;background:var(--sch);border-radius:4px"><div style="flex:1"><div style="font-size:17px">While an image is made</div><div style="font-size:14px;color:var(--on-surface-variant)">When both don't fit on the GPU</div></div><div class="seg"><span class="on">Unload the chat model</span><span class="">Wait</span></div></div>
+<div style="display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 20px;background:var(--sch);border-radius:4px"><div style="flex:1"><div style="font-size:17px">Save images to</div></div><span class="chip">~/Pictures/Coral</span></div>
+<div style="display:flex;align-items:center;gap:16px;min-height:58px;padding:6px 20px;background:var(--sch);border-radius:4px"><div style="flex:1"><div style="font-size:17px">Let ComfyUI go after</div><div style="font-size:14px;color:var(--on-surface-variant)">Frees its memory when no image is being made</div></div><div class="seg"><span class="">5 min</span><span class="on">15 min</span><span class="">Never</span></div></div>
+</div></div></div></div>
+</body></html>
