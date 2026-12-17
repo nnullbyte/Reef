@@ -1,0 +1,222 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Coral app · model settings</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Coral app pages on the shared window. New tokens: coral-model-row (88), coral-bar (8),
+   coral-spark (48), coral-diff-line (24). */
+.navrow-sub{font-size:13px;color:var(--on-surface-variant);font-weight:500}
+.filters{display:flex;gap:12px;align-items:center}
+.list{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.mrow{background:var(--sch);border-radius:4px;min-height:88px;padding:14px 18px;display:grid;grid-template-columns:1fr 178px 104px 132px;gap:16px;align-items:center}
+.list>.mrow:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.mrow:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.mrow.sel{background:var(--schh)}
+.mname{font-size:18px;font-weight:600;line-height:24px}
+.mmeta{font-size:14px;color:var(--on-surface-variant);margin-top:2px}
+.fit{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:9999px;padding:0 12px;font-size:14px;font-weight:600}
+.fit .ms{font-size:18px}
+.fit.gpu{background:var(--primary-container);color:var(--on-primary-container)}
+.fit.hyb{background:var(--secondary-container);color:var(--on-secondary-container)}
+.fit.tight{background:var(--schh);color:var(--on-surface-variant);box-shadow:inset 0 0 0 1px var(--outline-variant)}
+.speed{font-size:20px;font-weight:600}
+.speed small{font-size:13px;color:var(--on-surface-variant);font-weight:500;margin-left:4px}
+.score{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--on-surface-variant)}
+.bar{height:8px;width:100%;border-radius:9999px;background:var(--sc);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9999px;background:var(--primary)}
+.bar i.s{background:var(--secondary)}
+.bar i.t{background:var(--tertiary)}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+.ibtn{width:44px;height:44px;border-radius:50%;background:var(--schh);display:flex;align-items:center;justify-content:center}
+.ibtn.p{background:var(--primary);color:var(--on-primary)}
+.ibtn .ms{font-size:22px}
+.quants{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.q{height:36px;border-radius:12px;background:var(--sc);display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}
+.q.on{background:var(--primary);color:var(--on-primary)}
+.q small{font-weight:500;opacity:.8}
+.dl{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--on-surface-variant)}
+.dl>.bar{flex:1}
+
+/* dashboard */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;overflow:hidden}
+.kv{display:flex;justify-content:space-between;font-size:15px;line-height:30px}
+.kv span:first-child{color:var(--on-surface-variant)}
+.big{font-size:40px;line-height:48px;font-weight:500}
+.big small{font-size:16px;color:var(--on-surface-variant);margin-left:6px}
+.spark{height:48px;display:flex;align-items:flex-end;gap:3px;margin-top:8px}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:var(--primary-container)}
+.spark i:last-child{background:var(--primary)}
+.split{display:flex;height:8px;border-radius:9999px;overflow:hidden;gap:2px;margin:10px 0 6px}
+.split i:first-child{background:var(--primary)}
+.split i:last-child{background:var(--tertiary-container)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--on-surface-variant)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* agent */
+.msgs{flex:1;display:flex;flex-direction:column;gap:14px;max-width:780px;width:100%;margin:0 auto;overflow:hidden}
+.qb{align-self:flex-end;max-width:600px;background:var(--sch);border-radius:24px 24px 6px 24px;padding:14px 18px;font-size:17px;line-height:24px}
+.a{font-size:17px;line-height:26px}
+.tool{background:var(--sc);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:15px;width:auto;height:auto;color:var(--on-surface);justify-content:flex-start}
+.tool .ms{font-size:20px;color:var(--on-surface-variant)}
+.tool .mono{font-size:14px;color:var(--on-surface-variant)}
+.tool .ok{margin-left:auto;color:var(--primary)}
+.ask{background:var(--sch);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:inset 0 0 0 2px var(--primary-container)}
+.ask-head{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.ask-head .ms{color:var(--primary)}
+.diff{background:var(--sclowest);border-radius:12px;padding:8px 0;font-family:'Google Sans Code';font-size:14px;line-height:24px;overflow:hidden}
+.diff div{padding:0 14px;white-space:pre}
+.diff .del{background:rgba(249,115,134,.14);color:#ffb3bd}
+.diff .add{background:rgba(249,183,168,.16);color:var(--on-primary-container)}
+.diff .ctx{color:var(--on-surface-variant)}
+.ask-acts{display:flex;gap:8px}
+.composer{max-width:780px;width:100%;margin:0 auto 20px;background:var(--sch);border-radius:28px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px;font-size:17px;color:var(--on-surface-variant)}
+.composer .send{width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center}
+.folder{height:36px;border-radius:9999px;background:var(--schh);display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:600;color:var(--on-surface)}
+.folder .ms{font-size:18px}
+</style>
+<style>
+/* Model settings (proposed). A downloaded model's settings open under its row (the row
+   selected, as its quants do); a row per setting on surface-container, radius-xl outer
+   corners like the list. The context shows what it costs here, live from the planner. */
+.mrow{grid-template-columns:1fr 178px 104px 220px}
+.set{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.srow{display:flex;align-items:center;gap:16px;min-height:60px;padding:8px 18px;background:var(--sc);border-radius:4px}
+.set>.srow:first-child{border-top-left-radius:20px;border-top-right-radius:20px}
+.set>.srow:last-child{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.srow .lab{flex:1}.srow .lab b{display:block;font-size:16px;font-weight:500}.srow .lab span{font-size:13px;color:var(--on-surface-variant)}
+.seg.sm span{height:34px;padding:0 13px;font-size:14px}
+.cost{display:flex;gap:14px;font-size:13px;color:var(--on-surface-variant);margin-top:6px;align-items:center}
+.cost .fit{height:24px;font-size:12px;padding:0 9px}
+.slider{width:220px;height:16px;position:relative;flex:none}
+.slider i{position:absolute;top:4px;height:8px;border-radius:9999px}
+.field{height:40px;border-radius:12px;background:var(--schh);padding:0 12px;display:flex;align-items:center;font-family:'Google Sans Code';font-size:14px;color:var(--on-surface-variant);width:300px}
+.menu{position:absolute;right:76px;top:92px;width:360px;background:var(--sch);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:8px;z-index:9;display:flex;flex-direction:column;gap:2px}
+.mi{min-height:48px;border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:12px;font-size:15px}
+.mi.on{background:var(--secondary-container);color:var(--on-secondary-container)}
+.mi .ms{font-size:20px}
+.mi small{margin-left:auto;font-family:'Google Sans Code';font-size:12px;color:var(--on-surface-variant)}
+.msep{height:1px;background:var(--outline-variant);margin:6px 8px}
+</style>
+</head><body>
+<p class="caption">Coral app · Models: a model's settings, under its row (the tune button) · the context shows what it costs on this computer as you pick · saved per model in Coral's config, so the TUI and CLI use them too · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head"><div><h1 class="title">Models</h1><p class="sub">[GeForce RTX 3080] · 10 GB VRAM · 32 GB RAM · CUDA</p></div></div>
+   <div class="list" style="overflow:visible">
+    <div class="mrow sel">
+     <div><div class="mname">[Qwen3.6 35B A3B]</div><div class="mmeta">[Qwen] · MoE 35B · 3B active · 256K context · loaded</div></div>
+     <div><span class="fit hyb"><span class="ms">contrast</span>GPU + RAM</span></div>
+     <div class="speed">~34<small>tok/s</small></div>
+     <div class="acts"><button class="ibtn" aria-label="Settings for [Qwen3.6 35B A3B]" style="background:var(--secondary-container);color:var(--on-secondary-container)"><span class="ms f">tune</span></button><button class="btn"><span class="ms">eject</span>Unload</button></div>
+     <div class="set" role="group" aria-label="Settings for [Qwen3.6 35B A3B]">
+ <div class="srow"><div class="lab"><b>Context</b><span>How much of the conversation it keeps in mind</span>
+   <div class="cost"><span class="fit hyb"><span class="ms">contrast</span>GPU + RAM</span>KV cache 2.4 GB · ~34 tok/s here</div></div>
+   <div class="seg sm"><span class="">8K</span><span class="">16K</span><span class="">32K</span><span class="on">64K</span><span class="">128K</span><span class="">256K</span></div></div>
+ <div class="srow"><div class="lab"><b>Thinking</b><span>Reasons before it answers: better at hard questions, slower to start</span></div><span class="switch on"></span></div>
+ <div class="srow"><div class="lab"><b>Creativity</b><span>Temperature 0.6 · lower is more predictable</span></div><div class="slider" aria-hidden="true"><i style="left:0;width:38.0%;background:var(--primary)"></i><i style="right:0;width:56.0%;background:var(--secondary-container)"></i><i style="left:calc(40.0% - 2px);top:-8px;width:4px;height:32px;border-radius:2px;background:var(--primary)"></i></div></div>
+ <div class="srow"><div class="lab"><b>Memory for the context</b><span>The KV cache: smaller fits a longer context, a little less exact</span></div><div class="seg sm"><span class="">Exact</span><span class="on">Balanced</span><span class="">Small</span></div></div>
+ <div class="srow"><div class="lab"><b>Longest reply</b><span>Tokens in one answer</span></div><div class="seg sm"><span class="on">Auto</span><span class="">2K</span><span class="">8K</span><span class="">32K</span></div></div>
+ <div class="srow"><div class="lab"><b>Extra llama-server options</b><span>Passed as they are when it loads</span></div><span class="field">--spec-type ngram-mod</span></div>
+ <div class="srow" style="justify-content:flex-end;gap:8px;background:var(--sc)"><span style="flex:1;font-size:14px;color:var(--on-surface-variant)">Context, memory and options apply when it loads again</span><button class="btn">Reset</button><button class="btn p"><span class="ms">restart_alt</span>Reload now</button></div>
+</div>
+    </div>
+    <div class="mrow">
+     <div><div class="mname">[Gemma 4 12B]</div><div class="mmeta">[Google] · dense 12B · 128K context</div></div>
+     <div><span class="fit gpu"><span class="ms f">bolt</span>On the GPU</span></div>
+     <div class="speed">~61<small>tok/s</small></div>
+     <div class="acts"><button class="ibtn" aria-label="Settings for [Gemma 4 12B]"><span class="ms">tune</span></button><button class="btn p"><span class="ms">play_arrow</span>Load</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+<p class="caption">Coral app · a conversation's model menu: Thinking on or off for this model, and its settings · 1160 × 760</p>
+<div class="frame">
+ <section class="win" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row"><span class="ic t-p"><span class="ms">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-p"><span class="ms f">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+  </nav>
+  <div class="main">
+   <button class="close" aria-label="Close"><span class="ms">close</span></button>
+   <div class="head">
+    <div><h1 class="title">[Trip to the coast]</h1></div>
+    <div class="tools"><button class="btn" style="height:40px;background:var(--secondary-container);color:var(--on-secondary-container)"><span class="ms">memory</span>[Qwen3.6 35B A3B] <span class="mono muted" style="font-size:13px">local</span><span class="ms">expand_less</span></button>
+    <button class="tool" style="width:40px;height:40px;justify-content:center;padding:0;background:var(--sch)" aria-label="More"><span class="ms">more_vert</span></button></div>
+   </div><div class="menu" role="menu" aria-label="Model">
+ <div class="mi on"><span class="ms f">memory</span>[Qwen3.6 35B A3B]<small>local</small></div>
+ <div class="mi"><span class="ms">memory</span>[Gemma 4 12B]<small>local</small></div>
+ <div class="mi"><span class="ms">cloud</span>[groq/gpt-oss-120b]<small>groq</small></div>
+ <div class="msep"></div>
+ <div class="mi"><span class="ms">psychology</span>Thinking<span style="margin-left:auto"><span class="switch on" style="display:block"></span></span></div>
+ <div class="mi"><span class="ms">tune</span>Model settings…</div>
+</div>
+   <div class="msgs">
+    <div class="qb">Which beaches near [the coast] are good in March?</div>
+    <div class="tool" style="align-self:flex-start"><span class="ms">psychology</span>Thought for 6 s<span class="ms" style="margin-left:6px">expand_more</span></div>
+    <div class="a">[Three answers would follow here.]</div>
+   </div>
+   <div class="composer"><span style="flex:1;padding-left:6px">Reply…</span><span class="ms">mic</span><span class="send"><span class="ms">arrow_upward</span></span></div>
+  </div>
+ </section>
+</div>
+<p class="caption">Coral app · a cloud model's settings (from the menu): what the service lets Coral set</p>
+<div class="frame" style="height:560px">
+ <section class="win" style="height:480px" aria-label="Coral">
+  <nav class="nav" aria-label="Coral">
+   <label class="search"><span class="ms">search</span>Search conversations</label>
+   <button class="action"><span class="ms">edit_square</span>New conversation</button>
+   <div class="group">
+    <a class="row cur"><span class="ic t-p"><span class="ms f">deployed_code</span></span>Models<span class="trail">[3]</span></a>
+    <a class="row"><span class="ic t-t"><span class="ms">monitoring</span></span>Dashboard<span class="trail">[14 tok/s]</span></a>
+   </div>
+   <div class="nav-label">Today</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">terminal</span></span>Fix the weather icon</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Rain scene shader cost</a>
+   </div>
+   <div class="nav-label">Yesterday</div>
+   <div class="group" style="margin-top:0">
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>[Trip to the coast]</a>
+    <a class="row"><span class="ic t-s"><span class="ms">chat_bubble</span></span>Hyprland window rules</a>
+   </div>
+  </nav>
+  <div class="main">
+   <div class="head"><div><h1 class="title">Model settings</h1><p class="sub">[groq/gpt-oss-120b] · a cloud model</p></div></div>
+   <div class="set" style="margin-top:0">
+    <div class="srow"><div class="lab"><b>Thinking</b><span>How hard it reasons first (the service's reasoning effort)</span></div><div class="seg sm"><span class="">Off</span><span class="">Low</span><span class="on">Medium</span><span class="">High</span></div></div>
+    <div class="srow"><div class="lab"><b>Creativity</b><span>Temperature 0.6</span></div><div class="slider" aria-hidden="true"><i style="left:0;width:38.0%;background:var(--primary)"></i><i style="right:0;width:56.0%;background:var(--secondary-container)"></i><i style="left:calc(40.0% - 2px);top:-8px;width:4px;height:32px;border-radius:2px;background:var(--primary)"></i></div></div>
+    <div class="srow"><div class="lab"><b>Longest reply</b><span>Tokens in one answer</span></div><div class="seg sm"><span class="on">Auto</span><span class="">2K</span><span class="">8K</span><span class="">32K</span></div></div>
+   </div>
+   <p class="sub" style="margin-top:12px">Context and memory belong to the service; only models on this computer have them.</p>
+  </div>
+ </section>
+</div>
+</body></html>
