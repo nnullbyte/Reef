@@ -74,7 +74,7 @@ def build_args(binary: str, m: Model, quant: str, s: Settings, ctx: int, n_cpu_m
         a.append("--no-ui")
     if s.extra_args:
         a += shlex.split(s.extra_args)
-    if s.vision and (mm := mmproj_file(m, quant)):
+    if s.sees() and (mm := mmproj_file(m, quant)):
         a += ["--mmproj", str(mm)]
     if "--parallel" in h:
         a += ["--parallel", "1"]   # single user: whole context to one slot

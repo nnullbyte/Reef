@@ -110,6 +110,8 @@ class Daemon:
             raise HTTPError(409, f"{m.name} {quant or ''} isn't downloaded".replace("  ", " "))
         if not find_binary(self.s):
             raise HTTPError(503, "llama-server isn't built: run `coral setup`")
+        if self.s.sees() and m.mmproj_gb and not dl.mmproj_file(m, quant):
+            dl.enqueue_mmproj(m, quant)       # for next time; it loads without images now
         async with self.lock:
             sv = self.server
             if not reload and sv.model is m and sv.quant == quant and sv.state == "ready" and (not ctx or ctx == sv.ctx):
@@ -385,7 +387,7 @@ class Daemon:
             quant = b.get("quant") or (planner.best(m, self.s, v, r) or planner.Plan("", 0, 0, 0, 0, "", 0, 0, 0)).quant
             if quant not in m.sizes:
                 raise HTTPError(400, f"{m.name} has no quant {quant!r}")
-            j = dl.enqueue(m, quant, vision=self.s.vision)
+            j = dl.enqueue(m, quant, vision=self.s.sees())
             return await self._json(w, 200, asdict(j) | {"id": dl.job_id(m, quant)})
         if method == "POST" and path.startswith("/coral/downloads/"):
             jid, action = path.rsplit("/", 1)[1], str(body().get("action") or "")
@@ -617,6 +619,9 @@ async def serve(model: str | None = None, quant: str | None = None, ctx: int | N
     port = d.port = port or d.s.daemon_port
     srv = await asyncio.start_server(d.handle, "127.0.0.1", port)
     print(f"● Coral on http://127.0.0.1:{port}  (OpenAI API at /v1; Ctrl+C to stop)", flush=True)
+    if d.s.sees():
+        for j in dl.fetch_missing_mmproj():
+            print(f"● fetching the mmproj of {j.model.name} {j.quant}", flush=True)
     if model:
         try:
             await d.load(model, quant, ctx)

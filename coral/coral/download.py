@@ -68,20 +68,22 @@ def delete(m: Model, quant: str) -> None:
     (JOBS_DIR / f"{job_id(m, quant)}.json").unlink(missing_ok=True)
 
 
-def select_files(files: list[dict], quant: str, vision: bool) -> list[dict]:
+def select_files(files: list[dict], quant: str, vision: bool, only_mmproj: bool = False) -> list[dict]:
+    """The quant's weights (and with `vision` the repo's mmproj, F16 first); `only_mmproj`:
+    just the mmproj, for a model downloaded without it."""
     pat = re.compile(rf"(?<!UD)-{re.escape(quant)}(\.gguf$|-\d{{5}}-of-\d{{5}}\.gguf$)", re.I)
     picked = []
     for f in files:
         p = f["path"]
-        if not p.endswith(".gguf") or "mmproj" in p.lower():
+        if only_mmproj or not p.endswith(".gguf") or "mmproj" in p.lower():
             continue
         parts = p.split("/")
         if (len(parts) > 1 and parts[-2].upper() == quant.upper()) or pat.search(parts[-1]):
             picked.append(f)
-    if vision:
+    if vision or only_mmproj:
         mm = [f for f in files if "mmproj" in f["path"].lower()]
         for pref in ("F16", "BF16", "F32"):
-            if hit := [f for f in mm if pref in f["path"].upper()]:
+            if hit := [f for f in mm if re.search(rf"(^|[-_.]){pref}\.GGUF$", f["path"].upper().rsplit("/", 1)[-1])]:
                 picked.append(hit[0])
                 break
     return picked
@@ -99,6 +101,7 @@ class Job:
     error: str = ""
     file: str = ""
     vision: bool = False
+    only_mmproj: bool = False  # fetching just the mmproj of a quant already downloaded
     created: float = field(default_factory=time.time)
     updated: float = field(default_factory=time.time)
 
@@ -184,6 +187,43 @@ def enqueue(m: Model, quant: str, vision: bool = False) -> Job:
     save(j)
     ensure_worker()
     return j
+
+
+def missing_mmproj() -> list[tuple[Model, str]]:
+    """Downloaded quants of vision models (the catalog knows an mmproj for them) without one."""
+    out = []
+    for m in CATALOG:
+        if not m.mmproj_gb:
+            continue
+        for q in installed_quants(m):
+            if not mmproj_file(m, q):
+                out.append((m, q))
+    return out
+
+
+def enqueue_mmproj(m: Model, quant: str) -> Job:
+    """Fetch only the mmproj for a quant that's already downloaded."""
+    j = load(job_id(m, quant))
+    if j and j.state in ACTIVE:
+        ensure_worker()
+        return j
+    j = Job(m.key, quant, vision=True, only_mmproj=True, total=int(min(m.mmproj_gb, 1.2) * 1e9))
+    (JOBS_DIR / f"{j.id}.ctl").unlink(missing_ok=True)
+    save(j)
+    ensure_worker()
+    return j
+
+
+def fetch_missing_mmproj() -> list[Job]:
+    """Queue the mmproj of every downloaded vision model that lacks it (one failed before
+    stays as it is: resume it, or delete its record, to try again)."""
+    out = []
+    for m, q in missing_mmproj():
+        old = load(job_id(m, q))
+        if old and old.only_mmproj and old.state in ("error", "cancelled", "paused"):
+            continue
+        out.append(enqueue_mmproj(m, q))
+    return out
 
 
 def control(jid: str, cmd: str) -> None:

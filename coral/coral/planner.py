@@ -64,7 +64,7 @@ def budgets(s: Settings, vram_total_mb: float, ram_total_gb: float) -> tuple[flo
 def plan(m: Model, quant: str, s: Settings, vram_gb: float, ram_gb: float, ctx: int | None = None) -> Plan:
     ctx = ctx or min(s.ctx, m.ctx)
     size = m.sizes[quant]
-    if s.vision and m.mmproj_gb:
+    if s.sees() and m.mmproj_gb:
         size_extra_vram = min(m.mmproj_gb, 1.2)
     else:
         size_extra_vram = 0.0

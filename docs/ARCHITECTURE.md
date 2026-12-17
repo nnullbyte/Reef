@@ -266,6 +266,9 @@ coral/                        (M25) Coral, the local-AI framework (Python, from 
                                 AMD/Intel through DRM sysfs; backend cuda|vulkan|cpu), providers (local +
                                 OpenAI-compatible presets), daemon (`coral serve`, 127.0.0.1:8098; each model's own settings, `model_settings` in Coral's config,
                                 are applied by the daemon: ctx, kv_quant and extra_args when it starts, temperature,
+                                A vision model's mmproj (config `mmproj`, on) downloads with it; for quants already
+                                downloaded without one, the daemon queues an mmproj-only job (download.py
+                                enqueue_mmproj) at start and before a load, and llama-server gets --mmproj when it's there.
                                 max_tokens, enable_thinking or reasoning_effort on every request it routes: /v1 and
                                 /coral/*, refuses browser Origins), config (~/.config/coral,
                                 ~/.local/share/coral or $CORAL_HOME)

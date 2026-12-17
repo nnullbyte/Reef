@@ -36,8 +36,10 @@ def run(j: Job) -> None:
     with httpx.Client(headers=headers(), timeout=httpx.Timeout(30, read=120), follow_redirects=True) as c:
         r = c.get(f"{HF}/api/models/{m.repo}/tree/main", params={"recursive": "true"})
         r.raise_for_status()
-        files = select_files([f for f in r.json() if f.get("type") == "file"], j.quant, j.vision)
-        if not any("mmproj" not in f["path"].lower() for f in files):
+        files = select_files([f for f in r.json() if f.get("type") == "file"], j.quant, j.vision, j.only_mmproj)
+        if j.only_mmproj and not files:
+            raise RuntimeError(f"{m.repo} has no mmproj")
+        if not j.only_mmproj and not any("mmproj" not in f["path"].lower() for f in files):
             raise RuntimeError(f"no {j.quant} files in {m.repo}")
         sizes = [f.get("lfs", {}).get("size") or f.get("size", 0) for f in files]
         j.total = sum(sizes)

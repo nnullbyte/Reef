@@ -8,6 +8,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - A welcome on first start (your look, your layout, Coral) and a tour of tips that points at the real Island and bar; `reef welcome [tour]` and Settings → About → Show the introduction again.
 - The Reef SDK for mods (`reef/sdk/`, `docs/SDK.md`) and a template mod; Reef doesn't load mods yet.
 - Coral can use the computer (Settings → Coral → Use the computer): in a folder conversation it looks at the screen and uses the pointer and keyboard, asking before every step.
+- Coral downloads a vision model's mmproj with it (and fetches it for ones already downloaded), so local models can look at images.
 - **Model settings** in the Coral app: each model's context (with what it costs on this computer), thinking, creativity, KV cache, longest reply and llama-server options; Thinking and Model settings in the chat's model menu; reasoning effort for cloud models.
 - With Use the computer on, Coral can use the computer in any conversation, not only one with a folder. The Coral app now tiles like other windows, and dates follow Reef's language even when LC_TIME is another.
 - While Coral uses the computer, the screen's edges wave and a small black island shows what it's doing, with Stop (and Super+Shift+Escape) to stop it at once; its questions can be answered there too, and it's left out of Coral's screenshots.

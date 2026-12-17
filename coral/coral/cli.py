@@ -60,7 +60,7 @@ async def _pull(key: str, quant: str | None) -> int:
     snap = hardware.snapshot()
     v, r = planner.budgets(s, snap.gpu.mem_total, snap.ram_total)
     quant = quant or planner.best(m, s, v, r).quant
-    j = dl.enqueue(m, quant, vision=s.vision)
+    j = dl.enqueue(m, quant, vision=s.sees())
     try:
         while True:
             await asyncio.sleep(1)

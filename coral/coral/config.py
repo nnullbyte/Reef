@@ -32,7 +32,9 @@ class Settings:
     ram_bandwidth_gbs: float = 0.0    # 0 = a cautious guess (hardware.ram_bandwidth_gbs); ~60 for DDR5
     gpu_bandwidth_gbs: float = 0.0    # 0 = measured (NVML) or guessed
     extra_args: str = ""              # appended to llama-server, e.g. "--spec-type ngram-mod"
-    vision: bool = False              # also download/load mmproj for vision models
+    vision: bool = False              # (older name for mmproj; either one on means on)
+    mmproj: bool = True               # a vision model's mmproj (image input) is downloaded with it, fetched
+                                      # for ones already downloaded, and loaded when it's there
     # --- providers ----------------------------------------------------------
     # Engines other than the local llama.cpp, all OpenAI-compatible (providers.py):
     # [{"name": "groq", "preset": "groq", "key_env": "GROQ_API_KEY"},
@@ -67,6 +69,10 @@ class Settings:
             return cls(**known)
         except Exception:
             return cls()
+
+    def sees(self) -> bool:
+        """Whether models get their mmproj, so they can look at images."""
+        return self.vision or self.mmproj
 
     # The engine numbers with "auto" resolved for this machine.
     def gen_threads(self) -> int:
