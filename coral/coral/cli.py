@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 from . import hardware, planner
 from .catalog import BY_KEY, CATALOG
@@ -104,6 +105,31 @@ async def _say(text: str, language: str, out: str) -> int:
     return 0
 
 
+def _image(a) -> int:
+    from . import images
+    if a.icmd == "setup":
+        try:
+            images.setup(images.torch_backend(hardware.gpu().vendor))
+        except images.ImageError as e:
+            print(f"couldn't set up ComfyUI: {e}", file=sys.stderr)
+            return 1
+        return 0
+    if a.icmd == "import":
+        from .imgimport import import_comfy
+        try:
+            for line in import_comfy(Path(os.path.expanduser(a.folder))):
+                print(line, flush=True)
+        except images.ImageError as e:
+            print(f"couldn't import: {e}", file=sys.stderr)
+            return 1
+        return 0
+    for w in images.workflows():
+        miss = images.missing(w)
+        print(f"{w['id']:<40} {w['source']:<6} " + (f"missing {', '.join(m['file'] for m in miss)}" if miss else "ready")
+              + (f"  ({w['note']})" if w.get("note") else ""))
+    return 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="coral", description="Coral — local AI forge")
     sub = ap.add_subparsers(dest="cmd")
@@ -126,7 +152,15 @@ def main() -> None:
     yp.add_argument("text")
     yp.add_argument("--language", default="")
     yp.add_argument("--out", default="")
+    ip = sub.add_parser("image", help="image generation (ComfyUI): setup, import, ls")
+    isub = ip.add_subparsers(dest="icmd", required=True)
+    isub.add_parser("setup", help="install ComfyUI, its Python and custom nodes into Coral's data folder")
+    im = isub.add_parser("import", help="move the models and workflows of another ComfyUI into Coral's")
+    im.add_argument("folder", help="that ComfyUI's folder (the one with models/ and user/)")
+    isub.add_parser("ls", help="workflows, and the models each is missing")
     a = ap.parse_args()
+    if a.cmd == "image":
+        sys.exit(_image(a))
     if a.cmd == "listen":
         sys.exit(asyncio.run(_listen(a.file, a.language)))
     if a.cmd == "say":

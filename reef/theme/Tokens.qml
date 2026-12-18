@@ -234,6 +234,11 @@ Singleton {
     readonly property real coralSettingsSlider: 220 * zoom
     readonly property real coralSettingsField: 300 * zoom
     readonly property real coralCostChip: 24 * zoom
+    readonly property real coralImagePreview: 200 * zoom
+    readonly property real coralImageChat: 300 * zoom
+    readonly property real coralImageTile: 150 * zoom
+    readonly property real coralWorkflowRow: 64 * zoom
+    readonly property real coralTag: 26 * zoom
     readonly property real coralSpeedCol: 104 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom

@@ -32,6 +32,8 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
     POST /v1/audio/speech           OpenAI's ({input}), a WAV back
     GET  /coral/mcp                 configured MCP servers (never their env or headers)
     …    /coral/agent…              agent sessions (sessions.py)
+    …    /coral/images…             image generation on ComfyUI (imgserve.py), and Ollama's
+         /api/tags, /api/generate…  API answered by Coral (for ComfyUI's Ollama prompt nodes)
 
 It's a small HTTP/1.1 server on asyncio (no extra dependency): JSON in and out, and
 streamed answers passed through as chunked server-sent events. Requests carrying a browser
@@ -50,7 +52,7 @@ from pathlib import Path
 import httpx
 
 from . import download as dl
-from . import hardware, planner, providers, sessions, voice
+from . import hardware, images, imgserve, planner, providers, sessions, voice
 from .catalog import BY_KEY, CATALOG
 from .config import DATA_DIR, Settings, clean_model_settings, ensure_dirs, model_settings
 from .server import Server, find_binary
@@ -86,6 +88,7 @@ class Daemon:
         # The last answers' speeds (llama.cpp's timings), for the Dashboard.
         self.stats = {"decode": 0.0, "prefill": 0.0, "ctx_used": 0, "history": collections.deque(maxlen=12), "at": 0.0}
         self.measured = load_measured()
+        self.img = imgserve.ImageSide(self)
 
     # ── the engine ─────────────────────────────────────────────────────
     def _budgets(self) -> tuple[float, float]:
@@ -116,6 +119,7 @@ class Daemon:
             sv = self.server
             if not reload and sv.model is m and sv.quant == quant and sv.state == "ready" and (not ctx or ctx == sv.ctx):
                 return
+            await self.img.comfy.free()          # ComfyUI lets the GPU go first
             await sv.start(m, quant, self.engine_settings(key), ctx or self.default_ctx(m))
             if sv.state != "ready":
                 tail = "\n".join(list(sv.log)[-8:])
@@ -432,6 +436,11 @@ class Daemon:
             data = Path(out).read_bytes()
             Path(out).unlink(missing_ok=True)
             return await self._raw(w, 200, data, "audio/wav")
+        if path.startswith("/coral/images") or path.startswith("/api/"):
+            try:
+                return await self._images(method, path.rstrip("/"), body, w)
+            except images.ImageError as e:
+                raise HTTPError(409, str(e))
         if route == ("GET", "/coral/mcp"):
             return await self._json(w, 200, {"servers": sessions.mcp_servers()})
         if path.startswith("/coral/agent"):
@@ -497,6 +506,97 @@ class Daemon:
                 raise HTTPError(422, str(e))
         await self._json(w, 200, r)
 
+    # ── images ───────────────────────────────────────────────────────
+    async def complete(self, req: dict) -> tuple[str, str]:
+        """One answer, not streamed: (text, reasoning)."""
+        p, out = await self.route({**req, "stream": False})
+        async with httpx.AsyncClient(timeout=httpx.Timeout(10, read=600)) as c:
+            r = await c.post(f"{p.base_url}/chat/completions", json=out, headers=p.headers())
+        if r.status_code != 200:
+            raise HTTPError(r.status_code, r.text[:300])
+        msg = (r.json().get("choices") or [{}])[0].get("message") or {}
+        return msg.get("content") or "", msg.get("reasoning_content") or msg.get("reasoning") or ""
+
+    async def _images(self, method: str, path: str, body, w) -> None:
+        im = self.img
+        if path.startswith("/api/"):
+            return await self._json(w, 200, await im.ollama(method, path, body() if method == "POST" else {}))
+        if method == "GET" and path == "/coral/images":
+            return await self._json(w, 200, im.state())
+        if method != "POST":
+            raise HTTPError(405, "POST")
+        b = body()
+        action = path.removeprefix("/coral/images/")
+        if action == "setup":
+            await im.setup()
+            return await self._json(w, 200, im.state())
+        if action == "make":
+            await self._head(w, 200, "text/event-stream", chunked=True)
+
+            async def emit(obj: dict) -> None:
+                data = sessions.sse(obj)
+                w.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+                await w.drain()
+            try:
+                try:
+                    paths = await im.make(b, emit)
+                    await emit({"kind": "done", "images": paths})
+                except images.ImageError as e:
+                    await emit({"kind": "error", "text": str(e)})
+                w.write(b"0\r\n\r\n")
+                await w.drain()
+            except (ConnectionError, OSError):
+                await im.comfy.interrupt()          # the client went away: stop it
+            return
+        if action == "stop":
+            await im.comfy.interrupt()
+            return await self._json(w, 200, {"ok": True})
+        if action == "workflow":
+            wf = images.workflow(str(b.get("id") or ""))
+            if isinstance(b.get("changes"), dict) and b["changes"]:
+                wf, _ = images.change(wf, b["changes"])
+            if b.get("name"):
+                wf = {**wf, "name": str(b["name"])[:80]}
+            if b.get("changes") or b.get("name"):
+                images.save_workflow(wf)
+            if b.get("default"):
+                self.s.image_workflow = wf["id"]
+                self.s.save()
+            return await self._json(w, 200, im.summary(images.workflow(wf["id"])))
+        if action == "delete":
+            images.delete_workflow(str(b.get("id") or ""))
+            if self.s.image_workflow == b.get("id") and not any(x["id"] == b.get("id") for x in images.workflows()):
+                self.s.image_workflow = Settings().image_workflow
+                self.s.save()
+            return await self._json(w, 200, im.state())
+        if action == "import":
+            return await self._json(w, 200, await im.import_file(str(b.get("path") or "")))
+        if action == "download":
+            if b.get("cancel"):
+                im.downloads.cancel(str(b["cancel"]))
+            else:
+                for m in images.missing(images.workflow(str(b.get("workflow") or ""))):
+                    if m.get("url"):
+                        im.downloads.add(m)
+            return await self._json(w, 200, im.state())
+        if action == "settings":
+            s = self.s
+            if isinstance(b.get("image_dir"), str):
+                s.image_dir = b["image_dir"]
+            if isinstance(b.get("image_workflow"), str):
+                s.image_workflow = b["image_workflow"]
+            if isinstance(b.get("image_idle_min"), int) and 0 <= b["image_idle_min"] <= 1440:
+                s.image_idle_min = b["image_idle_min"]
+            if isinstance(b.get("image_free_gpu"), bool):
+                s.image_free_gpu = b["image_free_gpu"]
+            s.save()
+            return await self._json(w, 200, im.state())
+        if action == "comfy":
+            await im.comfy.start()
+            await im.convert_pending()           # imported workflows, now that ComfyUI can name their nodes
+            return await self._json(w, 200, {"url": im.comfy.base})
+        raise HTTPError(404, f"no {action!r} for images")
+
     # ── agent sessions ───────────────────────────────────────────────
     async def _agent(self, method: str, path: str, body, w) -> None:
         parts = path.split("/")[3:]          # /coral/agent/<id>/<action>
@@ -516,6 +616,7 @@ class Daemon:
                 x.agent.ctx = self.server.ctx or self.s.ctx
                 sessions.seed(x.agent, b.get("history") or [])
                 x.allow_computer(bool(b.get("computer")), b.get("display"))
+                x.allow_images(bool(b.get("images")), self.img)
                 x.start_mcp()
                 self.sessions[x.id] = x
                 return await self._json(w, 200, x.info())
@@ -573,6 +674,8 @@ class Daemon:
                 x.use(self.s, str(b.get("model") or ""))
             if "computer" in b:
                 x.allow_computer(bool(b["computer"]), b.get("display"))
+            if "images" in b:
+                x.allow_images(bool(b["images"]), self.img)
             return await self._json(w, 200, x.info())
         if action == "hidden":
             x.hidden()
@@ -632,5 +735,6 @@ async def serve(model: str | None = None, quant: str | None = None, ctx: int | N
         async with srv:
             await srv.serve_forever()
     finally:
+        await d.img.comfy.stop()
         await d.server.stop()
     return 0

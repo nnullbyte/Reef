@@ -15,12 +15,13 @@ import qs.components
 // (CoralMessage) or, empty, Coral's mark and a few starting points, and the composer
 // (CoralComposer). Files can be dropped anywhere on the window. Ctrl+N starts a new
 // conversation, Ctrl+1…9 open the first nine; Escape closes the model menu, clears the
-// search or stops a reply. It shares its conversations with the Island's Coral tab and
+// search, goes back from Workflows & models to Images or stops a reply. It shares its conversations with the Island's Coral tab and
 // voice mode.
 //
 // Above the conversations, Models and Dashboard (apps/CoralFramework) open Coral's engine:
 // the catalog with what fits this computer, and how the loaded model runs (CoralModels,
-// CoralDashboard, both on services/CoralEngine). Coral.appPage says which page shows.
+// CoralDashboard, both on services/CoralEngine), and Images (apps/CoralImages: CoralImagesPage
+// on services/CoralImages, with its Workflows & models). Coral.appPage says which page shows.
 AppWindow {
     id: root
 
@@ -91,6 +92,8 @@ AppWindow {
         onActivated: {
             if (root.menuOpen)
                 modelMenu.hide();
+            else if (Coral.appPage === "workflows")
+                Coral.appPage = "images";
             else if (root.searchText !== "")
                 root.searchText = "";
             else if (Coral.busy)
@@ -119,8 +122,10 @@ AppWindow {
             Repeater {
                 model: [{ page: "models", icon: "deployed_code", tint: "primary", text: I18n.tr("Models"),
                         trail: CoralEngine.installedCount > 0 ? String(CoralEngine.installedCount) : "" },
+                    { page: "images", icon: "image", tint: "tertiary", text: I18n.tr("Images"),
+                        trail: CoralImages.gallery.length > 0 ? String(CoralImages.gallery.length) : "" },
                     { page: "dashboard", icon: "monitoring", tint: "tertiary", text: I18n.tr("Dashboard"),
-                        trail: CoralEngine.decode > 0 ? I18n.tr("%1 tok/s", Math.round(CoralEngine.decode)) : "" }]
+                        trail: CoralEngine.decode > 0 ? I18n.tr("%1 tok/s", Math.round(CoralEngine.decode)) : "" }].filter(r => r.page !== "images" || CoralImages.enabled)
                 AppNavRow {
                     required property var modelData
                     required property int index
@@ -128,8 +133,8 @@ AppWindow {
                     tint: modelData.tint
                     text: modelData.text
                     first: index === 0
-                    last: index === 1
-                    current: Coral.appPage === modelData.page
+                    last: index === (CoralImages.enabled ? 2 : 1)
+                    current: Coral.appPage === modelData.page || (modelData.page === "images" && Coral.appPage === "workflows")
                     onClicked: Coral.appPage = modelData.page
                     StyledText {
                         anchors.verticalCenter: parent?.verticalCenter
@@ -269,6 +274,16 @@ AppWindow {
         visible: active
         sourceComponent: CoralDashboard {
             onModelsRequested: Coral.appPage = "models"
+        }
+    }
+
+    // Images and Workflows & models (apps/CoralImages).
+    Loader {
+        anchors.fill: parent
+        active: (Coral.appPage === "images" || Coral.appPage === "workflows") && CoralImages.enabled
+        visible: active
+        sourceComponent: CoralImagesPage {
+            mode: Coral.appPage
         }
     }
 

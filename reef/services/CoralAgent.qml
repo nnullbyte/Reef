@@ -101,7 +101,7 @@ Singleton {
 
     function _setDisplay() {
         for (const chat in _sessions)
-            CoralEngine._call("POST", "/coral/agent/" + _sessions[chat] + "/set", { computer: computerUse, display: _display() }, () => {});
+            CoralEngine._call("POST", "/coral/agent/" + _sessions[chat] + "/set", { computer: computerUse, images: imagesOn, display: _display() }, () => {});
     }
 
     Timer {
@@ -133,7 +133,7 @@ Singleton {
             .filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text ?? "") !== "")
             .map(m => ({ role: m.role, content: m.text }));
         Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
-        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder || "~", model: _model(), mode: Coral.agentMode, history: history, computer: computerUse, display: _display() }, (ok, r) => {
+        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder || "~", model: _model(), mode: Coral.agentMode, history: history, computer: computerUse, images: imagesOn, display: _display() }, (ok, r) => {
             if (!ok) {
                 _fail(I18n.tr("Coral couldn't start working in %1: %2", Coral.folder || "~", r));
                 return;
@@ -166,6 +166,9 @@ Singleton {
     // Computer use (coral.computerUse): every session hears when it's turned on or off.
     readonly property bool computerUse: Coral.options?.computerUse ?? false
     onComputerUseChanged: _setDisplay()
+    // Making pictures in chats (coral.images.chat, apps/CoralImages): ComfyUI through Coral's daemon.
+    readonly property bool imagesOn: (Coral.options?.images?.enabled ?? true) && (Coral.options?.images?.chat ?? true)
+    onImagesOnChanged: _setDisplay()
     function _display() {
         return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "", sign: sign };
     }
@@ -310,7 +313,20 @@ Singleton {
             const result = String(ev.data?.result ?? "");
             const state = ev.data?.denied ? "denied" : result.startsWith("ERROR") ? "error" : "done";
             if (i >= 0)
-                _set(i, { state: state, result: result });
+                _set(i, { state: state, result: result, images: ev.data?.images ?? [], progress: null });
+            if ((ev.data?.images ?? []).length > 0)
+                CoralImages.listGallery();
+            break;
+        }
+        case "image_progress": {
+            // make_image's steps and live preview (apps/CoralImages, in a chat).
+            const i = _toolIndex("make_image");
+            if (i < 0)
+                break;
+            const d = ev.data ?? {};
+            const was = Coral.messages[i].progress ?? {};
+            _set(i, { progress: d.kind === "progress" ? Object.assign({}, was, { step: d.step, total: d.total })
+                : d.kind === "preview" ? Object.assign({}, was, { preview: d.path, tick: (was.tick ?? 0) + 1 }) : was });
             break;
         }
         case "info":

@@ -1,0 +1,197 @@
+{
+ "id": "reef-ideogram-4-6",
+ "name": "Ideogram 4.6",
+ "source": "reef",
+ "order": 3,
+ "about": "Posters, typography and layouts \u00b7 Coral writes its detailed caption \u00b7 12 steps",
+ "api": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+    "type": "ideogram4",
+    "device": "default"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   }
+  },
+  "9": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "A coral reef at dusk seen from the surface",
+    "clip": [
+     "2",
+     0
+    ]
+   }
+  },
+  "12": {
+   "class_type": "BasicGuider",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "conditioning": [
+     "9",
+     0
+    ]
+   }
+  },
+  "10": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "11": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "15": {
+   "class_type": "Ideogram4Scheduler",
+   "inputs": {
+    "steps": 12,
+    "width": 1024,
+    "height": 1024,
+    "mu": 1.25,
+    "std": 2.25,
+    "alpha": 0.25
+   }
+  },
+  "17": {
+   "class_type": "EmptyFlux2LatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "13": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "11",
+     0
+    ],
+    "guider": [
+     "12",
+     0
+    ],
+    "sampler": [
+     "10",
+     0
+    ],
+    "sigmas": [
+     "15",
+     0
+    ],
+    "latent_image": [
+     "17",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "13",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   }
+  },
+  "18": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "ideogram",
+    "images": [
+     "14",
+     0
+    ]
+   }
+  }
+ },
+ "params": {
+  "prompt": [
+   [
+    "9",
+    "text"
+   ]
+  ],
+  "seed": [
+   [
+    "11",
+    "noise_seed"
+   ]
+  ],
+  "steps": [
+   [
+    "15",
+    "steps"
+   ]
+  ],
+  "width": [
+   [
+    "15",
+    "width"
+   ],
+   [
+    "17",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "15",
+    "height"
+   ],
+   [
+    "17",
+    "height"
+   ]
+  ],
+  "count": [
+   [
+    "17",
+    "batch_size"
+   ]
+  ]
+ },
+ "models": [
+  {
+   "file": "ideogram_4.6_int8_convrot.safetensors",
+   "folder": "diffusion_models",
+   "size_gb": 9.59
+  },
+  {
+   "file": "qwen3vl_8b_int8_convrot.safetensors",
+   "folder": "text_encoders",
+   "size_gb": 9.35
+  },
+  {
+   "file": "flux2-vae.safetensors",
+   "folder": "vae",
+   "size_gb": 0.34,
+   "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
+  }
+ ],
+ "magic": "ideogram4"
+}

@@ -268,7 +268,7 @@ Singleton {
     property string folder: ""
     property string agentMode: options?.agentMode ?? "ask"
     readonly property bool agentAvailable: options?.chat === "coral"
-    readonly property bool agentOn: (folder !== "" || (options?.computerUse ?? false)) && agentAvailable
+    readonly property bool agentOn: (folder !== "" || (options?.computerUse ?? false) || CoralAgent.imagesOn) && agentAvailable
     function setFolder(path) {
         path = (path ?? "").replace(/^file:\/\//, "");
         if (path === folder)

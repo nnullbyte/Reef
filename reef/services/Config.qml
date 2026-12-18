@@ -613,6 +613,15 @@ Singleton {
                     property bool ask: true
                     property string position: "bottom"   // bottom | top
                 }
+                // Images (apps/CoralImages): ComfyUI on this computer, run by Coral's daemon
+                // (coral/coral/images.py). enabled: the Images page; chat: Coral may make pictures
+                // in any conversation (it asks before changing a workflow). Where pictures go, the
+                // default workflow, freeing the GPU and when ComfyUI stops live in Coral's own
+                // config (~/.config/coral/config.json), set from Settings → Coral → Images.
+                property JsonObject images: JsonObject {
+                    property bool enabled: true
+                    property bool chat: true
+                }
                 // Dictation (Super+K: hold to talk, tap to keep listening): what you say is
                 // typed into the focused window. Language: auto or a code; tidy: Coral's model
                 // fixes punctuation and drops filler words first; position: the island's edge.

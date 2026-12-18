@@ -12,6 +12,7 @@ from typing import AsyncIterator, Awaitable, Callable
 import httpx
 
 from . import computer as computer_use
+from . import imgtools
 from .mcp import MCPManager
 from .tools import KIND, SCHEMAS, Workspace
 
@@ -64,6 +65,7 @@ class Agent:
         self.total_generated = 0
         self.think = True
         self.computer: computer_use.Computer | None = None   # computer use, when the session allows it
+        self.images: imgtools.ImageTools | None = None        # making pictures (ComfyUI), when allowed
         self._stop = False
 
     # ── prompt ─────────────────────────────────────────────────────────
@@ -80,7 +82,7 @@ class Agent:
         return SYSTEM.format(cwd=self.ws.cwd, os=f"{platform.system()} {platform.release()}",
                              date=dt.date.today().isoformat(), model=self.model_name,
                              where="local, via llama.cpp" if self.local else "through an API", memory="".join(mem)) \
-            + (computer_use.PROMPT if self.computer else "")
+            + (computer_use.PROMPT if self.computer else "") + (imgtools.PROMPT if self.images else "")
 
     def use(self, provider, model: str, ctx: int | None = None) -> None:
         """Talk to `model` on `provider` (providers.Provider) from the next turn on."""
@@ -90,7 +92,8 @@ class Agent:
             self.ctx = ctx
 
     def tools(self) -> list[dict]:
-        return SCHEMAS + (computer_use.SCHEMAS if self.computer else []) + self.mcp.tool_schemas()
+        return SCHEMAS + (computer_use.SCHEMAS if self.computer else []) + (imgtools.SCHEMAS if self.images else []) \
+            + self.mcp.tool_schemas()
 
     def clear(self) -> None:
         self.messages.clear()
@@ -117,6 +120,8 @@ class Agent:
             return False
         if self.computer is not None and name in computer_use.NAMES:
             return True               # the screen, pointer and keyboard ask even in yolo
+        if self.images is not None and name in imgtools.NAMES:
+            return name in imgtools.ASKS  # changing a workflow asks even in yolo; making a picture doesn't
         if self.mode == "yolo":
             return False
         kind = KIND.get(name, "mcp")
@@ -154,8 +159,10 @@ class Agent:
                     args = {}
                 yield Event("tool_call", name, {"args": args, "id": c["id"]})
                 at_computer = self.computer is not None and name in computer_use.NAMES
+                at_images = self.images is not None and name in imgtools.NAMES
                 if self.needs_ok(name, args):
-                    preview = self.computer.preview(name, args) if at_computer else self.ws.preview(name, args)
+                    preview = self.computer.preview(name, args) if at_computer else \
+                        self.images.preview(name, args) if at_images else self.ws.preview(name, args)
                     ans = await ask(name, args, preview)
                     if ans == "always":
                         self.always.add(name)
@@ -165,7 +172,12 @@ class Agent:
                         yield Event("tool_result", name, {"result": result, "denied": True})
                         continue
                 image = None
-                if name.startswith("mcp__"):
+                pictures = None
+                if at_images:
+                    result = await self.images.run(name, args)
+                    if isinstance(result, dict):
+                        result, pictures = result["text"], result["images"]
+                elif name.startswith("mcp__"):
                     result = await self.mcp.call(name, args)
                 elif at_computer:
                     result = await self.computer.run(name, args)
@@ -176,7 +188,7 @@ class Agent:
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
                 if image:
                     shot = image          # attached after this round's tool results
-                yield Event("tool_result", name, {"result": result, "args": args})
+                yield Event("tool_result", name, {"result": result, "args": args, **({"images": pictures} if pictures else {})})
                 if self._stop:
                     break
             if shot:

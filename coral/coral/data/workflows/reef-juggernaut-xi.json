@@ -1,0 +1,151 @@
+{
+ "id": "reef-juggernaut-xi",
+ "name": "Juggernaut XI (SDXL)",
+ "source": "reef",
+ "order": 4,
+ "about": "RunDiffusion's SDXL at its best: photographs, people, light \u00b7 30 steps",
+ "api": {
+  "15": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "Juggernaut-XI-byRunDiffusion.safetensors"
+   }
+  },
+  "10": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "A coral reef at dusk seen from the surface",
+    "clip": [
+     "15",
+     1
+    ]
+   }
+  },
+  "11": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "lowres, blurry, out of focus, deformed, bad anatomy, extra limbs, watermark, text, logo, signature",
+    "clip": [
+     "15",
+     1
+    ]
+   }
+  },
+  "13": {
+   "class_type": "EmptyLatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "12": {
+   "class_type": "KSampler",
+   "inputs": {
+    "seed": 0,
+    "steps": 30,
+    "cfg": 4.5,
+    "sampler_name": "dpmpp_2m_sde",
+    "scheduler": "karras",
+    "denoise": 1,
+    "model": [
+     "15",
+     0
+    ],
+    "positive": [
+     "10",
+     0
+    ],
+    "negative": [
+     "11",
+     0
+    ],
+    "latent_image": [
+     "13",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "12",
+     0
+    ],
+    "vae": [
+     "15",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "juggernaut-xi",
+    "images": [
+     "14",
+     0
+    ]
+   }
+  }
+ },
+ "params": {
+  "prompt": [
+   [
+    "10",
+    "text"
+   ]
+  ],
+  "negative": [
+   [
+    "11",
+    "text"
+   ]
+  ],
+  "seed": [
+   [
+    "12",
+    "seed"
+   ]
+  ],
+  "steps": [
+   [
+    "12",
+    "steps"
+   ]
+  ],
+  "cfg": [
+   [
+    "12",
+    "cfg"
+   ]
+  ],
+  "width": [
+   [
+    "13",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "13",
+    "height"
+   ]
+  ],
+  "count": [
+   [
+    "13",
+    "batch_size"
+   ]
+  ]
+ },
+ "models": [
+  {
+   "file": "Juggernaut-XI-byRunDiffusion.safetensors",
+   "folder": "checkpoints",
+   "size_gb": 7.11,
+   "url": "https://huggingface.co/RunDiffusion/Juggernaut-XI-v11/resolve/main/Juggernaut-XI-byRunDiffusion.safetensors"
+  }
+ ]
+}

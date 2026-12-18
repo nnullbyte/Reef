@@ -387,6 +387,52 @@ Column {
         }
     }
 
+    // Images (apps/CoralImages): the shell's switches in Config, the rest in Coral's own config.
+    readonly property var img: CoralImages.settings
+    SettingsSection {
+        width: parent.width
+        visible: root.coral.chat === "coral"
+        title: I18n.tr("Images")
+        Component.onCompleted: CoralImages.refresh()
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Image generation")
+            description: I18n.tr("ComfyUI on this computer, run by Coral")
+            checked: root.coral.images.enabled
+            onToggled: Config.options.coral.images.enabled = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.coral.images.enabled
+            text: I18n.tr("Coral can make images in chats")
+            description: I18n.tr("It asks before changing a workflow")
+            checked: root.coral.images.chat
+            onToggled: Config.options.coral.images.chat = !checked
+        }
+        Choice {
+            visible: root.coral.images.enabled
+            text: I18n.tr("While an image is made, when both don't fit on the GPU")
+            options: [{ value: "free", label: I18n.tr("Unload the chat model") }, { value: "wait", label: I18n.tr("Keep it loaded") }]
+            current: (root.img.image_free_gpu ?? true) ? "free" : "wait"
+            onSelected: v => CoralImages.setSettings({ image_free_gpu: v === "free" })
+        }
+        TextFieldRow {
+            width: parent.width
+            visible: root.coral.images.enabled
+            label: I18n.tr("Save images to")
+            value: String(root.img.image_dir ?? "").replace(Quickshell.env("HOME"), "~")
+            placeholder: "~/Pictures/Coral"
+            onCommitted: v => CoralImages.setSettings({ image_dir: v.trim() })
+        }
+        Choice {
+            visible: root.coral.images.enabled
+            text: I18n.tr("Let ComfyUI go after")
+            options: [{ value: "5", label: I18n.tr("5 min") }, { value: "15", label: I18n.tr("15 min") }, { value: "60", label: I18n.tr("1 hour") }, { value: "0", label: I18n.tr("Never") }]
+            current: String(root.img.image_idle_min ?? 15)
+            onSelected: v => CoralImages.setSettings({ image_idle_min: parseInt(v) })
+        }
+    }
+
     SettingsSection {
         width: parent.width
         title: I18n.tr("Voice")

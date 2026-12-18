@@ -1,0 +1,151 @@
+{
+ "id": "reef-realvis-lightning",
+ "name": "RealVisXL 5 Lightning (SDXL)",
+ "source": "reef",
+ "order": 5,
+ "about": "Lighter SDXL: realistic pictures in 5 steps",
+ "api": {
+  "15": {
+   "class_type": "CheckpointLoaderSimple",
+   "inputs": {
+    "ckpt_name": "RealVisXL_V5.0_Lightning_fp16.safetensors"
+   }
+  },
+  "10": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "A coral reef at dusk seen from the surface",
+    "clip": [
+     "15",
+     1
+    ]
+   }
+  },
+  "11": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "lowres, blurry, out of focus, deformed, bad anatomy, extra limbs, watermark, text, logo, signature",
+    "clip": [
+     "15",
+     1
+    ]
+   }
+  },
+  "13": {
+   "class_type": "EmptyLatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "12": {
+   "class_type": "KSampler",
+   "inputs": {
+    "seed": 0,
+    "steps": 5,
+    "cfg": 1.5,
+    "sampler_name": "dpmpp_sde",
+    "scheduler": "karras",
+    "denoise": 1,
+    "model": [
+     "15",
+     0
+    ],
+    "positive": [
+     "10",
+     0
+    ],
+    "negative": [
+     "11",
+     0
+    ],
+    "latent_image": [
+     "13",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "12",
+     0
+    ],
+    "vae": [
+     "15",
+     2
+    ]
+   }
+  },
+  "7": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "realvis-lightning",
+    "images": [
+     "14",
+     0
+    ]
+   }
+  }
+ },
+ "params": {
+  "prompt": [
+   [
+    "10",
+    "text"
+   ]
+  ],
+  "negative": [
+   [
+    "11",
+    "text"
+   ]
+  ],
+  "seed": [
+   [
+    "12",
+    "seed"
+   ]
+  ],
+  "steps": [
+   [
+    "12",
+    "steps"
+   ]
+  ],
+  "cfg": [
+   [
+    "12",
+    "cfg"
+   ]
+  ],
+  "width": [
+   [
+    "13",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "13",
+    "height"
+   ]
+  ],
+  "count": [
+   [
+    "13",
+    "batch_size"
+   ]
+  ]
+ },
+ "models": [
+  {
+   "file": "RealVisXL_V5.0_Lightning_fp16.safetensors",
+   "folder": "checkpoints",
+   "size_gb": 6.94,
+   "url": "https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning/resolve/main/RealVisXL_V5.0_Lightning_fp16.safetensors"
+  }
+ ]
+}

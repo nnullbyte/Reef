@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -10,6 +11,9 @@ import qs.components
 // Asking: a card on surface-container-high with a primary-container outline: the edit or the
 // command, its preview (a diff's lines tinted, coral-diff-line each), and Allow, Allow edits
 // here (or commands, or this tool) and Don't.
+// Pictures (make_image, apps/CoralImages): while one is made, its live preview and steps under
+// the row; then the picture (coral-image-chat, radius-xl) with Set as wallpaper and Open in
+// Photos beside it. Clicking the picture opens it in Photos.
 Item {
     id: root
 
@@ -18,12 +22,18 @@ Item {
     readonly property bool asking: msg.state === "asking" && (msg.ask?.answered ?? "") === ""
     property bool open: false
 
+    readonly property var pictures: msg.images ?? []
+    readonly property var progress: msg.state === "running" ? (msg.progress ?? null) : null
+    readonly property bool showPicture: !asking && (pictures.length > 0 || (progress?.preview ?? "") !== "")
     implicitHeight: asking ? card.implicitHeight : rowBox.height + (open ? output.height + Tokens.space2 : 0)
+        + (showPicture ? picBox.height + Tokens.space2 : 0)
 
     readonly property var a: msg.args ?? {}
     readonly property bool mcp: (msg.tool ?? "").startsWith("mcp__")
     readonly property bool computer: ["screenshot", "pointer", "keyboard", "windows", "focus_window"].includes(msg.tool ?? "")
     readonly property string kindOf: msg.tool === "edit_file" || msg.tool === "write_file" ? "edit" : msg.tool === "bash" ? "exec" : mcp ? "mcp" : computer ? "computer" : "read"
+
+    readonly property string workflowName: CoralImages.workflows.find(w => w.id === a.workflow)?.name ?? a.workflow ?? ""
 
     // icon, what it did, what on
     readonly property var look: {
@@ -40,6 +50,15 @@ Item {
         case "web_fetch": return ["public", I18n.tr("Fetched"), a.url ?? ""];
         case "todo_write": return ["checklist", I18n.tr("Updated the plan"), ""];
         case "info": return ["info", msg.result ?? "", ""];
+        case "make_image": {
+            const p = root.progress;
+            const what = (a.workflow ? a.workflow + " · " : "") + (a.width && a.height ? a.width + "×" + a.height : "");
+            return ["brush", p && p.total > 0 ? I18n.tr("Making an image · step %1 of %2", p.step, p.total)
+                : msg.state === "running" ? I18n.tr("Making an image") : I18n.tr("Made an image"), what];
+        }
+        case "image_workflows": return ["account_tree", I18n.tr("Looked at the image workflows"), ""];
+        case "change_workflow": return ["account_tree", I18n.tr("Change the workflow"), workflowName];
+        case "use_workflow": return ["account_tree", I18n.tr("Use the workflow"), workflowName];
         case "screenshot": return ["screenshot_monitor", I18n.tr("Looked at the screen"), a.monitor ?? ""];
         case "windows": return ["select_window", I18n.tr("Listed the windows"), ""];
         case "focus_window": return ["select_window", I18n.tr("Focused a window"), a.address ?? ""];
@@ -160,6 +179,62 @@ Item {
                 font: Type.font("monoMd")
                 color: Colors.on.surfaceVariant
                 text: root.open ? (root.msg.result ?? "") : ""
+            }
+        }
+    }
+
+    // The picture it made (or the one being made), and what to do with it.
+    Row {
+        id: picBox
+        visible: root.showPicture
+        y: rowBox.height + Tokens.space2 + (root.open ? output.height + Tokens.space2 : 0)
+        height: Tokens.coralImageChat
+        spacing: Tokens.space3
+        Repeater {
+            model: root.pictures.length > 0 ? root.pictures.slice(0, 4) : [root.progress?.preview ?? ""]
+            Item {
+                id: pic
+                required property string modelData
+                width: Math.min(Tokens.coralImageChat, img.implicitWidth > 0 ? Tokens.coralImageChat * img.implicitWidth / Math.max(1, img.implicitHeight) : Tokens.coralImageChat)
+                height: Tokens.coralImageChat
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: Tokens.radiusXl
+                    color: Colors.surfaceContainerHigh
+                    Image {
+                        id: img
+                        anchors.fill: parent
+                        source: pic.modelData !== "" ? "file://" + pic.modelData + (root.pictures.length > 0 ? "" : "?" + (root.progress?.tick ?? 0)) : ""
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize.height: Tokens.coralImageChat * 2
+                        asynchronous: root.pictures.length > 0
+                        cache: root.pictures.length > 0
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: root.pictures.length > 0
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Photos.open(pic.modelData)
+                }
+                Accessible.role: Accessible.Graphic
+                Accessible.name: root.pictures.length > 0 ? I18n.tr("A picture Coral made") : I18n.tr("The picture being made")
+            }
+        }
+        Column {
+            visible: root.pictures.length > 0
+            anchors.bottom: parent.bottom
+            spacing: Tokens.space2
+            CoralPill {
+                icon: "wallpaper"
+                text: I18n.tr("Set as wallpaper")
+                tone: "tonal"
+                onClicked: Photos.setWallpaper(root.pictures[0])
+            }
+            CoralPill {
+                icon: "photo_library"
+                text: I18n.tr("Open in Photos")
+                onClicked: Photos.open(root.pictures[0])
             }
         }
     }

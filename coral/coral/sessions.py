@@ -4,7 +4,7 @@ A session is one Agent (agent.py: tools, MCP, permissions, compaction) working i
 It talks to the daemon's own /v1, so a local model loads on demand and its speed shows on the
 Dashboard like any chat.
 
-    POST /coral/agent                {cwd, model?, mode?, history?, computer?, display?} → session
+    POST /coral/agent                {cwd, model?, mode?, history?, computer?, display?, images?} → session
     GET  /coral/agent                sessions
     GET  /coral/agent/<id>           session (MCP servers and their tools, todos, context)
     POST /coral/agent/<id>/send      {text} → server-sent events until the turn ends:
@@ -81,6 +81,15 @@ class Session:
             self.agent.computer = None
             self.agent.always -= computer.NAMES
 
+    def allow_images(self, on: bool, side=None) -> None:
+        """Making pictures (imgtools.py) on or off; `side` is the daemon's imgserve.ImageSide."""
+        from . import imgtools
+        if on and side is not None:
+            self.agent.images = self.agent.images or imgtools.ImageTools(side)
+        else:
+            self.agent.images = None
+            self.agent.always -= imgtools.NAMES
+
     def start_mcp(self) -> None:
         self._mcp_task = asyncio.create_task(self.mcp.start_all(self.cwd))
 
@@ -139,6 +148,8 @@ class Session:
         """Run one turn, handing every event to `emit` (which raises when the client is gone)."""
         self.busy = True
         self._emit = emit
+        if self.agent.images:
+            self.agent.images.emit = emit
         try:
             async for ev in self.agent.run(text, lambda n, a, p: self.ask(n, a, p, emit)):
                 await emit(_plain(ev))

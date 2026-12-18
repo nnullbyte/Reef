@@ -1,0 +1,215 @@
+{
+ "id": "reef-flux2-klein",
+ "name": "FLUX.2 klein 4B",
+ "source": "reef",
+ "order": 2,
+ "about": "Black Forest Labs' small FLUX.2 \u00b7 4 steps \u00b7 Apache 2.0",
+ "api": {
+  "70": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "flux-2-klein-4b.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "71": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen_3_4b_fp8_mixed.safetensors",
+    "type": "flux2",
+    "device": "default"
+   }
+  },
+  "72": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   }
+  },
+  "74": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": "A coral reef at dusk seen from the surface",
+    "clip": [
+     "71",
+     0
+    ]
+   }
+  },
+  "76": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "74",
+     0
+    ]
+   }
+  },
+  "63": {
+   "class_type": "CFGGuider",
+   "inputs": {
+    "cfg": 1,
+    "model": [
+     "70",
+     0
+    ],
+    "positive": [
+     "74",
+     0
+    ],
+    "negative": [
+     "76",
+     0
+    ]
+   }
+  },
+  "61": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "62": {
+   "class_type": "Flux2Scheduler",
+   "inputs": {
+    "steps": 4,
+    "width": 1024,
+    "height": 1024
+   }
+  },
+  "66": {
+   "class_type": "EmptyFlux2LatentImage",
+   "inputs": {
+    "width": 1024,
+    "height": 1024,
+    "batch_size": 1
+   }
+  },
+  "73": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "64": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "73",
+     0
+    ],
+    "guider": [
+     "63",
+     0
+    ],
+    "sampler": [
+     "61",
+     0
+    ],
+    "sigmas": [
+     "62",
+     0
+    ],
+    "latent_image": [
+     "66",
+     0
+    ]
+   }
+  },
+  "65": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "64",
+     0
+    ],
+    "vae": [
+     "72",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "flux2",
+    "images": [
+     "65",
+     0
+    ]
+   }
+  }
+ },
+ "params": {
+  "prompt": [
+   [
+    "74",
+    "text"
+   ]
+  ],
+  "seed": [
+   [
+    "73",
+    "noise_seed"
+   ]
+  ],
+  "steps": [
+   [
+    "62",
+    "steps"
+   ]
+  ],
+  "cfg": [
+   [
+    "63",
+    "cfg"
+   ]
+  ],
+  "width": [
+   [
+    "62",
+    "width"
+   ],
+   [
+    "66",
+    "width"
+   ]
+  ],
+  "height": [
+   [
+    "62",
+    "height"
+   ],
+   [
+    "66",
+    "height"
+   ]
+  ],
+  "count": [
+   [
+    "66",
+    "batch_size"
+   ]
+  ]
+ },
+ "models": [
+  {
+   "file": "flux-2-klein-4b.safetensors",
+   "folder": "diffusion_models",
+   "size_gb": 7.75,
+   "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors"
+  },
+  {
+   "file": "qwen_3_4b_fp8_mixed.safetensors",
+   "folder": "text_encoders",
+   "size_gb": 5.63,
+   "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
+  },
+  {
+   "file": "flux2-vae.safetensors",
+   "folder": "vae",
+   "size_gb": 0.34,
+   "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
+  }
+ ]
+}

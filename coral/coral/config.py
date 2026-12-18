@@ -54,6 +54,12 @@ class Settings:
     temperature: float = 0.6
     max_tool_rounds: int = 40
     last_model: str = ""
+    # --- images (images.py: ComfyUI) -------------------------------------------
+    image_dir: str = ""               # where pictures are saved; "" = ~/Pictures/Coral
+    image_workflow: str = "reef-z-image-turbo"   # the workflow used unless one is named
+    image_idle_min: int = 15          # ComfyUI stops after this long without work (0: never)
+    image_free_gpu: bool = True       # unload the language model first when both don't fit the GPU
+    comfy_port: int = 8188            # ComfyUI, on 127.0.0.1 only
     # --- per model (the Coral app's model settings) --------------------------
     # {"qwen3-coder-30b": {"ctx": 65536, "kv_quant": "q8_0", "think": false, "temperature": 0.6,
     #   "max_tokens": 8192, "extra_args": "…"}, "groq/openai/gpt-oss-120b": {"effort": "high"}}
