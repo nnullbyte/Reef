@@ -17,6 +17,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **The Coral app runs Coral**: **Models** (what fits this computer, with each quant's speed, downloads, load and unload), a **Dashboard** (speed, context, where the model sits, the GPU) and **agent mode** (a conversation works in a folder with tools and MCP servers, asking before edits and commands, with the diff).
 - **Music**: a Reef app with Now playing, Lyrics, the players, and a **local library** (Songs, Albums, Artists from your music folders, played with mpv). The visualizer can take its color from the album art.
 - **Photos plays videos** (play, seek, mute), animates GIFs and WebPs, and opens RAW, HEIF, AVIF, JXL, PSD, XCF and more.
+- **Images in Coral**: Coral installs and runs its own ComfyUI. The Coral app gets an Images page (prompt, size, steps, seed, Improve with Coral, a live preview, your pictures) and Workflows & models (Z-Image Turbo, FLUX.2 klein, Ideogram 4.6, Juggernaut XI, RealVisXL Lightning, your own imported, models downloaded in one click), and Coral can make pictures in a chat, asking before it changes a workflow.
 - **Moving wallpapers**: a video or GIF as the wallpaper, its colors from a still frame, pausing with windows open, in fullscreen or never (Settings → Look).
 - **Clock faces**: the lock screen's six expressive clocks (Pixel, Inflate, Metro, Overlap, Thin, Line) on the desktop clock, and a shape of its own for analog and digital clocks.
 - **Behind the subject**: a widget can sit between the wallpaper and its subject (on by default for clocks; `reef depth install` fetches the model).
@@ -28,6 +29,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - Rows of choices wrap onto a second line instead of squeezing their labels.
 
 ### Fixed
+- `reef photos <file>` (opening a picture from a file manager), `reef notes`, `clock`, `music`, `depth`, `calendar`, `tasks` and `weather` said "unknown option" instead of opening the app; CI now checks every shell command is routed.
 - In Spanish, icons asked for a font name that doesn't exist.
 - The visualizer could stand still until its style was changed.
 - Squared windows could stay round after Reef started.

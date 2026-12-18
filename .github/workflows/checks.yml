@@ -46,6 +46,7 @@ jobs:
       - name: Shell scripts
         run: |
           bash -n bin/reef install.sh session/reef-session
+          python3 reef/scripts/check-reef-cli.py
           shellcheck --severity=error bin/reef install.sh session/reef-session
 
       - name: Packaging layout
