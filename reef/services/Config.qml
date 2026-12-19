@@ -604,6 +604,9 @@ Singleton {
                 // Computer use: in agent mode Coral may look at the screen and use the pointer and
                 // keyboard (coral/coral/computer.py), asking before each step.
                 property bool computerUse: false
+                // After each pointer, keyboard or focus step, the model gets a fresh screenshot of
+                // what it did (coral/coral/computer.py: look), instead of asking for one.
+                property bool computerLook: true
                 // Coral in control (screens/ComputerUse): while the agent uses the computer, a
                 // black island says what it's doing, with Stop (coralStop's key stops it too).
                 // sign: show it (and the edge waves, waves.control); ask: its questions wait on

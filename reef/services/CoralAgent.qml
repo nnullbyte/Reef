@@ -43,7 +43,7 @@ Singleton {
     }
 
     // ── Coral in control ────────────────────────────────────────
-    readonly property var computerTools: ["screenshot", "pointer", "keyboard", "windows", "focus_window"]
+    readonly property var computerTools: ["screenshot", "watch", "pointer", "keyboard", "windows", "focus_window"]
     property bool _touched: false        // a computer step was taken this turn
     readonly property bool inControl: running && _touched
     property bool signHidden: false      // hidden for a screenshot, until it's taken
@@ -70,6 +70,8 @@ Singleton {
         switch (m.tool) {
         case "screenshot":
             return I18n.tr("Looking at the screen");
+        case "watch":
+            return I18n.tr("Watching the screen");
         case "windows":
             return I18n.tr("Looking at the open windows");
         case "focus_window":
@@ -166,11 +168,14 @@ Singleton {
     // Computer use (coral.computerUse): every session hears when it's turned on or off.
     readonly property bool computerUse: Coral.options?.computerUse ?? false
     onComputerUseChanged: _setDisplay()
+    readonly property bool computerLook: Coral.options?.computerLook ?? true
+    onComputerLookChanged: _setDisplay()
     // Making pictures in chats (coral.images.chat, apps/CoralImages): ComfyUI through Coral's daemon.
     readonly property bool imagesOn: (Coral.options?.images?.enabled ?? true) && (Coral.options?.images?.chat ?? true)
     onImagesOnChanged: _setDisplay()
     function _display() {
-        return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "", sign: sign };
+        return { WAYLAND_DISPLAY: Quickshell.env("WAYLAND_DISPLAY") ?? "", HYPRLAND_INSTANCE_SIGNATURE: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "", sign: sign,
+            look: Coral.options?.computerLook ?? true };
     }
 
     function setModel() {

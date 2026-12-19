@@ -1911,5 +1911,9 @@
  "Yours": "Tuyo",
  "needs downloads": "necesita descargas",
  "ready": "listo",
- "Coral is writing the caption…": "Coral está escribiendo la descripción…"
+ "Coral is writing the caption…": "Coral está escribiendo la descripción…",
+ "Watching the screen": "Mirando la pantalla",
+ "Watched the screen": "Miró la pantalla",
+ "Show Coral the screen after each step": "Mostrarle a Coral la pantalla después de cada paso",
+ "It sees what each click or key did right away. Off, it takes a picture only when it asks for one.": "Ve enseguida qué hizo cada clic o tecla. Desactivado, saca una captura solo cuando la pide."
 }

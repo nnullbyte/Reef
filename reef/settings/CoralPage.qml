@@ -200,6 +200,14 @@ Column {
             checked: root.coral.computerUse ?? false
             onToggled: Config.options.coral.computerUse = !checked
         }
+        SwitchRow {
+            width: parent.width
+            visible: root.coral.computerUse ?? false
+            text: I18n.tr("Show Coral the screen after each step")
+            description: I18n.tr("It sees what each click or key did right away. Off, it takes a picture only when it asks for one.")
+            checked: root.coral.computerLook ?? true
+            onToggled: Config.options.coral.computerLook = !checked
+        }
         // Coral in control (screens/ComputerUse).
         SwitchRow {
             width: parent.width

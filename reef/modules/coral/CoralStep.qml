@@ -30,7 +30,7 @@ Item {
 
     readonly property var a: msg.args ?? {}
     readonly property bool mcp: (msg.tool ?? "").startsWith("mcp__")
-    readonly property bool computer: ["screenshot", "pointer", "keyboard", "windows", "focus_window"].includes(msg.tool ?? "")
+    readonly property bool computer: CoralAgent.computerTools.includes(msg.tool ?? "")
     readonly property string kindOf: msg.tool === "edit_file" || msg.tool === "write_file" ? "edit" : msg.tool === "bash" ? "exec" : mcp ? "mcp" : computer ? "computer" : "read"
 
     readonly property string workflowName: CoralImages.workflows.find(w => w.id === a.workflow)?.name ?? a.workflow ?? ""
@@ -60,6 +60,7 @@ Item {
         case "change_workflow": return ["account_tree", I18n.tr("Change the workflow"), workflowName];
         case "use_workflow": return ["account_tree", I18n.tr("Use the workflow"), workflowName];
         case "screenshot": return ["screenshot_monitor", I18n.tr("Looked at the screen"), a.monitor ?? ""];
+        case "watch": return ["videocam", I18n.tr("Watched the screen"), I18n.tr("%1 s", a.seconds ?? 2)];
         case "windows": return ["select_window", I18n.tr("Listed the windows"), ""];
         case "focus_window": return ["select_window", I18n.tr("Focused a window"), a.address ?? ""];
         case "keyboard": return ["keyboard", a.text ? I18n.tr("Typed") : I18n.tr("Pressed"), a.text ?? a.keys ?? ""];

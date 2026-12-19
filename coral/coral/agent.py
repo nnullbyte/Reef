@@ -182,7 +182,7 @@ class Agent:
                 elif at_computer:
                     result = await self.computer.run(name, args)
                     if isinstance(result, dict):
-                        result, image = result["text"], result["image"]
+                        result, image = result["text"], result.get("images") or result["image"]
                 else:
                     result = await self.ws.run(name, args)
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
@@ -197,14 +197,16 @@ class Agent:
                 break
         yield Event("done")
 
-    def _attach(self, image: str) -> None:
-        """A screenshot goes to the model as the user's image (tool results are text); only the
-        latest one is kept, so the context doesn't fill with pictures."""
+    def _attach(self, image: str | list[str]) -> None:
+        """A screenshot (or watch's few) goes to the model as the user's image (tool results are
+        text); only the latest is kept, so the context doesn't fill with pictures."""
         for m in self.messages:
             if m.get("role") == "user" and isinstance(m.get("content"), list):
                 m["content"] = "[an earlier screenshot, removed]"
+        pics = image if isinstance(image, list) else [image]
         self.messages.append({"role": "user", "content": [
-            {"type": "text", "text": "The screenshot:"}, {"type": "image_url", "image_url": {"url": image}}]})
+            {"type": "text", "text": "The screenshot:" if len(pics) == 1 else f"The {len(pics)} screenshots, oldest first:"},
+            *({"type": "image_url", "image_url": {"url": p}} for p in pics)]})
 
     async def _stream(self, calls: dict[int, dict], msg: dict) -> AsyncIterator[Event]:
         body = {

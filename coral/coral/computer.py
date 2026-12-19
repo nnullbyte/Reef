@@ -4,15 +4,21 @@ Off unless the session asks for it (Reef: coral.computerUse; POST /coral/agent {
 Every tool here asks first unless the person chose "always" for it or the session is in
 "yolo" mode, and the client shows what will happen (the preview) before it does.
 
-    screenshot       grim, the focused monitor (or one named), scaled so its long side is at most
-                     SHOT_MAX px; the picture goes to the model as an image, and its size and
-                     where it sits are kept so the coordinates the model gives back land right
+    screenshot       grim, the focused monitor (or one named), with the pointer, scaled so its long
+                     side is at most SHOT_MAX px; the picture goes to the model as an image, and its
+                     size and where it sits are kept so the coordinates the model gives back land right
+    watch            a few screenshots over a few seconds (loading, animations, video), sent together
     pointer          move, click, double_click, right_click, middle_click, drag, scroll, at
-                     x, y in the last screenshot's pixels: hyprctl's movecursor moves it,
-                     ydotool presses (ydotoold is started on demand: systemctl --user start ydotool)
+                     x, y in the last screenshot's pixels: Hyprland moves it (hl.dsp.cursor.move with
+                     a Lua config, movecursor without), ydotool presses (ydotoold is started on
+                     demand: systemctl --user start ydotool)
     keyboard         text (wtype) or keys ("ctrl+c", "super+1", "enter")
     windows          what's open (hyprctl clients and monitors), for models that can't see
     focus_window     raise one of them by its address
+
+With `look` in the display (Reef: coral.computerLook, on by default), every pointer, keyboard and
+focus step ends with a fresh screenshot (after LOOK_SETTLE), so the model sees what its step did
+without asking for one: the nearest thing to a live view a model can take.
 
 A client that shows a sign while Coral is in control (Reef) sets `sign` in the display it passes:
 before a screenshot the session asks it to hide the sign and waits until it says it's gone
@@ -27,10 +33,13 @@ import asyncio
 import base64
 import json
 import os
+import re
 import shutil
 
 SHOT_MAX = 1280
 SIGN_WAIT = 1.0         # seconds a screenshot waits for the client to hide its sign
+LOOK_SETTLE = 0.35      # seconds after a step before its screenshot (menus open, pages react)
+ACTS = {"pointer", "keyboard", "focus_window"}
 
 S, I = {"type": "string"}, {"type": "integer"}
 
@@ -41,9 +50,12 @@ def _fn(name, desc, props, required=()):
 
 
 SCHEMAS = [
-    _fn("screenshot", "Take a picture of the screen (the focused monitor unless one is named). "
-        "Coordinates for pointer are in this picture's pixels. Take a new one after acting to check the result.",
+    _fn("screenshot", "Take a picture of the screen (the focused monitor unless one is named), with the pointer. "
+        "Coordinates for pointer are in this picture's pixels.",
         {"monitor": S}),
+    _fn("watch", "Watch the screen for a few seconds: several screenshots in a row (while something loads, "
+        "plays or animates), sent together, oldest first.",
+        {"seconds": {"type": "number", "minimum": 0.5, "maximum": 10}, "frames": {"type": "integer", "minimum": 2, "maximum": 4}}),
     _fn("pointer", "Use the mouse at x, y (pixels of the last screenshot). Actions: move, click, double_click, "
         "right_click, middle_click, drag (from x, y to to_x, to_y), scroll (direction up/down/left/right, amount in notches).",
         {"action": {"type": "string", "enum": ["move", "click", "double_click", "right_click", "middle_click", "drag", "scroll"]},
@@ -61,9 +73,11 @@ PROMPT = """
 You can use this computer: you can see the screen (screenshot) and use the mouse and keyboard (pointer,
 keyboard), on the user's real desktop (Hyprland on Linux), and list and focus windows (windows,
 focus_window). When the user asks you to do something on the computer (open or use an app, a web page,
-a setting), do it with these tools instead of explaining how; the user approves each step. Look before
-you act and check after: take a screenshot, act, then take another. Coordinates are pixels of the last screenshot. Prefer the keyboard and the bash tool
-when they do the job. Never type passwords, card numbers or other secrets, never buy, send or delete
+a setting), do it with these tools instead of explaining how; the user approves each step. Take a
+screenshot first; after that every pointer, keyboard and focus step comes back with a fresh screenshot
+of what it did (when "Screen after:" is in its result), so you don't need to ask for one. Use watch to
+wait for something that takes time. Coordinates are pixels of the latest screenshot. Prefer the
+keyboard and the bash tool when they do the job. Never type passwords, card numbers or other secrets, never buy, send or delete
 anything, and stop and ask when a page asks for any of that."""
 
 # wtype key names for what models tend to write
@@ -83,16 +97,23 @@ class Computer:
         self.shot: dict | None = None      # {monitor, x, y, factor, width, height}
         self.hide = None                   # async (): the client's sign is hidden when it returns
         self.show = None                   # async (): it may show again
+        self.look = True                   # a fresh screenshot after every step (ACTS)
+        self.lua: bool | None = None       # Hyprland takes Lua dispatchers (found on the first one)
 
     def set_display(self, d: dict | None) -> None:
         for k in ("WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE"):
             if d and isinstance(d.get(k), str) and d[k]:
                 self.env[k] = d[k]
+                self.lua = None            # a new Hyprland may take another syntax
+        if d and isinstance(d.get("look"), bool):
+            self.look = d["look"]
 
     # ── what the person is asked ───────────────────────────────────────
     def preview(self, name: str, a: dict) -> str:
         if name == "screenshot":
             return f"Take a picture of {a.get('monitor') or 'the focused monitor'} and show it to the model"
+        if name == "watch":
+            return f"Watch the screen for {a.get('seconds') or 2} s and show the model {a.get('frames') or 3} pictures"
         if name == "pointer":
             act = str(a.get("action", "")).replace("_", " ")
             if act == "drag":
@@ -110,7 +131,16 @@ class Computer:
     # ── running ────────────────────────────────────────────────────────
     async def run(self, name: str, a: dict):
         try:
-            return await getattr(self, "t_" + name)(**a)
+            out = await getattr(self, "t_" + name)(**a)
+            if name in ACTS and self.look and isinstance(out, str):
+                # What the step did, at once: the screen a moment later.
+                await asyncio.sleep(LOOK_SETTLE)
+                try:
+                    shot = await self.t_screenshot(self.shot["monitor"] if self.shot else None)
+                    out = {"text": f"{out} Screen after: {shot['text']}", "image": shot["image"]}
+                except (ToolError, OSError) as e:
+                    out = f"{out} (no screenshot after it: {e})"
+            return out
         except TypeError as e:
             return f"ERROR: bad arguments: {e}"
         except ToolError as e:
@@ -138,6 +168,30 @@ class Computer:
     async def _hypr(self, what: str):
         return json.loads(await self._exec("hyprctl", what, "-j"))
 
+    async def _dispatch(self, lua: str, *legacy: str) -> None:
+        """A Hyprland dispatcher: the Lua form with a Lua config (0.57+), the old one without
+        (found on the first call). Hyprland answers problems as text, sometimes with exit 0, so
+        anything but "ok" fails."""
+        def check(out: bytes) -> None:
+            text = out.decode(errors="replace").strip()
+            if text and text != "ok":
+                raise ToolError(re.sub(r"^(warning|error):?\s*(=?\[[^]]*\]:-?\d+:\s*)?", "", text, flags=re.I)[:300])
+        if self.lua is not False:
+            try:
+                check(await self._exec("hyprctl", "dispatch", lua))
+                self.lua = True
+                return
+            except ToolError as e:
+                if self.lua:
+                    raise
+                try:                     # first call: maybe a Hyprland without Lua
+                    check(await self._exec("hyprctl", "dispatch", *legacy))
+                except ToolError:
+                    raise e
+                self.lua = False
+                return
+        check(await self._exec("hyprctl", "dispatch", *legacy))
+
     async def _monitor(self, name: str | None) -> dict:
         mons = await self._hypr("monitors")
         for m in mons:
@@ -156,7 +210,7 @@ class Computer:
         if self.hide:
             await self.hide()
         try:
-            png = await self._exec("grim", "-s", f"{factor:.4f}", "-l", "3", "-o", m["name"], "-")
+            png = await self._exec("grim", "-c", "-s", f"{factor:.4f}", "-l", "3", "-o", m["name"], "-")
         finally:
             if self.show:
                 await self.show()
@@ -164,6 +218,17 @@ class Computer:
         self.shot = {"monitor": m["name"], "x": m["x"], "y": m["y"], "factor": factor, "width": w, "height": h}
         return {"text": f"Screenshot of {m['name']}: {w}x{h} px (attached).",
                 "image": "data:image/png;base64," + base64.b64encode(png).decode()}
+
+    async def t_watch(self, seconds=2, frames=3):
+        seconds = max(0.5, min(10.0, float(seconds or 2)))
+        frames = max(2, min(4, int(frames or 3)))
+        mon = self.shot["monitor"] if self.shot else None
+        pics = []
+        for i in range(frames):
+            if i:
+                await asyncio.sleep(seconds / (frames - 1))
+            pics.append((await self.t_screenshot(mon))["image"])
+        return {"text": f"{frames} screenshots over {seconds:g} s (attached, oldest first).", "images": pics}
 
     def _at(self, x, y) -> tuple[int, int]:
         if x is None or y is None:
@@ -193,7 +258,7 @@ class Computer:
 
     async def _move(self, x, y) -> None:
         gx, gy = self._at(x, y)
-        await self._exec("hyprctl", "dispatch", "movecursor", str(gx), str(gy))
+        await self._dispatch(f"hl.dsp.cursor.move({{ x = {gx}, y = {gy} }})", "movecursor", str(gx), str(gy))
 
     async def t_pointer(self, action, x=None, y=None, to_x=None, to_y=None, direction="down", amount=3):
         if action == "move":
@@ -275,7 +340,7 @@ class Computer:
     async def t_focus_window(self, address):
         if not str(address).startswith("0x"):
             raise ToolError("an address from windows, like 0x55d1c2a0")
-        await self._exec("hyprctl", "dispatch", "focuswindow", f"address:{address}")
+        await self._dispatch(f"hl.dsp.focus({{ window = 'address:{address}' }})", "focuswindow", f"address:{address}")
         return f"Focused {address}."
 
 
