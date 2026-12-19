@@ -760,8 +760,8 @@ cmd_doctor() {
     )
     local opt=(
         "cava:the visualizer" "gpu-screen-recorder:screen recording" "hyprpicker:the color picker"
-        "btop:the system monitor" "wtype:typing the clipboard, dictation and Coral" "ydotool:Coral clicking (computer use)" "whisper-cli:Coral listening locally"
-        "piper-tts:Coral speaking locally" "pdftotext:PDF attachments" "sddm:the login screen"
+        "btop:the system monitor" "wtype:typing the clipboard, dictation and Coral" "ydotool:Coral clicking (computer use)"
+        "pdftotext:PDF attachments" "sddm:the login screen"
         "qalc:units and functions in search's calculator"
     )
     local e
@@ -775,6 +775,9 @@ cmd_doctor() {
         python3 -c 'import textual' 2>/dev/null && ok "coral's terminal app (python-textual)" || info "${D}optional: python-textual (coral's terminal app)$R"
         [ -x "${XDG_DATA_HOME:-$HOME/.local/share}/coral/llama.cpp/build/bin/llama-server" ] || have llama-server &&
             ok "llama.cpp is built" || info "${D}llama.cpp isn't built: coral setup (for models on this computer)$R"
+        local cb="${XDG_DATA_HOME:-$HOME/.local/share}/coral/bin"
+        { [ -x "$cb/whisper-cli" ] || have whisper-cli; } && { [ -x "$cb/piper" ] || have piper-tts; } &&
+            ok "voice: whisper.cpp and piper" || info "${D}voice isn't set up yet: coral setup voice (the daemon does it at start)$R"
         systemctl --user is-active coral.service >/dev/null 2>&1 && ok "the daemon is running (127.0.0.1:8098)" ||
             info "${D}the daemon starts when Reef's chat needs it (systemctl --user start coral)$R"
     else

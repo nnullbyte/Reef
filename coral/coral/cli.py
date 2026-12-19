@@ -23,9 +23,8 @@ def setup(update: bool, kind: str | None = None) -> int:
         subprocess.check_call(["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp", str(LLAMA_DIR)])
     elif update:
         subprocess.check_call(["git", "-C", str(LLAMA_DIR), "pull", "--ff-only"])
-    env = dict(os.environ)
-    if kind == "cuda" and (cuda := hardware.cuda_path()):
-        env["PATH"] = f"{cuda}:{env['PATH']}"
+    from .essentials import build_env
+    env = build_env(print)            # cmake from a venv when the system has none, and CUDA's nvcc
     print(f"building llama.cpp for {kind} ({hardware.gpu().name})")
     subprocess.check_call(["cmake", "-B", "build", *hardware.cmake_flags(kind),
                            "-DGGML_NATIVE=ON", "-DLLAMA_CURL=OFF", "-DCMAKE_BUILD_TYPE=Release",
@@ -136,6 +135,8 @@ def main() -> None:
     sp = sub.add_parser("setup", help="build llama.cpp for this machine (CUDA, Vulkan or CPU)")
     sp.add_argument("--update", action="store_true")
     sp.add_argument("--backend", choices=["cuda", "vulkan", "cpu"], help="default: what this machine has")
+    sp.add_argument("piece", nargs="?", choices=["llama", "voice", "whisper", "piper", "models"], default="llama",
+                    help="llama (llama.cpp, the default), voice (whisper.cpp, piper and their models), or one of those")
     sub.add_parser("ls", help="list catalog with fit/speed for this machine")
     pp = sub.add_parser("pull", help="download a model")
     pp.add_argument("key", choices=list(BY_KEY))
@@ -166,6 +167,14 @@ def main() -> None:
     if a.cmd == "say":
         sys.exit(asyncio.run(_say(a.text, a.language, a.out)))
     if a.cmd == "setup":
+        if a.piece != "llama":
+            from . import essentials
+            try:
+                st = essentials.setup(Settings.load(), only="" if a.piece == "voice" else a.piece)
+            except essentials.SetupError as e:
+                print(f"couldn't set up: {e}", file=sys.stderr)
+                sys.exit(1)
+            sys.exit(0 if all(st.values()) else 1)
         sys.exit(setup(a.update, a.backend))
     if a.cmd == "ls":
         sys.exit(ls())

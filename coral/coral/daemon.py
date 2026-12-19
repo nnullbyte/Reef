@@ -10,6 +10,7 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
                                     llama-server; "provider/model" goes to that provider; ""
                                     or "default" is whatever is loaded (or the last model used)
   Coral's own
+    POST /coral/setup               set up what's missing (essentials.py); its progress is status's setup
     GET  /coral/status              engine (state, model, quant, ctx, backend) and hardware
     GET  /coral/catalog             every catalog model with its downloaded quants and the
                                     recommended quant's fit and speed on this machine
@@ -44,6 +45,7 @@ from __future__ import annotations
 import asyncio
 import collections
 import json
+import sys
 import tempfile
 import time
 from dataclasses import asdict, replace
@@ -52,7 +54,7 @@ from pathlib import Path
 import httpx
 
 from . import download as dl
-from . import hardware, images, imgserve, planner, providers, sessions, voice
+from . import essentials, hardware, images, imgserve, planner, providers, sessions, voice
 from .catalog import BY_KEY, CATALOG
 from .config import DATA_DIR, Settings, clean_model_settings, ensure_dirs, model_settings
 from .server import Server, find_binary
@@ -89,6 +91,7 @@ class Daemon:
         self.stats = {"decode": 0.0, "prefill": 0.0, "ctx_used": 0, "history": collections.deque(maxlen=12), "at": 0.0}
         self.measured = load_measured()
         self.img = imgserve.ImageSide(self)
+        self.setup = {"state": "idle", "log": []}      # essentials.py, run by setup_essentials()
 
     # ── the engine ─────────────────────────────────────────────────────
     def _budgets(self) -> tuple[float, float]:
@@ -157,10 +160,29 @@ class Daemon:
                        "log": list(sv.log)[-30:]},
             "stats": {"decode": st["decode"], "prefill": st["prefill"], "ctx_used": st["ctx_used"],
                       "history": list(st["history"]), "at": st["at"]},
+            "setup": {"state": self.setup["state"], "log": self.setup["log"][-6:], "have": essentials.status(self.s)},
             "hardware": {"gpu": asdict(snap.gpu), "cpu": snap.cpu, "cpu_name": hardware.cpu_name(),
                          "cores": hardware.physical_cores(), "ram_used": snap.ram_used, "ram_total": snap.ram_total,
                          "swap_used": snap.swap_used, "disk_free": snap.disk_free},
         }
+
+    async def setup_essentials(self) -> None:
+        """Set up what Coral needs beyond itself (essentials.py), in a child process; its lines
+        go to the log and /coral/status's setup."""
+        if self.setup["state"] == "running":
+            return
+        self.setup = {"state": "running", "log": []}
+        p = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "coral.cli", "setup", "voice", cwd=str(Path(__file__).parent.parent),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        async for raw in p.stdout:
+            line = raw.decode(errors="replace").rstrip()
+            if line:
+                self.setup["log"] = (self.setup["log"] + [line])[-200:]
+                if line.startswith("●"):
+                    print(line, flush=True)
+        await p.wait()
+        self.setup["state"] = "done" if p.returncode == 0 else "error"
 
     def catalog(self) -> list[dict]:
         v, r = self._budgets()
@@ -328,6 +350,9 @@ class Daemon:
             return await self._json(w, 200, {"object": "list", "data": await self.models()})
         if route == ("POST", "/v1/chat/completions"):
             return await self._chat(body(), w)
+        if route == ("POST", "/coral/setup"):
+            asyncio.create_task(self.setup_essentials())
+            return await self._json(w, 200, {"ok": True})
         if route == ("GET", "/coral/status"):
             return await self._json(w, 200, self.status())
         if route == ("GET", "/coral/catalog"):
@@ -722,6 +747,9 @@ async def serve(model: str | None = None, quant: str | None = None, ctx: int | N
     port = d.port = port or d.s.daemon_port
     srv = await asyncio.start_server(d.handle, "127.0.0.1", port)
     print(f"● Coral on http://127.0.0.1:{port}  (OpenAI API at /v1; Ctrl+C to stop)", flush=True)
+    if d.s.auto_setup and not all(essentials.status(d.s).values()):
+        print("● setting up what's missing (whisper.cpp, piper, their models)", flush=True)
+        asyncio.create_task(d.setup_essentials())
     if d.s.sees():
         for j in dl.fetch_missing_mmproj():
             print(f"● fetching the mmproj of {j.model.name} {j.quant}", flush=True)

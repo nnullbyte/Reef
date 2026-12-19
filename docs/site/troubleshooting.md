@@ -44,7 +44,7 @@ Two binds may share it. `reef doctor` lists clashes, and `reef binds` shows ever
 
 ## Coral's voice mode doesn't work
 
-Settings → Coral lists what's missing. Locally you need `whisper-cpp`, `piper-tts`, `ffmpeg`, a `ggml-*.bin` whisper model and at least one piper voice in `~/.local/share/reef/voice`. Press **Look again** after adding them. See [Coral → Voice on this computer](coral.md#voice-on-this-computer).
+Settings → Coral lists what's missing. Locally you need whisper.cpp, piper, `ffmpeg`, a `ggml-*.bin` whisper model and at least one piper voice; Coral sets all but `ffmpeg` up in `~/.local/share/coral` when its daemon starts (or run `coral setup voice` to see it happen). Press **Look again** after adding them. See [Coral → Voice on this computer](coral.md#voice-on-this-computer).
 
 ## Screen recording does nothing
 

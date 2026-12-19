@@ -675,7 +675,7 @@ Singleton {
                 property int wakeMinMs: 400              // bursts shorter than this aren't checked
                 property int wakeMaxMs: 7000             // nor longer than this
                 property bool speak: true                // say replies aloud in voice mode
-                property string voiceDir: ""             // models; empty: ~/.local/share/reef/voice
+                property string voiceDir: ""             // models; empty: Coral's ~/.local/share/coral/voice (reef/voice still read)
                 property string listenLanguage: "auto"   // whisper's language: auto, or a code (es, en, …)
                 property string voiceLanguage: "en"      // the voice to use when the language has none
                 property real silenceDb: -42             // quieter than this (RMS dB) is always silence

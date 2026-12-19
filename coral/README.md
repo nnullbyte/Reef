@@ -134,7 +134,8 @@ They are for ranking only; they are not an official leaderboard. The intelligenc
 | `vision` | false | also download/load the `mmproj` for image input |
 | `extra_args` | "" | appended to llama-server, e.g. `--spec-type ngram-mod` |
 | `permission_mode` | ask | `ask`, `edits` or `yolo` |
-| `voice_dir` | "" | whisper models and piper voices |
+| `voice_dir` | "" | whisper models and piper voices (`~/.local/share/coral/voice`) |
+| `auto_setup` | true | at start, the daemon sets up what's missing: whisper.cpp, piper and their models (`coral setup voice`) |
 | `listen` / `speech` | local | `local` or a provider's name |
 | `listen_model`, `speech_model`, `speech_voice` | Groq's | the provider's models and voice |
 | `speech_languages` | ["en"] | what the provider's voice speaks (others use piper) |

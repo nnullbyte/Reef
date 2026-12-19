@@ -24,7 +24,8 @@ import qs.theme
 //                 cloud voice speaks that language) renders the reply, ffmpeg
 //                 plays it in real time and prints its level again (the Pearl pulses)
 //
-// Models live in coral.voiceDir (default ~/.local/share/reef/voice): the first ggml-*.bin
+// Models live in coral.voiceDir (default Coral's ~/.local/share/coral/voice, and the older
+// ~/.local/share/reef/voice is still read): the first ggml-*.bin
 // is whisper's; each <lang>_<REGION>-<name>-<quality>.onnx (with its .onnx.json) is a
 // piper voice for <lang>. Local parts send nothing anywhere; cloud parts send the
 // recording or the reply's text to coral.cloud only.
@@ -54,8 +55,11 @@ Singleton {
     readonly property int maxListenMs: options?.maxListenMs ?? 30000
     readonly property string listenLanguage: options?.listenLanguage || "auto"
 
-    readonly property string voiceDir: (options?.voiceDir ?? "") !== "" ? options.voiceDir
-        : (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/reef/voice"
+    // Coral's folder: its builds of whisper.cpp and piper (bin/) and its models (voice/), set up
+    // by Coral itself (`coral setup voice`, or its daemon at start).
+    readonly property string coralData: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/coral"
+    readonly property string voiceDir: (options?.voiceDir ?? "") !== "" ? options.voiceDir : coralData + "/voice"
+    readonly property string oldVoiceDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/reef/voice"
     readonly property string runDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/reef"
     property string sttBin: ""
     property string ttsBin: ""
@@ -93,13 +97,14 @@ Singleton {
 
     function rescan() {
         scan._out = "";
-        scan.command = ["sh", "-c", "for b in whisper-cli whisper-cpp; do p=$(command -v $b) && { echo \"stt $p\"; break; }; done; "
+        // Coral's own builds (coral/coral/essentials.py: ~/.local/share/coral/bin) come first.
+        scan.command = ["sh", "-c", "PATH=\"$2/bin:$PATH\"; for b in whisper-cli whisper-cpp; do p=$(command -v $b) && { echo \"stt $p\"; break; }; done; "
             // Arch's AUR package calls it piper-tts (extra/piper is a mouse app); a plain
             // `piper` counts only if it takes a voice model.
             + "if p=$(command -v piper-tts); then echo \"tts $p\"; elif p=$(command -v piper) && \"$p\" --help 2>&1 | grep -q -- --model; then echo \"tts $p\"; fi; "
             + "p=$(command -v whisper-server) && echo \"server $p\"; "
-            + "for f in \"$1\"/ggml-*.bin; do [ -f \"$f\" ] && echo \"model $f\"; done; "
-            + "for f in \"$1\"/*.onnx; do [ -f \"$f\" ] && [ -f \"$f.json\" ] && echo \"voice $f\"; done; true", "sh", voiceDir];
+            + "for f in \"$1\"/ggml-*.bin \"$3\"/ggml-*.bin; do [ -f \"$f\" ] && echo \"model $f\"; done; "
+            + "for f in \"$1\"/*.onnx \"$3\"/*.onnx; do [ -f \"$f\" ] && [ -f \"$f.json\" ] && echo \"voice $f\"; done; true", "sh", voiceDir, coralData, oldVoiceDir];
         scan.running = true;
     }
     Component.onCompleted: rescan()

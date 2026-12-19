@@ -2,7 +2,8 @@
 
 Local listening is whisper.cpp (`whisper-cli`), local speech is piper (`piper-tts`). A
 provider with OpenAI's audio API (Groq, OpenAI…) can do either instead (Settings.listen /
-Settings.speech name it). Models live in Settings.voice_dir, or the first of
+Settings.speech name it). Coral sets both up in its own folder (essentials.py: ~/.local/share/coral/bin
+and voice). Models live in Settings.voice_dir, or the first of
 ~/.local/share/coral/voice and Reef's ~/.local/share/reef/voice that exists:
   ggml-*.bin                              whisper models (a ggml-tiny* one only if it's alone)
   <lang>_<REGION>-<name>-<quality>.onnx   piper voices (with their .onnx.json), one per language
@@ -52,13 +53,21 @@ def run_dir() -> Path:
     return d
 
 
+# Coral's own builds (essentials.py) come first, then the system's.
+BIN = DATA_DIR / "bin"
+
+
+def _which(name: str) -> str | None:
+    return shutil.which(name, path=f"{BIN}:{os.environ.get('PATH', '')}")
+
+
 def _stt_bin() -> str:
-    return shutil.which("whisper-cli") or shutil.which("whisper-cpp") or ""
+    return _which("whisper-cli") or _which("whisper-cpp") or ""
 
 
 def _tts_bin() -> str:
     # Arch's AUR package calls it piper-tts (extra/piper is a mouse app).
-    return shutil.which("piper-tts") or (shutil.which("piper") if _piper_is_tts(shutil.which("piper")) else "") or ""
+    return _which("piper-tts") or (_which("piper") if _piper_is_tts(_which("piper")) else "") or ""
 
 
 def _piper_is_tts(path: str | None) -> bool:
@@ -142,10 +151,15 @@ async def transcribe(s: Settings, path: str, language: str = "auto") -> dict:
     ctx = max(128, min(1500, int(_seconds(path) * 50) + 64))
     with tempfile.TemporaryDirectory(dir=run_dir()) as tmp:
         base = Path(tmp) / "out"
-        proc = await asyncio.create_subprocess_exec(
-            binary, "-m", model, "-f", path, "-l", language, "-t", str(os.cpu_count() or 4), "-ac", str(ctx),
-            "-nf", "-oj", "-of", str(base), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+        args = [binary, "-m", model, "-f", path, "-l", language, "-t", str(os.cpu_count() or 4), "-ac", str(ctx),
+                "-nf", "-oj", "-of", str(base)]
+        proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
         _, err = await proc.communicate()
+        if proc.returncode != 0 and b"failed to" in err:
+            # The GPU is full (a language model fills it): the CPU, which is quick enough for a clip.
+            proc = await asyncio.create_subprocess_exec(*args, "-ng", stdout=asyncio.subprocess.DEVNULL,
+                                                        stderr=asyncio.subprocess.PIPE)
+            _, err = await proc.communicate()
         try:
             j = json.loads(Path(str(base) + ".json").read_text())
         except (OSError, ValueError):

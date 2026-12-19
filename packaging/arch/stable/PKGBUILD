@@ -31,14 +31,12 @@ optdepends=(
     'kimageformats: RAW, HEIF, AVIF, JXL, PSD, XCF and more in Photos'
     'mpv: playing your music library in the Music app'
     'mpv-mpris: the Music app playing in the Island, widgets and media keys'
-    'whisper-cpp: Coral listening and the wake word on this computer'
-    'piper-tts: Coral speaking on this computer'
     'poppler: PDF attachments in Coral'
     'nvidia-utils: GPU temperature and load in the system widget and Spotlight'
     'python-nvidia-ml-py: Coral reading an NVIDIA GPU (VRAM, load) to fit models'
     "vulkan-headers: building Coral's llama.cpp for AMD and Intel GPUs (coral setup)"
     "shaderc: building Coral's llama.cpp for AMD and Intel GPUs (coral setup)"
-    "cmake: building Coral's llama.cpp (coral setup)"
+    "cmake: building Coral's llama.cpp and whisper.cpp (without it, Coral fetches its own)"
     'libqalculate: units and functions in the search calculator (=)'
     'gpu-screen-recorder: screen recording'
     'network-manager-applet: advanced Wi-Fi settings'

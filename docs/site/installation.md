@@ -81,8 +81,6 @@ Without Reef's Hyprland config you lose its window rules, animations, live borde
 | `cava` | The audio visualizer in the Island and the Pearl |
 | `gpu-screen-recorder` | Screen recording |
 | `hyprpicker` | The color picker |
-| `whisper-cpp` | Coral listening on this computer, and the wake word |
-| `piper-tts` | Coral speaking on this computer |
 | `poppler` | PDF attachments in Coral |
 | `libqalculate` | Units, functions and currencies in the search calculator (`=`) |
 | `nvidia-utils` | GPU temperature and load on NVIDIA cards |

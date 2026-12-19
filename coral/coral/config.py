@@ -33,6 +33,8 @@ class Settings:
     gpu_bandwidth_gbs: float = 0.0    # 0 = measured (NVML) or guessed
     extra_args: str = ""              # appended to llama-server, e.g. "--spec-type ngram-mod"
     vision: bool = False              # (older name for mmproj; either one on means on)
+    auto_setup: bool = True           # the daemon sets up what's missing at start (essentials.py: whisper.cpp,
+                                      # piper and their models, in Coral's folder)
     mmproj: bool = True               # a vision model's mmproj (image input) is downloaded with it, fetched
                                       # for ones already downloaded, and loaded when it's there
     # --- providers ----------------------------------------------------------

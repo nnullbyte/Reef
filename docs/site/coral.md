@@ -80,7 +80,9 @@ It listens the way Coral does (Settings → Coral → Listening). **Tidy up with
 
 ### Voice on this computer
 
-Install `whisper-cpp` (listening) and `piper-tts` (speaking), then put the models in `~/.local/share/reef/voice`:
+Coral sets this up by itself: the first time its daemon starts, it builds whisper.cpp for your graphics card, installs piper, and downloads a whisper model (large-v3-turbo), a tiny one for the wake word, and an English and a Spanish voice, all in `~/.local/share/coral` (about 1 GB, no root needed). `coral setup voice` does the same by hand, and fills in anything that's missing.
+
+To use other models, put them in `~/.local/share/coral/voice` (the older `~/.local/share/reef/voice` still works):
 
 - **Whisper**: any `ggml-*.bin` model, for example `ggml-base.bin` from the whisper.cpp project.
 - **Piper**: one or more voices, each a `<lang>_<REGION>-<name>-<quality>.onnx` file with its `.onnx.json`, for example `en_US-lessac-medium.onnx`. Add a voice per language you speak.
