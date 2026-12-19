@@ -76,7 +76,8 @@ focus_window). When the user asks you to do something on the computer (open or u
 a setting), do it with these tools instead of explaining how; the user approves each step. Take a
 screenshot first; after that every pointer, keyboard and focus step comes back with a fresh screenshot
 of what it did (when "Screen after:" is in its result), so you don't need to ask for one. Use watch to
-wait for something that takes time. Coordinates are pixels of the latest screenshot. Prefer the
+wait for something that takes time. A small orb at the top center of the screen, if you see one, is
+you (Coral): leave it alone, and never press Escape to close it. Coordinates are pixels of the latest screenshot. Prefer the
 keyboard and the bash tool when they do the job. Never type passwords, card numbers or other secrets, never buy, send or delete
 anything, and stop and ask when a page asks for any of that."""
 

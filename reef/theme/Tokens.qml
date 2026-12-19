@@ -136,6 +136,7 @@ Singleton {
     readonly property real islandCollapsedHeight: 32 * zoom
     readonly property real islandCollapsedWidth: 120 * zoom
     readonly property real pearlSize: 160 * zoom
+    readonly property real pearlMini: 36 * zoom
     readonly property real panelWidth: 392 * zoom
     readonly property real iconMd: 20 * zoom
     readonly property real iconLg: 24 * zoom

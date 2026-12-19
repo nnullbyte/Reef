@@ -31,6 +31,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - Rows of choices wrap onto a second line instead of squeezing their labels.
 
 ### Fixed
+- When Coral used the computer from voice mode, the voice Pearl covered the screen and took the keyboard; Coral would press Escape to close it, which stopped its own task. While Coral is in control the Pearl now shrinks to a small orb at the top center that takes no keys or clicks and hides from Coral's screenshots.
 - Coral couldn't move the pointer, click, drag or scroll when using the computer: it sent Hyprland the old dispatcher syntax, which a Lua config refuses. It now uses the Lua one (and the old one on older setups), sees a fresh screenshot with the pointer after every step, and can watch the screen for a few seconds.
 - `reef photos <file>` (opening a picture from a file manager), `reef notes`, `clock`, `music`, `depth`, `calendar`, `tasks` and `weather` said "unknown option" instead of opening the app; CI now checks every shell command is routed.
 - In Spanish, icons asked for a font name that doesn't exist.

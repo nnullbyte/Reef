@@ -15,6 +15,9 @@ import qs.modules.island
 // down / thinking / speaking), the transcript in quotes, and Type instead and Stop.
 // When it's over the Pearl folds back into the Island, which opens on the conversation.
 // Escape cancels; Stop while listening uses what was said so far.
+// While Coral uses the computer (CoralAgent.inControl) the Pearl shrinks to a small orb at the
+// top center (pearl-mini): no words or buttons, no keys, clicks pass through, and it hides for
+// Coral's screenshots, so the model never sees it or tries to close it. Super+Shift+Escape stops.
 PanelWindow {
     id: root
 
@@ -23,19 +26,32 @@ PanelWindow {
 
     readonly property bool mine: CoralVoice.active && CoralVoice.screen === (modelData?.name ?? "")
     readonly property real spread: Tokens.pearlSize * Tokens.coralPulse
+    readonly property bool mini: mine && CoralAgent.inControl
 
     anchors.top: true
     implicitWidth: Math.max(Tokens.coralTranscriptWidth, Tokens.pearlSize + spread * 2) + Tokens.space8 * 2
     implicitHeight: words.y + words.implicitHeight + Tokens.space8
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    visible: mine || form.running || form.value > 0.001
+    visible: (mine || form.running || form.value > 0.001) && !CoralAgent.signHidden
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "reef-coral"
-    WlrLayershell.keyboardFocus: mine ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    // Only the words and buttons take the pointer.
+    WlrLayershell.keyboardFocus: mine && !mini ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Only the words and buttons take the pointer; the small orb takes nothing.
     mask: Region {
-        item: words
+        item: root.mini ? noInput : words
+    }
+    Item {
+        id: noInput
+    }
+    Spring {
+        id: shrink
+        spec: Motion.spatialDefault
+        target: root.mini ? 1 : 0
+    }
+    onMiniChanged: {
+        if (!mini && mine)
+            focusTimer.restart();
     }
 
     // ── the Island becoming the Pearl ───────────────────────────
@@ -112,6 +128,8 @@ PanelWindow {
         y: root.from.y + (Tokens.space2 + root.spread - root.from.y) * t
         width: root.from.w + (Tokens.pearlSize - root.from.w) * t
         height: root.from.h + (Tokens.pearlSize - root.from.h) * t
+        transformOrigin: Item.Top
+        scale: 1 - (1 - Tokens.pearlMini / Tokens.pearlSize) * shrink.value
 
         // Outlines, the outermost growing furthest.
         Repeater {
@@ -165,7 +183,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Tokens.space2 + root.spread * 2 + Tokens.pearlSize + Tokens.space4
         spacing: Tokens.space3
-        opacity: content.value
+        opacity: content.value * (1 - shrink.value)
         visible: opacity > 0.01
 
         Rectangle {
