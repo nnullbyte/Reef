@@ -263,7 +263,8 @@ Singleton {
     // ── agent mode ──────────────────────────────────────────────
     // The conversation's folder ("" = plain chat) and how freely the agent may act there:
     // ask (before edits and commands), edits (edits inside the folder without asking) or
-    // yolo (anything). With computer use on (coral.computerUse) every conversation is an agent
+    // yolo (anything but the computer and image workflows) or all (everything, no questions).
+    // With computer use on (coral.computerUse) every conversation is an agent
     // one, so the model has the computer's tools; without a folder it works from home.
     property string folder: ""
     property string agentMode: options?.agentMode ?? "ask"

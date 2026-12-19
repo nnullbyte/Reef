@@ -52,7 +52,7 @@ class Agent:
         self.ws = Workspace(cwd)
         self.mcp = mcp
         self.messages: list[dict] = []
-        self.mode = "ask"                 # ask | edits | yolo
+        self.mode = "ask"                 # ask | edits | yolo | all (nothing asks, not even the computer)
         self.always: set[str] = set()     # tools approved for the session
         self.api_base = "http://127.0.0.1:8099/v1"   # the provider's …/v1
         self.api_headers: dict = {}
@@ -116,7 +116,7 @@ class Agent:
 
     # ── permission policy ──────────────────────────────────────────────
     def needs_ok(self, name: str, args: dict) -> bool:
-        if name in self.always:
+        if name in self.always or self.mode == "all":
             return False
         if self.computer is not None and name in computer_use.NAMES:
             return True               # the screen, pointer and keyboard ask even in yolo

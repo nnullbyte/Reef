@@ -38,7 +38,7 @@ from . import computer, providers
 from .agent import Agent, Event
 from .mcp import MCPManager, load_config
 
-MODES = ("ask", "edits", "yolo")
+MODES = ("ask", "edits", "yolo", "all")
 RESULT_MAX = 4000          # what a client is sent of a tool's output (the model gets it all)
 
 

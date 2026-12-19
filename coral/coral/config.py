@@ -52,7 +52,7 @@ class Settings:
     speech_languages: list = field(default_factory=lambda: ["en"])   # what the provider's voice speaks
     voice_language: str = "en"        # the local voice for a language with none of its own
     # --- agent ------------------------------------------------------------
-    permission_mode: str = "ask"      # ask | edits | yolo
+    permission_mode: str = "ask"      # ask | edits | yolo | all (yolo plus the computer and image workflows)
     temperature: float = 0.6
     max_tool_rounds: int = 40
     last_model: str = ""

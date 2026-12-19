@@ -599,7 +599,8 @@ Singleton {
                 property string listen: "local"          // speech to text: whisper.cpp, or the cloud's transcriptions
                 property string speech: "local"          // text to speech: piper, or the cloud's speech (falls back to piper)
                 // Agent mode (a conversation with a folder): ask before edits and commands,
-                // allow edits inside the folder (edits), or allow anything (yolo).
+                // allow edits inside the folder (edits), allow anything (yolo; the screen, pointer
+                // and keyboard and image workflows still ask), or allow everything (all: nothing asks).
                 property string agentMode: "ask"
                 // Computer use: in agent mode Coral may look at the screen and use the pointer and
                 // keyboard (coral/coral/computer.py), asking before each step.

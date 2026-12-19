@@ -210,12 +210,12 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: Coral.agentOn
                     size: Tokens.coralButton
-                    readonly property var modes: ({ ask: ["shield", I18n.tr("Ask first")], edits: ["edit_note", I18n.tr("Edits allowed")], yolo: ["bolt", I18n.tr("Anything goes")] })
+                    readonly property var modes: ({ ask: ["shield", I18n.tr("Ask first")], edits: ["edit_note", I18n.tr("Edits allowed")], yolo: ["bolt", I18n.tr("Anything goes")], all: ["lock_open", I18n.tr("Allow everything")] })
                     icon: modes[Coral.agentMode]?.[0] ?? "shield"
                     text: modes[Coral.agentMode]?.[1] ?? ""
-                    tone: Coral.agentMode === "yolo" ? "tonal" : "neutral"
+                    tone: Coral.agentMode === "all" ? "primary" : Coral.agentMode === "yolo" ? "tonal" : "neutral"
                     label: I18n.tr("Permissions: %1. Change", text)
-                    onClicked: Coral.setAgentMode(({ ask: "edits", edits: "yolo", yolo: "ask" })[Coral.agentMode] ?? "ask")
+                    onClicked: Coral.setAgentMode(({ ask: "edits", edits: "yolo", yolo: "all", all: "ask" })[Coral.agentMode] ?? "ask")
                 }
                 CoralToolButton {
                     anchors.verticalCenter: parent.verticalCenter

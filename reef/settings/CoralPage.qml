@@ -189,7 +189,7 @@ Column {
         title: I18n.tr("Working in folders")
         Choice {
             text: I18n.tr("A new folder starts with")
-            options: [{ value: "ask", label: I18n.tr("Ask first") }, { value: "edits", label: I18n.tr("Edits allowed") }, { value: "yolo", label: I18n.tr("Anything goes") }]
+            options: [{ value: "ask", label: I18n.tr("Ask first") }, { value: "edits", label: I18n.tr("Edits allowed") }, { value: "yolo", label: I18n.tr("Anything goes") }, { value: "all", label: I18n.tr("Allow everything") }]
             current: root.coral.agentMode
             onSelected: v => Config.options.coral.agentMode = v
         }

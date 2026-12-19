@@ -1,8 +1,8 @@
 """Computer use: the agent sees the screen and moves the pointer and types (Hyprland).
 
 Off unless the session asks for it (Reef: coral.computerUse; POST /coral/agent {computer: true}).
-Every tool here asks first unless the person chose "always" for it or the session is in
-"yolo" mode, and the client shows what will happen (the preview) before it does.
+Every tool here asks first, even in "yolo" mode, unless the person chose "always" for it or the
+session is in "all" mode; the client shows what will happen (the preview) before it does.
 
     screenshot       grim, the focused monitor (or one named), with the pointer, scaled so its long
                      side is at most SHOT_MAX px; the picture goes to the model as an image, and its

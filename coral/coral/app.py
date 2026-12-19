@@ -33,7 +33,7 @@ from .ui import (ACCENT, BRIGHT, DIM, FAINT, FIT_STYLE, LOGO, MUTED, SOFT, TEXT,
                  fmt_gb, heat, kv, score_bar, spaced)
 
 MEASURED = DATA_DIR / "measured.json"
-SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode ask", "/mode edits", "/mode yolo", "/think on", "/think off",
+SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode ask", "/mode edits", "/mode yolo", "/mode all", "/think on", "/think off",
          "/compact", "/mcp", "/tools", "/ctx ", "/save", "/unload", "/quit"]
 HELP = """### Coral chat — commands
 | Command | What it does |
@@ -42,7 +42,7 @@ HELP = """### Coral chat — commands
 | `/model <provider>/<model>` | chat with a model through a provider instead (`/providers` lists them) |
 | `/unload` | stop the engine and free VRAM |
 | `/cd <dir>` | change the agent's working folder |
-| `/mode ask\\|edits\\|yolo` | permissions: ask for edits+shell · auto-edit, ask for shell · never ask |
+| `/mode ask\\|edits\\|yolo\\|all` | permissions: ask for edits+shell · auto-edit, ask for shell · never ask · never ask, not even the computer |
 | `/think on\\|off` | toggle reasoning for hybrid-thinking models |
 | `/ctx <tokens>` | context size for the next load (e.g. `/ctx 65536`) |
 | `/compact` | summarise the conversation to free context |
@@ -840,7 +840,7 @@ class Coral(App):
 
     def refresh_side(self) -> None:
         a, sv = self.agent, self.server
-        mode_c = {"ask": ACCENT, "edits": SOFT, "yolo": BRIGHT}[a.mode]
+        mode_c = {"ask": ACCENT, "edits": SOFT, "yolo": BRIGHT, "all": BRIGHT}.get(a.mode, ACCENT)
         ses = Text(spaced("session") + "\n\n", style=MUTED)
         ses.append_text(kv("Folder", Text(str(a.ws.cwd).replace(str(Path.home()), "~")[-28:], style=TEXT), lw=8) + "\n")
         ses.append_text(kv("Model", Text(sv.model.name if sv.model else "—", style=TEXT), lw=8) + "\n")
@@ -1028,14 +1028,15 @@ class Coral(App):
             else:
                 self.sys_note(f"Not a directory: `{p}`")
         elif cmd == "/mode":
-            if arg in ("ask", "edits", "yolo"):
+            if arg in ("ask", "edits", "yolo", "all"):
                 a.mode = self.s.permission_mode = arg
                 self.s.save()
                 self.sys_note({"ask": "**ask** — confirm every edit and shell command.",
                                "edits": "**edits** — file edits inside the folder are automatic; shell commands still ask.",
-                               "yolo": "**yolo** — nothing asks. Only use in a folder you can restore (git)."}[arg])
+                               "yolo": "**yolo** — nothing asks. Only use in a folder you can restore (git).",
+                               "all": "**all** — nothing asks, not even the screen, pointer and keyboard or image workflows."}[arg])
             else:
-                self.sys_note("Usage: `/mode ask|edits|yolo`")
+                self.sys_note("Usage: `/mode ask|edits|yolo|all`")
         elif cmd == "/think":
             a.think = arg != "off"
             self.sys_note(f"Reasoning **{'on' if a.think else 'off'}**.")
