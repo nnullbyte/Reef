@@ -184,7 +184,8 @@
   {
    "file": "qwen3vl_8b_int8_convrot.safetensors",
    "folder": "text_encoders",
-   "size_gb": 9.35
+   "size_gb": 9.35,
+   "url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
   },
   {
    "file": "flux2-vae.safetensors",
