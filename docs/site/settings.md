@@ -84,7 +84,7 @@ Do not disturb, the volume and brightness popup, toasts, and **Muted apps** (mut
 The clipboard's size, search (calculator, run, commands, files) and focus sessions.
 
 ### Coral
-Where chat, listening and speaking run; the local server; the cloud endpoint, key and models; actions; the agent (modes, sandbox, undo, checking, limits), a model for each task and providers; using the computer; images; dictation; voice and the wake word. See [Coral](coral.md).
+Where chat, listening and speaking run; the local server; the cloud endpoint, key and models; actions; the agent (modes, sandbox, undo, checking, the web, limits), a model for each task and providers; using the computer; images; dictation; Coral's logo; voice and the wake word. See [Coral](coral.md).
 
 ## System
 

@@ -22,7 +22,7 @@ Reef is a complete desktop shell for [Hyprland](https://hypr.land), built with [
 | [Search, overview and switcher](search-and-windows.md) | Search with a calculator and command runner, the workspace overview, Alt+Tab |
 | [Home screen](home.md) | Widgets, edit mode and the wallpaper |
 | [Lock and login](lock-and-login.md) | The lock screen, the SDDM login screen, power actions, polkit, idle and sleep |
-| [Coral](coral.md) | The AI assistant: chat, the app, voice mode, the wake word, local and cloud models |
+| [Coral](coral.md) | The AI assistant: chat, working in your projects, the web, pictures, voice mode, the wake word, local and cloud models |
 | [Photos](photos.md) | Your pictures, screenshots and recordings by date, with albums that are folders |
 | [Calendar](calendar.md) | Your events by month, week and agenda, with reminders |
 | [Clock](clock.md) | Alarms, timers, the stopwatch and world clocks |

@@ -38,7 +38,7 @@ The full list is in [Keybinds](keybinds.md).
 2. **Arrange your home screen.** Press `Super + Shift + E`. Drag widgets from the panel onto the desktop, move them around the grid, click one to change its size and options. Press **Done** when you're finished. See [Home screen](home.md).
 3. **Arrange the control center.** Open it with `Super + N` and press the pencil (Edit) button. Drag tiles to reorder them, click one to make it small or large, and add the ones you want. See [Control center](control-center.md).
 4. **Play some music.** The Spotlight cay and the Island pick it up. Hover the Island for its controls, or press `Super + I` for the full player.
-5. **Set up Coral.** If you run Ollama or another local model server, Coral already works: press `Super + C`. For a cloud service, add its endpoint and key in Settings → Coral. See [Coral](coral.md).
+5. **Set up Coral.** To run it on this computer, build its engine with `reef coral setup` and download a model in the Coral app → Models (`Super + Shift + C`). If you run Ollama or another local model server, Coral already works: press `Super + C`. For a cloud service, add its endpoint and key in Settings → Coral. See [Coral](coral.md).
 
 ## Getting help
 

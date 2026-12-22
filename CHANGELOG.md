@@ -4,10 +4,14 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.8.0] - Unreleased
+
+Coral goes from a chat window to a workspace: it works in your projects with undo, a sandbox and checks, looks things up on the web, and has a logo.
+
 ### Added
 - **The Coral app is a workspace**: sessions grouped by project in a slim sidebar, a small prompt box with the project on its edge, and a side pane with what changed, the project's files, a terminal and Coral's plan. What Coral does shows as one quiet line each, code in its answers has blocks of its own, and a session goes on working while you look at another.
 - **Undo**: a project is recorded before Coral changes it (apart from your own git). Undo the last turn, go back to an earlier one, put one file back, or redo.
-- **A sandbox** (bubblewrap) for the commands Coral runs: only the project can change, with no network and without your keys, browsers or desktop. A command that needs more asks.
+- **A sandbox** (bubblewrap) for the commands Coral runs: only the project can change, with no network and without your keys, your desktop, or the profiles of Firefox, Chrome, Chromium and Brave. A command that needs more asks.
 - **Modes**: Plan (only looks), Build, Auto (nothing inside the sandbox asks) and Allow everything; and **permission rules** per command or path, checked before the mode.
 - **The web**: Coral searches it (DuckDuckGo, or your own SearXNG) and reads pages and PDFs, in projects and in chats. An address it made up itself, or one on your network, asks first. Settings → Coral → Agent → Use the web.
 - **Checking**: after changes Coral runs the project's tests or build and fixes what fails.
@@ -18,7 +22,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **Coral has a logo**: a shape that opens like a flower, in a moving gradient, in the app, the Island, search, voice mode and its icon. Settings → Coral → Coral's logo sets its colors and when it moves.
 
 ### Changed
-- **Coral's agent holds up with small local models**: four tools instead of nine, calls repaired or asked again under their schema, a check that the model's chat template carries tools (else they go in the prompt), loops noticed and stopped, long output cut with its start and end kept, old turns summed up, and a prompt that doesn't change so it isn't read again every turn.
+- **Coral's agent holds up with small local models**: four tools instead of nine (six with the web), calls repaired or asked again under their schema, a check that the model's chat template carries tools (else they go in the prompt), loops noticed and stopped, long output cut with its start and end kept, old turns summed up, and a prompt that doesn't change so it isn't read again every turn.
 - **The Images page** has its prompt box at the bottom and your pictures as a carousel that goes round; a press shows one fullscreen.
 - Coral's permissions are now modes: Ask first and Edits allowed became Build (Settings → Ask before edits), Anything goes became Auto. In Auto, leaving the sandbox and MCP tools that change things still ask.
 - "Always allow" covers that kind of command (`git commit`), not every command.
@@ -29,6 +33,14 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - A picture attached in a conversation with tools was read as text.
 - After stopping Coral in the middle of a step, the next message could fail.
 - A command that ran out of time could leave what it had started running.
+
+### Known issues
+- The first message of a new session can fail with "no such session" while the side pane is on Changes. Send it again.
+- A command in the sandbox that writes to a hidden folder, such as `~/.config/coral`, says it worked, but nothing is kept. Check that a skill Coral made shows in Extensions.
+- The sandbox doesn't hide other browsers' profiles (Zen, LibreWolf, Vivaldi) or Flatpak apps' data. It has no network unless you turn it on.
+- Coral can skip its own check after changes when it ran something that looks like one, so `coral run` can exit with 0 while a test fails.
+- With a recent llama.cpp, the Dashboard shows 0 for what sits on the GPU and in RAM.
+- Short recordings in Spanish can be written down wrong, and listening is slow while a large model fills the GPU.
 
 ## [1.7.1] - 2026-12-22
 

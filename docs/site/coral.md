@@ -2,7 +2,7 @@
 
 ![Coral voice mode](../../design/mockups/screens/CoralVoice.png)
 
-Coral is Reef's assistant. It works with **any OpenAI-compatible service**: a model on your own computer (Ollama, llama.cpp, LM Studio…) or a cloud service (Groq by default, or any other). It can chat in the Island, run as a full app, talk with you in voice mode, and offer buttons that act on the desktop.
+Coral is Reef's assistant. It runs models on your own computer, or works with **any OpenAI-compatible service** (Ollama, LM Studio, Groq or any other). It can chat in the Island, talk with you in voice mode, offer buttons that act on the desktop, and work in your projects from its own app: read and edit files, run commands in a sandbox, search the web and make pictures.
 
 ## Setting it up
 
@@ -73,14 +73,14 @@ When Coral asks, **Always** covers that kind of thing for the session (it says w
 
 ### The sandbox
 
-Commands run in a sandbox (bubblewrap): they can read your computer but only change the project, with no network, and without your keys, browsers or desktop. A command that needs more asks to run outside. Settings → Coral → Agent can give it the network, or turn it off (then every command asks).
+Commands run in a sandbox (bubblewrap): they can read your computer but only change the project, with no network, and without your keys, your desktop, or the profiles of Firefox, Chrome, Chromium and Brave. Other browsers (Zen, LibreWolf, Vivaldi…) and Flatpak apps' data aren't hidden yet. A command that needs more asks to run outside. Settings → Coral → Agent can give it the network, or turn it off (then every command asks).
 
 ### The web
 
 Coral searches the web and reads pages when it needs something recent or isn't sure, and links the pages it used. It searches with DuckDuckGo, with no account or key; Settings → Coral → Agent takes the address of your own SearXNG instead, or turns the web off.
 
 - The model stays on your computer, but what it searches for and the pages it opens don't: those sites see them.
-- It opens addresses you wrote, a search found or a page links to. One it made up itself asks first, and so does anything on your computer or network (such as `localhost:3000`). A rule like `fetch(https://docs.python.org/*)` allows a site for good.
+- It opens addresses you wrote, a search found or a page links to. One it made up itself asks first, and so does anything on your computer or network (such as `localhost:3000`). **Allow everything** doesn't ask, so Build or Auto is the better choice for work on the web. A rule like `fetch(https://docs.python.org/*)` allows a site for good.
 - It reads text and PDFs. Pages that only work with scripts, a sign-in or a check for people can't be read.
 
 ### Undo
@@ -148,7 +148,7 @@ Update the changelog, tag the version and… $ARGUMENTS
 From a script or CI:
 
 ```bash
-coral run "fix the failing test" --cwd ~/project        # exits with 0 when it's done and checked
+coral run "fix the failing test" --cwd ~/project        # exits with 0 when it's done
 git diff | coral run --stdin --mode plan "review this"
 coral schedule add --at "daily 03:00" --cwd ~/project "update the dependencies and run the tests"
 ```
