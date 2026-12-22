@@ -4,6 +4,8 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-22
+
 ### Fixed
 - `reef restart`, `reef --safe` and Ctrl+Super+R could leave you without a shell: the new one started before the old one had closed, and gave up.
 - An update waits until the old shell is really gone, also when Quickshell crashes as it closes and starts itself again, so the old version can't come back halfway through.
