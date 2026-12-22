@@ -121,9 +121,9 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | Command | What it does |
 | --- | --- |
 | `reef install [options]` | Set up the whole desktop; see [Installation](installation.md#installer-options) |
-| `reef update` | Pull the latest Reef and refresh its files, leaving files you changed alone |
+| `reef update` | Get the latest Reef and put it in place, leaving files you changed alone; see [Updating](installation.md#updating) |
 | `reef doctor` | Check programs, services, config files and keybinds |
-| `reef uninstall` | Remove Reef and put back what it replaced |
+| `reef uninstall` | Remove Reef and put back what it replaced; see [Uninstalling](installation.md#uninstalling) |
 | `reef restart` | Restart the shell |
 | `reef greeter-sync` | Copy your look to the login screen now |
 | `reef greeter-test` | Show the login screen in a window |

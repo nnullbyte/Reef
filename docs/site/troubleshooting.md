@@ -62,6 +62,12 @@ Install `gpu-screen-recorder`. Recordings are saved to `~/Videos/Recordings`; ch
 
 Turn on Settings → Power & performance → **Performance mode**. It turns off blur, shape morphs, the visualizer and live thumbnails. "On battery" does it only when unplugged.
 
+## An update didn't work
+
+`reef update` checks the new version before it changes anything, and puts the old one back if the new one doesn't start, so your desktop stays as it was. The last screen says why. Everything it did is in `~/.cache/reef/last-update.log` (`last-install.log` and `last-uninstall.log` for the others). Run `reef update` again once the cause is fixed.
+
+If its screen doesn't draw well in your terminal, `reef update --plain` does the same in plain text.
+
 ## Undoing Reef
 
 `reef uninstall` puts back what Reef replaced. Backups are also next to the originals as `*.reef-bak.<date>`.

@@ -46,7 +46,7 @@ python3 reef/scripts/gen-tokens.py && git diff --exit-code   # generated tokens 
 python3 reef/scripts/check-contrast.py                       # text contrast
 lua hypr/check-binds.lua ~/.config/hypr                       # no two keybinds share a key
 python3 reef/scripts/i18n.py extract && python3 reef/scripts/i18n.py check   # strings wrapped and translated
-bash -n bin/reef                                              # the CLI parses
+bash -n bin/reef bin/tui.sh                                   # the CLI parses
 ```
 
 And run the shell: it should start without errors in `qs -p ./reef`.

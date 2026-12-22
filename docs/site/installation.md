@@ -15,7 +15,7 @@ cd Reef
 ./install.sh
 ```
 
-The installer lists what it's going to do and asks once, then asks for your password once (sudo, kept fresh while it runs) and goes through every step without stopping to ask again. If a step fails it says which one and the command that failed. Run it as yourself: started with `sudo`, it carries on as the user who ran it, and files an earlier root run left in your home are handed back to you. When it's done, log out, choose **Reef** in your login screen, and log in.
+The installer opens a screen that lists what it's going to do. Leave out what you don't want, choose **Install**, and give your password once (sudo asks for it, and it's kept fresh while the installer runs). It then goes through every step without stopping to ask again. If a step fails it says which one and the command that failed. Run it as yourself: started with `sudo`, it carries on as the user who ran it, and files an earlier root run left in your home are handed back to you. When it's done, log out, choose **Reef** in your login screen, and log in.
 
 ### What it installs
 
@@ -31,12 +31,24 @@ The installer lists what it's going to do and asks once, then asks for your pass
 
 Anything the installer replaces is kept next to it as `<name>.reef-bak.<date>`. What it installed is recorded in `~/.local/state/reef/`, so `reef update` and `reef uninstall` know which files are theirs.
 
+### Your desktop stays whole
+
+`reef install`, `reef update` and `reef uninstall` can run from a terminal inside the desktop they change:
+
+- **Checked first.** The new files are laid out beside the old ones and checked: the shell's QML is parsed, and Hyprland reads the new config without using it. If something is wrong, nothing has changed.
+- **All at once.** The shell closes, the files change places in one go, and Hyprland loads its config once, when all of it is there.
+- **Undone if it fails.** If the new shell doesn't start and answer, or Hyprland finds an error it didn't have before, the files that were there come back and the old shell starts again.
+- **Never halfway.** Ctrl+C stops between steps. If the screen is locked, they wait until you unlock it.
+
+Everything they did is in `~/.cache/reef/last-install.log`, `last-update.log` and `last-uninstall.log`.
+
 ### Installer options
 
 | Option | What it does |
 | --- | --- |
 | `-y`, `--yes` | Don't ask; take the default answer everywhere |
 | `-n`, `--dry-run` | Show what would happen and change nothing |
+| `--plain` | Plain text instead of the screen (also what a pipe or a very small window gets) |
 | `--link` | Point your config at this checkout so edits apply live (for working on Reef) |
 | `--greeter` | Set up the login screen (SDDM) without asking, even over another display manager (it's the default answer either way) |
 | `--no-greeter` | Leave the display manager alone |
@@ -98,7 +110,7 @@ Reef itself is plain QML and shell scripts, so it runs anywhere Hyprland 0.57+ a
 reef update
 ```
 
-In a git checkout this pulls the latest Reef, installs any package the new version needs and refreshes the installed files. Files you've edited are left alone. `reef` on your PATH is the installed copy: `reef install` and `reef update` hand off to the checkout it was installed from (named in `~/.local/state/reef/install`, or in `/usr/share/reef/.checkout`), so they always install your checkout's latest. An installed copy older than this can't hand off yet: run your checkout's own `bin/reef install` once. If you installed the `reef-git` package, update it with your AUR helper first, then run `reef update`.
+This looks for a new version, shows what's in it, and puts it in place when you choose **Update**, with any package it needs. Files you've edited are left alone, and if the new version doesn't start, [the one you had comes back](#your-desktop-stays-whole). `--no-fetch` installs what the checkout already has. `reef` on your PATH is the installed copy: `reef install` and `reef update` hand off to the checkout it was installed from (named in `~/.local/state/reef/install`, or in `/usr/share/reef/.checkout`), so they always install your checkout's latest. An installed copy older than this can't hand off yet: run your checkout's own `bin/reef install` once. If you installed the `reef-git` package, update it with your AUR helper first, then run `reef update`.
 
 ## Uninstalling
 
@@ -106,4 +118,4 @@ In a git checkout this pulls the latest Reef, installs any package the new versi
 reef uninstall
 ```
 
-This asks before putting back each file Reef replaced (from its `.reef-bak` copy), removes Reef's own files that you haven't changed, and offers to remove the session, the login screen and `/usr/share/reef`. Packages stay installed, since other things may use them, and so does your `~/.config/reef`.
+This closes the shell, removes Reef's own files that you haven't changed, puts back what Reef replaced (from the `.reef-bak` copies), and removes the session, the login screen and `/usr/share/reef`. You choose on its screen, or with `--no-restore` (keep the copies where they are) and `--keep-system` (leave the session, the login screen and `/usr/share/reef`). If you're in Hyprland and had no config before Reef, Reef's stays, so your session keeps working. Packages stay installed, since other things may use them, and so does your `~/.config/reef`.

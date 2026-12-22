@@ -229,6 +229,14 @@ bin/reef                      ✓ the CLI: install (packages via pacman + paru/y
                                 side under a folder for testing. install.sh runs it. It also drives the running shell
                                 (M10): search, overview, settings, coral, record, volume, layout, widget, config get/set…
                                 each a call to an IPC target in modules/Commands.qml (SURFACES.md → The reef command).
+                                Installing and updating go: stage the new tree beside the old one → check it (required
+                                files, qmllint, `Hyprland --verify-config`) → wait for an unlocked screen → pause
+                                Hyprland's autoreload → stop the shell → swap the folders (`mv --exchange`) → reload once
+                                → start the shell and wait for its IPC to answer twice. Each change records its undo, and a
+                                shell that doesn't answer or a new config error plays them back.
+bin/tui.sh                    ✓ the full screen of install, update and uninstall, in bash and coreutils. It only asks and
+                                draws: the work is `reef <command> --yes` as a child (REEF_TUI=1), whose `◆ step` lines it
+                                follows. Ctrl+C leaves a file the child looks for between steps (REEF_CANCEL).
 session/applications/         ✓ (M10) reef-settings.desktop and reef-coral.desktop (`reef settings`, `reef coral app`),
                                 installed to /usr/local/share/applications (or /usr/share with the package)
 packaging/arch/PKGBUILD       ✓ (M9) reef-git: package() is `bin/reef prefix "$pkgdir"` (/usr/share/reef, /usr/bin/reef,

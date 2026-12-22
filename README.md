@@ -101,7 +101,7 @@ reef settings    # open Settings (or a page: reef settings look)
 reef config set bar.unified true
 reef record      # record the screen; reef record stop
 reef doctor      # what's missing or wrong
-reef update      # pull the latest Reef; files you edited are left alone
+reef update      # get the latest Reef; if it doesn't start, the one you had comes back
 reef uninstall   # remove Reef and put back what it replaced
 ```
 
@@ -117,7 +117,7 @@ The design itself is in [`docs/`](docs): [DESIGN.md](docs/DESIGN.md) (the brand 
 
 ```
 reef/            the Quickshell config: shell.qml, services/, modules/, components/, theme/, settings/
-bin/reef         the reef command: drives the shell, installs and updates it
+bin/reef         the reef command: drives the shell, installs and updates it (bin/tui.sh: that part's screen)
 hypr/            Reef's Hyprland snippet and the whole Hyprland config around it
 config/          kitty, fastfetch, starship, fish and bash hooks
 sddm/  session/  the login screen (built from the lock screen) and the Reef session

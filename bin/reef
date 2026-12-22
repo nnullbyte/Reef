@@ -40,6 +40,8 @@
 #                            kitty/fastfetch/starship, fonts, the session, the login screen, services
 #   reef update              pull the latest Reef (in a git checkout) and refresh its files,
 #                            leaving every file you changed alone
+#                            (install, update and uninstall open full screen in a terminal; --plain,
+#                            --yes and pipes get plain text)
 #   reef doctor              check programs, services, configs and keybinds
 #   reef uninstall           remove Reef and put back what it replaced
 #   reef greeter-sync        write the login screen's copy of your look now (Reef does it on
@@ -54,6 +56,7 @@
 # runs every step, stopping with the step and command if one fails.
 #   -y, --yes        don't ask; take the default answer everywhere
 #   -n, --dry-run    show what would happen, change nothing
+#   --plain          plain text instead of the full screen
 #   --link           point your config at this checkout (edits apply live), for development
 #   --greeter        set up the login screen (SDDM) without asking, even over another display manager
 #   --no-greeter     leave the display manager alone
@@ -61,6 +64,12 @@
 #   --no-apps        leave kitty, fastfetch, starship and the shell hooks alone
 #   --keep-hypr      leave ~/.config/hypr alone (load Reef's snippet from it yourself)
 #   --prefix DIR     packaging: lay Reef out under DIR (DIR/usr/share/reef, …) and stop
+# update: --no-fetch  put in place what the checkout has, without looking for a newer one
+# uninstall: --no-restore  don't put back what Reef replaced; --keep-system  leave /usr and /etc alone
+#
+# Nothing on your desktop changes until the new files are complete and checked. They then go in
+# at once with Hyprland's and Quickshell's file watching out of the way, and if the new shell
+# doesn't start or Hyprland reports an error, everything goes back.
 #
 # Everything replaced is kept beside it as <name>.reef-bak.<date>. What was installed is
 # recorded in ~/.local/state/reef/ so `reef update` and `reef uninstall` know what's theirs.
@@ -73,6 +82,7 @@ SRC="$(cd "$(dirname "$SELF")/.." && pwd)"          # this Reef: a checkout or /
 VERSION="$(cat "$SRC/reef/VERSION" 2>/dev/null || echo unknown)"   # reef/VERSION, which Settings → About shows too
 # REEF_ROOT stages the system side under a folder, without sudo (for testing the installer).
 ROOTDIR="${REEF_ROOT:-}"
+CHECKOUT="${REEF_CHECKOUT:-$SRC}"                       # where SRC came from, when it's a copy being checked (cmd_update)
 SYS="$ROOTDIR/usr/share/reef"                           # the system copy (login screen, session, CLI)
 THEME="$ROOTDIR/usr/share/sddm/themes/reef"             # the login screen (SDDM theme, built from the lock screen)
 GREETER_DIR="$ROOTDIR/var/lib/reef/greeter"             # the shell's copy of your look for it (services/GreeterExport)
@@ -84,9 +94,11 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 # How the shell starts: Quickshell's allocator (jemalloc) with few arenas and prompt purging,
 # which keeps about 100 MB less resident (docs/ARCHITECTURE.md → Light at rest). The Hyprland
 # config (hypr/reef.lua, hypr/config/reef/binds.lua) starts it the same way.
-QS_START=(env MALLOC_CONF=narenas:1,tcache_max:1024,background_thread:true,dirty_decay_ms:200,muzzy_decay_ms:0 qs -c reef -n -d)
+# A shell started from a terminal of a `reef --safe` session doesn't inherit its safe mode.
+QS_START=(env -u REEF_SAFE MALLOC_CONF=narenas:1,tcache_max:1024,background_thread:true,dirty_decay_ms:200,muzzy_decay_ms:0 qs -c reef -n -d)
 
 YES=0 DRY=0 LINK=0 GREETER=ask PACKAGES=1 APPS=1 KEEP_HYPR=0 UPDATE=0 PREFIX=""
+FETCH=1 RESTORE=1 KEEP_SYSTEM=0 PLAIN="${REEF_PLAIN:-0}"
 
 # ── output ──────────────────────────────────────────────────────
 if [ -t 1 ]; then
@@ -94,7 +106,7 @@ if [ -t 1 ]; then
 else
     B="" D="" R="" A="" G="" Y="" E=""
 fi
-step() { CURRENT_STEP="$*"; printf '\n%s◆%s %s%s%s\n' "$A" "$R" "$B" "$*" "$R"; }
+step() { cancelled "$*"; CURRENT_STEP="$*"; printf '\n%s◆%s %s%s%s\n' "$A" "$R" "$B" "$*" "$R"; }
 info() { printf '  %s\n' "$*"; }
 ok()   { printf '  %s✓%s %s\n' "$G" "$R" "$*"; }
 warn() { printf '  %s!%s %s\n' "$Y" "$R" "$*"; }
@@ -105,7 +117,7 @@ die()  { printf '%sreef:%s %s\n' "$E" "$R" "$*" >&2; exit 1; }
 ask() {
     local q="$1" def="$2" a hint
     [ "$def" = y ] && hint="[Y/n]" || hint="[y/N]"
-    if [ "$YES" = 1 ] || [ ! -r /dev/tty ]; then
+    if [ "$YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
         [ "$def" = y ]
         return
     fi
@@ -123,7 +135,7 @@ run() {
     "$@"
 }
 root() {
-    if [ "$(id -u)" = 0 ] || [ -n "$ROOTDIR" ]; then run "$@"; else run sudo "$@"; fi
+    if [ "$(id -u)" = 0 ] || [ -n "$ROOTDIR" ]; then run "$@"; else run sudo ${REEF_TUI:+-n} "$@"; fi
 }
 
 # Ask for the password once, up front, and keep sudo's ticket fresh until we're done, so no
@@ -138,9 +150,8 @@ sudo_start() {
         [ -r /dev/tty ] || die "no terminal to ask for the password on: run reef install from a terminal (or sudo -v first)"
         sudo -v </dev/tty || die "sudo didn't accept the password; nothing was changed"
     fi
-    ( while sleep 45; do kill -0 $$ 2>/dev/null || exit 0; sudo -n -v 2>/dev/null || exit 0; done ) &
+    ( exec 9>&-; while sleep 45; do kill -0 $$ 2>/dev/null || exit 0; sudo -n -v 2>/dev/null || exit 0; done ) &
     SUDO_KEEPER=$!
-    trap sudo_stop EXIT
 }
 sudo_stop() { [ -n "$SUDO_KEEPER" ] && kill "$SUDO_KEEPER" 2>/dev/null; SUDO_KEEPER=""; return 0; }
 
@@ -167,12 +178,15 @@ on_error() {
     # A $(…) that fails on purpose (no such file yet) is the caller's to judge.
     [ "$BASH_SUBSHELL" = 0 ] || return 0
     [ "$cmd" = '"$@"' ] && cmd="$LAST_CMD"
-    sudo_stop
+    trap - ERR
     printf '\n  %s✗%s %s stopped%s: %s %s(exit %s, line %s)%s\n' "$E" "$R" "${CURRENT_STEP:-reef}" "$R" "$cmd" "$D" "$code" "$line" "$R" >&2
     case "$cmd" in
         *sudo*|*Permission*|*permission*) info "it needed sudo: check that your user may use sudo (groups: $(id -nG))" >&2 ;;
     esac
-    info "nothing after this step ran; fix the cause and run reef install again (it picks up where it can)" >&2
+    if [ "$PLACING" = 1 ]; then rollback
+    elif [ "$cmd_name" = uninstall ]; then info "part of Reef is still here; fix the cause and run reef uninstall again" >&2
+    elif [ "$PLACED" = 1 ]; then info "the new Reef is in place, but nothing after this step ran; fix the cause and run reef $cmd_name again" >&2
+    else info "your desktop wasn't touched; fix the cause and run reef $cmd_name again" >&2; fi
     exit "$code"
 }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -192,9 +206,20 @@ backup() {
     local p="$1"
     if [ -e "$p" ] || [ -L "$p" ]; then
         run mv "$p" "$p.reef-bak.$STAMP"
-        [ "$DRY" = 1 ] || printf '%s\n' "$p.reef-bak.$STAMP" >> "$STATE/backups"
+        if [ "$DRY" = 0 ]; then
+            printf '%s\n' "$p.reef-bak.$STAMP" >> "$STATE/backups"
+            undo unbackup "$p"
+        fi
         info "kept the old ${p/#$HOME/\~} as ${p/#$HOME/\~}.reef-bak.$STAMP"
     fi
+}
+
+unbackup() {    # the other way, when going back
+    local p="$1"
+    rm -rf "$p"
+    mv -T "$p.reef-bak.$STAMP" "$p"
+    grep -vxF "$p.reef-bak.$STAMP" "$STATE/backups" > "$STATE/backups.tmp" || true
+    mv "$STATE/backups.tmp" "$STATE/backups"
 }
 
 # Install a config file of Reef's. On update a file you changed stays as it is.
@@ -223,6 +248,155 @@ add_line() {
     mkdir -p "$(dirname "$file")"
     printf '\n%s\n' "$line" >> "$file"
     ok "${file/#$HOME/\~}: added '$line'"
+}
+
+# ── keeping the desktop whole ───────────────────────────────────
+# A running shell reloads when its files change and Hyprland when its config does. Replaced file
+# by file, both would load half of the old and half of the new: QML errors, Hyprland's red bar, or
+# a crash (after which Hyprland starts in its safe mode). So:
+#   1. the new files are made beside the old ones and checked (stage, check_tree, stage_hypr);
+#   2. with Hyprland's autoreload off and the shell closed, never while the screen is locked, they
+#      trade places in one step each (place, swap_in), and Hyprland reloads once;
+#   3. if Hyprland reports an error or the shell doesn't answer, each step is undone (rollback).
+# Hyprland itself is never stopped or restarted.
+PLACING=0 PLACED=0 HELD="" WAS_UP=0 HYPR_BAD="" STAGED=0 HYPR_FIRST=0 UNDO=() CLEAN=() cmd_name=install
+[ -z "${REEF_STAGE:-}" ] || CLEAN+=("$REEF_STAGE")
+
+# One at a time. (The lock goes with this process: what it starts doesn't keep it.)
+only_one() {
+    [ "$DRY" = 1 ] && return 0
+    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/reef-install-$(id -u).lock"
+    ! have flock || flock -n 9 || die "another reef install, update or uninstall is running"
+}
+at_exit() {
+    local p
+    for p in "${CLEAN[@]}"; do
+        if [ -w "$(dirname "$p")" ]; then rm -rf "$p"; else sudo -n rm -rf "$p" 2>/dev/null || true; fi
+    done
+    sudo_stop
+}
+# The full screen's Ctrl+C: stop between two steps, never inside one.
+cancelled() {
+    [ -n "${REEF_CANCEL:-}" ] && [ -e "$REEF_CANCEL" ] && [ "$PLACING" = 0 ] && [ "$1" != Done ] || return 0
+    exit 130
+}
+
+session_up() { [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && have hyprctl && hyprctl version >/dev/null 2>&1; }
+hypr_errors() { hyprctl configerrors 2>/dev/null | sed '/^[[:space:]]*$/d' || true; }
+# It answers with its status. (The exit code isn't enough: it's 0 when the shell dies while asked.)
+shell_up() { have qs && [ "$(timeout 5 qs -c reef ipc call reef status 2>/dev/null 9>&- | head -c 1)" = "{" ]; }
+
+# The shell is the lock screen: closing it while locked would leave Hyprland's "lockscreen died".
+wait_unlocked() {
+    local said=0
+    while [ "$(hyprctl locked 2>/dev/null || true)" = true ]; do
+        [ "$said" = 1 ] || info "the screen is locked: waiting until you unlock it"
+        said=1; sleep 1
+    done
+}
+desk_hold() {
+    HELD=""
+    session_up || return 0
+    HYPR_BAD="$(hypr_errors)"
+    if [ "$(hyprctl eval 'hl.config({ misc = { disable_autoreload = true } })' 2>/dev/null || true)" = ok ]; then HELD=lua
+    elif [ "$(hyprctl keyword misc:disable_autoreload true 2>/dev/null || true)" = ok ]; then HELD=conf; fi
+}
+# Load the config once, now that all of it is there (which turns autoreload back on). A session
+# still on a hyprland.conf can't change to a Lua config: that one waits for the next login.
+desk_release() {
+    [ "$HELD" = lua ] && [ -f "$CONFIG_HOME/hypr/hyprland.lua" ] || return 0
+    local now
+    hyprctl reload >/dev/null 2>&1 || true
+    sleep 1
+    now="$(hypr_errors)"
+    if [ -n "$now" ] && [ "$now" != "$HYPR_BAD" ]; then
+        fail "Hyprland reports errors with the new config:"
+        sed 's/^/      /' <<<"$now"
+        return 1
+    fi
+}
+stop_shell() {
+    have qs || return 0
+    qs kill -c reef >/dev/null 2>&1 || return 0
+    WAS_UP=1
+    local i
+    for ((i = 0; i < 25; i++)); do
+        qs -c reef ipc show >/dev/null 2>&1 || return 0
+        sleep 0.2
+    done
+}
+# Started by Hyprland when it can be, as at login: not a child of this terminal, nor with its
+# environment. It's fine once it answers, and still does a moment later.
+start_shell() {
+    local i gone=0
+    if [ "$(hyprctl eval "hl.exec_cmd('${QS_START[*]}')" 2>/dev/null || true)" != ok ]; then
+        "${QS_START[@]}" >/dev/null 2>&1 </dev/null 9>&- || true
+    fi
+    for ((i = 0; i < 60; i++)); do
+        if shell_up; then sleep 1; shell_up && return 0; fi
+        # One that can't load exits: no need to wait for it.
+        if qs list -c reef -j 2>/dev/null | grep -q '"pid"'; then gone=0; else gone=$((gone + 1)); fi
+        [ "$gone" -lt 8 ] || return 1
+        sleep 0.5
+    done
+    return 1
+}
+
+# Why the last one didn't load (its log outlives it).
+shell_errors() {
+    local log; log="$(ls -t "${XDG_RUNTIME_DIR:-/nowhere}"/quickshell/by-id/*/log.qslog 2>/dev/null | head -1)"
+    [ -n "$log" ] || return 0
+    timeout 10 qs log "$log" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -A3 'Failed to load' | tail -4 || true
+}
+
+undo() { UNDO+=("$(printf '%q ' "$@")"); }
+# swap_in NEW LIVE [root]: NEW takes LIVE's place, and what was LIVE is then at NEW.
+swap_in() {
+    local new="$1" live="$2" as="${3:-run}"
+    if [ -e "$live" ] || [ -L "$live" ]; then
+        if ! "$as" mv --exchange -T "$new" "$live" 2>/dev/null; then       # before coreutils 9.5
+            "$as" mv -T "$live" "$new.was"
+            "$as" mv -T "$new" "$live"
+            "$as" mv -T "$new.was" "$new"
+        fi
+        undo swap_in "$new" "$live" "$as"
+    else
+        "$as" mv -T "$new" "$live"
+        undo "$as" rm -rf "$live"
+    fi
+}
+rollback() {
+    local i list=("${UNDO[@]}")
+    set +eE
+    trap - ERR
+    step "Going back"
+    stop_shell
+    desk_hold
+    for ((i = ${#list[@]} - 1; i >= 0; i--)); do eval "${list[i]}"; done
+    desk_release
+    PLACING=0
+    if [ "$WAS_UP" = 0 ] || start_shell; then warn "everything is back as it was"
+    else warn "everything is back as it was, but the shell didn't start: reef restart"; fi
+}
+
+# Is this a whole Reef that can be loaded?
+check_tree() {
+    local t="$1" f lint
+    for f in reef/shell.qml reef/VERSION reef/theme/Tokens.qml reef/services/Config.qml hypr/reef.lua hypr/tokens.lua \
+             hypr/config/hyprland.lua hypr/config/reef/lib.lua session/reef-session bin/reef bin/tui.sh; do
+        [ -s "$t/$f" ] || die "this copy of Reef isn't whole ($f is missing); your desktop wasn't touched"
+    done
+    for lint in /usr/lib/qt6/bin/qmllint /usr/lib64/qt6/bin/qmllint qmllint6; do
+        have "$lint" || continue
+        if ! f="$(find "$t/reef" -name '*.qml' -print0 | xargs -0 -n 20 -P 4 "$lint" --bare --ignore-settings 2>&1)"; then
+            fail "Quickshell couldn't load this version:"
+            grep -F '[syntax]' <<<"$f" | head -5 | sed 's/^/      /'
+            die "your desktop wasn't touched"
+        fi
+        ok "the shell's files are whole and can be read"
+        return 0
+    done
+    ok "the shell's files are whole"
 }
 
 # ── packages ────────────────────────────────────────────────────
@@ -303,34 +477,38 @@ copy_tree() {   # copy_tree DEST: Reef's runtime files (no docs, mockups or cach
     run cp "$SRC/design/tokens.json" "$dest/design/"
     # The checkout it came from, so the installed reef can hand install and update back to it
     # even when ~/.local/state/reef/install doesn't name it (from_checkout).
-    if [ "$DRY" != 1 ] && [ -d "$SRC/.git" ]; then printf '%s\n' "$SRC" > "$dest/.checkout"; fi
+    if [ "$DRY" != 1 ] && [ -d "$CHECKOUT/.git" ]; then printf '%s\n' "$CHECKOUT" > "$dest/.checkout"; fi
     [ "$DRY" = 1 ] || find "$dest" \( -name __pycache__ -o -name '*.pyc' -o -name '*.qmlc' -o -name '*.jsc' -o -name .qmlls.ini -o -name 'zz-*.qml' \) -prune -exec rm -rf {} +
 }
 
-install_system() {
-    step "System files"
-    if system_owned; then
-        ok "$SYS comes from the reef-git package"
-    elif [ "$SRC" = "$SYS" ]; then
+# The new system copy, checked, waiting at $SYS.new.
+stage_system() {
+    if system_owned; then check_tree "$SYS"; return 0; fi
+    if [ "$SRC" = "$SYS" ]; then
         # `reef install` on the PATH is the installed copy: it rebuilds from itself, so changes in
         # a checkout only arrive through that checkout's own bin/reef.
         warn "running from the installed copy in $SYS: nothing new is copied in (to install a checkout, run its own bin/reef install)"
-    else
-        info "Reef's files go to $SYS (the login screen and the session are built from them)"
-        if [ "$(id -u)" = 0 ]; then copy_tree "$SYS"; else
-            local tmp; tmp="$(mktemp -d)"
-            copy_tree "$tmp" >/dev/null
-            root rm -rf "$SYS"
-            root mkdir -p "$(dirname "$SYS")"
-            root cp -r "$tmp" "$SYS"
-            root chmod -R a+rX "$SYS"
-            rm -rf "$tmp"
-        fi
-        ok "$SYS"
+        check_tree "$SYS"
+        return 0
     fi
+    if [ "$DRY" = 1 ]; then info "would check Reef's files and copy them to $SYS"; return 0; fi
+    local tmp; tmp="$(mktemp -d)"
+    CLEAN+=("$tmp" "$SYS.new")
+    copy_tree "$tmp/reef" >/dev/null
+    check_tree "$tmp/reef"
+    root rm -rf "$SYS.new"
+    root mkdir -p "$(dirname "$SYS")"
+    root cp -r "$tmp/reef" "$SYS.new"
+    root chmod -R a+rX "$SYS.new"
+    STAGED=1
+}
+
+# What goes around it in /usr/local.
+install_commands() {
     # The CLI, the session launcher and its entry in session menus.
     root install -Dm755 "$SYS/session/reef-session" "$ROOTDIR/usr/local/bin/reef-session"
     root install -Dm644 "$SYS/session/reef.desktop" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop"
+    root mkdir -p "$ROOTDIR/usr/local/bin"
     root ln -sfn "$SYS/bin/reef" "$ROOTDIR/usr/local/bin/reef"
     # Coral: its command and its daemon as a user service (started when Reef's chat needs it).
     root install -Dm755 "$SYS/session/coral" "$ROOTDIR/usr/local/bin/coral"
@@ -350,18 +528,19 @@ install_system() {
 }
 
 # ── the shell ───────────────────────────────────────────────────
-install_shell() {
-    step "The shell"
+link_shell() {
     local target="$CONFIG_HOME/quickshell/reef" from="$SYS/reef"
-    [ "$LINK" = 1 ] && from="$SRC/reef"
-    [ "$DRY" = 1 ] && [ ! -d "$from" ] && from="$SRC/reef"
+    [ "$LINK" = 1 ] && from="$CHECKOUT/reef"
     if ! { [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(readlink -f "$from")" ]; }; then
         backup "$target"
         run mkdir -p "$(dirname "$target")"
         run ln -s "$from" "$target"
+        undo rm -f "$target"
     fi
     ok "${target/#$HOME/\~} → $from"
+}
 
+install_fonts() {
     # Reef's fonts for every app (kitty uses Google Sans Code).
     local fonts="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/reef"
     run mkdir -p "$fonts"
@@ -371,46 +550,107 @@ install_shell() {
 }
 
 # ── Hyprland ────────────────────────────────────────────────────
-install_hypr() {
-    step "Hyprland"
-    local dest="$CONFIG_HOME/hypr" hyprsrc="$SYS/hypr"
-    [ "$LINK" = 1 ] && hyprsrc="$SRC/hypr"
-    [ "$DRY" = 1 ] && [ ! -d "$hyprsrc" ] && hyprsrc="$SRC/hypr"
+# The new config, checked, waiting in ~/.config/hypr.reef-new.
+stage_hypr() {
+    local dest="$CONFIG_HOME/hypr" new="$CONFIG_HOME/hypr.reef-new"
+    HYPR_FIRST=0
     if [ "$KEEP_HYPR" = 1 ]; then
         info "left ~/.config/hypr alone; add this to your hyprland.lua to start Reef:"
-        info "    dofile(\"$hyprsrc/reef.lua\")"
+        info "    dofile(\"$SYS/hypr/reef.lua\")"
         return 0
     fi
-    local first=0
-    if [ -e "$dest" ] && [ ! -f "$dest/reef/lib.lua" ]; then
-        first=1
+    [ -f "$dest/reef/lib.lua" ] || HYPR_FIRST=1
+    if [ "$DRY" = 1 ]; then
+        info "would set up ~/.config/hypr$([ "$HYPR_FIRST" = 1 ] && [ -e "$dest" ] && echo ' (the old one kept as .reef-bak)')"
+        return 0
+    fi
+    rm -rf "$new"
+    CLEAN+=("$new")
+    mkdir -p "$new"
+    cp -rL "$SRC/hypr/config/reef" "$new/reef"
+    cp "$SRC/hypr/config/hyprland.lua" "$new/hyprland.lua"
+    ln -s "$SRC/hypr" "$new/reef-shell"             # the new one, to check it with; place() points it home
+    if [ "$HYPR_FIRST" = 0 ]; then
+        [ ! -e "$dest/user" ] || ln -s "$(readlink -f "$dest/user")" "$new/user"
+    elif [ -e "$dest" ]; then
         # Carry over what's personal before the old config moves away.
         carry_over_hypr
-        backup "$dest"
+        if [ -n "${CARRY:-}" ]; then mkdir -p "$new/user"; printf '%s\n' "$CARRY" > "$new/user/variables.lua"; fi
     fi
-    [ -e "$dest" ] || first=1
-    run mkdir -p "$dest"
-    run rm -rf "$dest/reef" "$dest/reef-shell"
-    run cp -rL "$SRC/hypr/config/reef" "$dest/reef"
-    run cp "$SRC/hypr/config/hyprland.lua" "$dest/hyprland.lua"
-    run ln -s "$hyprsrc" "$dest/reef-shell"
-    if [ "$first" = 1 ] && [ -n "${CARRY:-}" ] && [ ! -f "$dest/user/variables.lua" ]; then
-        if [ "$DRY" = 1 ]; then info "would write ~/.config/hypr/user/variables.lua:"; printf '%s\n' "$CARRY" | sed 's/^/      /'
-        else mkdir -p "$dest/user"; printf '%s\n' "$CARRY" > "$dest/user/variables.lua"; fi
-    fi
-    ok "~/.config/hypr: Reef's modules (your changes go in ~/.config/hypr/user/, never replaced)"
 
-    if have Hyprland && [ "$DRY" = 0 ]; then
-        local out; out="$(mktemp)"
-        if Hyprland --verify-config -c "$dest/hyprland.lua" >"$out" 2>&1; then ok "Hyprland checked the config: no errors"
-        else warn "Hyprland found problems:"; sed -n '/parsing result/,$p' "$out" | tail -n +3 | sed 's/^/      /'; fi
-        rm -f "$out"
+    if have Hyprland && ! hypr_verify "$new"; then
+        # Something in user/ that already fails isn't the new version's fault.
+        if [ "$HYPR_FIRST" = 0 ] && ! hypr_verify "$dest" quiet; then warn "your ~/.config/hypr had problems before this update too; look in user/"
+        else die "Hyprland wouldn't take the new config; your desktop wasn't touched"; fi
     fi
-    if have lua && [ "$DRY" = 0 ]; then
-        if lua "$hyprsrc/check-binds.lua" "$dest" >/dev/null; then ok "keybinds: no two share a key"
-        else warn "keybinds clash:"; lua "$hyprsrc/check-binds.lua" "$dest" | sed 's/^/      /'; fi
+    if have lua; then
+        if lua "$SRC/hypr/check-binds.lua" "$new" >/dev/null; then ok "keybinds: no two share a key"
+        else warn "keybinds clash (reef doctor lists them)"; lua "$SRC/hypr/check-binds.lua" "$new" | sed 's/^/      /' || true; fi
     fi
 }
+hypr_verify() {     # hypr_verify DIR [quiet]
+    local out; out="$(Hyprland --verify-config -c "$1/hyprland.lua" 2>&1)" && { [ -n "${2:-}" ] || ok "Hyprland checked the config: no errors"; return 0; }
+    # No verdict (it couldn't run here, over ssh for one) isn't a bad config.
+    grep -q 'parsing result' <<<"$out" || { [ -n "${2:-}" ] || warn "Hyprland couldn't check the config here"; return 0; }
+    [ -n "${2:-}" ] || { fail "Hyprland found problems:"; sed -n '/parsing result/,$p' <<<"$out" | tail -n +3 | sed 's/^/      /'; }
+    return 1
+}
+place_hypr() {
+    [ "$KEEP_HYPR" = 1 ] && return 0
+    local dest="$CONFIG_HOME/hypr" new="$CONFIG_HOME/hypr.reef-new" home="$SYS/hypr" f
+    [ "$LINK" = 1 ] && home="$CHECKOUT/hypr"
+    if [ "$DRY" = 0 ]; then
+        ln -sfn "$home" "$new/reef-shell"
+        if [ "$HYPR_FIRST" = 1 ]; then
+            backup "$dest"
+            mv -T "$new" "$dest"
+            undo rm -rf "$dest"
+        else
+            for f in reef hyprland.lua reef-shell; do swap_in "$new/$f" "$dest/$f"; done
+        fi
+    fi
+    ok "~/.config/hypr: Reef's modules (your changes go in ~/.config/hypr/user/, never replaced)"
+}
+
+# Everything that was staged goes live, or nothing does.
+place() {
+    step "Putting them in place"
+    if [ "$DRY" = 1 ]; then
+        info "would close the shell, swap the new files in, reload Hyprland once and start the shell"
+        [ "$STAGED" = 0 ] || info "$SYS"
+        install_commands; link_shell; place_hypr
+        return 0
+    fi
+    wait_unlocked
+    PLACING=1
+    trap '' INT TERM HUP
+    desk_hold
+    stop_shell
+    if [ -n "${REEF_LINK_TO:-}" ]; then
+        # The checkout itself is what runs (--link): it moves to the new version here.
+        undo git -C "$CHECKOUT" reset -q --keep "$(git -C "$CHECKOUT" rev-parse HEAD)"
+        run git -C "$CHECKOUT" merge -q --ff-only "$REEF_LINK_TO"
+    fi
+    if [ "$STAGED" = 1 ]; then swap_in "$SYS.new" "$SYS" root; ok "$SYS"; fi
+    install_commands
+    link_shell
+    place_hypr
+    if ! desk_release; then rollback; die "Reef $VERSION wasn't installed"; fi
+    # On a first install over a running Hyprland the shell starts now too.
+    if [ "$WAS_UP" = 1 ] || { [ "$UPDATE" = 0 ] && [ "$HELD" = lua ] && have qs && ! caelestia_up; }; then
+        if start_shell; then ok "Reef $VERSION is running"
+        else
+            fail "Reef $VERSION didn't start:"
+            shell_errors | sed 's/^/      /'
+            rollback
+            die "Reef $VERSION wasn't installed"
+        fi
+    fi
+    if [ "$WAS_UP" = 0 ] && [ "$UPDATE" = 1 ] && session_up; then warn "the shell wasn't running, so it wasn't started: reef restart does"; fi
+    PLACING=0 PLACED=1 UNDO=()
+    trap - INT TERM HUP
+}
+caelestia_up() { pgrep -f 'qs -c caelestia|quickshell.*caelestia' >/dev/null 2>&1; }
 
 # What's personal in the Hyprland session that's running now (keyboard, monitors,
 # cursor), as a user/variables.lua for Reef's config. Sets CARRY.
@@ -552,6 +792,7 @@ install_services() {
         systemctl --user cat "$other.service" >/dev/null 2>&1 || continue
         [ "$(systemctl --user is-enabled "$other.service" 2>/dev/null)" = masked ] && continue
         run systemctl --user mask --now "$other.service" && ok "$other kept from starting in Reef's place (masked)"
+        [ "$DRY" = 1 ] || printf '%s\n' "$other" >> "$STATE/masked"
     done
     for other in mako dunst swaync hyprpolkitagent polkit-gnome-authentication-agent-1; do
         pgrep -x "$other" >/dev/null 2>&1 && warn "$other is running: Reef does its job; stop it and drop it from your autostart"
@@ -667,6 +908,7 @@ as_user() {
 
 # What's about to happen, in one list, before anything does.
 plan() {
+    [ -z "${REEF_TUI:-}" ] || return 0        # the full screen has shown it
     step "Reef will"
     [ "$PACKAGES" = 1 ] && info "• install the packages it runs on, if any are missing (pacman, and paru/yay for the AUR)"
     info "• put its files in $SYS, the Reef session and the reef command in /usr/local"
@@ -687,6 +929,9 @@ cmd_install() {
     as_user
     set -E
     trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+    trap at_exit EXIT
+    only_one
+    [ "$UPDATE" = 1 ] && cmd_name=update
 
     # (Reef 1.5 and older update with --no-packages.)
     if [ "$UPDATE" = 1 ]; then PACKAGES=1; GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
@@ -699,63 +944,95 @@ cmd_install() {
     fi
     sudo_start
     [ "$DRY" = 1 ] || reclaim
+    local checkout=""
     if [ "$DRY" = 0 ]; then
         mkdir -p "$STATE"
-        local checkout=""
         [ -f "$STATE/install" ] && checkout="$(sed -n 's/^checkout=//p' "$STATE/install")"
-        [ "$SRC" != "$SYS" ] && checkout="$SRC"
-        printf 'src=%s\nlink=%s\ninstalled=%s\ncheckout=%s\n' "$SRC" "$LINK" "$STAMP" "$checkout" > "$STATE/install"
+        [ "$SRC" != "$SYS" ] && checkout="$CHECKOUT"
     fi
     [ "$PACKAGES" = 1 ] && install_packages
-    install_system
-    install_shell
-    install_hypr
+    step "Checking the new files"
+    stage_system
+    stage_hypr
+    place
+    [ "$DRY" = 1 ] || printf 'src=%s\nlink=%s\ninstalled=%s\ncheckout=%s\n' "$CHECKOUT" "$LINK" "$STAMP" "$checkout" > "$STATE/install"
+    install_fonts
     [ "$APPS" = 1 ] && install_apps
     [ "$UPDATE" = 1 ] || install_services
     if [ "$GREETER" = update ]; then step "Login screen"; install_theme && greeter_sync; else install_greeter; fi
 
     step "Done"
-    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ "$UPDATE" = 0 ]; then
-        info "Hyprland has reloaded with Reef's config."
-        if have qs && pgrep -f 'qs -c caelestia|quickshell.*caelestia' >/dev/null 2>&1; then
+    if [ "$DRY" = 0 ] && session_up && [ "$UPDATE" = 0 ]; then
+        if have qs && caelestia_up; then
             if ask "Switch from Caelestia's shell to Reef now?" y; then
                 run qs kill -c caelestia
-                run "${QS_START[@]}"
-                ok "Reef is running"
+                if start_shell; then ok "Reef is running"; else warn "Reef didn't start: reef restart"; fi
             fi
-        elif have qs && ! qs -c reef ipc call reef status >/dev/null 2>&1; then
-            ask "Start Reef now?" y && run "${QS_START[@]}" && ok "Reef is running"
+        elif have qs && ! shell_up && ask "Start Reef now?" y; then
+            if start_shell; then ok "Reef is running"; else warn "Reef didn't start: reef restart"; fi
         fi
         info "Logging out and back in starts everything cleanly (pick the Reef session)."
-    elif [ "$UPDATE" = 1 ] && have qs && qs -c reef ipc call reef status >/dev/null 2>&1; then
-        info "Restart the shell to load the update:  reef restart"
+    elif [ "$UPDATE" = 1 ]; then
+        shell_up && info "Reef $VERSION is running."
     else
         info "Log in to the Reef session (or run reef-session from a TTY)."
     fi
     info "Keys: Super tap = search, Super+Return = terminal, Super+C = Coral, Super+K = dictation. \`reef binds\` lists them all."
-    sudo_stop
 }
 
-cmd_update() {
-    local src="$SRC"
+# The checkout updates come from.
+update_source() {
+    local src="$SRC" co=""
     [ -f "$STATE/install" ] && src="$(sed -n 's/^src=//p' "$STATE/install")"
-    local co=""
     [ -f "$STATE/install" ] && co="$(sed -n 's/^checkout=//p' "$STATE/install")"
     [ -z "$co" ] && [ -f "$SYS/.checkout" ] && co="$(cat "$SYS/.checkout")"
     [ -n "$co" ] && [ -x "$co/bin/reef" ] && src="$co"
-    if [ -d "$src/.git" ]; then
-        step "Pulling Reef"
-        run git -C "$src" pull --ff-only
+    [ -x "$src/bin/reef" ] || src="$SRC"
+    printf '%s\n' "$src"
+}
+update_fetch() { GIT_TERMINAL_PROMPT=0 git -C "$1" fetch -q; }
+
+cmd_update() {
+    local src link=0 to="" args=(install --update) at=()
+    set -E
+    trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+    trap at_exit EXIT
+    cmd_name=update
+    only_one
+    src="$(update_source)"
+    [ -f "$STATE/install" ] && link="$(sed -n 's/^link=//p' "$STATE/install")"
+    if [ -d "$src/.git" ] && [ "$FETCH" = 1 ]; then
+        step "Getting the new version"
+        if [ "$DRY" = 1 ]; then run git -C "$src" pull --ff-only
+        else
+            update_fetch "$src" || die "couldn't fetch from GitHub; nothing changed (reef update --no-fetch puts in place what $src has)"
+            to="$(git -C "$src" rev-parse -q --verify '@{u}' || true)"
+            [ -n "$to" ] || die "$src is on a branch that follows nothing on GitHub; nothing changed (reef update --no-fetch puts in place what it has)"
+            if git -C "$src" merge-base --is-ancestor "$to" HEAD; then ok "$src has the latest"
+            elif ! git -C "$src" merge-base --is-ancestor HEAD "$to"; then
+                die "$src has commits of its own that GitHub doesn't: rebase or merge them first; nothing changed"
+            elif [ "$link" = 1 ]; then
+                # The shell runs from the checkout: check a copy first, and move the checkout with the rest (place).
+                local new; new="$(mktemp -d)"
+                git -C "$src" archive "$to" install.sh reef hypr config sddm session bin coral design/fonts design/logo design/tokens.json | tar -x -C "$new"
+                at=(REEF_CHECKOUT="$src" REEF_LINK_TO="$to" REEF_STAGE="$new")
+            else
+                git -C "$src" merge -q --ff-only "$to" || die "files you changed in $src are in the way (git says which, above); nothing changed"
+                ok "$(cat "$src/reef/VERSION")"
+            fi
+        fi
     elif system_owned; then
         info "Reef came from the reef-git package: update it with your AUR helper, then run reef update again"
     fi
-    local link=0
-    [ -f "$STATE/install" ] && link="$(sed -n 's/^link=//p' "$STATE/install")"
-    local args=(install --update)
     [ "$link" = 1 ] && args+=(--link)
     [ "$YES" = 1 ] && args+=(--yes)
     [ "$DRY" = 1 ] && args+=(--dry-run)
-    exec "$src/bin/reef" "${args[@]}"
+    [ "$PLAIN" = 1 ] && args+=(--plain)
+    [ "$KEEP_HYPR" = 1 ] && args+=(--keep-hypr)
+    [ "$APPS" = 0 ] && args+=(--no-apps)
+    [ "$PACKAGES" = 0 ] && args+=(--no-packages)
+    [ ${#at[@]} -eq 0 ] || src="$new"
+    exec env "${at[@]}" "$src/bin/reef" "${args[@]}"
 }
 
 cmd_doctor() {
@@ -840,22 +1117,73 @@ cmd_doctor() {
     return $bad
 }
 
+# The newest backup of each file Reef replaced, the last replaced first.
+backups_newest() {
+    [ -f "$STATE/backups" ] || return 0
+    tac "$STATE/backups" | awk -F'.reef-bak.' '!seen[$1]++' | while read -r b; do
+        if [ -e "$b" ] || [ -L "$b" ]; then printf '%s\n' "$b"; fi
+    done
+}
+
 cmd_uninstall() {
-    step "Removing Reef"
+    local b orig f hypr=0 list=()
+    as_user
+    set -E
+    trap 'on_error $LINENO "$BASH_COMMAND"' ERR
+    trap at_exit EXIT
+    cmd_name=uninstall
+    only_one
+    if [ "$YES" = 0 ] && [ "$DRY" = 0 ]; then ask "Remove Reef from this computer?" n || { info "nothing changed"; exit 0; }; fi
+    if [ "$KEEP_SYSTEM" = 0 ] && ! ask "Remove the Reef session, the login screen and $SYS (needs sudo)?" y; then KEEP_SYSTEM=1; fi
+    [ "$KEEP_SYSTEM" = 1 ] || sudo_start
+
+    # First the shell, while its files are all there: it would reload into what's left of them.
+    step "Closing the shell"
+    if [ "$DRY" = 0 ]; then
+        wait_unlocked
+        PLACED=1
+        trap '' INT TERM HUP
+        desk_hold
+        stop_shell
+        systemctl --user disable --now coral.service >/dev/null 2>&1 || true
+    fi
+    ok "closed"
+
+    step "Putting your files back"
     local link="$CONFIG_HOME/quickshell/reef"
     [ -L "$link" ] && run rm "$link" && ok "${link/#$HOME/\~}"
     # Put back what Reef replaced (the newest backup of each).
-    if [ -f "$STATE/backups" ]; then
-        local b orig
-        while read -r b; do
+    if [ "$RESTORE" = 1 ]; then
+        mapfile -t list < <(backups_newest)
+        for b in "${list[@]}"; do
             orig="${b%.reef-bak.*}"
-            [ -e "$b" ] || continue
             if ask "Put back ${orig/#$HOME/\~} from before Reef?" y; then
-                [ -e "$orig" ] && run rm -rf "$orig"
-                run mv "$b" "$orig"
+                # What's there now stays until the old one is ready beside it.
+                if [ -e "$orig" ] || [ -L "$orig" ]; then run rm -rf "$orig.reef-old"; run mv -T "$orig" "$orig.reef-old"; fi
+                run mv -T "$b" "$orig"
+                run rm -rf "$orig.reef-old"
+                [ "$orig" = "$CONFIG_HOME/hypr" ] && hypr=1
                 ok "${orig/#$HOME/\~}"
             fi
-        done < <(tac "$STATE/backups" | awk -F'.reef-bak.' '!seen[$1]++')
+        done
+    fi
+    if [ "$hypr" = 0 ] && [ -f "$CONFIG_HOME/hypr/reef/lib.lua" ]; then
+        # There's no older config to go back to, and Hyprland without one is an error: Reef's stays,
+        # with nothing in it that needs the shell.
+        if [ "$DRY" = 0 ]; then
+            f="$CONFIG_HOME/hypr/reef-shell"
+            rm -rf "$f"
+            mkdir -p "$f"
+            printf -- '-- Reef was uninstalled: there is no shell to start and no keys to bind for it.\n' > "$f/reef.lua"
+            cp "$CONFIG_HOME/hypr/reef/tokens.lua" "$f/tokens.lua"
+        fi
+        warn "Hyprland keeps the config Reef gave it (~/.config/hypr), without the shell: there was none before it"
+    fi
+    if [ "$DRY" = 0 ] && ! desk_release; then warn "look at ~/.config/hypr: Hyprland reports the errors above in the config that came back"; fi
+    [ "$hypr" = 0 ] || [ -f "$CONFIG_HOME/hypr/hyprland.lua" ] || info "log out and in to use the Hyprland config that came back"
+    # Notification daemons that were kept from starting.
+    if [ -f "$STATE/masked" ]; then
+        while read -r f; do run systemctl --user unmask "$f.service" >/dev/null 2>&1 && ok "$f may start again" || true; done < <(sort -u "$STATE/masked")
     fi
     # Reef's own files that nothing was replaced for, if you haven't changed them.
     if [ -f "$STATE/files" ]; then
@@ -873,8 +1201,8 @@ cmd_uninstall() {
     [ "$DRY" = 1 ] || sed -i '/\/reef\/reef.bash/d' "$HOME/.bashrc" 2>/dev/null || true
     run rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/reef" "${XDG_DATA_HOME:-$HOME/.local/share}/reef/reef.bash"
     ok "Reef's terminal, prompt and GTK files"
-    if ask "Remove the Reef session, the login screen and $SYS (needs sudo)?" y; then
-        sudo_start
+    if [ "$KEEP_SYSTEM" = 0 ]; then
+        step "Removing the system files"
         if reef_theme_on || [ -d "$GREETER_DIR" ]; then
             root rm -f "$SDDM_CONF"
             [ -f "$ROOTDIR/etc/sddm.conf.reef-bak" ] && root mv "$ROOTDIR/etc/sddm.conf.reef-bak" "$ROOTDIR/etc/sddm.conf"
@@ -882,13 +1210,16 @@ cmd_uninstall() {
             root rm -rf "${GREETER_DIR%/greeter}"
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
+        local apps=()
+        for f in "$SRC"/session/applications/*.desktop; do apps+=("$ROOTDIR/usr/local/share/applications/$(basename "$f")"); done
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" "$ROOTDIR/usr/local/share/applications/reef-store.desktop" "$ROOTDIR/usr/local/share/applications/reef-music.desktop" \
+            "$ROOTDIR/usr/local/bin/coral" "$ROOTDIR/usr/local/lib/systemd/user/coral.service" "${apps[@]}" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
     fi
     run rm -rf "$STATE"
+    step "Done"
     info "Your settings stay in ${CONFIG_HOME/#$HOME/\~}/reef."
 }
 
@@ -1164,6 +1495,10 @@ while [ $# -gt 0 ]; do
     case "$1" in
         -y|--yes) YES=1 ;;
         -n|--dry-run) DRY=1 ;;
+        --plain) PLAIN=1 ;;
+        --no-fetch) FETCH=0 ;;
+        --no-restore) RESTORE=0 ;;
+        --keep-system) KEEP_SYSTEM=1 ;;
         --link) LINK=1 ;;
         --copy|--hypr|--hypr-config) ;;
         --greeter) GREETER=yes ;;
@@ -1200,16 +1535,25 @@ case "$cmd" in
     install|update) from_checkout ;;
 esac
 
+# The full screen, where there's a terminal for it (bin/tui.sh); it ends the command itself.
+front() {
+    local what="$1"; shift
+    [ -r "$SRC/bin/tui.sh" ] || return 0
+    # shellcheck source=bin/tui.sh
+    . "$SRC/bin/tui.sh"
+    if tui_fits; then set +eE; "tui_$what" "$@"; fi
+}
+
 case "$cmd" in
-    install) cmd_install ;;
-    update) cmd_update ;;
+    install) if [ "$UPDATE" = 0 ]; then front install; else front update "${ARGS[@]}"; fi; cmd_install ;;
+    update) front update update; cmd_update ;;
     doctor|check) cmd_doctor ;;
-    uninstall) cmd_uninstall ;;
+    uninstall) front uninstall; cmd_uninstall ;;
     greeter-sync) greeter_sync ;;
     greeter-test) greeter_test ;;
     prefix) [ -n "$PREFIX" ] || die "prefix needs a directory"; cmd_prefix "$PREFIX" ;;
     restart) qs kill -c reef >/dev/null 2>&1 || true; exec "${QS_START[@]}" ;;
-    safe) qs kill -c reef >/dev/null 2>&1 || true; REEF_SAFE=1 exec "${QS_START[@]}" ;;
+    safe) qs kill -c reef >/dev/null 2>&1 || true; exec env REEF_SAFE=1 "${QS_START[@]:3}" ;;
     ipc) mapfile -t qa < <(qsargs); exec qs "${qa[@]}" ipc call "$@" ;;
     binds) exec lua "$CONFIG_HOME/hypr/reef-shell/check-binds.lua" "$CONFIG_HOME/hypr" --list ;;
     version|--version|-v) echo "reef $VERSION" ;;
