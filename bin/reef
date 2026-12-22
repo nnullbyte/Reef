@@ -316,15 +316,29 @@ desk_release() {
     fi
 }
 stop_shell() {
-    have qs || return 0
-    qs kill -c reef >/dev/null 2>&1 || return 0
+    close_shell || return 0
     WAS_UP=1
-    local i
-    for ((i = 0; i < 25; i++)); do
-        qs -c reef ipc show >/dev/null 2>&1 || return 0
-        sleep 0.2
+}
+# Close the shell and wait until it's gone (a new one won't start next to it); 1 if none was
+# running. `qs kill` lets it save what you were typing. Quickshell can crash as it closes, and then
+# starts itself again: one that is back, or won't go, is stopped with a signal.
+close_shell() {
+    have qs || return 1
+    qs kill -c reef >/dev/null 2>&1 || return 1
+    local i pid first gone=0
+    first="$(shell_pids)"
+    for ((i = 0; i < 40 && gone < 4; i++)); do
+        pid="$(shell_pids)"
+        if [ -z "$pid" ]; then gone=$((gone + 1))
+        else
+            gone=0
+            # shellcheck disable=SC2086
+            if [ "$pid" != "${first:-$pid}" ] || [ -z "$first" ] || [ "$i" -gt 20 ]; then kill $pid 2>/dev/null || true; fi
+        fi
+        sleep 0.15
     done
 }
+shell_pids() { qs list -c reef -j 2>/dev/null | sed -n 's/.*"pid": *\([0-9]*\).*/\1/p' | tr '\n' ' ' || true; }
 # Started by Hyprland when it can be, as at login: not a child of this terminal, nor with its
 # environment. It's fine once it answers, and still does a moment later.
 start_shell() {
@@ -1552,8 +1566,8 @@ case "$cmd" in
     greeter-sync) greeter_sync ;;
     greeter-test) greeter_test ;;
     prefix) [ -n "$PREFIX" ] || die "prefix needs a directory"; cmd_prefix "$PREFIX" ;;
-    restart) qs kill -c reef >/dev/null 2>&1 || true; exec "${QS_START[@]}" ;;
-    safe) qs kill -c reef >/dev/null 2>&1 || true; exec env REEF_SAFE=1 "${QS_START[@]:3}" ;;
+    restart) close_shell || true; exec "${QS_START[@]}" ;;
+    safe) close_shell || true; exec env REEF_SAFE=1 "${QS_START[@]:3}" ;;
     ipc) mapfile -t qa < <(qsargs); exec qs "${qa[@]}" ipc call "$@" ;;
     binds) exec lua "$CONFIG_HOME/hypr/reef-shell/check-binds.lua" "$CONFIG_HOME/hypr" --list ;;
     version|--version|-v) echo "reef $VERSION" ;;
