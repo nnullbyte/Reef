@@ -9,6 +9,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **The Store** (`reef store`): presets and wallpapers from [ReefStore](https://github.com/nnullbyte/ReefStore), installed, updated and removed from its own app. A preset can be tried on your desktop first, with Go back and Keep on the Island. Its mods are signed, and say what they may do before they're installed and when an update wants more. `reef mod check|pack|publish` sends yours.
 
 ### Fixed
+- A mod with the network permission couldn't reach the hosts it named, and what its commands and requests answered came back empty.
 - Loading a preset replaced a `config.json` that is a symlink (dotfiles) with a plain file, and the desktop didn't follow it.
 
 ## [1.6.0] - 2026-12-21
