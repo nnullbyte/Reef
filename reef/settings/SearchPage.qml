@@ -1,12 +1,8 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
-import qs.modules.bar
-import qs.modules.controlcenter
 
 // Settings → Search & tools: clipboard history, what search finds and runs, and focus sessions.
 Column {
@@ -76,13 +72,6 @@ Column {
             l.push(id);
         return l;
     }
-
-
-
-
-
-
-
 
     SettingsSection {
         width: parent.width

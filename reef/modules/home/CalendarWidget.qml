@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.components
 import qs.modules.menus
 import qs.services
 

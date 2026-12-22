@@ -164,7 +164,7 @@ Column {
             // variables.lua's own table.
             model: [
                 { action: "search", label: I18n.tr("Search") },
-                { keys: "Hold Super", label: I18n.tr("Show the workspaces in the bar") },
+                { keys: I18n.tr("Hold Super"), label: I18n.tr("Show the workspaces in the bar") },
                 { action: "home", label: I18n.tr("Home") },
                 { action: "overview", label: I18n.tr("Workspace overview") },
                 { action: "controlCenter", label: I18n.tr("Control center") },

@@ -10,7 +10,7 @@ Flickable {
     id: root
 
     readonly property string subtitle: Clock.nextText
-    readonly property string actionText: "Add alarm"
+    readonly property string actionText: I18n.tr("Add alarm")
     function action() {
         Clock.editing = Clock.addAlarm();
         Qt.callLater(() => root.contentY = Math.max(0, root.contentHeight - root.height));
@@ -22,7 +22,6 @@ Flickable {
         Clock.editing = "";
         return true;
     }
-
 
     contentHeight: column.height + Tokens.appPagePadding
     clip: true

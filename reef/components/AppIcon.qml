@@ -9,6 +9,7 @@ import qs.services
 // scheme's colors: each pixel's brightness is mapped onto a ramp from a dark primary tone to
 // a light one (assets/shaders/icontint.frag), so the shading stays and none of the
 // original colors do. Notification images aren't app icons and stay as they are.
+// Without a source it's a plain app glyph.
 //
 //   AppIcon { implicitSize: Tokens.dockAppIcon; source: Apps.iconFor(app) }
 Item {
@@ -28,6 +29,14 @@ Item {
         // Asked for at the size it's shown at where the window scales what it draws.
         implicitSize: root.implicitSize * (QsWindow.window?.contentScale ?? 1)
         source: root.source
+    }
+
+    // The icon theme has none for this app.
+    Icon {
+        anchors.centerIn: parent
+        visible: root.source === ""
+        name: "web_asset"
+        size: root.implicitSize
     }
 
     // The tint eases in and out (effects-default) when the setting changes.

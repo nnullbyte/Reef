@@ -295,7 +295,6 @@ Singleton {
     readonly property real passwordHop: 5 * zoom
     readonly property real settingsPearlPreview: 180 * zoom
     readonly property real lockLogo: 28 * zoom
-    readonly property real lockButton: 40 * zoom
     readonly property real passwordFieldWidth: 280 * zoom
     readonly property real passwordFieldHeight: 48 * zoom
     readonly property real passwordShape: 18 * zoom
@@ -363,9 +362,6 @@ Singleton {
     readonly property real editBadge: 24 * zoom
     readonly property real editBadgeIcon: 16 * zoom
     readonly property real editWiggle: 1.5
-    readonly property real editThumbHeight: 80 * zoom
-    readonly property real editThumbGlyph: 40 * zoom
-    readonly property real editTileHeight: 36 * zoom
     readonly property real editRowHeight: 44 * zoom
     readonly property real editIslandHeight: 48 * zoom
     readonly property real editIslandButton: 36 * zoom
@@ -398,12 +394,6 @@ Singleton {
     readonly property real settingsButtonHeight: 44 * zoom
     readonly property real settingsRowHeight: 68 * zoom
     readonly property real settingsClose: 32 * zoom
-    readonly property real editThumbIcon: 22 * zoom
-    readonly property real editThumbCalendarIcon: 28 * zoom
-    readonly property real editThumbMediaWidth: 92 * zoom
-    readonly property real editThumbMediaHeight: 34 * zoom
-    readonly property real editThumbBarsWidth: 60 * zoom
-    readonly property real editThumbBar: 5 * zoom
     readonly property real homeGrid: 24 * zoom
     readonly property real homeGridDot: 2 * zoom
     readonly property real clockSecondHand: 2 * zoom
@@ -411,8 +401,6 @@ Singleton {
     readonly property real widgetClockExpressiveFill: 0.92
     readonly property real clockNumeralInset: 34 * zoom
     readonly property real clockNumeralInsetTicks: 50 * zoom
-    readonly property real appMenuWidth: 232 * zoom
-    readonly property real appMenuRow: 40 * zoom
     readonly property real appMenuIcon: 28 * zoom
     readonly property real appRowIcon: 32 * zoom
     readonly property real settingsClockPreview: 160 * zoom
@@ -423,7 +411,6 @@ Singleton {
     readonly property real barScaleLarge: 1.2
     readonly property real widgetScaleLarge: 1.5
     readonly property real widgetCell: 72 * zoom
-    readonly property real settingsTextScale: 1.2
     readonly property real settingsNavIcon: 36 * zoom
     readonly property real widgetDateSize: 180 * zoom
     readonly property real widgetBatterySize: 180 * zoom
@@ -513,7 +500,6 @@ Singleton {
     readonly property real photosRowMax: 280 * zoom
     readonly property real photosRowStep: 32 * zoom
     readonly property real photosPick: 26 * zoom
-    readonly property real photosCover: 36 * zoom
     readonly property real photosBadge: 24 * zoom
     readonly property real photosVideoBar: 560 * zoom
     readonly property real photosViewerButton: 48 * zoom
@@ -977,6 +963,4 @@ Singleton {
     readonly property real weatherLightningPeak: 90
     readonly property real weatherSplashLife: 280
     readonly property real photosChromeHide: 2500
-    readonly property real photosSlide: 5000
-    readonly property real diveBreakInterval: 7200000
 }

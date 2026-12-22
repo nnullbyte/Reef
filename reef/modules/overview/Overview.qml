@@ -46,7 +46,11 @@ PanelWindow {
     // and repaints whenever anything in the shell animates. Reef's layers have no compositor
     // animation (hypr/reef.lua: no_anim), so mapping it plays nothing on top of ours; until
     // the collapse starts it draws nothing, so the first frame is the screen itself.
-    visible: open || shown
+    visible: hold.mapped
+    FrameHold {
+        id: hold
+        shown: root.shown
+    }
     mask: Region { item: inputArea }
     Item {
         id: inputArea
@@ -406,16 +410,19 @@ PanelWindow {
             spacing: Tokens.spaceHalf
 
             readonly property int count: Workspaces.windowCount(root.ids[root.selected] ?? 0)
+            // The backdrop is dark in every theme (the scrim is black).
+            readonly property color ink: Colors.dark ? Colors.on.surface : Colors.inverseOnSurface
 
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: "titleMdEmphasized"
+                color: labels.ink
                 text: root.ids[root.selected] ?? ""
             }
             StyledText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 style: "bodySm"
-                color: Colors.on.surfaceVariant
+                color: labels.ink
                 text: labels.count === 0 ? I18n.tr("Empty") : I18n.trn("%1 window", "%1 windows", labels.count)
             }
         }

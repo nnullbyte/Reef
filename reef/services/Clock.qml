@@ -244,7 +244,7 @@ Singleton {
                     root.snooze(true);
                     return;
                 }
-                root._notify("Missed alarm", `${r.time}${r.label !== "Alarm" ? " · " + r.label : ""}`);
+                root._notify(I18n.tr("Missed alarm"), `${r.time}${r.label !== "Alarm" ? " · " + r.label : ""}`);
                 root.stop();
             } else {
                 root._next();      // the card stays done
@@ -300,7 +300,6 @@ Singleton {
     // { timezone: minutes east of UTC }, read with `date` when the cities change and while
     // the world clock shows (daylight saving moves them).
     property var offsets: ({})
-    readonly property int localOffset: -new Date(now).getTimezoneOffset()
     function addCity(c) {
         if (!c?.timezone || cities.some(x => x.name === c.name && x.timezone === c.timezone))
             return;

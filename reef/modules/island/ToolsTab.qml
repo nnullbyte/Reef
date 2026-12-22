@@ -197,7 +197,7 @@ Column {
                         width: keys.keyWidth
                         height: Tokens.calculatorKeyHeight
                         text: modelData
-                        label: ({ "÷": "Divide", "×": "Multiply", "−": "Subtract", "+": "Add", "=": "Equals", ".": "Decimal point" })[modelData] ?? modelData
+                        label: ({ "÷": I18n.tr("Divide"), "×": I18n.tr("Multiply"), "−": I18n.tr("Subtract"), "+": I18n.tr("Add"), "=": I18n.tr("Equals"), ".": I18n.tr("Decimal point") })[modelData] ?? modelData
                         textStyle: "calculatorKey"
                         activeFocusOnTab: false
                         // The pending operator stays pressed: accent, corners squashed.

@@ -28,7 +28,7 @@ Item {
     readonly property real cell: Tokens.editIslandButton
     readonly property real captionHeight: Tokens.space5
     readonly property var list: BarCays.list
-    readonly property var zoneNames: vertical ? ["Top", "Middle", "Bottom"] : ["Left", "Middle", "Right"]
+    readonly property var zoneNames: vertical ? [I18n.tr("Top"), I18n.tr("Middle"), I18n.tr("Bottom")] : [I18n.tr("Left"), I18n.tr("Middle"), I18n.tr("Right")]
 
     property string dragging: ""
     property int dropIndex: -1

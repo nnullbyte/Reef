@@ -95,7 +95,7 @@ Item {
         // Open on the scene, not a fade into it.
         for (const s of [elevationS, hourAngleS, grayS, coverS, fogS, windS, rainRate, drizzleRate, snowRate, hailRate])
             s.jump(s.target);
-        shadeSpring.snap(_shadeTarget);
+        shadeSpring.jump();
         _settled = (cardEffects && !simple && condition.settles) ? 1 : 0;
     }
 

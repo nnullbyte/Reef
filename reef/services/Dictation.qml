@@ -94,9 +94,7 @@ Singleton {
         phase = "listening";
         level = 0;
         _segmentStart = Date.now();
-        rec.command = ["sh", "-c", "mkdir -p \"$1\" && exec setpriv --pdeathsig TERM ffmpeg -nostdin -hide_banner -loglevel error -nostats -f pulse -i default -ac 1 -ar 16000 "
-            + "-filter_complex '[0:a]asplit[r][m];[m]astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-:direct=1,anullsink' "
-            + "-map '[r]' -y \"$2\"", "sh", runDir, file];
+        rec.command = ["sh", "-c", "mkdir -p \"$1\" && exec setpriv --pdeathsig TERM ffmpeg -nostdin -hide_banner -loglevel error -nostats " + CoralVoice.mic + " -y \"$2\"", "sh", runDir, file];
         rec.running = true;
     }
 

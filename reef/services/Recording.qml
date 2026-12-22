@@ -62,7 +62,7 @@ notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-record
         recheck.restart();
     }
 
-    // Notice the new recorder quickly instead of on the next 2 s probe.
+    // Notice the new recorder quickly instead of on the next probe.
     Timer {
         id: recheck
         interval: 600
@@ -110,7 +110,7 @@ notify-send -a Reef "Screen recording" "Install gpu-screen-recorder or wf-record
     onActiveChanged: if (!active && !recheck.running) _own = false
     Timer {
         running: root.enabled || root._own
-        interval: 2000
+        interval: root.active ? 2000 : 5000     // each probe reads all of /proc
         repeat: true
         triggeredOnStart: true
         onTriggered: if (!probe.running) probe.running = true

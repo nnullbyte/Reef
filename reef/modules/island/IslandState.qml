@@ -110,7 +110,7 @@ Singleton {
             notice: true
             live: BluetoothNotice.showing
             icon: BluetoothNotice.icon
-            text: BluetoothNotice.hasBattery ? `${Math.round(BluetoothNotice.battery * 100)}%` : "Connected"
+            text: BluetoothNotice.hasBattery ? `${Math.round(BluetoothNotice.battery * 100)}%` : I18n.tr("Connected")
             textMono: BluetoothNotice.hasBattery
             textColor: BluetoothNotice.hasBattery ? Colors.islandAccent : Colors.on.island
             title: BluetoothNotice.name
@@ -222,7 +222,7 @@ Singleton {
             live: Clock.nextAlarm !== null && Clock.nextAlarm.next - Clock.now <= Tokens.alarmSoon && Clock.ringing === null
             icon: "alarm"
             text: Clock.nextAlarm ? Clock.timeText(Clock.nextAlarm.hour, Clock.nextAlarm.minute) : ""
-            title: Clock.nextAlarm?.label || "Alarm"
+            title: Clock.nextAlarm?.label || I18n.tr("Alarm")
             subtitle: Clock.nextAlarm ? I18n.tr("In ") + Clock.until(Clock.nextAlarm.next) : ""
             actions: [{ icon: "alarm_off", label: I18n.tr("Turn this alarm off"), tone: "neutral", run: () => Clock.setAlarm(Clock.nextAlarm.id, { on: false }) }]
         },

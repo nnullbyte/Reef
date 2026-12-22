@@ -637,7 +637,7 @@ PanelWindow {
         TapHandler {
             acceptedButtons: Qt.RightButton
             enabled: !root.expanded && root.form !== "notification" && root.form !== "editing"
-            onTapped: eventPoint => ContextMenus.showAt(body, eventPoint.position.x, eventPoint.position.y, Menus.island(root.screenName), { name: "Island menu" })
+            onTapped: eventPoint => ContextMenus.showAt(body, eventPoint.position.x, eventPoint.position.y, Menus.island(root.screenName), { name: I18n.tr("Island menu") })
         }
 
         // A notification stays while the pointer is on it or a reply is being typed.

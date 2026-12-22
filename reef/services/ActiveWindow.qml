@@ -26,7 +26,7 @@ Singleton {
     readonly property string monitor: toplevel?.workspace?.monitor?.name ?? ""
     readonly property var entry: appId !== "" ? DesktopEntries.heuristicLookup(appId) : null
     readonly property string appName: entry?.name ?? appId
-    readonly property string icon: Quickshell.iconPath(entry?.icon ?? appId, "application-x-executable")
+    readonly property string icon: Apps.iconPath(entry, appId)
 
     onToplevelChanged: Hyprland.refreshToplevels()
     Connections {

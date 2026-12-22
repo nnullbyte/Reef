@@ -27,15 +27,14 @@ Column {
         Config.options.look.staticColor = hex;
     }
 
-
     // The portal's picker (Nautilus), starting where the current one is.
     function chooseWallpaper() {
         const w = Config.wallpaper;
-        FilePicker.open({ title: "Choose a wallpaper", wallpapers: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
+        FilePicker.open({ title: I18n.tr("Choose a wallpaper"), wallpapers: true, folder: w ? w.slice(0, w.lastIndexOf("/")) : "" },
             paths => Config.options.look.wallpaper = paths[0]);
     }
     function chooseLogo() {
-        FilePicker.open({ title: "Choose a logo", images: true }, paths => {
+        FilePicker.open({ title: I18n.tr("Choose a logo"), images: true }, paths => {
             Config.options.look.homeLogoPath = paths[0];
             Config.options.look.homeLogo = "custom";
         });
@@ -469,7 +468,7 @@ Column {
             SegmentedButtons {
                 width: parent.width
                 label: I18n.tr("Terminal logo")
-                options: [{ value: "reef", label: I18n.tr("Reef") }, { value: "distro", label: OsInfo.name !== "" ? OsInfo.name : "Distro" }]
+                options: [{ value: "reef", label: I18n.tr("Reef") }, { value: "distro", label: OsInfo.name !== "" ? OsInfo.name : I18n.tr("Distro") }]
                 current: Config.options.appTheme.fastfetchLogo
                 onSelected: v => Config.options.appTheme.fastfetchLogo = v
             }

@@ -116,15 +116,19 @@ Singleton {
     // The playlist file is written first, then the commands go to mpv (started when needed).
     function _send(loadCmd, m3u, ...rest) {
         _pending = [loadCmd].concat(rest);
+        // Written before going on. (An unchanged list writes nothing and reports no `saved`.)
         list.setText(m3u);
+        _flush();
     }
     FileView {
         id: list
         path: root.listPath
         blockWrites: true
         printErrors: false      // only ever written; missing until the first play
-        onSaved: root._flush()
-        onSaveFailed: console.warn("MusicLibrary: can't write the playlist")
+        onSaveFailed: {
+            root._pending = [];
+            console.warn("MusicLibrary: can't write the playlist");
+        }
     }
     function _flush() {
         if (_pending.length === 0)

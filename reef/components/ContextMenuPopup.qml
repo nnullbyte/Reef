@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.services
 
 // A context menu shown inside a window (ContextMenu, placed and animated): fill the window
 // with it. Apps (Notes, Coral, Calendar, Dive) use it in their own windows; ContextMenuHost

@@ -121,7 +121,7 @@ Rectangle {
                     Chip {
                         required property var modelData
                         required property int index
-                        text: modelData.text || "Open"
+                        text: modelData.text || I18n.tr("Open")
                         tone: index === 0 ? "accent" : "neutral"
                         neutralColor: Colors.surfaceContainerHighest
                         onClicked: Notifications.invoke(root.notification, modelData)

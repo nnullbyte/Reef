@@ -329,7 +329,7 @@ Item {
 
                     activeFocusOnTab: root.active
                     Accessible.role: Accessible.Button
-                    Accessible.name: (BarCays.labels[BarCays.kind(cayId)] ?? cayId) + (isSelected ? ", selected" : "")
+                    Accessible.name: (BarCays.labels[BarCays.kind(cayId)] ?? cayId) + (isSelected ? ", " + I18n.tr("selected") : "")
                     Keys.onReturnPressed: root.selectedCay = cayId
                     Keys.onSpacePressed: root.selectedCay = cayId
                     Keys.onLeftPressed: event => root.nudgeCay(compItem.g.compId, cayId, -1, event.modifiers & Qt.ShiftModifier ? -1 : 0)

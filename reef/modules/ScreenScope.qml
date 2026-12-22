@@ -7,7 +7,6 @@ import qs.modules.island
 import qs.modules.osd
 import qs.modules.toasts
 import qs.modules.controlcenter
-import qs.modules.menus
 import qs.modules.overview
 import qs.modules.switcher
 import qs.modules.firstrun

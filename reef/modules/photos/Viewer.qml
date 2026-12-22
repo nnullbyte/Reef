@@ -1,6 +1,5 @@
 import QtQuick
 import QtMultimedia
-import Quickshell
 import Quickshell.Widgets
 import qs.theme
 import qs.services
@@ -284,7 +283,7 @@ Item {
                     source: root.isVideo && root.open && !root.sliding ? "file://" + root.file.path : ""
                     fillMode: VideoOutput.PreserveAspectFit
                     muted: root.videoMuted
-                    onSourceChanged: if (source != "") play()
+                    onSourceChanged: if (source.toString() !== "") play()
                     onErrorOccurred: (error, message) => {
                         console.warn("Photos: can't play", root.file?.path, message);
                         root.videoFailed = true;
@@ -611,7 +610,6 @@ Item {
         label: I18n.tr("Next")
         onClicked: root.go(1)
     }
-
 
     // ── a video's bar (over the filmstrip): play/pause, the time, wavy progress, the length,
     // mute and Open in the video player; on island-container like the toolbar.

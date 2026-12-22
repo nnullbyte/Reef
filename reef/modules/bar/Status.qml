@@ -98,7 +98,6 @@ Cay {
     // Everything it shows has its own cay, and the clock isn't docked: nothing left to show.
     empty: !showClock && [kb, bell, net, bt, vol, battery].every(i => !i.visible)
 
-
     Spring {
         id: contentFade
         spec: Motion.effectsDefault

@@ -13,7 +13,6 @@ Item {
 
     property bool drawerOpen: false
     signal toggleDrawer
-    readonly property alias firstButton: cards
 
     implicitWidth: (Dive.libraryOpen ? libraryRow.implicitWidth : row.implicitWidth) + Tokens.space2 * 2
     readonly property alias searchField: search

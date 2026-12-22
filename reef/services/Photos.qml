@@ -188,7 +188,7 @@ Singleton {
         return out;
     }
     readonly property string title: view === "screenshots" ? I18n.tr("Screenshots") : view === "recordings" ? I18n.tr("Recordings")
-        : view === "album" ? album.split("/").pop() : "All photos"
+        : view === "album" ? album.split("/").pop() : I18n.tr("All photos")
 
     // ── thumbnails ──
     // The grid asks for each thumbnail it shows; the worker makes them in the background.

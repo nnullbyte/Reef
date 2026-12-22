@@ -41,7 +41,7 @@ FocusScope {
             radius: index === 0 ? Tokens.radiusCard : Tokens.radiusSm
             color: Colors.surfaceContainer
             Accessible.role: Accessible.ListItem
-            Accessible.name: modelData.name + (modelData.enabled ? ", on" : ", off")
+            Accessible.name: modelData.name + (modelData.enabled ? ", " + I18n.tr("on") : ", " + I18n.tr("off"))
             Column {
                 id: info
                 x: Tokens.space4

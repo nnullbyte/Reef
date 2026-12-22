@@ -14,7 +14,7 @@ Singleton {
 
     // ── an app (a Dock tile, an app in search) ──────────────────
     function appHeader(app) {
-        return { iconSource: Apps.iconFor(app), title: Apps.nameFor(app) };
+        return { iconSource: Apps.iconFor(app), icon: "web_asset", title: Apps.nameFor(app) };
     }
     // Open / New window and the app's own actions · Pin to Dock, Hide from search · Close.
     function app(app, source) {
@@ -207,7 +207,7 @@ Singleton {
     // Open · Copy text · Mute this app ▸ (until tomorrow, always) or Unmute, Notification
     // settings · Dismiss.
     function notificationHeader(n) {
-        return { iconSource: n?.appIcon ? Quickshell.iconPath(n.appIcon, true) : "", icon: "notifications", title: n?.appName || "Notification" };
+        return { iconSource: n?.appIcon ? Quickshell.iconPath(n.appIcon, true) : "", icon: "notifications", title: n?.appName || I18n.tr("Notification") };
     }
     function notification(n) {
         const def = n?.actions?.find(a => a.identifier === "default");

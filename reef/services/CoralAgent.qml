@@ -34,8 +34,6 @@ Singleton {
     readonly property string base: CoralEngine.base
     property var _sessions: ({})          // chat id → session id
     readonly property bool running: _req !== null
-    // MCP servers of the current conversation's session: [{ name, status, tools }].
-    property var servers: []
 
     function _model() {
         const m = Coral.chatModel || (Coral.options?.daemon?.model ?? "");
@@ -143,7 +141,6 @@ Singleton {
             const s = Object.assign({}, _sessions);
             s[chat] = r.id;
             _sessions = s;
-            servers = r.mcp ?? [];
             if (Coral.chatId === chat && Coral.status !== "idle")
                 _stream(r.id, text, false);
         }, true);
@@ -367,19 +364,6 @@ Singleton {
     function _fail(text) {
         _push({ role: "assistant", text: text, error: true, actions: [{ label: I18n.tr("Open Settings"), id: "settings", value: "coral" }], time: Date.now() });
         Coral._agentDone();
-    }
-
-    // The current conversation's MCP servers, when the app asks.
-    function refreshServers() {
-        const sid = _sessions[Coral.chatId];
-        if (!sid) {
-            CoralEngine._call("GET", "/coral/mcp", null, (ok, r) => servers = ok ? (r.servers ?? []).map(s => ({ name: s.name, status: "off", tools: [] })) : []);
-            return;
-        }
-        CoralEngine._call("GET", "/coral/agent/" + sid, null, (ok, r) => {
-            if (ok)
-                servers = r.mcp ?? [];
-        });
     }
 
     Component {

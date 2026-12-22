@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -95,7 +94,7 @@ Cay {
 
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: Apps.nameFor(modelData) + (modelData.focused ? ", focused" : modelData.running ? ", running" : "")
+                Accessible.name: Apps.nameFor(modelData) + (modelData.focused ? ", " + I18n.tr("focused") : modelData.running ? ", " + I18n.tr("running") : "")
                 Keys.onReturnPressed: Apps.activate(modelData)
                 Keys.onSpacePressed: Apps.activate(modelData)
                 Keys.onPressed: event => {

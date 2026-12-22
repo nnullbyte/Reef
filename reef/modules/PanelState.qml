@@ -29,6 +29,8 @@ Singleton {
     property string searchText: ""
     function openSearch(text, screen) {
         searchText = text ?? "";
+        if (panel === "search")
+            panel = "";      // already open: it starts over with this text
         open("search", screen);
     }
 
@@ -67,9 +69,6 @@ Singleton {
     // backdrop was drawn 0.8px thinner than the cays it holds, which showed as a sliver).
     // (The main bar's: BarLayout has every component's.)
     readonly property real barZone: BarLayout.thickness(BarLayout.main)
-    // The cays' distance from the screen edge: centered in the unified backdrop, else space-2
-    // (whatever rounding up the zone added goes on the inner side).
-    readonly property real barEdgeGap: BarLayout.edgeGap(BarLayout.main) * BarLayout.scaleOf(BarLayout.main)
     // The edge the bar is on, on a monitor: bottom | top | left | right.
     function barEdge(screen) {
         return BarLayout.firstEdge(screen) || "bottom";

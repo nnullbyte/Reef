@@ -41,7 +41,7 @@ Column {
                 AppIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     implicitSize: Tokens.diveAppIcon
-                    source: Quickshell.iconPath(win.entry?.icon ?? (win.info.class ?? "").toLowerCase(), true)
+                    source: Apps.iconPath(win.entry, (win.info.class ?? "").toLowerCase())
                 }
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter

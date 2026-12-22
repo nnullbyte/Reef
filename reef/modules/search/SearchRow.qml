@@ -16,7 +16,7 @@ Item {
 
     implicitHeight: Tokens.searchRowHeight
     // Apps carry an icon name (`iconName`), resolved only while the row exists.
-    readonly property string iconSource: result.iconSource || (result.iconName !== undefined ? Quickshell.iconPath(result.iconName, "application-x-executable") : "")
+    readonly property string iconSource: result.iconSource || (result.iconName ? Quickshell.iconPath(result.iconName, true) : "")
 
     Accessible.role: Accessible.ListItem
     Accessible.name: result.title + (result.subtitle ? ", " + result.subtitle : "")

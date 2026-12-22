@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -102,7 +101,6 @@ Item {
 
     // The block being sketched: { col, from, to } in minutes from midnight, or null.
     property var sketch: null
-    readonly property Item sketchItem: sketchBlock
     function clearSketch() {
         sketch = null;
     }

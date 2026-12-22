@@ -87,7 +87,7 @@ Cay {
     readonly property bool temps: settings.system === "temperature"
     readonly property var stats: kind !== "system" ? [] : SystemStats.hasGpu ? ["cpu", "mem", "gpu"] : ["cpu", "mem"]
     readonly property var statIcons: ({ cpu: "memory", mem: "memory_alt", gpu: "developer_board" })
-    readonly property var statLabels: ({ cpu: "CPU", mem: "Memory", gpu: "GPU" })
+    readonly property var statLabels: ({ cpu: "CPU", mem: I18n.tr("Memory"), gpu: "GPU" })
     function statValue(id) {
         if (id === "cpu")
             return temps && SystemStats.hasCpuTemp ? SystemStats.cpuTempText : SystemStats.cpuText;

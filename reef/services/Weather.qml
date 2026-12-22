@@ -156,13 +156,13 @@ Singleton {
                     root.readings = r;
                     root.error = "";
                 } catch (e) {
-                    root.error = "Weather unavailable";
+                    root.error = I18n.tr("Weather unavailable");
                 }
             }
         }
         onExited: code => {
             if (code !== 0)
-                root.error = "Weather unavailable";
+                root.error = I18n.tr("Weather unavailable");
             if (again) {
                 again = false;
                 Qt.callLater(root.refresh);
@@ -285,7 +285,6 @@ Singleton {
     // so every scene can be reviewed. null = the real weather.
     // { scene: "rain", minutes: 1020 (or -1: now), wind: 30 (km/h, or -1: real) }
     property var forced: null
-    readonly property var sceneNames: W.scenes()
 
     // The scenes' and compass points' names in the reader's language (weather.js keeps the
     // English ones, for the login screen).

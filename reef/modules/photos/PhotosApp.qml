@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -94,7 +93,7 @@ AppWindow {
     }
 
     function newAlbum() {
-        nameDialog.ask("New album", "Create", "", name => Photos.newAlbum(name));
+        nameDialog.ask(I18n.tr("New album"), I18n.tr("Create"), "", name => Photos.newAlbum(name));
     }
     function showAlbum(path) {
         root.searchText = "";
@@ -235,7 +234,7 @@ AppWindow {
         }
     ]
     function renameAlbum(path) {
-        nameDialog.ask("Rename album", "Rename", path.split("/").pop(), name => Photos.renameAlbum(path, name));
+        nameDialog.ask(I18n.tr("Rename album"), I18n.tr("Rename"), path.split("/").pop(), name => Photos.renameAlbum(path, name));
     }
 
     // ── header ──

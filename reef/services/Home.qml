@@ -62,7 +62,7 @@ Singleton {
     property bool typingNote: false
 
     readonly property var sizes: ["small", "medium", "large"]
-    readonly property var sizeLabels: ({ small: "Small", medium: "Medium", large: "Large" })
+    readonly property var sizeLabels: ({ small: I18n.tr("Small"), medium: I18n.tr("Medium"), large: I18n.tr("Large") })
 
     // ── the widget grid (SURFACES.md → Home widgets) ──
     // Every widget sits on whole widget cells: a footprint of c × r cells is

@@ -240,7 +240,7 @@ PanelWindow {
                 width: parent.width
                 ring: true
                 showSubmit: false
-                label: root.flow?.inputPrompt || "Password"
+                label: root.flow?.inputPrompt || I18n.tr("Password")
                 busy: !(root.flow?.isResponseRequired ?? false)
                 onSubmitted: root.authenticate()
             }

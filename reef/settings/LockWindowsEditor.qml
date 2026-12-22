@@ -264,7 +264,7 @@ Rectangle {
                 text: info.entry?.options?.path ? I18n.tr("Change picture") : I18n.tr("Choose picture")
                 onClicked: {
                     const side = root.targetSide, i = info.index;
-                    FilePicker.open({ title: "Choose a picture", images: true },
+                    FilePicker.open({ title: I18n.tr("Choose a picture"), images: true },
                         paths => root.edit(side, e => e[i].options = Object.assign({}, e[i].options, { path: paths[0] })));
                 }
             }

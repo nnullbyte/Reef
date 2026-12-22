@@ -25,7 +25,6 @@ Item {
     property string conflict: ""        // the outside version, while the bar asks
     // The ⋮ menu or the format menu is open (one ContextMenuPopup over the window).
     readonly property bool menuOpen: popup.open && popupKind === "more"
-    readonly property bool formatOpen: popup.open && popupKind === "format"
     property string popupKind: ""
     readonly property alias edit: edit
     property bool renaming: false
@@ -515,6 +514,8 @@ Item {
                 id: edit
                 visible: !root.preview
                 width: parent.width
+                // Down to the end of the page, so a click below the text lands on its last line.
+                height: Math.max(implicitHeight, flick.height - Tokens.space8 - y)
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
                 font.family: root.mono ? Type.family("monoMd") : Type.family("bodyLg")

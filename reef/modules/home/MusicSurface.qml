@@ -10,7 +10,7 @@ import qs.components
 // Its Background option: "artwork" tints it a dark tone of the album art's color
 // (Media.artTint, on-art-tint text), "theme" puts it on surface-container-high.
 //
-//   MusicSurface { … uses ink, softInk, accent, onAccent, track … }
+//   MusicSurface { … uses ink, softInk, accent, accentInk, track … }
 Rectangle {
     id: root
 
@@ -25,7 +25,7 @@ Rectangle {
     readonly property color ink: tinted ? Colors.on.artTint : Colors.on.surface
     readonly property color softInk: tinted ? Qt.alpha(Colors.on.artTint, Tokens.widgetSecondaryOpacity) : Colors.on.surfaceVariant
     readonly property color accent: tinted ? Colors.on.artTint : Colors.primary
-    readonly property color onAccent: tinted ? fill.value : Colors.on.primary
+    readonly property color accentInk: tinted ? fill.value : Colors.on.primary
     readonly property color track: Qt.alpha(ink, Tokens.widgetTrackOpacity)
 
     Spring {

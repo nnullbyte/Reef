@@ -199,7 +199,7 @@ Item {
                 activeFocusOnTab: root.showSpecials
                 Accessible.role: Accessible.Button
                 Accessible.name: root.specialLabel(name) + (apps.length > 0 ? ", " + apps.map(a => a.name).join(", ") : "")
-                    + (current ? ", shown" : "")
+                    + (current ? ", " + I18n.tr("shown") : "")
                 Keys.onReturnPressed: Workspaces.toggleSpecial(name)
                 Keys.onSpacePressed: Workspaces.toggleSpecial(name)
 

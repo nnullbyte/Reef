@@ -236,6 +236,9 @@ PKGS_CORE=(
 )
 # Coral, the local AI (coral/): the daemon, the terminal app and the CLI.
 PKGS_CORAL=( python-httpx python-psutil python-textual )
+# What an update installs: packages Reef came to need after its first release. Without
+# qt6-multimedia the whole shell fails to load, so an update can't leave it out.
+PKGS_UPDATE=( qt6-multimedia qt6-multimedia-ffmpeg "${PKGS_CORAL[@]}" )
 PKGS_APPS=( kitty fastfetch starship nautilus xdg-desktop-portal-gnome pwvucontrol mpv mpv-mpris )
 PKGS_LOOK=( adw-gtk-theme papirus-icon-theme noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono-nerd )
 PKGS_GREETER=( sddm )
@@ -249,6 +252,7 @@ install_packages() {
     [ "$APPS" = 1 ] && want+=("${PKGS_APPS[@]}")
     [ "$GREETER" = yes ] && want+=("${PKGS_GREETER[@]}")
     have qs || want+=(quickshell)
+    [ "$UPDATE" = 1 ] && want=("${PKGS_UPDATE[@]}")
 
     local missing=() repo=() aur=() p
     for p in "${want[@]}"; do pacman -Qq "$p" >/dev/null 2>&1 || missing+=("$p"); done
@@ -660,7 +664,7 @@ as_user() {
 # What's about to happen, in one list, before anything does.
 plan() {
     step "Reef will"
-    [ "$PACKAGES" = 1 ] && info "• install the packages it runs on (pacman, and paru/yay for the AUR)"
+    [ "$PACKAGES" = 1 ] && info "• install the packages it runs on, if any are missing (pacman, and paru/yay for the AUR)"
     info "• put its files in $SYS, the Reef session and the reef command in /usr/local"
     info "• link the shell into ${CONFIG_HOME/#$HOME/\~}/quickshell/reef$([ "$LINK" = 1 ] && echo " (this checkout, live)")"
     if [ "$KEEP_HYPR" = 1 ]; then info "• leave ~/.config/hypr alone"; else info "• set up ~/.config/hypr (the old one is kept as a .reef-bak)"; fi
@@ -680,7 +684,8 @@ cmd_install() {
     set -E
     trap 'on_error $LINENO "$BASH_COMMAND"' ERR
 
-    if [ "$UPDATE" = 1 ]; then GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
+    # (Reef 1.5 and older update with --no-packages.)
+    if [ "$UPDATE" = 1 ]; then PACKAGES=1; GREETER=no; reef_theme_on && GREETER=update; else decide_greeter; fi
     plan
     if [ "$YES" = 0 ] && [ "$DRY" = 0 ]; then
         echo
@@ -742,7 +747,7 @@ cmd_update() {
     fi
     local link=0
     [ -f "$STATE/install" ] && link="$(sed -n 's/^link=//p' "$STATE/install")"
-    local args=(install --update --no-packages)
+    local args=(install --update)
     [ "$link" = 1 ] && args+=(--link)
     [ "$YES" = 1 ] && args+=(--yes)
     [ "$DRY" = 1 ] && args+=(--dry-run)

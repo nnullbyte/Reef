@@ -57,7 +57,7 @@ Singleton {
             network: ["small", "wide"]
         })
     readonly property var sizes: ["small", "wide", "tall", "large"]
-    readonly property var sizeLabels: ({ small: "Small", wide: "Wide", tall: "Tall", large: "Large" })
+    readonly property var sizeLabels: ({ small: I18n.tr("Small"), wide: I18n.tr("Wide"), tall: I18n.tr("Tall"), large: I18n.tr("Large") })
     readonly property var spans: ({ small: [1, 1], wide: [2, 1], tall: [1, 2], large: [2, 2] })
 
     // A side's widgets as { kind, size, options }; older configs listed bare kinds.

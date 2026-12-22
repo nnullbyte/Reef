@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -114,7 +113,7 @@ Item {
 
                     Accessible.role: Accessible.Cell
                     Accessible.name: I18n.date(day, "dddd d MMMM") + (isToday ? ", " + I18n.tr("today") : "")
-                        + (list.length > 0 ? ", " + list.length + (list.length === 1 ? " event" : " events") : "")
+                        + (list.length > 0 ? ", " + I18n.trn("%1 event", "%1 events", list.length) : "")
                     Accessible.selected: isSelected
 
                     Rectangle {

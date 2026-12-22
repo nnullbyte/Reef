@@ -62,7 +62,7 @@ Item {
         anchors.centerIn: parent
         width: root.r * 2
         height: width
-        radius: Tokens.pill(width)
+        radius: root.r     // round in the Squared shape too
         color: root.disc
         opacity: root.earthshine
     }

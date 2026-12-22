@@ -203,7 +203,7 @@ Flickable {
                     icon: "upload_file"
                     text: I18n.tr("Import workflow")
                     enabledState: CoralImages.installed
-                    onClicked: FilePicker.open({ title: "Import a ComfyUI workflow", multiple: false }, paths => {
+                    onClicked: FilePicker.open({ title: I18n.tr("Import a ComfyUI workflow"), multiple: false }, paths => {
                         if (paths.length > 0)
                             CoralImages.importFile(paths[0]);
                     })

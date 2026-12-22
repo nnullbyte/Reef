@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.theme
 
 // Coral, the assistant (SURFACES.md → Coral; ARCHITECTURE.md → Coral). Talks to any
 // OpenAI-compatible endpoint (Settings → Coral), local ones included, streaming the reply

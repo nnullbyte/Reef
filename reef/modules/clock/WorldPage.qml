@@ -13,7 +13,7 @@ Item {
     id: root
 
     readonly property string subtitle: ""
-    readonly property string actionText: "Add city"
+    readonly property string actionText: I18n.tr("Add city")
     function action() {
         adding = true;
     }
@@ -265,7 +265,7 @@ Item {
     onHourChanged: Clock.readOffsets()
 
     readonly property real nowMs: Time.now.getTime()
-    readonly property var cards: [{ name: Clock.here?.name ?? (Clock.localZone.split("/").pop().replace(/_/g, " ") || "This computer"), timezone: "", lat: Clock.here?.lat, lon: Clock.here?.lon, local: true }]
+    readonly property var cards: [{ name: Clock.here?.name ?? (Clock.localZone.split("/").pop().replace(/_/g, " ") || I18n.tr("This computer")), timezone: "", lat: Clock.here?.lat, lon: Clock.here?.lon, local: true }]
         .concat(Clock.cities.map((c, i) => Object.assign({ index: i }, c)))
 
     Flickable {

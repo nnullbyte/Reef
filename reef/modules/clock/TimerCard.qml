@@ -167,7 +167,7 @@ Item {
                     style: "appNumeral"
                     color: root.running || root.done ? root.ink : Colors.on.surfaceVariant
                     text: Countdown.format(root.timeLeft)
-                    Accessible.name: root.timer.name + ", " + Countdown.format(root.timeLeft) + (root.done ? ", done" : root.running ? " left" : ", paused")
+                    Accessible.name: root.timer.name + ", " + Countdown.format(root.timeLeft) + (root.done ? ", " + I18n.tr("done") : root.running ? " " + I18n.tr("left") : ", " + I18n.tr("paused"))
                 }
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter

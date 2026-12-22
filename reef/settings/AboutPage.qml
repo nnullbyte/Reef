@@ -49,10 +49,10 @@ Column {
         Repeater {
             model: [
                 ["Reef", versionFile.text().trim()],
-                ["System", OsInfo.prettyName],
-                ["Shell", root.versions.split("\n")[0] ?? ""],
-                ["Compositor", root.versions.split("\n")[1] ?? ""],
-                ["Settings file", Config.path]
+                [I18n.tr("System"), OsInfo.prettyName],
+                [I18n.tr("Shell"), root.versions.split("\n")[0] ?? ""],
+                [I18n.tr("Compositor"), root.versions.split("\n")[1] ?? ""],
+                [I18n.tr("Settings file"), Config.path]
             ]
             Item {
                 required property var modelData

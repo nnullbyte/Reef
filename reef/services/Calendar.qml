@@ -157,7 +157,7 @@ Singleton {
                     key: id + "|" + e.uid + "|" + o.start,
                     uid: e.uid,
                     calendar: id,
-                    title: e.title || "Event",
+                    title: e.title || I18n.tr("Event"),
                     location: e.location,
                     notes: e.notes,
                     start: new Date(o.start),

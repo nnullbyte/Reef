@@ -1,12 +1,8 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
-import qs.modules.bar
-import qs.modules.controlcenter
 
 // Settings → Notifications: Do not disturb, the volume and brightness OSD, and toasts.
 Column {
@@ -76,12 +72,6 @@ Column {
             l.push(id);
         return l;
     }
-
-
-
-
-
-
 
     SettingsSection {
         width: parent.width

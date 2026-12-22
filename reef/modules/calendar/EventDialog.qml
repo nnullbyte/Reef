@@ -705,7 +705,7 @@ Item {
                 anchor: repeatButton
                 label: I18n.tr("Repeat")
                 options: ["never", "daily", "weekly", "monthly", "yearly", "custom"].map(k => ({
-                    value: k, checked: root.repeat === k, label: k === "custom" ? "Custom…" : root.repeatText(k)
+                    value: k, checked: root.repeat === k, label: k === "custom" ? I18n.tr("Custom…") : root.repeatText(k)
                 }))
                 onChosen: v => {
                     root.repeat = v;

@@ -17,9 +17,9 @@ QtObject {
     property color _from: "transparent"
     property bool _ready: false
 
-    function snap(c) {
-        target = c;
-        _from = c;
+    // Rest at `target` now, leaving its binding alone (like Spring.jump).
+    function jump() {
+        _from = target;
         progress.snap(1);
     }
 

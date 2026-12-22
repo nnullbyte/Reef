@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Services.Mpris
 import qs.theme
 import qs.services
@@ -72,7 +71,7 @@ AppWindow {
     readonly property color ink: tinted ? Colors.on.artTint : Colors.on.surface
     readonly property color softInk: tinted ? Qt.alpha(Colors.on.artTint, Tokens.widgetSecondaryOpacity) : Colors.on.surfaceVariant
     readonly property color accent: tinted ? Colors.on.artTint : Colors.primary
-    readonly property color onAccent: tinted ? Media.artTint : Colors.on.primary
+    readonly property color accentInk: tinted ? Media.artTint : Colors.on.primary
     readonly property color control: tinted ? Qt.alpha(Colors.on.artTint, Tokens.stateHoverOpacity * 2) : Colors.surfaceContainerHigh
 
     // Media reads the art's color only while something shows it.
@@ -169,7 +168,7 @@ AppWindow {
                     required property int index
                     width: parent.width
                     icon: modelData.isPlaying ? "equalizer" : "pause"
-                    text: modelData.identity || "Player"
+                    text: modelData.identity || I18n.tr("Player")
                     tint: "tertiary"
                     first: index === 0
                     last: index === Media.players.length - 1
@@ -369,7 +368,7 @@ AppWindow {
                     height: Tokens.musicPlayHeight
                     radius: Tokens.radiusPlay
                     color: root.accent
-                    contentColor: root.onAccent
+                    contentColor: root.accentInk
                     icon: Media.playing ? "pause" : "play_arrow"
                     iconSize: Tokens.iconLg + Tokens.space1
                     label: Media.playing ? I18n.tr("Pause") : I18n.tr("Play")

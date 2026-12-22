@@ -2,7 +2,6 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 import qs.modules.controlcenter
 
 // Lagoon cay (parts/Cays-New → Lagoon): 3 to 5 of the control center's quick toggles

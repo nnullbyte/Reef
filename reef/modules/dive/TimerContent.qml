@@ -60,7 +60,7 @@ Item {
                 width: (quick.width - quick.spacing * 3) / 4
                 text: I18n.tr("%1 min", modelData)
                 label: I18n.tr("Start a %1 minute timer", modelData)
-                onClicked: Countdown.start(modelData * 60, "Timer")
+                onClicked: Countdown.start(modelData * 60, I18n.tr("Timer"))
             }
         }
     }

@@ -50,13 +50,6 @@ Singleton {
         return added.length;
     }
 
-    function addText(text) {
-        if (text.trim() !== "") {
-            store.items = items.concat([{ kind: "text", path: "", name: "", text: text }]);
-            Sounds.play("shelf");
-        }
-    }
-
     function remove(index) {
         const out = items.slice();
         out.splice(index, 1);

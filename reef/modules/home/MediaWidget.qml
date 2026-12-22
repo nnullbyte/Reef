@@ -185,14 +185,14 @@ MusicSurface {
             radius: corner.value
             color: root.accent
             border.width: play.activeFocus ? 2 : 0
-            border.color: root.onAccent
+            border.color: root.accentInk
         }
         Icon {
             anchors.centerIn: parent
             name: Media.playing ? "pause" : "play_arrow"
             filled: true
             size: Tokens.iconLg
-            color: root.onAccent
+            color: root.accentInk
         }
         MouseArea {
             id: playMouse

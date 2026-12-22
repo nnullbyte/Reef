@@ -1,12 +1,8 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
-import qs.modules.bar
-import qs.modules.controlcenter
 
 // Settings → Island: its style, color and behavior, and which live activities it shows.
 Column {
@@ -77,9 +73,6 @@ Column {
         return l;
     }
 
-
-
-
     SettingsSection {
         width: parent.width
         title: I18n.tr("Island")
@@ -141,7 +134,7 @@ Column {
             SegmentedButtons {
                 width: parent.width
                 label: I18n.tr("Island color")
-                options: Tokens.islandToneIds.map(id => ({ value: id, label: Tokens.islandTones[id].name }))
+                options: Tokens.islandToneIds.map(id => ({ value: id, label: ({ black: I18n.tr("Black"), graphite: I18n.tr("Graphite"), tinted: I18n.tr("Tinted"), light: I18n.tr("Light") })[id] ?? id }))
                 current: root.island.color
                 onSelected: v => Config.options.island.color = v
             }
@@ -184,10 +177,10 @@ Column {
         title: I18n.tr("Activities")
         Repeater {
             model: [
-                ["alarm", "Alarms and finished timers"], ["recording", "Screen recording"], ["screenShare", "Screen sharing"], ["micCamera", "Microphone and camera in use"],
-                ["battery", "Low battery and charging"], ["bluetooth", "Bluetooth device connected"], ["timer", "Timer"],
-                ["stopwatch", "Stopwatch"], ["media", "Media"], ["keepAwake", "Keep awake"],
-                ["progress", "Progress from notifications"], ["event", "Upcoming event"], ["focus", "Focus session"],
+                ["alarm", I18n.tr("Alarms and finished timers")], ["recording", I18n.tr("Screen recording")], ["screenShare", I18n.tr("Screen sharing")], ["micCamera", I18n.tr("Microphone and camera in use")],
+                ["battery", I18n.tr("Low battery and charging")], ["bluetooth", I18n.tr("Bluetooth device connected")], ["timer", I18n.tr("Timer")],
+                ["stopwatch", I18n.tr("Stopwatch")], ["media", I18n.tr("Media")], ["keepAwake", I18n.tr("Keep awake")],
+                ["progress", I18n.tr("Progress from notifications")], ["event", I18n.tr("Upcoming event")], ["focus", I18n.tr("Focus session")],
                 ["coral", "Coral"]
             ]
             SwitchRow {
@@ -199,7 +192,5 @@ Column {
             }
         }
     }
-
-
 
 }

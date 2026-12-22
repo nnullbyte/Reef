@@ -218,7 +218,7 @@ PanelWindow {
         if (entry)
             ContextMenus.showAt(root.contentItem, at.x, at.y, widgetMenu(entry), { header: { icon: Home.icons[entry.kind] ?? "widgets", title: Home.labels[entry.kind] ?? I18n.tr("Widget") } });
         else
-            ContextMenus.showAt(root.contentItem, at.x, at.y, desktopMenu(), { name: "Home menu" });
+            ContextMenus.showAt(root.contentItem, at.x, at.y, desktopMenu(), { name: I18n.tr("Home menu") });
     }
     Connections {
         target: Home

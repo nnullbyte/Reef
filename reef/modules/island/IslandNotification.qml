@@ -163,7 +163,7 @@ Item {
                 style: "toastLabel"
                 weight: Type.spec("bodyMd").weight
                 color: Colors.on.islandVariant
-                text: root.notification?.inlineReplyPlaceholder || "Reply…"
+                text: root.notification?.inlineReplyPlaceholder || I18n.tr("Reply…")
             }
 
             IslandButton {

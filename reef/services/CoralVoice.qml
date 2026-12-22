@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import qs.theme
 
 // Coral's voice mode (SURFACES.md → Coral → Voice). Listens, writes down what was said,
 // asks Coral, and speaks the reply.
@@ -178,6 +177,11 @@ Singleton {
         _listen(noSpeechMs);
     }
 
+    // ffmpeg's microphone, for here, Dictation and CoralWake: 16 kHz mono straight from the sound
+    // server (so ffmpeg doesn't resample), its loudness printed about 20 times a second.
+    readonly property string mic: "-f pulse -sample_rate 16000 -channels 1 -i default "
+        + "-filter_complex '[0:a]asplit[r][m];[m]astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-:direct=1,anullsink' -map '[r]'"
+
     // Record until a pause after speech (or nothing for `wait` ms).
     property bool followingUp: false
     function _listen(wait) {
@@ -188,9 +192,7 @@ Singleton {
         phase = "listening";
         Sounds.play("listen");
         noSpeech.interval = wait;
-        rec.command = ["sh", "-c", "mkdir -p \"$1\" && exec setpriv --pdeathsig TERM ffmpeg -nostdin -hide_banner -loglevel error -nostats -f pulse -i default -ac 1 -ar 16000 "
-            + "-filter_complex '[0:a]asplit[r][m];[m]astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-:direct=1,anullsink' "
-            + "-map '[r]' -y \"$1/coral-in.wav\"", "sh", runDir];
+        rec.command = ["sh", "-c", "mkdir -p \"$1\" && exec setpriv --pdeathsig TERM ffmpeg -nostdin -hide_banner -loglevel error -nostats " + mic + " -y \"$1/coral-in.wav\"", "sh", runDir];
         rec.running = true;
         _listenStart = Date.now();
         _room = CoralWake.floor !== undefined ? { floor: CoralWake.floor } : {};

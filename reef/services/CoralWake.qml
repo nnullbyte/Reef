@@ -63,9 +63,8 @@ Singleton {
         id: ear
         running: root.listening
         command: ["sh", "-c", "mkdir -p \"$1/wake\" && rm -f \"$1\"/wake/*.raw; exec setpriv --pdeathsig TERM "
-                + "ffmpeg -nostdin -hide_banner -loglevel error -nostats -f pulse -name 'Reef wake word' -i default -ac 1 -ar 16000 "  // i18n: keep
-                + "-filter_complex '[0:a]asplit[r][m];[m]astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-:direct=1,anullsink' "
-                + "-map '[r]' -c:a pcm_s16le -f segment -segment_time 0.5 -segment_wrap 20 -segment_format s16le \"$1/wake/%02d.raw\"", "sh", root.runDir]
+                + "ffmpeg -nostdin -hide_banner -loglevel error -nostats -name 'Reef wake word' " + CoralVoice.mic  // i18n: keep
+                + " -c:a pcm_s16le -f segment -segment_time 0.5 -segment_wrap 20 -segment_format s16le \"$1/wake/%02d.raw\"", "sh", root.runDir]
         stdout: SplitParser {
             onRead: line => root._onLevel(line)
         }
@@ -135,15 +134,13 @@ Singleton {
         onExited: {
             if (!root.listening)
                 return;
-            let text = "", lang = "";
+            let text = "";
             try {
-                const r = JSON.parse(_out);
-                text = r.text ?? "";
-                lang = CoralVoice._code(r.language ?? "");
+                text = JSON.parse(_out).text ?? "";
             } catch (e) {
                 return;
             }
-            root._match(text, lang);
+            root._match(text);
         }
     }
 
@@ -180,7 +177,7 @@ Singleton {
         return rest.replace(/\s+/g, " ").trim();
     }
 
-    function _match(text, lang) {
+    function _match(text) {
         if (_wakeEnd(text) < 0)
             return;
         heard(text);
@@ -198,6 +195,9 @@ Singleton {
         id: server
         running: root.on && !root.cloud
         command: root._tie.concat([CoralVoice.serverBin, "-m", CoralVoice.tinyModel, "--host", "127.0.0.1", "--port", String(root.port),
-            "-t", "2", "-l", "auto", "-nf", "-ac", "384", "--prompt", "Hey Coral. Oye Coral."])
+            // A fixed language, whatever is spoken: this only spots the phrase, and "auto" costs a
+            // second pass and drops a "Hey Coral" that runs into a request. Spanish caught the
+            // phrase in both languages best (36 of 40 test clips; en 30, auto 9).
+            "-t", "2", "-l", "es", "-nf", "-ac", "384", "--prompt", "Hey Coral. Oye Coral."])
     }
 }

@@ -429,7 +429,7 @@ Column {
             visible: root.coral.images.enabled
             label: I18n.tr("Save images to")
             value: String(root.img.image_dir ?? "").replace(Quickshell.env("HOME"), "~")
-            placeholder: "~/Pictures/Coral"
+            placeholder: "~/Pictures/Coral"     // i18n: keep
             onCommitted: v => CoralImages.setSettings({ image_dir: v.trim() })
         }
         Choice {
@@ -507,7 +507,7 @@ Column {
             color: Colors.on.surfaceVariant
             text: CoralWake.missing !== "" ? I18n.tr("Wake word needs ") + CoralWake.missing + "."
                 : root.coral.wakeWith === "cloud" ? "Each short burst of speech near the microphone is sent to " + Coral.base(root.coral.cloud.endpoint).replace(/^https?:\/\//, "") + " to check for the phrase."
-                : "Checked on this computer with whisper's tiny model."
+                : I18n.tr("Checked on this computer with whisper's tiny model.")
         }
         StyledText {
             width: parent.width

@@ -62,6 +62,7 @@ void main() {
     FileView {
         id: file
         path: root.shaderPath
+        blockWrites: true       // on disk before Hyprland is told to load it
         printErrors: false
     }
 }

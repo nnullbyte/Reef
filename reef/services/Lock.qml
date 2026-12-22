@@ -24,7 +24,7 @@ import qs.theme
 // logind is watched with `gdbus monitor` (glib, systemd). Both helpers end with the shell.
 //
 // Background (lock.background "blur"): just before locking, grim takes a picture of every
-// monitor ($XDG_RUNTIME_DIR/reef/lock-<output>.ppm: in memory, never on disk, and a PPM
+// monitor ($XDG_RUNTIME_DIR/reef/lock-<output>.ppm: in memory, never on disk, gone when the lock is; a PPM
 // needs no compressing or inflating) and the lock screen shows it blurred, so the
 // desktop seems to stay behind it. The lock waits for the pictures at most lock-capture-wait;
 // a lock already waiting counts as locked for the sleep inhibitor.
@@ -94,6 +94,9 @@ Singleton {
         interval: Tokens.lockSecureWait
         onTriggered: root._runThen()
     }
+
+    // The pictures go with the lock (the background has loaded them by then).
+    onShownChanged: if (!shown) Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/lock-*.ppm', "sh", _shotDir])
 
     function showPreview(on) {
         if (locked)

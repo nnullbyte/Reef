@@ -37,7 +37,7 @@ FocusScope {
     // The arrow button's corners (radius-md; the lock screen's is round like a cay button).
     property real submitRadius: Tokens.radiusMd
     property string label: I18n.tr("Password")
-    property string submitLabel: "Unlock"
+    property string submitLabel: I18n.tr("Unlock")
     // Checking: typing is held until the answer.
     property bool busy: false
     readonly property alias text: input.text

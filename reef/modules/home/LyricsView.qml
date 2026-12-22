@@ -20,10 +20,10 @@ Item {
     readonly property string message: !Media.active ? I18n.tr("Nothing playing")
         : Lyrics.status === "loading" || Lyrics.status === "idle" ? I18n.tr("Looking for lyrics…")
         : Lyrics.status === "instrumental" ? I18n.tr("Instrumental")
-        : "No lyrics for this song"
+        : I18n.tr("No lyrics for this song")
 
     Accessible.role: Accessible.StaticText
-    Accessible.name: showing ? (Lyrics.synced && Lyrics.current >= 0 ? Lyrics.lines[Lyrics.current].text : "Lyrics") : message
+    Accessible.name: showing ? (Lyrics.synced && Lyrics.current >= 0 ? Lyrics.lines[Lyrics.current].text : I18n.tr("Lyrics")) : message
 
     // Lyrics are looked up only while a view wants them.
     Component.onCompleted: Lyrics.users++

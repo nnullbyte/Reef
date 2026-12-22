@@ -25,32 +25,32 @@ FocusScope {
     function details(id) {
         switch (id) {
         case "cpu": return [
-            ["Utilization", Math.round(SystemStats.cpu * 100) + "%"],
-            ["Temperature", SystemStats.cpuTempText],
-            ["Processes", String(TaskManager.processCount)],
-            ["Threads", String(TaskManager.threadCount)],
-            ["Logical processors", String(TaskManager.cpuThreads || "–")],
-            ["Up time", TaskManager.uptimeText(TaskManager.uptime)]
+            [I18n.tr("Utilization"), Math.round(SystemStats.cpu * 100) + "%"],
+            [I18n.tr("Temperature"), SystemStats.cpuTempText],
+            [I18n.tr("Processes"), String(TaskManager.processCount)],
+            [I18n.tr("Threads"), String(TaskManager.threadCount)],
+            [I18n.tr("Logical processors"), String(TaskManager.cpuThreads || "–")],
+            [I18n.tr("Up time"), TaskManager.uptimeText(TaskManager.uptime)]
         ];
         case "memory": return [
-            ["In use", SystemStats.memUsedText],
-            ["Available", ((SystemStats.memTotal - SystemStats.memUsed) / 1048576).toFixed(1) + "G"],
-            ["Total", Math.round(SystemStats.memTotal / 1048576) + "G"],
-            ["Used", SystemStats.memPercentText]
+            [I18n.tr("In use"), SystemStats.memUsedText],
+            [I18n.tr("Available"), ((SystemStats.memTotal - SystemStats.memUsed) / 1048576).toFixed(1) + "G"],
+            [I18n.tr("Total"), Math.round(SystemStats.memTotal / 1048576) + "G"],
+            [I18n.tr("Used"), SystemStats.memPercentText]
         ];
         case "disk": return [
-            ["Read", TaskManager.rate(TaskManager.diskRead)],
-            ["Write", TaskManager.rate(TaskManager.diskWrite)],
-            ["Used", SystemStats.size(SystemStats.diskUsed)],
-            ["Capacity", SystemStats.size(SystemStats.diskTotal)]
+            [I18n.tr("Read"), TaskManager.rate(TaskManager.diskRead)],
+            [I18n.tr("Write"), TaskManager.rate(TaskManager.diskWrite)],
+            [I18n.tr("Used"), SystemStats.size(SystemStats.diskUsed)],
+            [I18n.tr("Capacity"), SystemStats.size(SystemStats.diskTotal)]
         ];
         case "network": return [
-            ["Receive", TaskManager.rate(SystemStats.rxRate)],
-            ["Send", TaskManager.rate(SystemStats.txRate)]
+            [I18n.tr("Receive"), TaskManager.rate(SystemStats.rxRate)],
+            [I18n.tr("Send"), TaskManager.rate(SystemStats.txRate)]
         ];
         case "gpu": return [
-            ["Utilization", SystemStats.gpuUsageText],
-            ["Temperature", SystemStats.hasGpu ? SystemStats.gpuText : "–"]
+            [I18n.tr("Utilization"), SystemStats.gpuUsageText],
+            [I18n.tr("Temperature"), SystemStats.hasGpu ? SystemStats.gpuText : "–"]
         ];
         }
         return [];

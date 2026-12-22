@@ -51,7 +51,7 @@ Item {
     readonly property color accent: tone === "primary" ? Colors.primary
         : tone === "secondary" ? Colors.secondary
         : tone === "tertiary" ? Colors.tertiary : Colors.islandAccent
-    readonly property color onAccent: tone === "primary" ? Colors.on.primary
+    readonly property color accentInk: tone === "primary" ? Colors.on.primary
         : tone === "secondary" ? Colors.on.secondary
         : tone === "tertiary" ? Colors.on.tertiary : Colors.on.islandAccent
 
@@ -196,7 +196,7 @@ Item {
                 ink: root.ink
                 softInk: root.softInk
                 accent: root.accent
-                onAccent: root.onAccent
+                accentInk: root.accentInk
             }
         }
 
@@ -416,6 +416,6 @@ Item {
         iconSize: accent ? Tokens.iconMd : Tokens.iconSm
         filled: true
         color: accent ? root.accent : Qt.alpha(root.fill, 0)
-        contentColor: accent ? root.onAccent : root.ink
+        contentColor: accent ? root.accentInk : root.ink
     }
 }

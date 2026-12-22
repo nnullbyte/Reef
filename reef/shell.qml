@@ -3,6 +3,10 @@
 // layer surfaces, and no slower (measured with scripts/measure-memory.py). Set
 // QSG_RENDER_LOOP=threaded in the environment to go back.
 //@ pragma DefaultEnv QSG_RENDER_LOOP=basic
+// No depth or stencil buffer for the windows: a quarter less GPU memory. Without them a
+// `clip` inside something rotated doesn't clip; give the rotated item a layer (HomeWidget).
+//@ pragma DefaultEnv QSG_NO_DEPTH_BUFFER=1
+//@ pragma DefaultEnv QSG_NO_STENCIL_BUFFER=1
 import QtQuick
 import Quickshell
 import qs.modules
@@ -28,6 +32,10 @@ ShellRoot {
     }
 
     Commands {}
+
+    // After a crash Quickshell starts again as the same process, so its old helpers never see
+    // their parent go: they'd run twice (two microphones, two whisper-servers). Stop them.
+    Component.onCompleted: Quickshell.execDetached(["sh", "-c", 'ps -o pid=,etimes=,comm= --ppid "$1" | awk \'$2 > 3 && $3 !~ /^(qs|quickshell)/ { print $1 }\' | xargs -r kill', "sh", String(Quickshell.processId)])
 
     // Hyprland's borders follow Reef's colors (a singleton starts on first use).
     readonly property bool _compositorTheme: CompositorTheme.enabled

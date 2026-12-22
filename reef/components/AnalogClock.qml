@@ -52,7 +52,7 @@ Item {
         : tone === "island" ? Colors.on.islandVariant : inkColor
     readonly property color accentColor: tone === "island" ? Colors.islandAccent
         : tone === "tertiary" ? Colors.tertiary : Colors.primary
-    readonly property color onAccentColor: tone === "island" ? Colors.on.islandAccent
+    readonly property color accentInkColor: tone === "island" ? Colors.on.islandAccent
         : tone === "tertiary" ? Colors.on.tertiary : Colors.on.primary
     readonly property color secondColor: tone === "tertiary" ? Colors.primary : Colors.tertiary
 
@@ -115,7 +115,7 @@ Item {
             style: "clockDate"
             font.pixelSize: Type.size("clockDate") * root.k
             font.features: ({ tnum: 1 })
-            color: root.onAccentColor
+            color: root.accentInkColor
             text: String(root.now.getDate())
             Accessible.ignored: true
         }

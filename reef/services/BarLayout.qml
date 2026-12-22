@@ -34,15 +34,15 @@ Singleton {
         })
     // What each preset starts as (edit mode's and Settings' Add).
     readonly property var presets: ({
-            bar: { name: "Bar", icon: "bottom_panel_open", edge: "bottom", width: "full", attach: "floating", style: "separate", surface: "theme", visibility: "always", reserve: true,
+            bar: { name: I18n.tr("Bar"), icon: "bottom_panel_open", edge: "bottom", width: "full", attach: "floating", style: "separate", surface: "theme", visibility: "always", reserve: true,
                 cays: ["dock", "navigator", "spotlight", "|", "|", "clock", "status"] },
-            menubar: { name: "Menu Bar", icon: "top_panel_open", edge: "top", width: "full", attach: "attached", style: "unified", surface: "theme", visibility: "always", reserve: true,
+            menubar: { name: I18n.tr("Menu Bar"), icon: "top_panel_open", edge: "top", width: "full", attach: "attached", style: "unified", surface: "theme", visibility: "always", reserve: true,
                 cays: ["menu", "helm", "|", "|", "flotsam", "wifi", "bluetooth", "sound", "battery", "clock"] },
-            dock: { name: "Dock", icon: "dock_to_bottom", edge: "bottom", width: "fit", align: "center", attach: "floating", style: "dock", surface: "frosted", visibility: "windows", reserve: false,
+            dock: { name: I18n.tr("Dock"), icon: "dock_to_bottom", edge: "bottom", width: "fit", align: "center", attach: "floating", style: "dock", surface: "frosted", visibility: "windows", reserve: false,
                 cays: ["dock", "|", "|"] },
-            panel: { name: "Panel", icon: "call_to_action", edge: "bottom", width: "full", attach: "attached", style: "unified", surface: "solid", visibility: "always", reserve: true,
+            panel: { name: I18n.tr("Panel"), icon: "call_to_action", edge: "bottom", width: "full", attach: "attached", style: "unified", surface: "solid", visibility: "always", reserve: true,
                 cays: ["menu", "dock", "|", "|", "flotsam", "status", "clock"] },
-            empty: { name: "Empty", icon: "check_box_outline_blank", edge: "bottom", width: "fit", align: "center", attach: "floating", style: "separate", surface: "theme", visibility: "always", reserve: true,
+            empty: { name: I18n.tr("Empty"), icon: "check_box_outline_blank", edge: "bottom", width: "fit", align: "center", attach: "floating", style: "separate", surface: "theme", visibility: "always", reserve: true,
                 cays: ["|", "|"] }
         })
     readonly property var presetOrder: ["bar", "menubar", "dock", "panel", "empty"]
@@ -239,10 +239,6 @@ Singleton {
             return;
         }
         _save(all.map(c => c.id === id ? Object.assign({}, c, { [key]: value }) : c));
-    }
-    // Unified: one backdrop, attached to the edge (the look of the old "Unified bar").
-    function setUnified(id, on) {
-        _save(all.map(c => c.id === id ? Object.assign({}, c, { style: on ? "unified" : "separate", attach: on ? "attached" : c.attach }) : c));
     }
     function setCays(id, cays) {
         _save(all.map(c => c.id === id ? Object.assign({}, c, { cays: Array.from(cays) }) : c));

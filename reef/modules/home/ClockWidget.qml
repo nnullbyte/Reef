@@ -94,7 +94,7 @@ Item {
                     : root.tone === "tertiary" ? Colors.on.tertiaryContainer : Colors.on.surface
                 softInk: root.tone === "surface" ? Colors.on.surfaceVariant : ink
                 accent: root.tone === "tertiary" ? Colors.tertiary : root.tone === "secondary" ? Colors.secondary : Colors.primary
-                onAccent: root.tone === "tertiary" ? Colors.on.tertiary : root.tone === "secondary" ? Colors.on.secondary : Colors.on.primary
+                accentInk: root.tone === "tertiary" ? Colors.on.tertiary : root.tone === "secondary" ? Colors.on.secondary : Colors.on.primary
             }
         }
     }

@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.services
 import qs.components
 
 // A pill button with an icon and a label, for the Coral app's pages (Load, the download

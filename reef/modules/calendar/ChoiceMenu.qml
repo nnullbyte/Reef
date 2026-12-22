@@ -1,5 +1,4 @@
 import QtQuick
-import qs.theme
 import qs.components
 
 // A menu of choices under a button in the event dialog (Repeat, Add a reminder): a context

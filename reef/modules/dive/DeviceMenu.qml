@@ -24,7 +24,7 @@ Column {
         width: parent.width
         height: Tokens.chipHeight + Tokens.space1
         radius: Tokens.radiusMd
-        label: root.label + ": " + Audio.outputName(root.current) + (root.expanded ? ", open" : "")
+        label: root.label + ": " + Audio.outputName(root.current) + (root.expanded ? ", " + I18n.tr("open") : "")
         onClicked: {
             if (popup.open) {
                 popup.hide();

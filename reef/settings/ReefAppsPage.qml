@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -29,7 +28,7 @@ Column {
     component EntryIcon: AppIcon {
         property var entry: null
         implicitSize: Tokens.appRowIcon
-        source: Quickshell.iconPath(entry?.icon ?? "", "application-x-executable")
+        source: Apps.iconPath(entry, "")
     }
 
     // ── default apps ──
@@ -104,7 +103,7 @@ Column {
                 width: parent.width - chooseNotes.width - openNotes.width - parent.spacing * 2
                 elide: Text.ElideMiddle
                 style: "bodyLg"
-                text: Notes.hasFolder ? Notes.folder.replace(Notes.home, "~") : "No folder chosen"
+                text: Notes.hasFolder ? Notes.folder.replace(Notes.home, "~") : I18n.tr("No folder chosen")
             }
             ToneButton {
                 id: chooseNotes
@@ -657,9 +656,9 @@ Column {
             width: parent.width
             spacing: Tokens.space2
             Repeater {
-                model: [["capture", "Capture"], ["audio", "Audio"], ["performance", "Performance"], ["music", "Music"],
-                    ["note", "Note"], ["timer", "Timer"], ["coral", "Coral"], ["status", "Status"],
-                    ["clips", "Clips"], ["crosshair", "Crosshair"], ["window", "Pin a window"], ["tasks", "Tasks"]]
+                model: [["capture", I18n.tr("Capture")], ["audio", I18n.tr("Audio")], ["performance", I18n.tr("Performance")], ["music", I18n.tr("Music")],
+                    ["note", I18n.tr("Note")], ["timer", I18n.tr("Timer")], ["coral", "Coral"], ["status", I18n.tr("Status")],
+                    ["clips", I18n.tr("Clips")], ["crosshair", I18n.tr("Crosshair")], ["window", I18n.tr("Pin a window")], ["tasks", I18n.tr("Tasks")]]
                 Chip {
                     required property var modelData
                     readonly property bool on: { Dive.cards; return Dive.card(modelData[0]).on; }

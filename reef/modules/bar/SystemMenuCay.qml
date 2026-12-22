@@ -2,7 +2,6 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 
 // System Menu cay: the home logo (Settings → Look → Home logo). A click (or Enter) opens the
 // system menu, a context menu apart from the cay (Menus.system, opened by the bar): About

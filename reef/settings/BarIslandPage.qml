@@ -1,10 +1,8 @@
 import QtQuick
-import Quickshell
 import Quickshell.Hyprland
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 import qs.modules.bar
 import qs.modules.controlcenter
 
@@ -273,7 +271,7 @@ Column {
                 width: parent.width
                 spacing: Tokens.space2
                 Repeater {
-                    model: [["cpu", "CPU", "memory"], ["memory", "Memory", "memory_alt"], ["gpu", "GPU", "developer_board"], ["temperature", "Temperature", "thermostat"]]
+                    model: [["cpu", "CPU", "memory"], ["memory", I18n.tr("Memory"), "memory_alt"], ["gpu", "GPU", "developer_board"], ["temperature", I18n.tr("Temperature"), "thermostat"]]
                     PickChip {
                         required property var modelData
                         text: modelData[1]
@@ -371,9 +369,5 @@ Column {
             }
         }
     }
-
-
-
-
 
 }

@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -51,8 +50,6 @@ Item {
         flush(true);
         return out;
     }
-    // Flat, in the grid's order (the viewer's Left/Right).
-    readonly property var ordered: files
 
     function positionAt(path) {
         const i = rows.findIndex(r => !r.header && r.items.some(x => x.f.path === path));

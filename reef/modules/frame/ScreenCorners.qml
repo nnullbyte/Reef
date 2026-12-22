@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.theme
 import qs.components
 
 // Rounds the display (SURFACES.md → Global rules): four concave radius-xl pieces on an

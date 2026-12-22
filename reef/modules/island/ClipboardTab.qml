@@ -2,7 +2,6 @@ import QtQuick
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 
 // The Island's Clipboard tab (parts/Island-Clipboard; Super+V): a search field and the
 // history, pinned entries first on island-container-high. Each row has a glyph (a swatch
@@ -132,7 +131,7 @@ Column {
                         [{ icon: "content_copy", text: I18n.tr("Copy"), run: () => root.choose(e) }],
                         [{ icon: e.pinned ? "keep_off" : "keep", text: e.pinned ? I18n.tr("Unpin") : I18n.tr("Pin"), run: () => e.pinned ? Clipboard.unpin(e) : Clipboard.pin(e) }],
                         [{ icon: "delete", text: I18n.tr("Delete"), danger: true, run: () => Clipboard.remove(e) }]
-                    ], { name: "Clipboard item menu" });
+                    ], { name: I18n.tr("Clipboard item menu") });
                 }
             }
 

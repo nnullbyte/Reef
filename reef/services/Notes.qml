@@ -28,7 +28,6 @@ Singleton {
         return f.replace(/\/+$/, "");
     }
     readonly property bool hasFolder: folder !== ""
-    readonly property string suggestedFolder: home + "/Documents/Notes"
     readonly property string script: Quickshell.shellPath("scripts/notes.py")
 
     function abs(rel) {
@@ -44,7 +43,6 @@ Singleton {
 
     // ── the app ──
     property bool appOpen: false
-    property string _pendingOpen: ""
     function open(target) {
         appOpen = true;
         target = (target ?? "").trim();
@@ -134,7 +132,7 @@ Singleton {
 
     // all | pinned | folder/<name>
     property string view: "all"
-    readonly property string viewTitle: view === "pinned" ? "Pinned" : view.startsWith("folder/") ? view.slice(7) : "All notes"
+    readonly property string viewTitle: view === "pinned" ? I18n.tr("Pinned") : view.startsWith("folder/") ? view.slice(7) : I18n.tr("All notes")
     property string query: ""
     onQueryChanged: searchDelay.restart()
     property var hits: ({})            // { path: matching line }, from the text

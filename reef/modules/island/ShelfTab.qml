@@ -4,7 +4,6 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 
 // The Island's Shelf tab (parts/Island-Shelf). "Shelf" and the count, Clear, then the
 // items four to a row: files with a badge (images get the rounded-leaf badge), text as

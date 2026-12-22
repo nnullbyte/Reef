@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -30,7 +29,7 @@ Column {
     component EntryIcon: AppIcon {
         property var entry: null
         implicitSize: Tokens.appRowIcon
-        source: Quickshell.iconPath(entry?.icon ?? "", "application-x-executable")
+        source: Apps.iconPath(entry, "")
     }
 
     // ── default apps ──
@@ -247,11 +246,6 @@ Column {
     }
 
     // ── Dive, the game overlay (services/Dive) ──
-
-
-
-
-
 
     // ── every app ──
     SettingsSection {

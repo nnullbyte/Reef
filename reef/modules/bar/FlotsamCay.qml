@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
@@ -149,7 +148,7 @@ Cay {
         ContextMenus.showBeside(menuFor, trayModel, {
             side: ({ bottom: "above", top: "below", left: "right", right: "left" })[root.edge] ?? "above",
             owner: root,
-            name: menuKind === "list" ? "More background apps" : "App menu",
+            name: menuKind === "list" ? I18n.tr("More background apps") : I18n.tr("App menu"),
             onClosed: () => root.menuFor = null
         });
     }

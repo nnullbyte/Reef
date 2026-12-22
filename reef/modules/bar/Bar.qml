@@ -593,7 +593,6 @@ PanelWindow {
     // the bar's edge, since a blur can't see past its region. The overview drives
     // overviewDim and overviewBlurred (Overview.qml). Edit mode's dim (no blur) covers the
     // bar's strip, matching the desktop's edit scrim beside it frame by frame (Desktop.qml).
-    readonly property bool overviewOpen: PanelState.panel === "overview" && PanelState.screenName === screenName
     property real overviewDim: 0
     property bool overviewBlurred: false
     Spring {

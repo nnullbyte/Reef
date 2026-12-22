@@ -132,7 +132,7 @@ Singleton {
         onTriggered: root.now = Date.now()
     }
 
-    // Break reminder: "Played 2 h" every dive-break-interval of one game (off by default).
+    // Break reminder: "Played 2 h" every dive.breakMinutes of one game (off by default).
     Timer {
         id: breakTimer
         running: root.options.breakReminder && root.playStart > 0

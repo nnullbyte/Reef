@@ -3,7 +3,6 @@ import QtQuick.Effects
 import qs.theme
 import qs.services
 import qs.components
-import qs.modules
 import qs.modules.island
 
 // Shanty cay (parts/Cays-New → Shanty): the synced lyric line being sung over the next one,
@@ -29,7 +28,6 @@ Cay {
 
     Component.onCompleted: Lyrics.users++
     Component.onDestruction: Lyrics.users--
-
 
     // A new line rolls up from where the next one was.
     readonly property real lineStep: Tokens.cayHeight / 2 - Tokens.spaceHalf

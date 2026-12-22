@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import Quickshell.Hyprland
 import qs.theme
 import qs.services
@@ -34,12 +33,22 @@ PanelWindow {
 
     property bool open: false
     property int selected: 0
-    readonly property var windows: Workspaces.recentWindows
+    // Kept as they were while it fades away (switching reorders the recent ones).
+    property var windows: []
+    Binding on windows {
+        when: root.open
+        value: Workspaces.recentWindows
+        restoreMode: Binding.RestoreNone
+    }
 
     // Mapped only while it shows (every mapped surface holds a buffer and its own render
     // thread). Reef's layers have no compositor animation (hypr/reef.lua: no_anim), so
     // mapping it plays nothing on top of ours.
-    visible: open || fade.value > 0.001 || grow.value > 0.001
+    visible: hold.mapped
+    FrameHold {
+        id: hold
+        shown: root.open || fade.value > 0.001 || grow.value > 0.001
+    }
     mask: Region { item: inputArea }
     // Frosted: the compositor blurs behind exactly the card (once it has grown in).
     // An empty item anchors the region: with every part below off (solid, or fading) the
@@ -70,11 +79,12 @@ PanelWindow {
             }
             if (!root.open) {
                 Workspaces.refresh();
-                if (root.windows.length === 0)
+                const count = Workspaces.recentWindows.length;
+                if (count === 0)
                     return;
                 PanelState.closeAll();
                 // Start on the window before this one (or the last, going back).
-                root.selected = root.windows.length < 2 ? 0 : step > 0 ? 1 : root.windows.length - 1;
+                root.selected = count < 2 ? 0 : step > 0 ? 1 : count - 1;
                 root.open = true;
             } else {
                 root.move(step);
@@ -167,7 +177,7 @@ PanelWindow {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: list.width + Tokens.space4 * 2
+        width: list.width + list.x * 2
         height: list.height + Tokens.space4 * 2
         radius: Tokens.radiusXl
         color: Colors.chrome(Colors.surfaceContainerLow)
@@ -181,11 +191,14 @@ PanelWindow {
 
         ListView {
             id: list
-            x: Tokens.space4
+            // Room for the ring around the first and last windows, inside the clip.
+            leftMargin: Tokens.overviewRing
+            rightMargin: Tokens.overviewRing
+            x: Tokens.space4 - leftMargin
             y: Tokens.space4
             orientation: ListView.Horizontal
             spacing: Tokens.space3
-            width: Math.min(contentWidth, (root.modelData?.width ?? 0) - Tokens.space12 * 2 - Tokens.space4 * 2)
+            width: Math.min(contentWidth, (root.modelData?.width ?? 0) - Tokens.space12 * 2 - Tokens.space4 * 2) + leftMargin + rightMargin
             height: Tokens.switcherThumbHeight + Tokens.space2_5 + Tokens.iconMd + Tokens.overviewRing
             clip: true
             interactive: false
@@ -193,8 +206,8 @@ PanelWindow {
             highlightMoveDuration: Motion.duration(Motion.spatialDefault)
             preferredHighlightBegin: width / 2 - Tokens.switcherThumbWidth / 2
             preferredHighlightEnd: width / 2 + Tokens.switcherThumbWidth / 2
-            highlightRangeMode: contentWidth > width ? ListView.ApplyRange : ListView.NoHighlightRange
-            model: root.open ? root.windows : []
+            highlightRangeMode: contentWidth + leftMargin + rightMargin > width ? ListView.ApplyRange : ListView.NoHighlightRange
+            model: hold.shown ? root.windows : []
 
             delegate: Item {
                 id: item
@@ -247,7 +260,7 @@ PanelWindow {
                     AppIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: Tokens.iconMd
-                        source: Quickshell.iconPath(item.entry?.icon ?? item.modelData.lastIpcObject?.class ?? "", "application-x-executable")
+                        source: Apps.iconPath(item.entry, item.modelData.lastIpcObject?.class)
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter

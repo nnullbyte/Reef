@@ -206,7 +206,6 @@ Singleton {
         JsonAdapter {
             id: adapter
 
-            // Settings → Look
             // Language and region (Settings → Language): "system" follows $LANG when Reef has
             // that language (reef/i18n/<code>.json), else English; or a code ("en", "es").
             property JsonObject region: JsonObject {
@@ -221,6 +220,7 @@ Singleton {
                 property bool toured: false
             }
 
+            // Settings → Look
             property JsonObject look: JsonObject {
                 property string palette: "wallpaper"     // wallpaper | a classic palette id from tokens (gruvbox, catppuccin, …)
                 property string colorfulness: "tinted"   // monochrome | neutral | tinted | vivid | deep (wallpaper palette only)
@@ -245,13 +245,13 @@ Singleton {
                 property bool tintIcons: false           // app icons drawn only in the scheme's colors (components/AppIcon)
             }
 
-            // Settings → Scale (multipliers on the tokens)
             // Settings → Look → Menus: right-click menus everywhere (components/ContextMenu).
             property JsonObject menus: JsonObject {
                 property bool icons: true                // an icon before each row's label
                 property bool compact: false             // context-menu-row-compact rows
             }
 
+            // Settings → Scale (multipliers on the tokens)
             property JsonObject scale: JsonObject {
                 property real zoom: 1                    // the whole shell: sizes, spacing, corners and text
                 property real text: 1
@@ -283,7 +283,6 @@ Singleton {
                 property bool headsetSwitch: true        // choosing a Bluetooth headset's mic switches it to headset mode (and back)
             }
 
-            // Settings → Sound → Sounds (DESIGN.md § 8): short, soft UI sounds. Never on hover.
             // The visualizer (the Visualizer home widget and the strip under the bar).
             property JsonObject visualizer: JsonObject {
                 property bool underBar: false            // a strip along the inner side of the main bar (per monitor: Displays)
@@ -292,6 +291,8 @@ Singleton {
                 property string color: "primary"         // primary | secondary | tertiary | surface | artwork (the album art's color)
                 property real opacity: 0.85              // 0.2–1: how see-through the bars are
             }
+
+            // Settings → Sound → Sounds (DESIGN.md § 8): short, soft UI sounds. Never on hover.
             property JsonObject sounds: JsonObject {
                 property bool enabled: true              // the master toggle
                 property real volume: 0.6                // 0–1, on top of the output's volume
@@ -596,8 +597,8 @@ Singleton {
                 // Where each part runs: "local" (on this computer) or "cloud" (coral.cloud). Chat can
                 // also be "coral": Coral's daemon on this computer (coral/, `coral serve`).
                 property string chat: "coral"            // the language model: coral | local | cloud
-                property string listen: "local"          // speech to text: whisper.cpp, or the cloud's transcriptions
-                property string speech: "local"          // text to speech: piper, or the cloud's speech (falls back to piper)
+                property string listen: "local"          // speech to text: local (whisper.cpp) | coral | cloud (its transcriptions)
+                property string speech: "local"          // text to speech: local (piper) | coral | cloud (its speech; falls back to piper)
                 // Agent mode (a conversation with a folder): ask before edits and commands,
                 // allow edits inside the folder (edits), allow anything (yolo; the screen, pointer
                 // and keyboard and image workflows still ask), or allow everything (all: nothing asks).
@@ -691,7 +692,6 @@ Singleton {
                 property int followUpMs: 5000            // how long, before folding away
             }
 
-            // Settings → Apps → Notes (services/Notes; pins and the last note are state, in notes.json)
             // Settings → Apps → Music (modules/music).
             property JsonObject music: JsonObject {
                 property bool tinted: true               // the page takes the album art's color (Media.artTint)
@@ -699,6 +699,7 @@ Singleton {
                 property list<string> folders: ["~/Music"] // the library's folders (played with mpv)
             }
 
+            // Settings → Apps → Notes (services/Notes; pins and the last note are state, in notes.json)
             property JsonObject notes: JsonObject {
                 property string folder: ""               // the notes folder; "" until one is chosen
                 property bool firstLine: true            // the list shows each note's first line
@@ -744,7 +745,7 @@ Singleton {
                 property int replaySeconds: 30           // how much "Save the last" keeps
                 property bool recordSound: true          // Record includes the speakers' audio
                 property bool breakReminder: false       // "Played 2 h" every breakMinutes of one game
-                property int breakMinutes: 120           // dive-break-interval
+                property int breakMinutes: 120           // how often it asks
                 property string note: ""                 // the Quick note card's text
                 // Game mode's parts (services/GameMode)
                 property bool gameModeDnd: true

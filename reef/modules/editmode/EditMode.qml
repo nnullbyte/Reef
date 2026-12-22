@@ -1017,11 +1017,11 @@ PanelWindow {
                             visible: option.modelData.type === "file"
                             text: {
                                 const p = String(selectedCard.opts[option.modelData.key] ?? "");
-                                return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : "Choose a picture";
+                                return p !== "" ? p.slice(p.lastIndexOf("/") + 1) : I18n.tr("Choose a picture");
                             }
                             onClicked: {
                                 const key = option.modelData.key, screen = root.screenName;
-                                FilePicker.open({ title: "Choose a picture", images: true }, paths => {
+                                FilePicker.open({ title: I18n.tr("Choose a picture"), images: true }, paths => {
                                     const e = Home.selected(screen);
                                     if (e)
                                         Home.setOption(screen, e.id, key, paths[0]);
@@ -1814,13 +1814,13 @@ PanelWindow {
         height: Tokens.wallpaperThumbHeight
 
         Accessible.role: Accessible.Button
-        Accessible.name: browse ? "Choose a picture" : path.slice(path.lastIndexOf("/") + 1) + (inUse ? ", in use" : "")
+        Accessible.name: browse ? I18n.tr("Choose a picture") : path.slice(path.lastIndexOf("/") + 1) + (inUse ? ", " + I18n.tr("in use") : "")
         function choose() {
             if (!browse) {
                 root.chooseWallpaper(popIndex);
                 return;
             }
-            FilePicker.open({ title: "Choose a wallpaper", wallpapers: true, folder: root.wallpaperFolder },
+            FilePicker.open({ title: I18n.tr("Choose a wallpaper"), wallpapers: true, folder: root.wallpaperFolder },
                 paths => Config.options.look.wallpaper = paths[0]);
         }
 

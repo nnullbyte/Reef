@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 
@@ -37,7 +35,7 @@ Item {
         AppIcon {
             anchors.centerIn: parent
             implicitSize: Math.min(parent.width, parent.height) / 3
-            source: Quickshell.iconPath(root.entry?.icon ?? root.toplevel?.lastIpcObject?.class ?? "", "application-x-executable")
+            source: Apps.iconPath(root.entry, root.toplevel?.lastIpcObject?.class)
         }
     }
 

@@ -12,7 +12,7 @@ Singleton {
 
     property bool showing: false
     property var device: null
-    readonly property string name: device?.name || device?.deviceName || "Bluetooth device"
+    readonly property string name: device?.name || device?.deviceName || I18n.tr("Bluetooth device")
     readonly property bool hasBattery: device?.batteryAvailable ?? false
     // 0..1 (BlueZ reports a percentage; Quickshell may pass either form)
     readonly property real battery: {

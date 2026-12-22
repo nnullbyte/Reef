@@ -88,7 +88,7 @@ Column {
                 elide: Text.ElideRight
                 style: "monoSm"
                 color: Colors.on.islandVariant
-                text: (Coral.model || "No model yet") + (Coral.place ? " · " + Coral.place : "")
+                text: (Coral.model || I18n.tr("No model yet")) + (Coral.place ? " · " + Coral.place : "")
             }
         }
 

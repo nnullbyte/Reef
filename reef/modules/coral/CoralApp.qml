@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import qs.theme
 import qs.services
 import qs.components
@@ -65,7 +64,7 @@ AppWindow {
         const q = searchText.trim().toLowerCase();
         const day = 86400000;
         const today = new Date(Time.now.getFullYear(), Time.now.getMonth(), Time.now.getDate()).getTime();
-        const spans = [["Today", today], ["Yesterday", today - day], ["Previous 7 days", today - 7 * day], ["Older", -Infinity]];
+        const spans = [[I18n.tr("Today"), today], [I18n.tr("Yesterday"), today - day], [I18n.tr("Previous 7 days"), today - 7 * day], [I18n.tr("Older"), -Infinity]];
         const out = [];
         for (const c of Coral.chats) {
             if (q !== "" && !c.title.toLowerCase().includes(q) && !(c.messages ?? []).some(m => (m.text ?? "").toLowerCase().includes(q)))
@@ -80,7 +79,7 @@ AppWindow {
 
     // Attachments come from the portal's picker (Nautilus).
     function attachFiles() {
-        FilePicker.open({ title: "Attach to the conversation", multiple: true }, paths => Coral.attach(paths));
+        FilePicker.open({ title: I18n.tr("Attach to the conversation"), multiple: true }, paths => Coral.attach(paths));
     }
 
     Shortcut {
@@ -399,7 +398,7 @@ AppWindow {
                         elide: Text.ElideMiddle
                         style: "monoSm"
                         color: Colors.on.surface
-                        text: (Coral.model || "Default model") + " · " + Coral.place
+                        text: (Coral.model || I18n.tr("Default model")) + " · " + Coral.place
                     }
                     Icon {
                         anchors.verticalCenter: parent.verticalCenter

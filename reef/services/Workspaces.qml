@@ -193,7 +193,7 @@ Singleton {
             if (appId === "" || out.some(a => a.id === appId))
                 continue;
             const entry = Apps.entryFor(appId);
-            out.push({ id: appId, icon: Quickshell.iconPath(entry?.icon ?? appId, "application-x-executable"), name: entry?.name ?? appId });
+            out.push({ id: appId, icon: Apps.iconPath(entry, appId), name: entry?.name ?? appId });
         }
         return out;
     }

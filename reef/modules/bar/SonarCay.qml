@@ -17,7 +17,7 @@ Cay {
 
     readonly property var metrics: Array.from(Config.options.bar.sonarMetrics).filter(m => m !== "gpu" || SystemStats.hasGpu)
     readonly property var labels: ({ cpu: "CPU", memory: "RAM", gpu: "GPU", temperature: "TEMP" })
-    readonly property var spoken: ({ cpu: "Processor", memory: "Memory", gpu: "Graphics", temperature: "Temperature" })
+    readonly property var spoken: ({ cpu: I18n.tr("Processor"), memory: I18n.tr("Memory"), gpu: I18n.tr("Graphics"), temperature: I18n.tr("Temperature") })
     readonly property var icons: ({ cpu: "memory", memory: "memory_alt", gpu: "developer_board", temperature: "device_thermostat" })
     function value(m) {
         if (m === "cpu")
@@ -27,6 +27,12 @@ Cay {
         if (m === "gpu")
             return SystemStats.hasGpuUsage ? SystemStats.gpuUsageText : SystemStats.gpuText;
         return SystemStats.cpuTempText;
+    }
+
+    // The bar reads it as mono text of a steady width, so a digit more or less doesn't resize
+    // the cay (a spring, and a repaint of the whole surface each frame).
+    function shownValue(m) {
+        return vertical ? value(m) : value(m).padStart(m === "memory" || m === "temperature" ? 4 : 3, "\u00a0");
     }
 
     empty: metrics.length === 0
@@ -46,7 +52,6 @@ Cay {
     on_ReadingChanged: _syncHold()
     Component.onCompleted: _syncHold()
     Component.onDestruction: if (_holds) SystemStats.release()
-
 
     Grid {
         x: root.vertical ? (parent.width - width) / 2 : 0
@@ -109,7 +114,7 @@ Cay {
                 }
                 StyledText {
                     style: "monoSm"
-                    text: root.value(metric.modelData)
+                    text: root.shownValue(metric.modelData)
                 }
             }
         }

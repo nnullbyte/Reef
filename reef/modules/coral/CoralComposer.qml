@@ -71,7 +71,7 @@ Rectangle {
                     height: image ? Tokens.coralAppThumb : Tokens.chipHeight
                     opacity: modelData.ready || modelData.error !== "" ? 1 : Tokens.disabledOpacity
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: modelData.name + (modelData.error ? ": " + modelData.error : modelData.ready ? "" : ", reading")
+                    Accessible.name: modelData.name + (modelData.error ? ": " + modelData.error : modelData.ready ? "" : ", " + I18n.tr("reading"))
 
                     ShapeImage {
                         anchors.fill: parent

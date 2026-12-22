@@ -136,6 +136,11 @@ Item {
         transformOrigin: Item.TopLeft
         scale: root.factor
         source: Home.files[root.entry?.kind] ?? ""
+        // Drawn upright into a texture while it wiggles: a rotated clip needs a stencil
+        // buffer, which the windows don't have (shell.qml).
+        layer.enabled: root.rotation !== 0
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.ceil(width * scale * Screen.devicePixelRatio), Math.ceil(height * scale * Screen.devicePixelRatio))
     }
     Item {
         id: depthLayer

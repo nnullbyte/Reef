@@ -33,7 +33,7 @@ Item {
     property string image: ""
     property int depth: 0
     // Hide the label (the rail, or an app showing its own field in its place).
-    property bool showLabel: !(QsWindow.window?.compact ?? false)
+    property bool showLabel: !(appWindow?.compact ?? false)
     readonly property bool hovered: mouse.containsMouse
     readonly property alias label: labelText
     default property alias trailing: trailingRow.data
@@ -41,9 +41,18 @@ Item {
     signal doubleClicked
 
     width: parent?.width ?? implicitWidth
-    implicitHeight: QsWindow.window?.navRow ?? Tokens.settingsNavRow
+    implicitHeight: appWindow?.navRow ?? Tokens.settingsNavRow
     height: implicitHeight
     opacity: dimmed ? Tokens.disabledOpacity : 1
+
+    function _reveal() {
+        if (current || activeFocus)
+            appWindow?.revealNav?.(row);
+    }
+    readonly property var appWindow: QsWindow.window
+    onAppWindowChanged: Qt.callLater(_reveal)
+    onCurrentChanged: Qt.callLater(_reveal)
+    onActiveFocusChanged: Qt.callLater(_reveal)
 
     activeFocusOnTab: true
     Accessible.role: Accessible.PageTab

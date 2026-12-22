@@ -25,7 +25,7 @@ Singleton {
 
     function _name(node) {
         const p = node?.properties ?? {};
-        return p["application.name"] || p["node.description"] || node?.description || node?.name || "An app";
+        return p["application.name"] || p["node.description"] || node?.description || node?.name || I18n.tr("An app");
     }
 
     function _apps(sourceMatches) {

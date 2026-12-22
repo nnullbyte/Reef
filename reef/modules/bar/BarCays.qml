@@ -35,12 +35,12 @@ Singleton {
             menu: I18n.tr("System Menu"),
             wifi: I18n.tr("Wi-Fi"),
             bluetooth: I18n.tr("Bluetooth"),
-            sound: "Sound",
+            sound: I18n.tr("Sound"),
             battery: I18n.tr("Battery"),
             notifications: I18n.tr("Notifications"),
             keyboard: I18n.tr("Keyboard"),
             power: I18n.tr("Power"),
-            "|": "Zone"
+            "|": I18n.tr("Zone")
         })
     readonly property var icons: ({
             dock: "apps",

@@ -139,7 +139,7 @@ Singleton {
         case "focus": return Focus.active ? `${Focus.phase === "focus" ? I18n.tr("Focus") : I18n.tr("Break")} · ${Focus.text}` : I18n.tr("%1 min", Config.options.focus.focusMinutes);
         case "record": return Recording.active ? Recording.text : I18n.tr("Off");
         case "darkMode": return Config.options.look.theme === "auto" ? I18n.tr("Automatic") : checked(id) ? I18n.tr("On") : I18n.tr("Off");
-        case "keyboard": return Keyboard.layout || "Layout";
+        case "keyboard": return Keyboard.layout || I18n.tr("Layout");
         case "coral": return I18n.tr("Ask by voice");
         case "colorPicker": return ColorPicker.hasColor ? ColorPicker.hex(ColorPicker.current) : I18n.tr("From the screen");
         case "dnd":

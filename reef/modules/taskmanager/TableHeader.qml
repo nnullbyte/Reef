@@ -35,7 +35,7 @@ Item {
                 height: parent.height
                 activeFocusOnTab: modelData.sortable ?? false
                 Accessible.role: Accessible.ColumnHeader
-                Accessible.name: modelData.label + (current ? (root.descending ? ", sorted descending" : ", sorted ascending") : "")
+                Accessible.name: modelData.label + (current ? (root.descending ? ", " + I18n.tr("sorted descending") : ", " + I18n.tr("sorted ascending")) : "")
                 Keys.onReturnPressed: if (modelData.sortable) root.sort(modelData.key)
                 Keys.onSpacePressed: if (modelData.sortable) root.sort(modelData.key)
 

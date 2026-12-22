@@ -42,7 +42,7 @@ Flickable {
                     required property int modelData
                     text: I18n.tr("%1 min", modelData)
                     label: I18n.tr("Start a %1 minute timer", modelData)
-                    onClicked: Countdown.start(modelData * 60, "Timer")
+                    onClicked: Countdown.start(modelData * 60, I18n.tr("Timer"))
                 }
             }
             ToneButton {
@@ -107,7 +107,7 @@ Flickable {
                     enabled: root.customH + root.customM + root.customS > 0
                     opacity: enabled ? 1 : Tokens.disabledOpacity
                     onClicked: {
-                        Countdown.start(root.customH * 3600 + root.customM * 60 + root.customS, "Timer");
+                        Countdown.start(root.customH * 3600 + root.customM * 60 + root.customS, I18n.tr("Timer"));
                         root.custom = false;
                     }
                 }

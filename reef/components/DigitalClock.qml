@@ -8,7 +8,7 @@ import qs.services
 // weather (its icon and temperature, once known); below it, the date in an accent pill.
 // Draws no face of its own: it sits on the widget's shape or the Pearl.
 //
-//   DigitalClock { size: Tokens.widgetClockSize; ink: …; softInk: …; accent: …; onAccent: … }
+//   DigitalClock { size: Tokens.widgetClockSize; ink: …; softInk: …; accent: …; accentInk: … }
 Item {
     id: root
 
@@ -19,7 +19,7 @@ Item {
     property color ink: Colors.on.surface
     property color softInk: Colors.on.surfaceVariant
     property color accent: Colors.primary
-    property color onAccent: Colors.on.primary
+    property color accentInk: Colors.on.primary
 
     readonly property real k: size / Tokens.powerClockSize
     readonly property var _def: Shapes.defs[shape] ?? Shapes.defs.circle
@@ -101,7 +101,7 @@ Item {
                 style: "clockDigitalLabel"
                 font.pixelSize: Type.size("clockDigitalLabel") * root.k
                 lineHeight: Type.lineHeight("clockDigitalLabel") * root.k
-                color: root.onAccent
+                color: root.accentInk
                 text: I18n.date(Time.now, "ddd d MMM")
             }
         }

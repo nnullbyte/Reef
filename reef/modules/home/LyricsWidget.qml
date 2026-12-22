@@ -1,5 +1,4 @@
 import QtQuick
-import qs.theme
 import qs.services
 
 // The lyrics home widget: just the current song's lyrics (LyricsView) on a MusicSurface,

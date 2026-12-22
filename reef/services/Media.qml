@@ -50,12 +50,12 @@ Singleton {
 
     // The album art's color as a dark tint for the music widgets (white text on it is at
     // least 4.5:1, widget-art-tint-*); "" until it's read or with no art. Read only while
-    // a widget wants it (artTintUsers, counted by the widgets). Remote art is fetched to
-    // the cache first, since ColorQuantizer reads local files.
+    // a widget wants it (artTintUsers, counted by the widgets). Remote and embedded (data:)
+    // art goes to the cache first, since ColorQuantizer reads local files.
     property int artTintUsers: 0
     readonly property string artTint: _artSeed === "" ? "" : _tint(_artSeed)
     property string _artSeed: ""
-    readonly property bool _remoteArt: /^https?:\/\//.test(artUrl)
+    readonly property bool _remoteArt: /^(https?:\/\/|data:)/.test(artUrl)
     readonly property string _artDir: Config.cacheDir + "/art"
     property string _artFile: ""
 
@@ -166,8 +166,9 @@ Singleton {
             // One picture at a time in the cache, named after its URL.
             const file = _artDir + "/" + Qt.md5(_artWanted);
             artFetch.target = file;
-            artFetch.command = ["sh", "-c", 'mkdir -p "$1" && find "$1" -type f ! -path "$2" -delete; [ -s "$2" ] || curl -sfL --max-time 15 -o "$2" "$3"',
-                "sh", _artDir, file, _artWanted];
+            artFetch.command = ["sh", "-c", 'mkdir -p "$1" && find "$1" -type f ! -path "$2" -delete; [ -s "$2" ] || case "$3" in data:) base64 -d >"$2";; *) curl -sfL --max-time 15 -o "$2" "$3";; esac',
+                "sh", _artDir, file, _artWanted.startsWith("data:") ? "data:" : _artWanted];
+            artFetch.stdinEnabled = true;
             artFetch.running = true;
         } else {
             _artFile = _artWanted;
@@ -176,6 +177,12 @@ Singleton {
     Process {
         id: artFetch
         property string target: ""
+        // Embedded pictures go in on stdin: they can be longer than an argument may be.
+        onStarted: {
+            if (root._artWanted.startsWith("data:"))
+                write(root._artWanted.slice(root._artWanted.indexOf(",") + 1));
+            stdinEnabled = false;
+        }
         onExited: code => {
             if (code === 0 && root._artWanted !== "")
                 root._artFile = "file://" + target;

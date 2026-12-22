@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.components
 
 // A range on a timeline (Dive's Clips card trims with it): the kept part in primary between
 // two handles. Drag a handle, or focus it and use the arrow keys.
@@ -47,7 +46,7 @@ Item {
             border.color: Colors.on.surface
             activeFocusOnTab: true
             Accessible.role: Accessible.Slider
-            Accessible.name: root.label + (start ? " start" : " end")
+            Accessible.name: root.label + ", " + (start ? I18n.tr("start") : I18n.tr("end"))
             function set(v) {
                 v = Math.max(0, Math.min(1, v));
                 if (start)

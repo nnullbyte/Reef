@@ -17,7 +17,6 @@ Item {
     property color strokeColor: "transparent"
     property real strokeWidth: 0
     property var spec: Motion.spatialDefault
-    readonly property bool morphing: progress.running
 
     // {name} or {name, radii} when a morph was interrupted (frozen blend).
     property var _from: ({ name: "circle", radii: null })

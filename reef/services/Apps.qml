@@ -122,8 +122,14 @@ Singleton {
             t.close();
     }
 
+    // An app's icon: its entry's, else the one named like its id. "" when the icon theme has
+    // neither (AppIcon draws a plain glyph then).
+    function iconPath(entry, id) {
+        return (entry?.icon ? Quickshell.iconPath(entry.icon, true) : "") || (id ? Quickshell.iconPath(id, true) : "");
+    }
+
     function iconFor(item) {
-        return Quickshell.iconPath(item.entry?.icon ?? item.id, "application-x-executable");
+        return iconPath(item.entry, item.id);
     }
 
     function nameFor(item) {

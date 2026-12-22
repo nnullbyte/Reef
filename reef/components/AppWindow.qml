@@ -77,6 +77,15 @@ FloatingWindow {
         : Qt.size(Math.min(wantWidth, navWidth + minimumContentWidth), Math.min(wantHeight, designHeight / 2))
     color: Colors.surfaceContainerLow
 
+    // Scrolls the sidebar just enough to show one of its rows (AppNavRow: the current one,
+    // or the one with the keyboard focus).
+    property Item _navShown: null
+    function revealNav(row) {
+        _navShown = row;
+        const y = row.mapToItem(navColumn, 0, 0).y + navColumn.y, pad = Tokens.space4;
+        navFlick.contentY = Math.max(0, Math.min(y - pad, Math.max(navFlick.contentY, y + row.height + pad - navFlick.height)));
+    }
+
     function focusSearch() {
         if (searchPlaceholder !== "")
             search.forceActiveFocus();
@@ -135,6 +144,20 @@ FloatingWindow {
         }
     }
 
+    // Resizes the window's contents one frame late: under the basic render loop the first
+    // frame at the new size goes into a buffer of the old one, and without another it stays
+    // on screen, stretched, with the clicks landing beside what they show.
+    property bool _resized: false
+    onWidthChanged: _resized = true
+    onHeightChanged: _resized = true
+    Connections {
+        target: root._resized ? body.Window.window : null
+        function onFrameSwapped() {
+            root._resized = false;
+            body.Window.window.update();
+        }
+    }
+
     Item {
         id: body
         anchors.fill: parent
@@ -158,7 +181,9 @@ FloatingWindow {
             Accessible.name: root.title
 
             Flickable {
+                id: navFlick
                 anchors.fill: parent
+                onHeightChanged: if (root._navShown) root.revealNav(root._navShown)
                 contentHeight: navColumn.implicitHeight + Tokens.space4 * 2
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true

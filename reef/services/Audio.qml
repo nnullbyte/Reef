@@ -30,7 +30,7 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
 
     function outputName(node) {
-        return node?.description || node?.nickname || node?.name || "Output";
+        return node?.description || node?.nickname || node?.name || I18n.tr("Output");
     }
 
     function setOutput(node) {

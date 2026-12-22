@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs.theme
 import qs.services
 import qs.components
@@ -70,7 +69,7 @@ Rectangle {
                 AppIcon {
                     anchors.centerIn: parent
                     implicitSize: Tokens.widgetAppsIcon
-                    source: Quickshell.iconPath(app.modelData.icon, "application-x-executable")
+                    source: Apps.iconPath(app.modelData, "")
                     scale: appMouse.pressed ? 0.92 : 1
                     Behavior on scale { MotionAnimation { spec: Motion.spatialFast } }
                 }

@@ -20,7 +20,7 @@ Column {
     Row {
         spacing: Tokens.space2
         Repeater {
-            model: [["primary", "Accent", Colors.primary], ["white", "White", Colors.crosshairWhite], ["green", "Green", Colors.crosshairGreen], ["red", "Red", Colors.crosshairRed]]
+            model: [["primary", I18n.tr("Accent"), Colors.primary], ["white", I18n.tr("White"), Colors.crosshairWhite], ["green", I18n.tr("Green"), Colors.crosshairGreen], ["red", I18n.tr("Red"), Colors.crosshairRed]]
             Rectangle {
                 id: swatch
                 required property var modelData

@@ -1,7 +1,6 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 
 // The desktop's context menus (SURFACES.md → Context menus): one at a time on the whole
 // desktop, drawn by that monitor's ContextMenuHost on the Overlay layer so nothing covers it.

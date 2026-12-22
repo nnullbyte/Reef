@@ -48,9 +48,6 @@ Scope {
         return out;
     }
 
-
-
-
     IpcHandler {
         target: "reef"
 
@@ -142,8 +139,11 @@ Scope {
 
         // Open the Settings app, optionally on a page (look, displays, bar, sound, network,
         // bluetooth, coral, keyboard, power, accessibility, about).
-        function settings(page: string): void {
+        function settings(page: string): string {
+            if (page !== "" && !SettingsState.pageById(page))
+                return "unknown page; try " + SettingsState.pages.map(p => p.id).join(", ");
             Actions.openSettings(page);
+            return "ok";
         }
         function closeSettings(): void {
             SettingsState.close();
@@ -181,7 +181,7 @@ Scope {
         function timer(duration: string): string {
             const s = Countdown.parse(duration);
             if (s <= 0)
-                return I18n.tr("Couldn't read that duration");
+                return "couldn't read that duration";
             Countdown.start(s, "Timer");
             return "ok";
         }
@@ -230,7 +230,7 @@ Scope {
         // Dev aid: toggle an activity on to see how it looks (e.g. "charging", "bluetooth").
         function simulate(key: string): string {
             if (!IslandState.isActivity(key))
-                return I18n.tr("Activities: ") + IslandState.all.map(a => a.key).join(", ");
+                return "activities: " + IslandState.all.map(a => a.key).join(", ");
             IslandState.simulate(key);
             return IslandState.simulated[key] ? "on" : "off";
         }
@@ -359,7 +359,7 @@ Scope {
         function alarm(time: string, label: string): string {
             const m = String(time).trim().match(/^(\d{1,2}):(\d{2})$/);
             if (!m || Number(m[1]) > 23 || Number(m[2]) > 59)
-                return I18n.tr("Use HH:MM, like 07:30");
+                return "use HH:MM, like 07:30";
             Clock.addAlarm({ hour: Number(m[1]), minute: Number(m[2]), label: label ?? "" });
             return "ok";
         }
@@ -618,7 +618,7 @@ Scope {
                 Config.options.look.homeLogoPath = choice;
                 Config.options.look.homeLogo = "custom";
             } else {
-                FilePicker.open({ title: "Choose a logo", images: true }, paths => {
+                FilePicker.open({ title: I18n.tr("Choose a logo"), images: true }, paths => {
                     Config.options.look.homeLogoPath = paths[0];
                     Config.options.look.homeLogo = "custom";
                 });
@@ -633,7 +633,7 @@ Scope {
         // On the focused monitor.
         function add(kind: string): string {
             if (!Home.kinds.includes(kind))
-                return I18n.tr("Widgets: ") + Home.kinds.join(", ");
+                return "widgets: " + Home.kinds.join(", ");
             Home.place(Monitors.focused, kind);
             return "ok";
         }
@@ -712,7 +712,7 @@ Scope {
     GlobalShortcut {
         appid: "reef"
         name: "dictate"
-        description: I18n.tr("Dictation: hold to talk, tap to keep listening")
+        description: "Dictation: hold to talk, tap to keep listening"     // i18n: keep
         onPressed: Dictation.pressed()
         onReleased: Dictation.released()
     }
@@ -722,7 +722,7 @@ Scope {
     GlobalShortcut {
         appid: "reef"
         name: "superHold"
-        description: I18n.tr("Hold Super to see the workspaces")
+        description: "Hold Super to see the workspaces"     // i18n: keep
         onPressed: PanelState.superDown()
         onReleased: PanelState.superUp()
     }

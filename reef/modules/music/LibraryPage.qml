@@ -25,9 +25,9 @@ Item {
         : page === "songs" ? MusicLibrary.songs.filter(matches) : []
     readonly property var albums: page === "albums" ? MusicLibrary.albums.filter(a => q === "" || a.album.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q)) : []
     readonly property var artists: page === "artists" ? MusicLibrary.artists.filter(a => q === "" || a.name.toLowerCase().includes(q)) : []
-    readonly property string subtitle: page === "songs" ? songs.length + (songs.length === 1 ? " song" : " songs")
-        : page === "albums" ? albums.length + (albums.length === 1 ? " album" : " albums")
-        : page === "artists" ? artists.length + (artists.length === 1 ? " artist" : " artists") : ""
+    readonly property string subtitle: page === "songs" ? I18n.trn("%1 song", "%1 songs", songs.length)
+        : page === "albums" ? I18n.trn("%1 album", "%1 albums", albums.length)
+        : page === "artists" ? I18n.trn("%1 artist", "%1 artists", artists.length) : ""
 
     Component.onCompleted: MusicLibrary.load()
 

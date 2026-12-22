@@ -1,6 +1,5 @@
 import QtQuick
 import qs.theme
-import qs.components
 
 // Every live activity but media (which the Now tab shows), in priority order, as rows.
 // Shown in their own pill under the expanded Island, as wide as it (Island.qml).
