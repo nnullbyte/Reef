@@ -107,6 +107,7 @@ PanelWindow {
                 target: video.position > 0 ? 1 : 0
             }
             Component.onCompleted: play()
+            onSourceChanged: play()     // another moving wallpaper: a new source stops the player
             onErrorOccurred: (error, message) => console.warn("Wallpaper: can't play", Config.wallpaper, message)
         }
     }

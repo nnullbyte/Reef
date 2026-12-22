@@ -39,8 +39,10 @@ QtObject {
     // ── its settings ─────────────────────────────────────────────
     property var _config: ({})
     property FileView _configFile: FileView {
+        // Read before any piece runs: a set() before it loaded would write over what was saved.
         path: root.dir + "/config.json"
         atomicWrites: true
+        blockLoading: true
         printErrors: false
         onLoaded: {
             try {

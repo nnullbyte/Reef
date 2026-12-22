@@ -64,7 +64,7 @@ Uninstalling removes the folder, and nothing else in Reef changes.
 | Property | |
 | --- | --- |
 | `Reef.sdk` | `1` |
-| `Reef.now`, `Reef.time`, `Reef.date(d, format)` | the time, as the bar shows it |
+| `Reef.now`, `Reef.time`, `Reef.date(d, format)` | the time, as the bar shows it: it moves once a minute, so count seconds with a `Timer` |
 | `Reef.language` | the shell's language code |
 | `Reef.media` | `{ playing, title, artist }` |
 | `Reef.battery` | `{ present, level (0..1), charging }` |

@@ -69,7 +69,7 @@ Item {
     Grid {
         id: row
         anchors.centerIn: parent
-        columns: root.stacked ? 1 : 2
+        columns: root.stacked || root.text === "" || root.icon === "" ? 1 : 2     // (an empty column would still take its spacing)
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
         spacing: root.stacked ? Tokens.space1 : Tokens.space2
