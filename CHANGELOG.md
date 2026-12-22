@@ -4,6 +4,8 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-21
+
 ### Added
 - A welcome on first start (your look, your layout, Coral) and a tour of tips that points at the real Island and bar; `reef welcome [tour]` and Settings → About → Show the introduction again.
 - The Reef SDK for mods (`reef/sdk/`, `docs/SDK.md`) and a template mod; Reef doesn't load mods yet.
@@ -28,9 +30,25 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ### Changed
 - About a fifth less memory: Reef's windows share one render loop, and a paused video wallpaper is unloaded. Opening Photos no longer loads the video drivers until a video is shown, so less stays in memory after closing apps.
+- `reef update` installs the packages a new version needs, and only those (this one: `qt6-multimedia` and three Python libraries for Coral).
 - Rows of choices wrap onto a second line instead of squeezing their labels.
+- Lighter: about a quarter less GPU memory (no depth or stencil buffers), less CPU at rest (the Sonar cay no longer redraws the bar as its numbers change width, screen recordings are looked for less often), and the wake word uses about half the CPU to listen and a third less to check what it heard.
 
 ### Fixed
+- Reef crashed when the overview or the switcher closed, now and then.
+- After a crash the old helpers kept running next to the new ones: two microphones and two whisper-servers for the wake word.
+- "Hey Coral" followed by a request in the same breath was rarely noticed.
+- Music did nothing when asked to play the songs it had played last, after mpv had quit.
+- Night light could load the shader from before its temperature changed.
+- The weather's sky kept the shade it opened with, and in the Squared shape the moon sat on a square.
+- Text and icons on the accent were black on the clocks, the music widget and the lock screen's Pearl; the overview's labels were unreadable in the light theme.
+- Cover art sent as data (mpv) gave the music widgets no color.
+- The switcher's windows shrank to a sliver as it closed, and its selection ring was cut off.
+- Settings and the apps didn't scroll their sidebar to the open page, and could show their first frame at the wrong size.
+- Apps without an icon showed an empty space.
+- A click below a note's text put the cursor at its start.
+- The lock screen's pictures of the desktop stayed in memory after unlocking.
+- Many labels stayed in English in Spanish, the settings found by search included.
 - When Coral used the computer from voice mode, the voice Pearl covered the screen and took the keyboard; Coral would press Escape to close it, which stopped its own task. While Coral is in control the Pearl now shrinks to a small orb at the top center that takes no keys or clicks and hides from Coral's screenshots.
 - Coral couldn't move the pointer, click, drag or scroll when using the computer: it sent Hyprland the old dispatcher syntax, which a Lua config refuses. It now uses the Lua one (and the old one on older setups), sees a fresh screenshot with the pointer after every step, and can watch the screen for a few seconds.
 - `reef photos <file>` (opening a picture from a file manager), `reef notes`, `clock`, `music`, `depth`, `calendar`, `tasks` and `weather` said "unknown option" instead of opening the app; CI now checks every shell command is routed.
@@ -155,7 +173,8 @@ The first release: a complete desktop shell for Hyprland 0.57+ and Quickshell 0.
 - `reef` drives every part of the shell from the terminal.
 - PKGBUILDs for `reef` and `reef-git`.
 
-[Unreleased]: https://github.com/ccorchooo/Reef/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/ccorchooo/Reef/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ccorchooo/Reef/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ccorchooo/Reef/compare/v1.1.0...v1.5.0
 [1.1.0]: https://github.com/ccorchooo/Reef/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ccorchooo/Reef/releases/tag/v1.0.0
