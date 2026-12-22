@@ -182,8 +182,8 @@ class Around(Up):
 
     async def test_agent_settings(self):
         await self.start("")
-        r = await self.post("/coral/agent-settings", {"max_tool_rounds": 12, "verify": "off", "extra_tools": ["fetch", "x"], "mode": "chaos", "compact_at": 9})
-        self.assertEqual((r["max_tool_rounds"], r["verify"], r["extra_tools"], r["refused"]), (12, "off", ["fetch"], ["mode", "compact_at"]))
+        r = await self.post("/coral/agent-settings", {"max_tool_rounds": 12, "verify": "off", "extra_tools": ["todo", "x"], "web": False, "web_searxng": "nope", "mode": "chaos", "compact_at": 9})
+        self.assertEqual((r["max_tool_rounds"], r["verify"], r["extra_tools"], r["web"], r["refused"]), (12, "off", ["todo"], False, ["web_searxng", "mode", "compact_at"]))
         self.assertEqual(Settings.load().max_tool_rounds, 12)
         (CONFIG_DIR / "config.json").unlink()
 

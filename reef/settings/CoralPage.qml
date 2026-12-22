@@ -296,10 +296,18 @@ Column {
         SwitchRow {
             width: parent.width
             visible: root.agentKnown
-            text: I18n.tr("Read web pages")
-            description: I18n.tr("One more tool. Small models do better with few.")
-            checked: (root.agent.extra_tools ?? []).includes("fetch")
-            onToggled: root.extraTool("fetch", !checked)
+            text: I18n.tr("Use the web")
+            description: I18n.tr("Coral searches the web and reads pages. What it searches for leaves this computer. An address it made up itself asks first.")
+            checked: root.agent.web ?? true
+            onToggled: CoralWork.set("web", !checked)
+        }
+        TextFieldRow {
+            width: parent.width
+            visible: root.agentKnown && (root.agent.web ?? true)
+            text: I18n.tr("Search with your own SearXNG")
+            placeholder: I18n.tr("Empty: DuckDuckGo")
+            value: root.agent.web_searxng ?? ""
+            onCommitted: v => CoralWork.set("web_searxng", v.trim() === "" || /^https?:\/\//.test(v.trim()) ? v.trim() : "http://" + v.trim())
         }
         SwitchRow {
             width: parent.width

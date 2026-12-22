@@ -625,10 +625,12 @@
  "Coral ran %1": "Coral ejecutó %1",
  "Coral replied": "Coral respondió",
  "Coral runs": "Coral funciona",
+ "Coral searches the web and reads pages. What it searches for leaves this computer. An address it made up itself asks first.": "Coral busca en la web y lee páginas. Lo que busca sale de esta computadora. Antes de abrir una dirección que inventó, pregunta.",
  "Coral wants to": "Coral quiere",
  "Coral works in": "Coral trabaja en",
  "Coral works in the project and asks before commands and what's outside it.": "Coral trabaja en el proyecto y pregunta antes de ejecutar comandos y de tocar lo que está fuera.",
  "Coral writes it for you": "Coral lo escribe por ti",
+ "Coral wrote this address itself, and the site gets to see all of it": "Coral escribió esta dirección por su cuenta, y el sitio la ve entera",
  "Coral's logo": "Logo de Coral",
  "Coral's model": "Modelo de Coral",
  "Coral's plan shows here when it makes one": "El plan de Coral aparece aquí cuando hace uno",
@@ -789,6 +791,7 @@
  "Empty": "Vacío",
  "empty": "vacío",
  "Empty is the conversation's own. Two models on this computer take turns in memory, which is slow: a small cloud one for searching goes well with a big local one.": "Vacío es el de la conversación. Dos modelos en esta computadora se turnan en la memoria, y eso es lento: uno pequeño en la nube para buscar va bien con uno grande local.",
+ "Empty: DuckDuckGo": "Vacío: DuckDuckGo",
  "end": "fin",
  "End date": "Fecha de fin",
  "End now": "Terminar ahora",
@@ -839,7 +842,6 @@
  "Feels like": "Sensación térmica",
  "Feels like %1": "Sensación térmica %1",
  "Feels warmer than it is.": "Se siente más cálido de lo que es.",
- "Fetched": "Descargó",
  "Fetching it…": "Descargándolo…",
  "Files": "Archivos",
  "Filmstrip": "Tira de imágenes",
@@ -1024,6 +1026,7 @@
  "It sees what each click or key did right away. Off, it takes a picture only when it asks for one.": "Ve enseguida qué hizo cada clic o tecla. Desactivado, saca una captura solo cuando la pide.",
  "It used all its steps": "Usó todos sus pasos",
  "It was repeating itself": "Se estaba repitiendo",
+ "It's on this computer or its network": "Está en esta computadora o en su red",
  "It's outside the folder": "Está fuera de la carpeta",
  "Italic": "Cursiva",
  "Its address": "Su dirección",
@@ -1436,7 +1439,6 @@
   "%1 veces"
  ],
  "One color": "Un color",
- "One more tool. Small models do better with few.": "Una herramienta más. Los modelos pequeños van mejor con pocas.",
  "One more tool: a list of steps that shows in the side pane.": "Una herramienta más: una lista de pasos que aparece en el panel lateral.",
  "One widget doesn't fit; make some smaller.": "Un widget no cabe; haz algunos más pequeños.",
  "Only looks": "Solo mira",
@@ -1631,8 +1633,11 @@
   "leyó %1 archivo",
   "leyó %1 archivos"
  ],
+ "read %1 web page": [
+  "leyó %1 página web",
+  "leyó %1 páginas web"
+ ],
  "Read from GitHub when the Store opens": "Se leen de GitHub al abrir la Tienda",
- "Read web pages": "Leer páginas web",
  "Read-only": "Solo lectura",
  "reading": "leyendo",
  "Reading the clip…": "Leyendo el clip…",
@@ -1817,11 +1822,17 @@
  "Search position": "Posición de la búsqueda",
  "Search settings": "Buscar ajustes",
  "Search the Store": "Buscar en la Tienda",
+ "Search with your own SearXNG": "Buscar con tu propio SearXNG",
  "Search your music": "Buscar en tu música",
  "Searched": "Buscó",
  "searched once": [
   "buscó una vez",
   "buscó %1 veces"
+ ],
+ "Searched the web": "Buscó en la web",
+ "searched the web once": [
+  "buscó en la web una vez",
+  "buscó en la web %1 veces"
  ],
  "Searching (the explorer)": "Buscar (el explorador)",
  "Second hand": "Segundero",
@@ -2219,6 +2230,7 @@
  "Use the computer": "Usar la computadora",
  "Use the default": "Usar el predeterminado",
  "Use the desktop's": "Usar la del escritorio",
+ "Use the web": "Usar la web",
  "Use the workflow": "Usar el flujo",
  "Use this display": "Usar esta pantalla",
  "Use wallpaper colors": "Usar colores del fondo",

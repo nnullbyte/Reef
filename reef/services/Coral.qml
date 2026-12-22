@@ -295,7 +295,7 @@ Singleton {
         return chat ? _system.split("\n").slice(2).join("\n") + (own !== "" ? "\n" + own : "") : own;
     }
     readonly property bool agentAvailable: options?.chat === "coral"
-    readonly property bool agentOn: (folder !== "" || (options?.computerUse ?? false) || CoralAgent.imagesOn) && agentAvailable
+    readonly property bool agentOn: (folder !== "" || (options?.computerUse ?? false) || CoralAgent.imagesOn || (CoralWork.settings.web ?? true)) && agentAvailable
     function setFolder(path) {
         path = (path ?? "").replace(/^file:\/\//, "");
         if (path === folder)

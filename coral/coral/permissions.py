@@ -19,6 +19,10 @@ has to be allowed, one denied is enough. A line with $( ), backticks or a redire
 allowed by a rule for exactly that line. `outside(…)` is the same for commands that leave the
 sandbox. Paths are globs from the folder, or from ~ or /. Deny comes before ask, ask before
 allow, and a rule before the mode.
+
+The web: searching doesn't ask. `fetch` opens what the person wrote, a search found or a page links
+to; an address the model made up asks (it could carry something out), and so does one on this
+computer or its network. `fetch(https://docs.python.org/*)` allows a site.
 """
 from __future__ import annotations
 
@@ -29,13 +33,15 @@ import re
 import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from . import web
 from .config import CONFIG_DIR, HOME
 
 FILE = CONFIG_DIR / "permissions.json"
 MODES = ("plan", "build", "auto", "all")
 OLD_MODES = {"ask": "build", "edits": "build", "yolo": "auto"}
-READS = {"read", "search", "fetch", "todo", "skill", "remember", "agent"}
+READS = {"read", "search", "web_search", "fetch", "todo", "skill", "remember", "agent"}
 LISTS = ("allow", "ask", "deny")
 
 # Never read or changed by the file tools, whatever the mode (a rule can't allow it either).
@@ -184,6 +190,9 @@ def always_rule(tool: str, args: dict, cwd: Path) -> str:
     if tool == "edit":
         p = _path(args.get("path"), cwd)
         return "edit(**)" if _inside(p, cwd) else f"edit({_short(p)})"
+    if tool == "fetch":
+        u = urlsplit(web.clean(args.get("url")))
+        return f"fetch({u.scheme}://{u.netloc}/*)"
     return tool
 
 
@@ -262,7 +271,8 @@ def matches(rule: str, tool: str, args: dict, cwd: Path, every: bool) -> bool:
     if "path" in args or tool in ("read", "edit", "search"):
         return path_matches(what, _path(args.get("path"), cwd), cwd)
     if tool == "fetch":
-        return fnmatch.fnmatchcase(str(args.get("url") or ""), what)
+        u = web.clean(args.get("url"))
+        return fnmatch.fnmatchcase(u if urlsplit(u).path else u + "/", what)
     return fnmatch.fnmatchcase(json.dumps(args, sort_keys=True), what)
 
 
@@ -287,9 +297,10 @@ class Decision:
 
 
 def decide(tool: str, args: dict, *, mode: str, cwd: Path, rules: Rules, sandboxed: bool, ask_edits: bool = True,
-           readonly_mcp: bool = False, computer: bool = False, asks: bool = False) -> Decision:
+           readonly_mcp: bool = False, computer: bool = False, asks: bool = False, seen: set[str] | frozenset = frozenset()) -> Decision:
     """What happens with a use of a tool. `sandboxed`: commands really run in one; `computer`: the
-    screen, pointer and keyboard; `asks`: a tool that always asks but in `all`."""
+    screen, pointer and keyboard; `asks`: a tool that always asks but in `all`; `seen`: the web
+    addresses that didn't come from the model (web.key)."""
     outside = tool == "shell" and bool(args.get("outside"))
     as_tool = "outside" if outside else tool
     if tool in ("read", "edit", "search"):
@@ -318,6 +329,11 @@ def decide(tool: str, args: dict, *, mode: str, cwd: Path, rules: Rules, sandbox
             return Decision("allow")
     if computer or asks:
         return Decision("ask")
+    if tool == "fetch":
+        if web.local(args.get("url")):
+            return Decision("ask", "It's on this computer or its network")
+        if web.key(args.get("url")) not in seen:
+            return Decision("ask", "Coral wrote this address itself, and the site gets to see all of it")
     if tool in READS:
         return Decision("allow")
     if tool == "edit":

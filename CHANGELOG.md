@@ -9,6 +9,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 - **Undo**: a project is recorded before Coral changes it (apart from your own git). Undo the last turn, go back to an earlier one, put one file back, or redo.
 - **A sandbox** (bubblewrap) for the commands Coral runs: only the project can change, with no network and without your keys, browsers or desktop. A command that needs more asks.
 - **Modes**: Plan (only looks), Build, Auto (nothing inside the sandbox asks) and Allow everything; and **permission rules** per command or path, checked before the mode.
+- **The web**: Coral searches it (DuckDuckGo, or your own SearXNG) and reads pages and PDFs, in projects and in chats. An address it made up itself, or one on your network, asks first. Settings → Coral → Agent → Use the web.
 - **Checking**: after changes Coral runs the project's tests or build and fixes what fails.
 - **Extensions**: skills, commands (`/review`, `/test`, `/commit`, `/init`, `/explain` and yours), subagents, rules for certain files, hooks, plugins, MCP servers and memory, all plain files, listed and managed in the app. A project's own hooks, servers and rules are off until you trust it.
 - **Scheduled and headless runs**: `coral run "…"` for scripts and CI, `coral schedule` and the app's Scheduled page for work at a time.

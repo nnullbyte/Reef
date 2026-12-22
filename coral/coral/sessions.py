@@ -41,7 +41,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import computer, permissions, providers
+from . import computer, permissions, providers, web
 from .agent import Agent, Event
 from .config import HOME
 from .mcp import MCPManager, load_config
@@ -262,6 +262,8 @@ def seed(agent: Agent, history: list) -> None:
     """Earlier turns of a conversation (after a daemon restart): plain user and assistant text."""
     for m in history[-40:]:
         if isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str):
+            if m["role"] == "user":
+                agent.ws.seen |= web.addresses(m["content"])
             last = agent.messages[-1] if agent.messages else None
             if last and last["role"] == m["role"]:            # the steps between two answers aren't here
                 last["content"] += "\n\n" + m["content"]

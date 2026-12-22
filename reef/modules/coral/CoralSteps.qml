@@ -18,10 +18,10 @@ Item {
 
     readonly property var steps: Coral.messages.slice(from, to + 1)
     readonly property string summary: {
-        const n = { read: 0, search: 0, edit: 0, shell: 0, other: 0 };
+        const n = { read: 0, search: 0, edit: 0, shell: 0, web: 0, page: 0, other: 0 };
         const files = new Set();
         for (const s of steps) {
-            const t = ({ read_file: "read", list_dir: "read", glob: "search", grep: "search", edit_file: "edit", write_file: "edit", bash: "shell", verify: "shell" })[s.tool] ?? s.tool;
+            const t = ({ read_file: "read", list_dir: "read", glob: "search", grep: "search", edit_file: "edit", write_file: "edit", bash: "shell", verify: "shell", web_search: "web", fetch: "page" })[s.tool] ?? s.tool;
             if (t === "edit")
                 files.add(s.args?.path);
             else
@@ -30,6 +30,7 @@ Item {
         n.edit = files.size;
         return [n.read && I18n.trn("read %1 file", "read %1 files", n.read), n.search && I18n.trn("searched once", "searched %1 times", n.search),
             n.edit && I18n.trn("edited %1 file", "edited %1 files", n.edit), n.shell && I18n.trn("ran %1 command", "ran %1 commands", n.shell),
+            n.web && I18n.trn("searched the web once", "searched the web %1 times", n.web), n.page && I18n.trn("read %1 web page", "read %1 web pages", n.page),
             n.other && I18n.trn("%1 other step", "%1 other steps", n.other)].filter(x => x).join(", ").replace(/^./, c => c.toUpperCase());
     }
     readonly property int added: steps.reduce((a, s) => a + (s.added ?? 0), 0)

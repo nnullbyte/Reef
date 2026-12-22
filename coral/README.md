@@ -167,7 +167,8 @@ They are for ranking only; they are not an official leaderboard. The intelligenc
 | `verify`, `verify_rounds` | auto, 3 | run the folder's tests or build after changes (`off`), and how often what fails goes back |
 | `max_tool_rounds` | 40 | steps in a turn |
 | `tool_output`, `compact_at` | 8000, 0.75 | characters of a tool's output the model gets; how full the context gets before older turns are summed up |
-| `extra_tools` | [] | `fetch` (web pages), `todo` (a visible plan) |
+| `web`, `web_searxng` | true, "" | search the web and read pages; a SearXNG's address to search with instead of DuckDuckGo |
+| `extra_tools` | [] | `todo` (a visible plan) |
 | `memory`, `subagents`, `skills_off`, `logs` | true, true, [], true | |
 | `task_models`, `cloud_ctx` | {}, 64000 | see Providers |
 | `prompt_cache_mb` | 1024 | RAM llama-server keeps read prompts in |

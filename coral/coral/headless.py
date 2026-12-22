@@ -154,7 +154,7 @@ def _show(ev) -> None:
     d = ev.data
     if ev.kind == "tool_call":
         a = d["args"]
-        what = a.get("command") or a.get("path") or a.get("pattern") or a.get("files") or a.get("task") or ""
+        what = a.get("command") or a.get("path") or a.get("pattern") or a.get("files") or a.get("query") or a.get("url") or a.get("task") or ""
         print(f"  {ev.text}  {str(what).splitlines()[0][:100] if what else ''}", file=sys.stderr, flush=True)
     elif ev.kind == "tool_result" and (d["result"].startswith("ERROR") or d.get("denied")):
         print(f"    ✗ {d['result'].splitlines()[0][:140]}", file=sys.stderr, flush=True)

@@ -5,8 +5,8 @@
     edit     replace an exact piece of a file, or make a new one
     shell    a command, in the sandbox (sandbox.py); `outside` leaves it, and asks
 
-Two more can be turned on (Settings.extra_tools): `fetch` (a web page's text) and `todo` (a
-visible plan). What else a session has (skills, subagents, memory, MCP, the computer,
+With the web on (Settings.web), two more: `web_search` and `fetch`, a page as text (web.py). `todo`
+(a visible plan) can be turned on (Settings.extra_tools). What else a session has (skills, subagents, memory, MCP, the computer,
 pictures) comes from their own modules and only when there's something to use.
 """
 from __future__ import annotations
@@ -16,7 +16,6 @@ import asyncio
 import codecs
 import difflib
 import fnmatch
-import html
 import json
 import os
 import re
@@ -27,7 +26,7 @@ from pathlib import Path
 
 import httpx
 
-from . import context, sandbox
+from . import context, sandbox, web
 
 MAX_OUT = 8000                 # characters of a tool's output the model gets (Settings.tool_output)
 KEEP_OUT = 2_000_000           # characters of a command's output kept at all
@@ -53,8 +52,14 @@ SCHEMAS = [
         {"command": S, "timeout": I | {"description": "seconds, 120 by default"},
          "outside": B | {"description": "needs the network or to write elsewhere: runs unsandboxed, the user is asked"}}, ["command"]),
 ]
+WEB = [
+    _fn("web_search", "Search the web. Gives titles, addresses and a line of each page; read the best ones with fetch.",
+        {"query": S | {"description": "a few words, as in a search engine"}}, ["query"]),
+    _fn("fetch", "Read a web page or a PDF as text. Use an address from web_search, a page or the user.",
+        {"url": S, "offset": I | {"description": "where to go on in a long page"},
+         "links": B | {"description": "list the page's links instead of its text"}}, ["url"]),
+]
 EXTRA = {
-    "fetch": _fn("fetch", "Get a web page's text.", {"url": S}, ["url"]),
     "todo": _fn("todo", "Replace the visible plan, for work of several steps. One item in_progress at a time.",
                 {"todos": {"type": "array", "items": {"type": "object", "properties": {
                     "content": S, "status": {"type": "string", "enum": ["pending", "in_progress", "completed"]}},
@@ -75,6 +80,9 @@ class Workspace:
         self.on_output = None              # called with a command's output as it comes
         self._n = 0
         self.changed: list[Path] = []      # files edited since it was last emptied
+        self.searxng = ""                  # where web_search asks, instead of DuckDuckGo
+        self.seen: set[str] = set()        # addresses that came from the person, a search or a page (web.key)
+        self._pages: dict[str, web.Page] = {}
 
     def path(self, p: str | None) -> Path:
         q = Path(os.path.expanduser(p or "."))
@@ -120,7 +128,7 @@ class Workspace:
         if len(out) <= self.limit:
             return out
         self._n += 1
-        return context.clip(out, self.limit, self.outputs / f"{self._n}-{name}.txt" if self.outputs and name != "read" else None)
+        return context.clip(out, self.limit, self.outputs / f"{self._n}-{name}.txt" if self.outputs and name not in ("read", "fetch") else None)
 
     async def t_read(self, path, offset=1, limit=0):
         p = self.path(path)
@@ -314,18 +322,37 @@ class Workspace:
                 pass
         return p.returncode, plain("".join(got))
 
-    # ── the two extras ──────────────────────────────────────────────────
-    async def t_fetch(self, url):
-        async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers={"User-Agent": "Mozilla/5.0 coral"}) as c:
-            r = await c.get(url)
-        t = r.text
-        if "html" in r.headers.get("content-type", ""):
-            t = re.sub(r"(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>", " ", t)
-            t = re.sub(r"(?i)<br\s*/?>|</(p|div|h\d|li|tr)>", "\n", t)
-            t = html.unescape(re.sub(r"<[^>]+>", " ", t))
-            t = re.sub(r"[ \t]+", " ", t)
-            t = re.sub(r"\n\s*\n+", "\n\n", t)
-        return f"[{r.status_code}] {url}\n\n{t.strip()}"
+    # ── the web, and the plan ───────────────────────────────────────────
+    async def t_web_search(self, query):
+        rows = await web.search(query, self.searxng)
+        self.seen |= {web.key(r["url"]) for r in rows}
+        if not rows:
+            return "Nothing found. Try fewer or other words."
+        return f"[{web.NOTE}]\n\n" + "\n\n".join(f"{i}. {r['title']}\n{r['url']}\n{r['text'][:300]}".rstrip() for i, r in enumerate(rows, 1))
+
+    async def t_fetch(self, url, offset=0, links=False):
+        k = web.key(url)
+        start = max(0, int(offset or 0))
+        p = self._pages.get(k) if start or links else None         # going on in the page that was read
+        if not p:
+            p = await web.fetch(url)
+            self._pages = dict([*self._pages.items(), (k, p)][-4:])
+            self.seen |= {k, web.key(p.url)}
+        head = f"[{p.url}{' · ' + p.title if p.title else ''}. {web.NOTE}]\n\n"
+        if links:
+            rows = p.links[:web.LINKS]
+            self.seen |= {web.key(u) for _, u in rows}
+            more = f"\n… and {len(p.links) - len(rows)} more" if len(p.links) > len(rows) else ""
+            return head + "\n".join(f"- {t}: {u}" for t, u in rows) + more if rows else head + "It has no links."
+        if start and start >= len(p.text):
+            return f"ERROR: the page has {len(p.text)} characters"
+        room = max(500, self.limit - len(head) - 200)
+        part = p.text[start:start + room]
+        if start + room < len(p.text):
+            part = part[:part.rfind("\n") + 1 or part.rfind(" ") + 1 or room] if max(part.rfind("\n"), part.rfind(" ")) > room // 2 else part
+        end = start + len(part)
+        more = f"\n\n… {end} of {len(p.text)} characters. Go on with offset {end}." if end < len(p.text) else ""
+        return head + (part.strip() or "(no text)") + (f"\n\n{p.note}" if p.note else "") + more
 
     async def t_todo(self, todos):
         self.todos = todos

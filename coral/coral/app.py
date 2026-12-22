@@ -120,7 +120,7 @@ class ToolBlock(Collapsible):
 
     @staticmethod
     def _label(name: str, a: dict, mark: str) -> str:
-        arg = a.get("command") or a.get("pattern") or a.get("path") or a.get("files") or a.get("url") or a.get("task") or ""
+        arg = a.get("command") or a.get("pattern") or a.get("path") or a.get("files") or a.get("query") or a.get("url") or a.get("task") or ""
         if name == "todo":
             arg = f"{len(a.get('todos', []))} items"
         if not arg and a:

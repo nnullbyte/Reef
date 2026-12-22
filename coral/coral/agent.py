@@ -31,12 +31,12 @@ from typing import AsyncIterator, Awaitable, Callable
 import httpx
 
 from . import computer as computer_use
-from . import context, extras, hooks, imgtools, memory, permissions, prompt, toolcall, verify
+from . import context, extras, hooks, imgtools, memory, permissions, prompt, toolcall, verify, web
 from .checkpoints import Checkpoints
 from .config import DATA_DIR, HOME, Settings
 from .mcp import MCPManager
 from .runlog import RunLog
-from .tools import EXTRA, SCHEMAS, Workspace, _fn
+from .tools import EXTRA, SCHEMAS, WEB, Workspace, _fn
 
 REPEAT_WARN, REPEAT_STOP = 3, 5      # the same call with the same answer, this many times
 ERRORS_WARN = 5                      # failures in a row
@@ -136,6 +136,7 @@ class Agent:
         """Take the settings as they are now (the prompt keeps what it was started with)."""
         s, w = self.s, self.ws
         w.sandbox, w.network, w.writable, w.limit = s.sandbox, s.sandbox_network, s.sandbox_write, s.tool_output
+        w.searxng = s.web_searxng
         w.outputs = DATA_DIR / "outputs" / self.key
         self.max_rounds = s.max_tool_rounds if not self.role else self.max_rounds
 
@@ -188,11 +189,11 @@ class Agent:
             return self._frozen
         if self.role:
             text = f"{self.role.body}\n\nYou work in {cwd}. What you say last is your report to the agent that asked: only that is kept, so put the findings in it, with path:line."
-            self._frozen = (text, [t for t in SCHEMAS + list(EXTRA.values()) if t["function"]["name"] in (self.tool_names or ("read", "search"))])
+            self._frozen = (text, [t for t in SCHEMAS + (WEB if s.web else []) + list(EXTRA.values()) if t["function"]["name"] in (self.tool_names or ("read", "search"))])
             return self._frozen
         self._skills = {} if self.plain else extras.skills(cwd if self.work else None, s.skills_off)
         roles = extras.agents(cwd if self.work else None) if s.subagents and self.work and not self.plain else {}
-        tools = SCHEMAS + [EXTRA[t] for t in EXTRA if t in s.extra_tools]
+        tools = SCHEMAS + (WEB if s.web else []) + [EXTRA[t] for t in EXTRA if t in s.extra_tools]
         S = {"type": "string"}
         if self._skills:
             tools = tools + [_fn("skill", "Load a skill's instructions before a task it fits.", {"name": S | {"enum": sorted(self._skills)}}, ["name"])]
@@ -210,7 +211,7 @@ class Agent:
             mcp = self.mcp.tool_schemas(brief=True)
         text = prompt.system(cwd, work=self.work, sandboxed=self.ws.sandboxed, network=self.ws.network, instructions=self.instructions,
                              extra=(computer_use.PROMPT if self.computer else "") + (imgtools.PROMPT if self.images else ""),
-                             use_memory=s.memory and not self.plain, skills=self._skills, limit=max(1500, min(prompt.PROJECT_MAX, room)))
+                             use_memory=s.memory and not self.plain, web=s.web, skills=self._skills, limit=max(1500, min(prompt.PROJECT_MAX, room)))
         self._frozen = (text, tools + mcp)
         self.log.write("start", model=self.model_name, quant=self.quant, ctx=self.ctx, mode=self.mode, folder=str(cwd), local=self.local,
                        tool_style=self.tool_style, prompt=hashlib.md5(text.encode()).hexdigest()[:8], prompt_chars=len(text),
@@ -284,6 +285,8 @@ class Agent:
     async def _incoming(self, text: str) -> dict:
         first = not any(m["role"] == "user" for m in self.messages)
         body, pics = self.expand_mentions(text)
+        if not self.role:                  # a subagent's task is the model's words, not the person's
+            self.ws.seen |= web.addresses(text)
         if self.work and not self.role and self.mode != self._told_mode:
             if self._told_mode or self.mode != "build":
                 body = prompt.MODES[self.mode] + "\n\n" + body
@@ -323,7 +326,7 @@ class Agent:
         if at_images and name not in imgtools.ASKS:
             return permissions.Decision("allow")
         return permissions.decide(name, args, mode=self.mode, cwd=self.ws.cwd, rules=self._rules(), sandboxed=self.ws.sandboxed,
-                                  ask_edits=self.s.ask_edits if self.ask_edits is None else self.ask_edits, readonly_mcp=self.mcp.readonly(name), computer=at_computer, asks=at_images)
+                                  ask_edits=self.s.ask_edits if self.ask_edits is None else self.ask_edits, readonly_mcp=self.mcp.readonly(name), computer=at_computer, asks=at_images, seen=self.ws.seen)
 
     def _preview(self, name: str, args: dict) -> str:
         if self.computer is not None and name in computer_use.NAMES:
@@ -435,13 +438,13 @@ class Agent:
             return "ERROR: there's no such role"
         a = Agent(self.ws.cwd, self.mcp, self.s, key=self.key, work=self.work)
         a.role = it
-        a.tool_names = [toolcall.name(t, ["read", "search", "edit", "shell", "fetch", "todo"]) or "" for t in extras.as_list(it.head.get("tools"))] or ["read", "search"]
+        a.tool_names = [toolcall.name(t, ["read", "search", "edit", "shell", "web_search", "fetch", "todo"]) or "" for t in extras.as_list(it.head.get("tools"))] or ["read", "search"]
         a.mode = "plan" if self.mode == "plan" or it.head.get("mode") == "plan" or "edit" not in a.tool_names else self.mode
         steps = it.head.get("steps")
         a.max_rounds = steps if isinstance(steps, int) and 0 < steps <= 100 else 15
         a.api_base, a.api_headers, a.local, a.model_name = self.api_base, self.api_headers, self.local, self.model_name
         a.tool_style, a.ctx, a.think, a.temperature, a.route = self.tool_style, self.ctx, self.think, self.temperature, self.route
-        a.ask_edits = self.ask_edits
+        a.ask_edits, a.ws.seen = self.ask_edits, self.ws.seen
         a.rules, a._hooks, a.log, a.checkpoints, a._recorded, a._asked = self.rules, self.hooks, self.log, self.checkpoints, self._recorded, self._asked
         kind = {"explorer": "search", "reviewer": "review"}.get(role, "")
         a.switch(str(it.head.get("model") or "") or self.s.task_models.get(kind, ""))
@@ -535,7 +538,9 @@ class Agent:
                 break
             step += 1
             while self.inbox:
-                self.messages.append({"role": "user", "content": self.expand_mentions(self.inbox.pop(0))[0]})
+                said = self.inbox.pop(0)
+                self.ws.seen |= web.addresses(said)
+                self.messages.append({"role": "user", "content": self.expand_mentions(said)[0]})
             async for ev in self._make_room():
                 yield ev
             msg: dict = {"role": "assistant", "content": ""}

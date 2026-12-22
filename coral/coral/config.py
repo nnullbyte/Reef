@@ -57,7 +57,9 @@ class Settings:
     ask_edits: bool = True            # build: ask before each edit in the folder
     temperature: float = 0.6
     max_tool_rounds: int = 40         # steps a turn may take
-    extra_tools: list = field(default_factory=list)      # beyond read, search, edit and shell: fetch, todo
+    extra_tools: list = field(default_factory=list)      # beyond read, search, edit and shell: todo
+    web: bool = True                  # it may search the web and read pages (web.py)
+    web_searxng: str = ""             # a SearXNG to search with, http://…; "" = DuckDuckGo
     sandbox: bool = True              # commands run in bubblewrap, when it's there (sandbox.py)
     sandbox_network: bool = False     # … with the network
     sandbox_write: list = field(default_factory=list)    # folders it may change besides the one it works in
@@ -133,14 +135,14 @@ KV_QUANTS = ("f16", "q8_0", "q4_0")
 EFFORTS = ("low", "medium", "high")
 TOOL_FORMATS = ("native", "prompt")
 TASKS = ("code", "search", "review", "summary")
-EXTRA_TOOLS = ("fetch", "todo")
+EXTRA_TOOLS = ("todo",)
 
 
 def agent_settings(s: "Settings") -> dict:
     """The agent's settings, as the Coral app and Reef's Settings show them."""
     from .permissions import mode
     return {"mode": mode(s.permission_mode), **{k: getattr(s, k) for k in (
-        "ask_edits", "max_tool_rounds", "extra_tools", "sandbox", "sandbox_network", "sandbox_write", "checkpoints", "verify",
+        "ask_edits", "max_tool_rounds", "extra_tools", "web", "web_searxng", "sandbox", "sandbox_network", "sandbox_write", "checkpoints", "verify",
         "verify_rounds", "tool_output", "compact_at", "cloud_ctx", "prompt_cache_mb", "memory", "subagents", "skills_off", "logs", "task_models")}}
 
 
@@ -151,7 +153,7 @@ def set_agent_settings(s: "Settings", raw: dict) -> list[str]:
     refused = []
     for k, v in raw.items():
         words = isinstance(v, list) and all(isinstance(x, str) for x in v)
-        if k in ("ask_edits", "sandbox", "sandbox_network", "checkpoints", "memory", "subagents", "logs") and isinstance(v, bool):
+        if k in ("ask_edits", "sandbox", "sandbox_network", "checkpoints", "memory", "subagents", "logs", "web") and isinstance(v, bool):
             setattr(s, k, v)
         elif k in ranges and isinstance(v, (int, float)) and not isinstance(v, bool) and ranges[k][0] <= v <= ranges[k][1]:
             setattr(s, k, float(v) if k == "compact_at" else int(v))
@@ -161,6 +163,8 @@ def set_agent_settings(s: "Settings", raw: dict) -> list[str]:
             s.permission_mode = v
         elif k == "extra_tools" and words:
             s.extra_tools = [x for x in EXTRA_TOOLS if x in v]
+        elif k == "web_searxng" and isinstance(v, str) and (not v.strip() or v.strip().startswith(("http://", "https://"))):
+            s.web_searxng = v.strip()
         elif k in ("sandbox_write", "skills_off") and words:
             setattr(s, k, [x.strip() for x in v if x.strip()])
         elif k == "task_models" and isinstance(v, dict):

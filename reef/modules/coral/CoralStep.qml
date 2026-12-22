@@ -45,7 +45,8 @@ Item {
         case "agent": return ["smart_toy", a.role ?? "", String(a.task ?? "").split("\n")[0]];
         case "skill": return ["school", I18n.tr("Loaded the skill"), a.name ?? ""];
         case "remember": return ["bookmark_added", I18n.tr("Remembered"), a.fact ?? ""];
-        case "fetch": case "web_fetch": return ["public", I18n.tr("Fetched"), a.url ?? ""];
+        case "web_search": return ["travel_explore", I18n.tr("Searched the web"), a.query ?? ""];
+        case "fetch": case "web_fetch": return ["public", root.asking || msg.state === "denied" ? I18n.tr("Open") : I18n.tr("Read"), String(a.url ?? "").replace(/^https?:\/\/(www\.)?/, "")];
         case "todo": case "todo_write": return ["checklist", I18n.tr("Updated the plan"), ""];
         // From before: saved conversations still have them.
         case "list_dir": return ["folder_open", I18n.tr("Listed"), short(a.path || ".")];
@@ -89,7 +90,7 @@ Item {
     readonly property bool canOpen: tool !== "info" && (diff !== "" || output !== "" || (a.command ?? "").includes("\n"))
     // The end of what a command writes as it runs, or a subagent's last steps.
     readonly property string live: msg.state !== "running" ? "" : (msg.subs ?? []).length > 0
-        ? msg.subs.slice(-4).map(s => s.tool + "  " + String(s.args?.pattern ?? s.args?.path ?? s.args?.command ?? s.args?.files ?? "").split("\n")[0]).join("\n")
+        ? msg.subs.slice(-4).map(s => s.tool + "  " + String(s.args?.pattern ?? s.args?.path ?? s.args?.command ?? s.args?.files ?? s.args?.query ?? s.args?.url ?? "").split("\n")[0]).join("\n")
         : String(msg.output ?? "").replace(/\s+$/, "").split("\n").slice(-5).join("\n")
 
     Column {
@@ -439,6 +440,8 @@ Item {
     function why(text) {
         const mine = text.match(/^Your rule (.*)$/);
         return mine ? I18n.tr("Your rule %1", mine[1]) : ({ "It's outside the folder": I18n.tr("It's outside the folder"), "It decides what may run here": I18n.tr("It decides what may run here"),
+            "It's on this computer or its network": I18n.tr("It's on this computer or its network"),
+            "Coral wrote this address itself, and the site gets to see all of it": I18n.tr("Coral wrote this address itself, and the site gets to see all of it"),
             "It runs outside the sandbox": I18n.tr("It runs outside the sandbox: with the network, and it can change anything"),
             "There's no sandbox on this computer": I18n.tr("There's no sandbox on this computer (bubblewrap isn't installed)"),
             "To check the changes": I18n.tr("To check the changes") })[text] ?? text;

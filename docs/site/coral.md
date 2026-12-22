@@ -75,6 +75,14 @@ When Coral asks, **Always** covers that kind of thing for the session (it says w
 
 Commands run in a sandbox (bubblewrap): they can read your computer but only change the project, with no network, and without your keys, browsers or desktop. A command that needs more asks to run outside. Settings → Coral → Agent can give it the network, or turn it off (then every command asks).
 
+### The web
+
+Coral searches the web and reads pages when it needs something recent or isn't sure, and links the pages it used. It searches with DuckDuckGo, with no account or key; Settings → Coral → Agent takes the address of your own SearXNG instead, or turns the web off.
+
+- The model stays on your computer, but what it searches for and the pages it opens don't: those sites see them.
+- It opens addresses you wrote, a search found or a page links to. One it made up itself asks first, and so does anything on your computer or network (such as `localhost:3000`). A rule like `fetch(https://docs.python.org/*)` allows a site for good.
+- It reads text and PDFs. Pages that only work with scripts, a sign-in or a check for people can't be read.
+
 ### Undo
 
 The project is recorded before Coral changes it, in a place of Coral's own: your git repository isn't touched, and it works without one. The side pane's **Changes** shows every file that's different since the session began. Undo the last turn, go back to an earlier one, put one file back, or redo. It's kept for 14 days. In your home folder and in very large folders only the files Coral edits can be put back.
@@ -115,9 +123,9 @@ mode: build
 Update the changelog, tag the version and… $ARGUMENTS
 ```
 
-- A command may have `mode` (it can only lower the freedom there is) and `agent`, a subagent that does it. A subagent has `tools` (`[read, search, edit, shell]`), `mode: plan` if it only looks, `steps` and `model`. A rule has `paths` (`["*.py", "docs/**"]`); without them it always applies.
+- A command may have `mode` (it can only lower the freedom there is) and `agent`, a subagent that does it. A subagent has `tools` (`[read, search, edit, shell, web_search, fetch]`), `mode: plan` if it only looks, `steps` and `model`. A rule has `paths` (`["*.py", "docs/**"]`); without them it always applies.
 - **Hooks**: `{"after_edit": [{"match": "edit(*.py)", "command": "ruff format \"$CORAL_FILE\""}]}`. The events are `session_start`, `prompt`, `before_tool` (exit 2 stops it, and what it writes to stderr is the reason), `after_tool`, `after_edit`, `stop` (exit 2 sends Coral on) and `session_end`. A hook gets the event as JSON on its input.
-- **Permission rules** look like `shell(npm test)`, `shell(git push*)`, `edit(docs/**)`, `read(.env)` or `mcp__github__*`; `outside(…)` is for commands that leave the sandbox. Never comes before Ask, and Ask before Allow. Your keys (`~/.ssh`, `~/.gnupg`…) are never read, whatever the rules.
+- **Permission rules** look like `shell(npm test)`, `shell(git push*)`, `edit(docs/**)`, `read(.env)`, `fetch(https://docs.python.org/*)` or `mcp__github__*`; `outside(…)` is for commands that leave the sandbox. Never comes before Ask, and Ask before Allow. Your keys (`~/.ssh`, `~/.gnupg`…) are never read, whatever the rules.
 - **MCP servers** use the same file as Claude Code; a project's `.mcp.json` counts too. `"tools": ["a", "b"]` keeps only some of a server's tools, which a small model is better off with.
 
 ```json
