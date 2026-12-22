@@ -245,7 +245,7 @@ Singleton {
         if (_sid !== "")
             return _stream(text);
         const id = _id;
-        CoralEngine._call("POST", "/coral/agent", { cwd: _draft + "/work", model: CoralAgent._model(), mode: "edits", computer: false, images: false }, (ok, r) => {
+        CoralEngine._call("POST", "/coral/agent", { cwd: _draft + "/work", model: CoralAgent._model(), mode: "build", ask_edits: false, plain: true, computer: false, images: false }, (ok, r) => {
             if (id !== _id || !busy)
                 return;
             if (!ok)
@@ -261,13 +261,13 @@ Singleton {
     function _stream(text) {
         _req = request.createObject(root, {
             body: JSON.stringify({ text: text }),
-            command: ["curl", "-sS", "-N", "-m", "3600", "-X", "POST", "-H", "Content-Type: application/json",
-                "--data-binary", "@-", "-w", "\n__REEF_STATUS__ %{http_code}\n", CoralEngine.base + "/coral/agent/" + _sid + "/send"]
+            command: CoralEngine.curl(["-N", "-m", "3600", "-X", "POST", "-H", "Content-Type: application/json",
+                "--data-binary", "@-", "-w", "\n__REEF_STATUS__ %{http_code}\n", CoralEngine.base + "/coral/agent/" + _sid + "/send"])
         });
         _req.running = true;
     }
     function _event(ev) {
-        const edit = ev.text === "write_file" || ev.text === "edit_file";
+        const edit = ev.text === "edit";
         switch (ev.kind) {
         case "text":
             _set({ text: _turn().text + ev.text });

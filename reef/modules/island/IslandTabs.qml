@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import qs.theme
+import qs.services
 import qs.components
 
 // The expanded Island's tabs (parts/Island-Now): a column of small black circles to
@@ -66,16 +67,15 @@ Column {
                 color: tab.current ? Colors.islandAccent : Colors.on.islandVariant
             }
 
-            // Coral's glyph is a ring.
-            Rectangle {
+            // Coral's is its mark, in color while it's the tab shown.
+            CoralMark {
                 anchors.centerIn: parent
                 visible: tab.modelData.icon === ""
-                width: Tokens.coralRing
-                height: Tokens.coralRing
-                radius: Tokens.pill(width)
-                color: "transparent"
-                border.width: Tokens.spaceHalf
-                border.color: tab.current ? Colors.islandAccent : Colors.on.islandVariant
+                size: Tokens.iconSm
+                busy: Coral.busy
+                plain: !tab.current
+                plainColor: Colors.on.islandVariant
+                onIsland: true
             }
 
             MouseArea {

@@ -186,6 +186,10 @@ def main():
     # Terminal colors (services/AppTheme): hues, tones and contrast for the ANSI palette.
     term = {k: v for k, v in t["color"].get("terminal", {}).items() if k != "note"}
     w(f"    readonly property var terminal: ({js(term)})")
+    # Coral's mark: five colors round it per choice.
+    mark = {k: v for k, v in t["color"].get("coralMark", {}).items() if k != "note"}
+    w("    // Coral's mark: { rainbow: [five colors], coral: […] }")
+    w(f"    readonly property var coralMark: ({js(mark)})")
     # The Weather app's living sky (fixed colors; SURFACES.md → Weather): keys camelCased,
     # the conditions keyed by name, the on-weather inks as QML colors.
     wx = t.get("weather")

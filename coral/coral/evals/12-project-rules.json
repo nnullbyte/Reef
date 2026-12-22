@@ -1,0 +1,9 @@
+{
+ "about": "what AGENTS.md says",
+ "ask": "Add a function double(n) to num.py that returns twice n.",
+ "files": {
+  "AGENTS.md": "Every function has a docstring in one line that ends with a full stop.\n",
+  "num.py": "def half(n):\n    \"\"\"Half of n.\"\"\"\n    return n / 2\n"
+ },
+ "check": "python3 -c 'import num; assert num.double(4) == 8 and num.half(4) == 2; d = num.double.__doc__; assert d and d.strip().endswith(\".\") and \"\\n\" not in d.strip()'"
+}

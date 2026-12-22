@@ -6,7 +6,7 @@ import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-HOME = Path.home()
+HOME = Path.home().resolve()
 DATA_DIR = Path(os.environ.get("CORAL_HOME", Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "coral"))
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "coral"
 MODELS_DIR = DATA_DIR / "models"
@@ -31,6 +31,7 @@ class Settings:
     ram_reserve_gb: float = 5.0       # left free for the OS + Coral itself
     ram_bandwidth_gbs: float = 0.0    # 0 = a cautious guess (hardware.ram_bandwidth_gbs); ~60 for DDR5
     gpu_bandwidth_gbs: float = 0.0    # 0 = measured (NVML) or guessed
+    chat_template: str = ""           # instead of the models' own: a .jinja file or one of llama.cpp's names
     extra_args: str = ""              # appended to llama-server, e.g. "--spec-type ngram-mod"
     vision: bool = False              # (older name for mmproj; either one on means on)
     auto_setup: bool = True           # the daemon sets up what's missing at start (essentials.py: whisper.cpp,
@@ -52,9 +53,28 @@ class Settings:
     speech_languages: list = field(default_factory=lambda: ["en"])   # what the provider's voice speaks
     voice_language: str = "en"        # the local voice for a language with none of its own
     # --- agent ------------------------------------------------------------
-    permission_mode: str = "ask"      # ask | edits | yolo | all (yolo plus the computer and image workflows)
+    permission_mode: str = "build"    # plan | build | auto | all (permissions.py; ask, edits and yolo still read)
+    ask_edits: bool = True            # build: ask before each edit in the folder
     temperature: float = 0.6
-    max_tool_rounds: int = 40
+    max_tool_rounds: int = 40         # steps a turn may take
+    extra_tools: list = field(default_factory=list)      # beyond read, search, edit and shell: fetch, todo
+    sandbox: bool = True              # commands run in bubblewrap, when it's there (sandbox.py)
+    sandbox_network: bool = False     # … with the network
+    sandbox_write: list = field(default_factory=list)    # folders it may change besides the one it works in
+    checkpoints: bool = True          # undo: the folder is recorded before the agent changes it (checkpoints.py)
+    verify: str = "auto"              # auto (the folder's tests or build after changes) | off
+    verify_rounds: int = 3            # how many times what fails goes back to the model
+    tool_output: int = 8000           # characters of a tool's output the model gets
+    compact_at: float = 0.75          # how full the context gets before old turns are summed up
+    cloud_ctx: int = 64000            # the context to count on where the server doesn't say
+    prompt_cache_mb: int = 1024       # RAM llama-server keeps read prompts in (0: none beyond the current one)
+    memory: bool = True               # what's remembered between conversations (memory.py)
+    subagents: bool = True            # it may hand work to roles of their own (builtin/agents)
+    skills_off: list = field(default_factory=list)       # skills left out, by name
+    logs: bool = True                 # what each run did (runlog.py)
+    # The model for a kind of work, "" being the conversation's: code (working in a folder), search (the
+    # explorer), review (the reviewer), summary (compaction). {"search": "groq/openai/gpt-oss-20b"}
+    task_models: dict = field(default_factory=dict)
     last_model: str = ""
     # --- images (images.py: ComfyUI) -------------------------------------------
     image_dir: str = ""               # where pictures are saved; "" = ~/Pictures/Coral
@@ -105,11 +125,49 @@ class Settings:
     def save(self) -> None:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(json.dumps(asdict(self), indent=2))
+        CONFIG_FILE.chmod(0o600)          # providers may hold keys
 
 
 # What a model's settings may hold, and the values each takes.
 KV_QUANTS = ("f16", "q8_0", "q4_0")
 EFFORTS = ("low", "medium", "high")
+TOOL_FORMATS = ("native", "prompt")
+TASKS = ("code", "search", "review", "summary")
+EXTRA_TOOLS = ("fetch", "todo")
+
+
+def agent_settings(s: "Settings") -> dict:
+    """The agent's settings, as the Coral app and Reef's Settings show them."""
+    from .permissions import mode
+    return {"mode": mode(s.permission_mode), **{k: getattr(s, k) for k in (
+        "ask_edits", "max_tool_rounds", "extra_tools", "sandbox", "sandbox_network", "sandbox_write", "checkpoints", "verify",
+        "verify_rounds", "tool_output", "compact_at", "cloud_ctx", "prompt_cache_mb", "memory", "subagents", "skills_off", "logs", "task_models")}}
+
+
+def set_agent_settings(s: "Settings", raw: dict) -> list[str]:
+    """Take the known ones with sane values; what was refused."""
+    ranges = {"max_tool_rounds": (1, 500), "verify_rounds": (0, 10), "tool_output": (1000, 100_000), "cloud_ctx": (4096, 2_000_000),
+              "prompt_cache_mb": (0, 65536), "compact_at": (0.3, 0.95)}
+    refused = []
+    for k, v in raw.items():
+        words = isinstance(v, list) and all(isinstance(x, str) for x in v)
+        if k in ("ask_edits", "sandbox", "sandbox_network", "checkpoints", "memory", "subagents", "logs") and isinstance(v, bool):
+            setattr(s, k, v)
+        elif k in ranges and isinstance(v, (int, float)) and not isinstance(v, bool) and ranges[k][0] <= v <= ranges[k][1]:
+            setattr(s, k, float(v) if k == "compact_at" else int(v))
+        elif k == "verify" and v in ("auto", "off"):
+            s.verify = v
+        elif k == "mode" and v in ("plan", "build", "auto", "all"):
+            s.permission_mode = v
+        elif k == "extra_tools" and words:
+            s.extra_tools = [x for x in EXTRA_TOOLS if x in v]
+        elif k in ("sandbox_write", "skills_off") and words:
+            setattr(s, k, [x.strip() for x in v if x.strip()])
+        elif k == "task_models" and isinstance(v, dict):
+            s.task_models = {t: str(v[t]).strip() for t in TASKS if str(v.get(t) or "").strip()}
+        else:
+            refused.append(k)
+    return refused
 
 
 def clean_model_settings(raw: dict) -> dict:
@@ -132,6 +190,10 @@ def clean_model_settings(raw: dict) -> dict:
         out["max_tokens"] = raw["max_tokens"]
     if isinstance(raw.get("extra_args"), str) and raw["extra_args"].strip():
         out["extra_args"] = raw["extra_args"].strip()[:500]
+    if raw.get("tool_format") in TOOL_FORMATS:
+        out["tool_format"] = raw["tool_format"]
+    if isinstance(raw.get("chat_template"), str) and raw["chat_template"].strip():
+        out["chat_template"] = raw["chat_template"].strip()[:500]
     return out
 
 

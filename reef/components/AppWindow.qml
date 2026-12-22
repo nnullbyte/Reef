@@ -29,6 +29,10 @@ import qs.services
 // Tiled (tiled: true, the Coral app): Hyprland's layout sets the size, so the window never
 // resizes itself and its minimum is only the rail and a little content.
 //
+// An app with a sidebar of its own (the Coral app): `sidebar` replaces the search, the main
+// action and the rows; it gets `folded` from the window, and `navShown: false` hides it. Its text
+// may keep the shell's size (textScale), and its close button may be smaller (closeSize).
+//
 // Keys: Ctrl+F searches, Ctrl+W closes (closeRequested), Ctrl+1…9 emit pageRequested(0…8),
 // Escape emits escapePressed (the app decides: clear the search, close a dialog, close).
 FloatingWindow {
@@ -39,7 +43,14 @@ FloatingWindow {
     property real navWidth: Tokens.appNavWidth
     property real navRow: Tokens.appNavRow
     property real minimumContentWidth: designWidth / 3
-    readonly property real textScale: Tokens.appTextScale
+    property real textScale: Tokens.appTextScale
+    property alias sidebar: sideSlot.data
+    readonly property bool ownSidebar: sideSlot.children.length > 0
+    property bool navShown: true
+    property color navColor: Colors.surfaceContainer
+    property real railWidth: Tokens.appRailWidth
+    property real closeSize: Tokens.settingsClose
+    property real closeMargin: Tokens.space3
     property bool tiled: false
 
     property string searchPlaceholder: ""
@@ -62,7 +73,8 @@ FloatingWindow {
     signal searchAccepted
     signal pageRequested(int index)
 
-    readonly property bool compact: width < Tokens.appCompactWidth
+    property real compactWidth: Tokens.appCompactWidth
+    readonly property bool compact: width < compactWidth
     // The rail opens out while its search is in use.
     readonly property bool railOpen: compact && (search.activeFocus || search.text !== "")
     readonly property bool folded: compact && !railOpen
@@ -73,7 +85,7 @@ FloatingWindow {
     readonly property int wantHeight: Math.round(Math.min(designHeight, screenHeight - Tokens.cayHeight - Tokens.space6 * 2))
     implicitWidth: wantWidth
     implicitHeight: wantHeight
-    minimumSize: tiled ? Qt.size(Tokens.appRailWidth + Tokens.space12, Tokens.space12)
+    minimumSize: tiled ? Qt.size(railWidth + Tokens.space12, Tokens.space12)
         : Qt.size(Math.min(wantWidth, navWidth + minimumContentWidth), Math.min(wantHeight, designHeight / 2))
     color: Colors.surfaceContainerLow
 
@@ -168,20 +180,30 @@ FloatingWindow {
         Spring {
             id: navSpring
             spec: Motion.spatialDefault
-            target: root.folded ? Tokens.appRailWidth : root.navWidth
+            target: !root.navShown ? 0 : root.folded ? root.railWidth : root.navWidth
         }
         Rectangle {
             id: nav
             width: navSpring.value
             height: parent.height
-            color: Colors.surfaceContainer
+            color: root.navColor
             clip: true
 
             Accessible.role: Accessible.PageTabList
             Accessible.name: root.title
 
+            // An app's own: as wide as it will be, so nothing reflows while the sidebar slides.
+            Item {
+                id: sideSlot
+                visible: nav.width > 0
+                x: nav.width - width
+                width: root.folded ? root.railWidth : root.navWidth
+                height: parent.height
+            }
+
             Flickable {
                 id: navFlick
+                visible: !root.ownSidebar
                 anchors.fill: parent
                 onHeightChanged: if (root._navShown) root.revealNav(root._navShown)
                 contentHeight: navColumn.implicitHeight + Tokens.space4 * 2
@@ -342,17 +364,17 @@ FloatingWindow {
         Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Tokens.space3
-            width: Tokens.settingsClose
-            height: Tokens.settingsClose
+            anchors.margins: root.closeMargin
+            width: root.closeSize
+            height: root.closeSize
             radius: Tokens.pill(height)
             color: root.closeColor
             z: 10
             CayButton {
                 anchors.fill: parent
-                size: Tokens.settingsClose
+                size: root.closeSize
                 icon: "close"
-                iconSize: Tokens.iconSm
+                iconSize: Math.min(Tokens.iconSm, root.closeSize * 0.6)
                 contentColor: root.closeContentColor
                 label: root.closeLabel
                 onClicked: root.closeRequested()

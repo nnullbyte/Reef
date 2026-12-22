@@ -132,7 +132,7 @@ Singleton {
     readonly property real notchShortcutWidth: 200 * zoom
     readonly property real notchShortcutHeight: 56 * zoom
     readonly property real notchGlance: 128 * zoom
-    readonly property real notchCoralRing: 30 * zoom
+    readonly property real notchCoralMark: 30 * zoom
     readonly property real islandCollapsedHeight: 32 * zoom
     readonly property real islandCollapsedWidth: 120 * zoom
     readonly property real pearlSize: 160 * zoom
@@ -191,7 +191,6 @@ Singleton {
     readonly property real visualizerBar: 3 * zoom
     readonly property real visualizerHeight: 16 * zoom
     readonly property real recordingDot: 10 * zoom
-    readonly property real coralRing: 12 * zoom
     readonly property real coralAvatar: 28 * zoom
     readonly property real coralButton: 36 * zoom
     readonly property real coralFieldHeight: 48 * zoom
@@ -200,25 +199,26 @@ Singleton {
     readonly property real coralBubbleRadius: (squared ? Math.min(20, 4) : 20) * zoom
     readonly property real coralBubbleTail: 6 * zoom
     readonly property real coralChatMaxHeight: 360 * zoom
+    readonly property real coralGreetingMark: 40 * zoom
     readonly property real coralOrbCore: 52 * zoom
     readonly property real coralOrbMark: 28 * zoom
     readonly property real coralOutline: 2 * zoom
     readonly property real coralTranscriptWidth: 560 * zoom
     readonly property real coralAppWidth: 1120 * zoom
     readonly property real coralAppHeight: 760 * zoom
-    readonly property real coralAppColumn: 760 * zoom
-    readonly property real coralAppBubbleWidth: 600 * zoom
-    readonly property real coralAppThumb: 72 * zoom
-    readonly property real coralAppTool: 32 * zoom
+    readonly property real coralAppColumn: 720 * zoom
+    readonly property real coralAppBubbleWidth: 520 * zoom
+    readonly property real coralAppThumb: 56 * zoom
+    readonly property real coralAppTool: 26 * zoom
     readonly property real coralComposerMax: 200 * zoom
     readonly property real coralMenuWidth: 300 * zoom
-    readonly property real coralModelRow: 88 * zoom
-    readonly property real coralBar: 8 * zoom
-    readonly property real coralSpark: 48 * zoom
+    readonly property real coralModelRow: 60 * zoom
+    readonly property real coralBar: 6 * zoom
+    readonly property real coralSpark: 40 * zoom
     readonly property real coralCardMin: 300 * zoom
-    readonly property real coralDiffLine: 24 * zoom
-    readonly property real coralChip: 30 * zoom
-    readonly property real coralQuant: 36 * zoom
+    readonly property real coralDiffLine: 20 * zoom
+    readonly property real coralChip: 22 * zoom
+    readonly property real coralQuant: 28 * zoom
     readonly property real wavesThickness: 10 * zoom
     readonly property real wavesAmplitude: 9 * zoom
     readonly property real wavesGlow: 28 * zoom
@@ -231,16 +231,32 @@ Singleton {
     readonly property real dictationMargin: 72 * zoom
     readonly property real controlStepWidth: 340 * zoom
     readonly property real controlKeyHeight: 24 * zoom
-    readonly property real coralSettingsRow: 60 * zoom
+    readonly property real coralSettingsRow: 48 * zoom
     readonly property real coralSettingsSlider: 220 * zoom
     readonly property real coralSettingsField: 300 * zoom
-    readonly property real coralCostChip: 24 * zoom
+    readonly property real coralCostChip: 20 * zoom
     readonly property real coralImagePreview: 200 * zoom
     readonly property real coralImageChat: 300 * zoom
     readonly property real coralImageTile: 150 * zoom
-    readonly property real coralWorkflowRow: 64 * zoom
-    readonly property real coralTag: 26 * zoom
-    readonly property real coralSpeedCol: 104 * zoom
+    readonly property real coralWorkflowRow: 52 * zoom
+    readonly property real coralTag: 20 * zoom
+    readonly property real coralSpeedCol: 84 * zoom
+    readonly property real coralSideWidth: 232 * zoom
+    readonly property real coralSideRow: 30 * zoom
+    readonly property real coralHead: 44 * zoom
+    readonly property real coralControl: 28 * zoom
+    readonly property real coralStep: 26 * zoom
+    readonly property real coralPaneWidth: 400 * zoom
+    readonly property real coralPaneMin: 280 * zoom
+    readonly property real coralMainMin: 360 * zoom
+    readonly property real coralContextRing: 14 * zoom
+    readonly property real coralContextStroke: 2 * zoom
+    readonly property real coralDot: 6 * zoom
+    readonly property real coralSuggestWidth: 440 * zoom
+    readonly property real coralSuggestHeight: 264 * zoom
+    readonly property real coralEntry: 44 * zoom
+    readonly property real coralCarouselGap: 16 * zoom
+    readonly property real coralViewerButton: 40 * zoom
     readonly property real iconOsd: 22 * zoom
     readonly property real osdWidth: 72 * zoom
     readonly property real osdHeight: 260 * zoom
@@ -850,6 +866,8 @@ Singleton {
     })
     readonly property var islandToneIds: ["black", "graphite", "tinted", "light"]
     readonly property var terminal: ({"hues": {"red": 30, "green": 140, "yellow": 85, "blue": 265, "magenta": 330, "cyan": 200}, "harmonize": 0.35, "maxShift": 15, "minContrast": 4.5, "dimContrast": 3, "dark": {"tone": 72, "brightTone": 82, "chroma": 44}, "light": {"tone": 42, "brightTone": 34, "chroma": 52}, "opacity": 0.86})
+    // Coral's mark: { rainbow: [five colors], coral: […] }
+    readonly property var coralMark: ({"rainbow": ["#ff7350", "#ffc25e", "#3fd0b6", "#4b9bff", "#a06bff"], "coral": ["#ff6f52", "#ff4a86", "#8f5bff", "#ff7a8a", "#ffb257"]})
     // Weather: { onWeather, onWeatherVariant, gray, cloud, rain, snow, fog, flash, bolt, sun, moon,
     //           sky: [{ name, elevation, colors: [top, middle, horizon], shade }], conditions: { name: {…} } }
     readonly property var weather: ({"onWeather": "#ffffff", "onWeatherVariant": "#d9ffffff", "gray": "#7c8590", "cloud": {"day": "#ffffff", "golden": "#ffd9c0", "night": "#2a3350", "light": "#c3c9d2", "dark": "#4a5260"}, "rain": "#dbe6f5", "snow": "#ffffff", "fog": "#dfe3e8", "flash": "#c9d4ff", "bolt": "#f4f6ff", "sun": {"disc": "#fff6dc", "glow": "#ffe2a0", "low": "#ffb46a"}, "moon": {"disc": "#e9ecf5", "glow": "#c9d6ff"}, "range": ["#8fd0e8", "#f9e08a", "#f9a86a"], "uv": ["#7fd38a", "#f6e36a", "#f6a35a", "#ef6a6a", "#b07ae8"], "sky": [{"name": "night", "elevation": -18, "colors": ["#05070f", "#0b1226", "#182340"], "shade": "#04060c"}, {"name": "astronomical", "elevation": -12, "colors": ["#0a1028", "#18214a", "#2e2f5e"], "shade": "#070a1a"}, {"name": "nautical", "elevation": -6, "colors": ["#18204a", "#3b3b72", "#8a5a7a"], "shade": "#0e1230"}, {"name": "civil", "elevation": -2, "colors": ["#2b3a78", "#8a6a9a", "#f19a73"], "shade": "#1a1f45"}, {"name": "golden", "elevation": 4, "colors": ["#3f6bb0", "#c99a8f", "#ffc27a"], "shade": "#22325c"}, {"name": "day", "elevation": 20, "colors": ["#2f73c9", "#5d9be0", "#a9cff2"], "shade": "#143460"}], "conditions": {"clear": {"gray": 0, "clouds": 0, "precip": "none"}, "mostly-clear": {"gray": 0, "clouds": 0.15, "precip": "none"}, "partly-cloudy": {"gray": 0.1, "clouds": 0.45, "precip": "none"}, "overcast": {"gray": 0.55, "clouds": 1, "precip": "none", "shade": "#2c3440"}, "fog": {"gray": 0.7, "clouds": 0.6, "precip": "none", "fog": 1, "shade": "#30363e"}, "drizzle": {"gray": 0.5, "clouds": 0.9, "precip": "drizzle", "rate": 0.3, "shade": "#29313d"}, "rain": {"gray": 0.6, "clouds": 1, "precip": "rain", "rate": 0.6, "shade": "#232b36"}, "heavy-rain": {"gray": 0.7, "clouds": 1, "precip": "rain", "rate": 1, "shade": "#1c232d"}, "freezing-rain": {"gray": 0.6, "clouds": 1, "precip": "rain", "rate": 0.6, "settles": true, "shade": "#232b36"}, "snow": {"gray": 0.45, "clouds": 1, "precip": "snow", "rate": 0.5, "settles": true, "shade": "#2f3642"}, "heavy-snow": {"gray": 0.55, "clouds": 1, "precip": "snow", "rate": 1, "settles": true, "shade": "#343b47"}, "sleet": {"gray": 0.55, "clouds": 1, "precip": "sleet", "rate": 0.6, "shade": "#2a313c"}, "thunderstorm": {"gray": 0.8, "clouds": 1, "precip": "rain", "rate": 0.9, "lightning": true, "shade": "#151a22"}, "thunderstorm-hail": {"gray": 0.8, "clouds": 1, "precip": "hail", "rate": 0.9, "lightning": true, "shade": "#151a22"}}})
@@ -928,6 +946,11 @@ Singleton {
     readonly property real pearlSquash: 0.14
     readonly property real pearlWobble: 8
     readonly property real passwordSpin: -120
+    readonly property real coralMarkPose: 2400
+    readonly property real coralMarkRest: 0.3
+    readonly property real coralMarkTurn: 28
+    readonly property real coralMarkIdle: 0.75
+    readonly property real coralMarkBusy: 1.9
     readonly property real coralBeat: 520
     readonly property real coralBeatAngle: 60
     readonly property real coralPoll: 2000

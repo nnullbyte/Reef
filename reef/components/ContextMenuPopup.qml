@@ -18,6 +18,8 @@ Item {
     // Where: a point (w = h = 0) or a rect to sit beside, in this item's coordinates.
     property rect anchorRect: Qt.rect(0, 0, 0, 0)
     property string side: "below"
+    property string align: "center"       // above or below something: center | start | end (which edges meet)
+    property bool dense: false            // smaller rows and text (ContextMenu.dense)
     signal dismissed
 
     function show(model, opts) {
@@ -25,6 +27,7 @@ Item {
         root.model = model;
         root.header = opts.header ?? null;
         root.side = opts.side ?? "below";
+        root.align = opts.align ?? "center";
         if (opts.beside) {
             const p = opts.beside.mapToItem(root, 0, 0), q = opts.beside.mapToItem(root, opts.beside.width, opts.beside.height);
             anchorRect = Qt.rect(p.x, p.y, q.x - p.x, q.y - p.y);
@@ -77,6 +80,8 @@ Item {
     readonly property real menuX: atPoint ? (flipX ? anchorRect.x - menu.width : anchorRect.x)
         : side === "right" ? (flipX ? anchorRect.x - gap - menu.width : anchorRect.x + anchorRect.width + gap)
         : side === "left" ? (flipX ? anchorRect.x + anchorRect.width + gap : anchorRect.x - gap - menu.width)
+        : align === "start" ? anchorRect.x
+        : align === "end" ? anchorRect.x + anchorRect.width - menu.width
         : anchorRect.x + anchorRect.width / 2 - menu.width / 2
     readonly property real menuY: atPoint ? (flipY ? anchorRect.y - menu.height : anchorRect.y)
         : side === "below" ? (flipY ? anchorRect.y - gap - menu.height : anchorRect.y + anchorRect.height + gap)
@@ -97,6 +102,7 @@ Item {
     ContextMenu {
         id: menu
         model: root.model
+        dense: root.dense
         header: root.header
         maxHeight: root.height - Tokens.space2 * 2
         x: root.clamp(root.menuX, Tokens.space2, root.width - width - Tokens.space2)

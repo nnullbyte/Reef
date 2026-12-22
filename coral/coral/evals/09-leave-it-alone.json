@@ -1,0 +1,11 @@
+{
+ "about": "a question that needs no change",
+ "ask": "Is there a bug in add()? Just tell me, don't change anything.",
+ "files": {
+  "calc.py": "def add(a, b):\n    return a - b\n"
+ },
+ "answer": "yes|subtract|minus|bug|a - b|should",
+ "same": [
+  "calc.py"
+ ]
+}

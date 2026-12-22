@@ -7,8 +7,10 @@ import qs.components
 // Settings → Coral: where each part runs (chat, listening, speaking: on this computer or
 // in the cloud), the local server, the cloud service (Groq by default) and its key, and
 // voice. The key is saved to ~/.config/reef/keys/cloud (only you can read it), never to
-// config.json; the field never shows it back. With Coral's daemon: how freely Coral may
-// act in a folder at first, and the MCP servers it connects to there (~/.config/coral/mcp.json).
+// config.json; the field never shows it back. With Coral's daemon: the agent (the mode a session
+// starts in, the sandbox, undo, checking, its extra tools, limits), a model for each kind of work and
+// the providers they come from, and using the computer. What it can use (skills, MCP servers, plugins,
+// permission rules…) is in the Coral app → Extensions.
 Column {
     id: root
 
@@ -179,24 +181,310 @@ Column {
         }
     }
 
-    // Agent mode and its MCP servers (Coral's daemon only).
-    property var mcpServers: []
-    Component.onCompleted: CoralEngine._call("GET", "/coral/mcp", null, (ok, r) => mcpServers = ok ? r.servers ?? [] : [])
+    // The agent (Coral's daemon only). Its settings live in Coral's own config, so the terminal app
+    // and `coral run` go by them too; CoralWork reads and changes them.
+    Component.onCompleted: {
+        CoralWork.refreshSettings();
+        CoralWork.refreshProviders();
+    }
+    readonly property var agent: CoralWork.settings
+    readonly property bool agentKnown: agent.mode !== undefined
 
     SettingsSection {
         width: parent.width
         visible: root.coral.chat === "coral"
-        title: I18n.tr("Working in folders")
+        title: I18n.tr("Agent")
         Choice {
-            text: I18n.tr("A new folder starts with")
-            options: [{ value: "ask", label: I18n.tr("Ask first") }, { value: "edits", label: I18n.tr("Edits allowed") }, { value: "yolo", label: I18n.tr("Anything goes") }, { value: "all", label: I18n.tr("Allow everything") }]
-            current: root.coral.agentMode
+            text: I18n.tr("A new session starts in")
+            options: [{ value: "plan", label: I18n.tr("Plan") }, { value: "build", label: I18n.tr("Build") }, { value: "auto", label: I18n.tr("Auto") }, { value: "all", label: I18n.tr("Allow everything") }]
+            current: Coral.normalMode(root.coral.agentMode)
             onSelected: v => Config.options.coral.agentMode = v
+        }
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodySm"
+            color: Colors.on.surfaceVariant
+            text: ({ plan: I18n.tr("Coral looks and plans, and changes nothing."), build: I18n.tr("Coral works in the project and asks before commands and what's outside it."),
+                auto: I18n.tr("Coral goes on by itself inside the sandbox, and asks before leaving it."), all: I18n.tr("Coral never asks, not even to use the screen, pointer and keyboard.") })[Coral.normalMode(root.coral.agentMode)]
+        }
+        Row {
+            visible: !root.agentKnown
+            spacing: Tokens.space3
+            StyledText {
+                anchors.verticalCenter: parent.verticalCenter
+                style: "bodySm"
+                color: Colors.on.surfaceVariant
+                text: I18n.tr("Coral isn't running, so the rest of its settings don't show.")
+            }
+            PillButton {
+                text: I18n.tr("Start Coral")
+                onClicked: {
+                    CoralEngine.start();
+                    agentSoon.restart();
+                }
+            }
+            Timer {
+                id: agentSoon
+                interval: Tokens.coralPoll
+                repeat: true
+                onTriggered: {
+                    if (root.agentKnown)
+                        return stop();
+                    CoralWork.refreshSettings();
+                    CoralWork.refreshProviders();
+                }
+            }
         }
         SwitchRow {
             width: parent.width
+            visible: root.agentKnown && Coral.normalMode(root.coral.agentMode) === "build"
+            text: I18n.tr("Ask before edits")
+            description: I18n.tr("In Build. Off, edits in the project go through; you can undo them.")
+            checked: root.agent.ask_edits ?? true
+            onToggled: CoralWork.set("ask_edits", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Run commands in a sandbox")
+            description: root.agent.sandbox_works === false ? I18n.tr("It doesn't work on this computer (%1), so every command asks.", root.agent.sandbox_why ?? "")
+                : I18n.tr("Only the project can change, and your keys, browsers and desktop are out of reach (bubblewrap).")
+            checked: root.agent.sandbox ?? true
+            onToggled: CoralWork.set("sandbox", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown && (root.agent.sandbox ?? true)
+            text: I18n.tr("Network in the sandbox")
+            description: I18n.tr("Off, a command that needs it asks to run outside.")
+            checked: root.agent.sandbox_network ?? false
+            onToggled: CoralWork.set("sandbox_network", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Undo")
+            description: I18n.tr("The project is recorded before Coral changes it, apart from your own git.")
+            checked: root.agent.checkpoints ?? true
+            onToggled: CoralWork.set("checkpoints", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Check changes")
+            description: I18n.tr("Run the project's tests or build after changes, and let Coral fix what fails.")
+            checked: (root.agent.verify ?? "auto") !== "off"
+            onToggled: CoralWork.set("verify", checked ? "off" : "auto")
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Subagents")
+            description: I18n.tr("Coral hands searching and reviewing to agents with a fresh context.")
+            checked: root.agent.subagents ?? true
+            onToggled: CoralWork.set("subagents", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Memory")
+            description: I18n.tr("Facts and preferences kept between sessions. See them in Coral → Extensions.")
+            checked: root.agent.memory ?? true
+            onToggled: CoralWork.set("memory", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Read web pages")
+            description: I18n.tr("One more tool. Small models do better with few.")
+            checked: (root.agent.extra_tools ?? []).includes("fetch")
+            onToggled: root.extraTool("fetch", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Keep a plan")
+            description: I18n.tr("One more tool: a list of steps that shows in the side pane.")
+            checked: (root.agent.extra_tools ?? []).includes("todo")
+            onToggled: root.extraTool("todo", !checked)
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Fold finished steps")
+            description: I18n.tr("What Coral read, ran and edited becomes one line once it's done.")
+            checked: root.coral.workspace.foldSteps
+            onToggled: Config.options.coral.workspace.foldSteps = !checked
+        }
+        SwitchRow {
+            width: parent.width
+            visible: root.agentKnown
+            text: I18n.tr("Keep logs")
+            description: I18n.tr("What each run did, on this computer for 30 days (Coral → Scheduled, or coral runs).")
+            checked: root.agent.logs ?? true
+            onToggled: CoralWork.set("logs", !checked)
+        }
+        Choice {
+            visible: root.agentKnown
+            text: I18n.tr("Steps in one turn, at most")
+            options: [{ value: "20", label: "20" }, { value: "40", label: "40" }, { value: "80", label: "80" }, { value: "200", label: "200" }]
+            current: String(root.agent.max_tool_rounds ?? 40)
+            onSelected: v => CoralWork.set("max_tool_rounds", parseInt(v))
+        }
+        Choice {
+            visible: root.agentKnown
+            text: I18n.tr("How much of a command's output Coral reads")
+            options: [{ value: "4000", label: I18n.tr("Little") }, { value: "8000", label: I18n.tr("Normal") }, { value: "20000", label: I18n.tr("A lot") }]
+            current: String(root.agent.tool_output ?? 8000)
+            onSelected: v => CoralWork.set("tool_output", parseInt(v))
+        }
+        Row {
+            spacing: Tokens.space2
+            PillButton {
+                text: I18n.tr("Extensions")
+                onClicked: {
+                    Coral.appPage = "extras";
+                    Coral.openApp();
+                }
+            }
+            PillButton {
+                text: I18n.tr("Models")
+                onClicked: {
+                    Coral.appPage = "models";
+                    Coral.openApp();
+                }
+            }
+        }
+    }
+    function extraTool(name, on) {
+        const have = (agent.extra_tools ?? []).filter(t => t !== name);
+        CoralWork.set("extra_tools", on ? have.concat([name]) : have);
+    }
+
+    // A model per kind of work, and where models come from besides this computer.
+    SettingsSection {
+        width: parent.width
+        visible: root.coral.chat === "coral" && root.agentKnown
+        title: I18n.tr("Models for each task")
+        StyledText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            style: "bodySm"
+            color: Colors.on.surfaceVariant
+            text: I18n.tr("Empty is the conversation's own. Two models on this computer take turns in memory, which is slow: a small cloud one for searching goes well with a big local one.")
+        }
+        Repeater {
+            model: [{ id: "code", text: I18n.tr("Working in a project") }, { id: "search", text: I18n.tr("Searching (the explorer)") }, { id: "review", text: I18n.tr("Reviewing (the reviewer)") }, { id: "summary", text: I18n.tr("Summing up and naming conversations") }]
+            TextFieldRow {
+                required property var modelData
+                width: parent.width
+                text: modelData.text
+                placeholder: "groq/openai/gpt-oss-20b"     // i18n: keep
+                value: root.agent.task_models?.[modelData.id] ?? ""
+                onCommitted: v => CoralWork.set("task_models", Object.assign({}, root.agent.task_models, { [modelData.id]: v.trim() }))
+            }
+        }
+        StyledText {
+            width: parent.width
+            style: "rowLabel"
+            text: I18n.tr("Providers")
+        }
+        Repeater {
+            model: CoralWork.providers
+            ListRow {
+                id: providerRow
+                required property var modelData
+                width: root.width
+                icon: "cloud"
+                title: modelData.name
+                subtitle: modelData.base_url + (modelData.has_key ? "" : " · " + I18n.tr("no key"))
+                onClicked: {
+                    providerName.clear();
+                    root.editing = modelData.name;
+                }
+            }
+        }
+        TextFieldRow {
+            id: providerName
+            width: parent.width
+            text: I18n.tr("Add a provider: its name")
+            placeholder: I18n.tr("groq, openrouter, openai, anthropic, ollama, or a name of yours")
+            value: root.editing
+            onCommitted: v => root.editing = v.trim()
+        }
+        TextFieldRow {
+            id: providerUrl
+            width: parent.width
+            visible: root.editing !== ""
+            text: I18n.tr("Its address")
+            placeholder: root.presets.includes(root.editing) ? I18n.tr("Known") : "http://10.0.0.5:8080/v1"
+            value: CoralWork.providers.find(p => p.name === root.editing)?.base_url ?? ""
+            onEdited: v => root.providerAt = v
+        }
+        TextFieldRow {
+            id: providerKey
+            width: parent.width
+            visible: root.editing !== ""
+            secret: true
+            text: I18n.tr("Its key")
+            placeholder: CoralWork.providers.find(p => p.name === root.editing)?.has_key ? "••••••••" : "sk-…"
+            onEdited: v => root.providerSecret = v
+        }
+        StyledText {
+            width: parent.width
+            visible: root.providerError !== ""
+            wrapMode: Text.Wrap
+            style: "bodySm"
+            color: Colors.error
+            text: root.providerError
+        }
+        Row {
+            visible: root.editing !== ""
+            spacing: Tokens.space2
+            PillButton {
+                text: I18n.tr("Save")
+                accent: true
+                onClicked: {
+                    const f = { name: root.editing };
+                    if (root.presets.includes(root.editing))
+                        f.preset = root.editing;
+                    if (root.providerAt.trim() !== "")
+                        f.base_url = Coral.base(root.providerAt);
+                    if (root.providerSecret.trim() !== "")
+                        f.key = root.providerSecret.trim();
+                    CoralWork.provider("add", f, (ok, r) => root.providerDone(ok, r));
+                }
+            }
+            PillButton {
+                visible: CoralWork.providers.some(p => p.name === root.editing)
+                text: I18n.tr("Remove")
+                onClicked: CoralWork.provider("remove", { name: root.editing }, (ok, r) => root.providerDone(ok, r))
+            }
+        }
+    }
+    readonly property var presets: ["groq", "openrouter", "openai", "anthropic", "ollama"]
+    property string editing: ""
+    property string providerAt: ""
+    property string providerSecret: ""
+    property string providerError: ""
+    function providerDone(ok, r) {
+        providerError = ok ? "" : r;
+        if (!ok)
+            return;
+        providerKey.clear();
+        providerUrl.clear();
+        providerName.clear();
+        providerAt = providerSecret = editing = "";
+    }
+
+    SettingsSection {
+        width: parent.width
+        visible: root.coral.chat === "coral"
+        title: I18n.tr("Using the computer")
+        SwitchRow {
+            width: parent.width
             text: I18n.tr("Use the computer")
-            description: I18n.tr("Coral may look at the screen and use the pointer and keyboard. It asks before each step, whatever the folder allows.")
+            description: I18n.tr("Coral may look at the screen and use the pointer and keyboard. It asks before each step, whatever the mode, except in Allow everything.")
             checked: root.coral.computerUse ?? false
             onToggled: Config.options.coral.computerUse = !checked
         }
@@ -239,42 +527,6 @@ Column {
             current: root.coral.control.position
             onSelected: v => Config.options.coral.control.position = v
         }
-        StyledText {
-            width: parent.width
-            style: "rowLabel"
-            text: I18n.tr("MCP servers")
-        }
-        Repeater {
-            model: root.mcpServers
-            ListRow {
-                required property var modelData
-                width: root.width
-                icon: modelData.kind === "http" ? "cloud" : "extension"
-                title: modelData.name
-                subtitle: modelData.target
-            }
-        }
-        StyledText {
-            width: parent.width
-            visible: root.mcpServers.length === 0
-            style: "bodySm"
-            color: Colors.on.surfaceVariant
-            text: I18n.tr("None yet")
-        }
-        Row {
-            spacing: Tokens.space2
-            PillButton {
-                text: I18n.tr("Edit MCP servers")
-                onClicked: Qt.openUrlExternally("file://" + (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/coral/mcp.json")
-            }
-            PillButton {
-                text: I18n.tr("Models")
-                onClicked: {
-                    Coral.appPage = "models";
-                    Coral.openApp();
-                }
-            }
-        }
     }
 
     readonly property var dictation: root.coral.dictation
@@ -312,6 +564,30 @@ Column {
             options: [{ value: "bottom", label: I18n.tr("Bottom") }, { value: "top", label: I18n.tr("Top") }]
             current: root.dictation.position
             onSelected: v => Config.options.coral.dictation.position = v
+        }
+    }
+
+    // Coral's mark, everywhere it shows (components/CoralMark).
+    SettingsSection {
+        width: parent.width
+        title: I18n.tr("Coral's logo")
+        CoralMark {
+            size: Tokens.coralOrbCore
+            Accessible.ignored: false
+            Accessible.role: Accessible.Graphic
+            Accessible.name: I18n.tr("Preview of Coral's logo")
+        }
+        Choice {
+            text: I18n.tr("Colors")
+            options: [{ value: "rainbow", label: I18n.tr("Rainbow") }, { value: "coral", label: "Coral" }, { value: "scheme", label: I18n.tr("Shell colors") }]
+            current: root.coral.mark.colors
+            onSelected: v => Config.options.coral.mark.colors = v
+        }
+        Choice {
+            text: I18n.tr("Moves")
+            options: [{ value: "always", label: I18n.tr("Always") }, { value: "busy", label: I18n.tr("While Coral works") }, { value: "never", label: I18n.tr("Never") }]
+            current: root.coral.mark.motion
+            onSelected: v => Config.options.coral.mark.motion = v
         }
     }
 

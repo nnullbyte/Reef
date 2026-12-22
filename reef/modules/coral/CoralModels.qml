@@ -72,21 +72,15 @@ Item {
 
     Column {
         id: head
-        x: Tokens.appPagePadding
-        y: Tokens.space4
-        width: parent.width - Tokens.appPagePadding * 2
-        spacing: Tokens.space1
+        x: (parent.width - width) / 2
+        y: Tokens.space2
+        width: Math.min(parent.width - Tokens.space4 * 2, Tokens.coralAppColumn)
+        spacing: Tokens.space2
 
-        StyledText {
-            style: "settingsTitle"
-            color: Colors.on.surface
-            text: I18n.tr("Models")
-            Accessible.role: Accessible.Heading
-        }
         StyledText {
             width: parent.width
             elide: Text.ElideRight
-            style: "bodyMd"
+            style: "bodySm"
             color: Colors.on.surfaceVariant
             visible: CoralEngine.reachable
             text: [root.gpu.name || I18n.tr("No GPU"),
@@ -94,23 +88,17 @@ Item {
                 I18n.tr("%1 RAM", I18n.tr("%1 GB", Math.round(root.hw.ram_total ?? 0))),
                 (CoralEngine.engine.backend ?? "").toUpperCase()].filter(s => s !== "").join(" · ")
         }
-        Item {
-            width: 1
-            height: Tokens.space3
-        }
         Flow {
             width: parent.width
             spacing: Tokens.space3
             visible: CoralEngine.reachable
-            SegmentedButtons {
-                width: implicitWidth
+            CoralChoice {
                 label: I18n.tr("Show")
                 options: [{ value: "fits", label: I18n.tr("Fits") }, { value: "downloaded", label: I18n.tr("Downloaded") }, { value: "all", label: I18n.tr("All") }]
                 current: root.filter
                 onSelected: v => root.filter = v
             }
-            SegmentedButtons {
-                width: implicitWidth
+            CoralChoice {
                 label: I18n.tr("Order")
                 options: [{ value: "smart", label: I18n.tr("Smartest") }, { value: "code", label: I18n.tr("Best at code") }, { value: "fast", label: I18n.tr("Fastest") }]
                 current: root.order
@@ -122,7 +110,7 @@ Item {
             visible: CoralEngine.lastError !== ""
             wrapMode: Text.Wrap
             topPadding: Tokens.space2
-            style: "bodyMd"
+            style: "bodySm"
             color: Colors.error
             text: CoralEngine.lastError
         }
@@ -145,8 +133,8 @@ Item {
         anchors.top: head.bottom
         anchors.topMargin: Tokens.space4
         anchors.bottom: parent.bottom
-        x: Tokens.appPagePadding
-        width: parent.width - Tokens.appPagePadding * 2
+        x: head.x
+        width: head.width
         visible: CoralEngine.reachable
         clip: true
         spacing: Tokens.spaceHalf
@@ -154,7 +142,7 @@ Item {
         model: root.models
         footer: Item {
             width: 1
-            height: Tokens.space5
+            height: Tokens.space4
         }
 
         delegate: Rectangle {
@@ -173,11 +161,11 @@ Item {
 
             width: list.width
             height: Math.max(Tokens.coralModelRow, body.implicitHeight + Tokens.space4 * 2)
-            topLeftRadius: index === 0 ? Tokens.radiusXl : Tokens.radiusXs
+            topLeftRadius: index === 0 ? Tokens.radiusLg : Tokens.radiusXs
             topRightRadius: topLeftRadius
-            bottomLeftRadius: index === list.count - 1 ? Tokens.radiusXl : Tokens.radiusXs
+            bottomLeftRadius: index === list.count - 1 ? Tokens.radiusLg : Tokens.radiusXs
             bottomRightRadius: bottomLeftRadius
-            color: isOpen ? Colors.surfaceContainerHighest : Colors.surfaceContainerHigh
+            color: isOpen ? Colors.surfaceContainer : Colors.surfaceContainerLow
             Accessible.role: Accessible.ListItem
             Accessible.name: m.name + ", " + fit.text + ", " + (qq.measured ? I18n.tr("%1 tokens a second, measured", Math.round(qq.tps ?? 0))
                 : I18n.tr("about %1 tokens a second", Math.round(qq.tps ?? 0)))
@@ -195,9 +183,9 @@ Item {
 
             Column {
                 id: body
-                x: Tokens.space5
+                x: Tokens.space4
                 y: Tokens.space4
-                width: parent.width - Tokens.space5 * 2
+                width: parent.width - Tokens.space4 * 2
                 spacing: Tokens.space3
 
                 Item {
@@ -213,14 +201,14 @@ Item {
                         StyledText {
                             width: parent.width
                             elide: Text.ElideRight
-                            style: "titleMdEmphasized"
+                            style: "tileLabel"
                             color: Colors.on.surface
                             text: row.m.name
                         }
                         StyledText {
                             width: parent.width
                             elide: Text.ElideRight
-                            style: "bodyMd"
+                            style: "bodySm"
                             color: Colors.on.surfaceVariant
                             text: root.sizeLabel(row.m)
                         }
@@ -249,7 +237,7 @@ Item {
                             }
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
-                                style: "buttonLabel"
+                                style: "labelMd"
                                 color: row.fit.ink
                                 text: row.fit.text
                             }
@@ -269,13 +257,13 @@ Item {
                             spacing: Tokens.space1
                             StyledText {
                                 id: speedNum
-                                style: "headlineSm"
+                                style: "titleMd"
                                 color: Colors.on.surface
                                 text: "~" + ((row.qq.tps ?? 0) >= 10 ? Math.round(row.qq.tps) : (row.qq.tps ?? 0).toFixed(1))
                             }
                             StyledText {
                                 anchors.baseline: speedNum.baseline
-                                style: "bodyMd"
+                                style: "bodySm"
                                 // Measured once used (primary), else estimated.
                                 color: row.qq.measured ? Colors.primary : Colors.on.surfaceVariant
                                 text: I18n.tr("tok/s")
@@ -292,6 +280,7 @@ Item {
                         layoutDirection: Qt.RightToLeft
 
                         CoralPill {
+                            size: Tokens.coralControl
                             visible: row.loaded
                             icon: "eject"
                             text: I18n.tr("Unload")
@@ -300,6 +289,7 @@ Item {
                             onClicked: CoralEngine.unload()
                         }
                         CoralPill {
+                            size: Tokens.coralControl
                             visible: row.installed && !row.loaded
                             icon: CoralEngine.pending === row.m.key ? "hourglass_top" : "play_arrow"
                             text: CoralEngine.pending === row.m.key ? I18n.tr("Loading…") : I18n.tr("Load")
@@ -326,6 +316,7 @@ Item {
                             onClicked: row.confirming ? CoralEngine.remove(row.m.key, row.quant) : (row.confirming = true)
                         }
                         CoralPill {
+                            size: Tokens.coralControl
                             visible: !row.installed && !row.job
                             icon: "download"
                             text: I18n.tr("%1 GB", row.qq.size_gb ?? "?")
@@ -333,12 +324,14 @@ Item {
                             onClicked: CoralEngine.download(row.m.key, row.quant)
                         }
                         CoralPill {
+                            size: Tokens.coralControl
                             visible: !!row.job
                             icon: "close"
                             label: I18n.tr("Cancel the download")
                             onClicked: CoralEngine.control(row.job.id, "cancel")
                         }
                         CoralPill {
+                            size: Tokens.coralControl
                             visible: !!row.job && row.job.state !== "error"
                             icon: row.job?.state === "paused" ? "play_arrow" : "pause"
                             label: row.job?.state === "paused" ? I18n.tr("Resume the download") : I18n.tr("Pause the download")
@@ -377,7 +370,7 @@ Item {
                         width: parent.width - dlText.implicitWidth - Tokens.space3
                         height: Tokens.coralBar
                         radius: Tokens.pill(height)
-                        color: Colors.surfaceContainer
+                        color: Colors.surfaceContainerHigh
                         Rectangle {
                             width: parent.width * Math.min(1, (row.job?.done ?? 0) / Math.max(1, row.job?.total ?? 1))
                             height: parent.height
@@ -389,7 +382,7 @@ Item {
                         id: dlText
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        style: "monoMd"
+                        style: "monoSm"
                         color: row.job?.state === "error" ? Colors.error : Colors.on.surfaceVariant
                         text: !row.job ? "" : row.job.state === "error" ? row.job.error
                             : row.job.state === "paused" ? I18n.tr("%1 / %2 GB · paused", (row.job.done / 1e9).toFixed(1), (row.job.total / 1e9).toFixed(1))
@@ -414,7 +407,7 @@ Item {
                             width: chipRow.implicitWidth + Tokens.space3 * 2
                             height: Tokens.coralQuant
                             radius: Tokens.radiusMd
-                            color: on ? Colors.primary : Colors.surfaceContainer
+                            color: on ? Colors.primary : Colors.surfaceContainerHigh
                             activeFocusOnTab: true
                             Accessible.role: Accessible.RadioButton
                             Accessible.checked: on
@@ -436,7 +429,7 @@ Item {
                                 }
                                 StyledText {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    style: "buttonLabel"
+                                    style: "labelMd"
                                     color: chip.on ? Colors.on.primary : Colors.on.surface
                                     text: chip.modelData.quant
                                 }
@@ -457,14 +450,14 @@ Item {
                 }
                 Row {
                     width: parent.width
-                    spacing: Tokens.space5
+                    spacing: Tokens.space4
                     visible: row.isOpen
                     Repeater {
                         model: [{ label: I18n.tr("Intelligence"), value: row.qq.iq ?? row.m.iq, color: Colors.primary },
                             { label: I18n.tr("Code"), value: row.m.code, color: Colors.secondary }]
                         Column {
                             required property var modelData
-                            width: (row.width - Tokens.space5 * 3) / 2
+                            width: (row.width - Tokens.space4 * 3) / 2
                             spacing: Tokens.space1
                             Accessible.role: Accessible.ProgressBar
                             Accessible.name: modelData.label + " " + modelData.value
@@ -477,7 +470,7 @@ Item {
                                 width: parent.width
                                 height: Tokens.coralBar
                                 radius: Tokens.pill(height)
-                                color: Colors.surfaceContainer
+                                color: Colors.surfaceContainerHigh
                                 Rectangle {
                                     width: parent.width * Math.max(0, Math.min(1, modelData.value / 100))
                                     height: parent.height
@@ -492,7 +485,7 @@ Item {
                     width: parent.width
                     visible: row.isOpen && (row.m.blurb ?? "") !== ""
                     wrapMode: Text.Wrap
-                    style: "bodyMd"
+                    style: "bodySm"
                     color: Colors.on.surfaceVariant
                     text: row.m.blurb ?? ""   // i18n: keep (from Coral's catalog)
                 }

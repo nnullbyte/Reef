@@ -20,10 +20,10 @@ from textual.widgets import (Button, Collapsible, DataTable, Footer, Input, Mark
                              Static, TabbedContent, TabPane)
 from textual.widgets.option_list import Option
 
-from . import hardware, planner, providers
+from . import extras, hardware, memory, permissions, planner, providers
 from .agent import Agent
 from .catalog import BY_KEY, CATALOG, TIER_D, TIER_L, TIER_M, Model
-from .config import DATA_DIR, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs, model_settings
+from .config import DATA_DIR, HOME, MODELS_DIR, SESSIONS_DIR, Settings, ensure_dirs, model_settings
 from . import download as dl
 from .download import ACTIVE, delete, disk_usage_gb, installed_quants
 from .mcp import MCPManager
@@ -33,8 +33,8 @@ from .ui import (ACCENT, BRIGHT, DIM, FAINT, FIT_STYLE, LOGO, MUTED, SOFT, TEXT,
                  fmt_gb, heat, kv, score_bar, spaced)
 
 MEASURED = DATA_DIR / "measured.json"
-SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode ask", "/mode edits", "/mode yolo", "/mode all", "/think on", "/think off",
-         "/compact", "/mcp", "/tools", "/ctx ", "/save", "/unload", "/quit"]
+SLASH = ["/help", "/clear", "/cd ", "/model ", "/mode plan", "/mode build", "/mode auto", "/mode all", "/think on", "/think off",
+         "/undo", "/redo", "/changes", "/skills", "/agents", "/memory", "/remember ", "/trust", "/compact", "/mcp", "/tools", "/ctx ", "/save", "/unload", "/quit"]
 HELP = """### Coral chat — commands
 | Command | What it does |
 |---|---|
@@ -42,7 +42,11 @@ HELP = """### Coral chat — commands
 | `/model <provider>/<model>` | chat with a model through a provider instead (`/providers` lists them) |
 | `/unload` | stop the engine and free VRAM |
 | `/cd <dir>` | change the agent's working folder |
-| `/mode ask\\|edits\\|yolo\\|all` | permissions: ask for edits+shell · auto-edit, ask for shell · never ask · never ask, not even the computer |
+| `/mode plan\\|build\\|auto\\|all` | read-only · edits and commands ask · nothing in the folder's sandbox asks · nothing asks at all |
+| `/undo` · `/redo` · `/changes` | take back the last turn's changes · put them back · what changed since the start |
+| `/review` `/test` `/commit` `/init` `/explain` | saved prompts; yours go in `~/.config/coral/commands` or the folder's `.coral/commands` |
+| `/skills` · `/agents` · `/memory` · `/remember <fact>` | what it can load, hand work to, and remembers |
+| `/trust` | let this folder's own hooks, MCP servers, check and rules run |
 | `/think on\\|off` | toggle reasoning for hybrid-thinking models |
 | `/ctx <tokens>` | context size for the next load (e.g. `/ctx 65536`) |
 | `/compact` | summarise the conversation to free context |
@@ -51,7 +55,7 @@ HELP = """### Coral chat — commands
 | `/save` | save transcript to `~/.local/share/coral/sessions` |
 
 **Tips** — `@path/file.py` inlines a file · `Esc` stops generation · `↑/↓` prompt history · `F1 F2 F3` switch tabs.
-Project instructions are read from `CORAL.md`, `AGENTS.md` or `CLAUDE.md`. MCP servers come from `~/.config/coral/mcp.json` and `./.mcp.json`."""
+Project instructions are read from `AGENTS.md` (or `CORAL.md`, `CLAUDE.md`). MCP servers come from `~/.config/coral/mcp.json` and `./.mcp.json`."""
 
 
 def mono_diff(body: str) -> Text:
@@ -74,11 +78,11 @@ def mono_diff(body: str) -> Text:
 # ══ modal: tool permission ═══════════════════════════════════════════════════
 class Permission(ModalScreen[str]):
     BINDINGS = [Binding("y", "pick('yes')", "Yes"), Binding("a", "pick('always')", "Always"),
-                Binding("n,escape", "pick('no')", "No")]
+                Binding("s", "pick('save')", "Always, everywhere"), Binding("n,escape", "pick('no')", "No")]
 
-    def __init__(self, tool: str, args: dict, preview: str):
+    def __init__(self, tool: str, args: dict, preview: str, why: str = "", rule: str = ""):
         super().__init__()
-        self.tool, self.args, self.preview = tool, args, preview
+        self.tool, self.args, self.preview, self.why, self.rule = tool, args, preview, why, rule
 
     def compose(self) -> ComposeResult:
         with Vertical(id="perm"):
@@ -87,14 +91,16 @@ class Permission(ModalScreen[str]):
             target = self.args.get("path") or self.args.get("url") or ""
             if target:
                 title.append(f"  {target}", style=MUTED)
+            if self.why:
+                title.append(f"\n{self.why}", style=SOFT)
             yield Static(title, id="perm-title")
-            lexer = "diff" if self.preview.startswith(("---", "@@")) else "bash" if self.tool == "bash" else "json"
+            lexer = "diff" if self.preview.startswith(("---", "@@")) else "bash" if self.tool == "shell" else "json"
             body = self.preview if lexer != "json" else json.dumps(self.args, indent=2)[:4000]
             with VerticalScroll(id="perm-body"):
                 yield Static(mono_diff(body))
             with Horizontal(id="perm-btns"):
                 yield Button("allow  y", id="yes", classes="primary")
-                yield Button("always  a", id="always")
+                yield Button(f"always {self.rule[:36]}  a", id="always")
                 yield Button("deny  n", id="no", classes="quiet")
 
     def action_pick(self, v: str) -> None:
@@ -114,8 +120,8 @@ class ToolBlock(Collapsible):
 
     @staticmethod
     def _label(name: str, a: dict, mark: str) -> str:
-        arg = a.get("command") or a.get("path") or a.get("pattern") or a.get("url") or ""
-        if name == "todo_write":
+        arg = a.get("command") or a.get("pattern") or a.get("path") or a.get("files") or a.get("url") or a.get("task") or ""
+        if name == "todo":
             arg = f"{len(a.get('todos', []))} items"
         if not arg and a:
             arg = json.dumps(a)[:60]
@@ -193,9 +199,9 @@ class Coral(App):
         self._jstate: dict[str, str] = {}
         self.drop_open = False
         self.mcp = MCPManager()
-        self.agent = Agent(Path.cwd(), self.mcp)
-        self.agent.mode, self.agent.temperature = self.s.permission_mode, self.s.temperature
-        self.agent.max_rounds = self.s.max_tool_rounds
+        self.agent = Agent(Path.cwd(), self.mcp, self.s, work=Path.cwd().resolve() != HOME)
+        self.agent.route = self.route
+        self.agent.emit = self.live
         self.h = {k: deque([0.0] * 60, maxlen=60) for k in ("gpu", "vram", "cpu", "ram", "tps")}
         self.snap = hardware.snapshot(str(MODELS_DIR))
         self.vram_gb, self.ram_gb = planner.budgets(self.s, self.snap.gpu.mem_total or 0, self.snap.ram_total)
@@ -213,6 +219,28 @@ class Coral(App):
         self.busy = False
         self.disk_used = disk_usage_gb()
         self._replan()
+
+    # ── the agent's side ───────────────────────────────────────────────
+    def route(self, model: str) -> tuple:
+        """A model's name → where to ask: a provider's, or the one that's loaded here."""
+        p, name = providers.resolve(self.s, model)
+        if not p.local:
+            return p.base_url, p.headers(), False, name
+        return f"{self.server.url}/v1", {}, True, name if getattr(self.server, "remote", False) else self.agent.model_name
+
+    def use_local(self, m: Model, ctx: int) -> None:
+        self.agent.use(providers.Provider("local", f"{self.server.url}/v1", local=True), m.key, ctx)
+        self.agent.quant = self.server.quant
+        self.agent.tool_style = model_settings(self.s, m.key).get("tool_format") or ("native" if self.server.template["tools"] else "prompt")
+        self.agent.thaw()
+
+    async def live(self, ev) -> None:
+        """What happens inside a tool: a command's last line, a subagent's step."""
+        tb = getattr(self, "_last_tool", None)
+        if tb and ev.kind == "output":
+            tb.body.update(Text(ev.text[-2000:], style=DIM))
+        elif tb and ev.kind == "sub" and ev.data.get("kind") == "tool_call":
+            tb.title = ToolBlock._label(f"{ev.text} · {ev.data['tool']}", ev.data.get("args") or {}, "…")
 
     # ── data helpers ───────────────────────────────────────────────────
     def _load_measured(self) -> dict:
@@ -333,7 +361,7 @@ class Coral(App):
             await self.server.sync()
             if self.server.state == "ready" and self.server.model:
                 m = self.server.model
-                self.agent.use(providers.Provider("local", f"{self.server.url}/v1", local=True), m.key, self.server.ctx)
+                self.use_local(m, self.server.ctx)
                 self.notify(f"Using Coral's daemon: {m.name} is loaded.", title="engine")
             else:
                 self.notify("Using Coral's daemon (127.0.0.1:%d)." % self.s.daemon_port, title="engine")
@@ -349,6 +377,8 @@ class Coral(App):
 
     # ── periodic refresh ───────────────────────────────────────────────
     def tick(self) -> None:
+        if not self.query("#dl-btn"):
+            return
         if getattr(self.server, "remote", False):
             self.run_worker(self.server.sync(), group="sync", exclusive=True)
         s = self.snap = hardware.snapshot(str(MODELS_DIR))
@@ -509,6 +539,8 @@ class Coral(App):
         return Group(*rows)
 
     def tick_downloads(self) -> None:
+        if not self.query("#dl-btn"):      # closing: the timer can outlive the widgets
+            return
         self.jobs = dl.jobs()
         for j in self.jobs:
             prev = self._jstate.get(j.id)
@@ -801,12 +833,13 @@ class Coral(App):
         self.server.model, self.server.quant = m, q
         self.update_topbar()
         try:
-            await self.server.start(m, q, replace(self.s, kv_quant=own.get("kv_quant", self.s.kv_quant), extra_args=own.get("extra_args", self.s.extra_args)), ctx)
+            await self.server.start(m, q, replace(self.s, kv_quant=own.get("kv_quant", self.s.kv_quant), extra_args=own.get("extra_args", self.s.extra_args),
+                                                      chat_template=own.get("chat_template", self.s.chat_template)), ctx)
         except Exception as e:
             self.server.state = "error"
             self.server.log.append(str(e))
         if self.server.state == "ready":
-            self.agent.use(providers.Provider("local", f"{self.server.url}/v1", local=True), m.key, ctx)
+            self.use_local(m, self.server.ctx or ctx)
             self.remote = ""
             self.s.last_model = m.key
             self.s.save()
@@ -840,7 +873,7 @@ class Coral(App):
 
     def refresh_side(self) -> None:
         a, sv = self.agent, self.server
-        mode_c = {"ask": ACCENT, "edits": SOFT, "yolo": BRIGHT, "all": BRIGHT}.get(a.mode, ACCENT)
+        mode_c = {"plan": SOFT, "build": ACCENT, "auto": BRIGHT, "all": BRIGHT}.get(a.mode, ACCENT)
         ses = Text(spaced("session") + "\n\n", style=MUTED)
         ses.append_text(kv("Folder", Text(str(a.ws.cwd).replace(str(Path.home()), "~")[-28:], style=TEXT), lw=8) + "\n")
         ses.append_text(kv("Model", Text(sv.model.name if sv.model else "—", style=TEXT), lw=8) + "\n")
@@ -867,7 +900,8 @@ class Coral(App):
             mc.append("● ", style=c)
             mc.append(f"{s.name}", style=TEXT)
             mc.append(f"  {len(s.tools)} tools\n" if s.status == "ready" else f"  {s.status}\n", style=MUTED)
-        mc.append(f"\n{len(self.agent.tools())} tools available", style=DIM)
+        if a._frozen:                  # once a conversation has begun
+            mc.append(f"\n{len(a.tools())} tools available", style=DIM)
         self.query_one("#side-mcp", Static).update(mc)
         st = Text()
         st.append(f"◌ {a.mode}", style=mode_c)
@@ -896,8 +930,12 @@ class Coral(App):
         if text.startswith("/"):
             await self.slash(text)
             return
+        await self.say(text)
+
+    async def say(self, text: str) -> None:
         if self.busy:
-            self.notify("Still working — Esc to stop first.", severity="warning")
+            self.agent.steer(text)
+            self.sys_note(f"*It reads this at its next step:* {text}")
             return
         if self.server.state != "ready" and not self.remote:
             self.sys_note("No model is running. Open **Models** (F3), download one and press **Load** — or `/model qwen4-35b-a3b`.")
@@ -907,9 +945,9 @@ class Coral(App):
         log.scroll_end(animate=False)
         self.run_worker(self.turn(text), group="turn", exclusive=True)
 
-    async def ask_permission(self, tool: str, args: dict, preview: str) -> str:
+    async def ask_permission(self, tool: str, args: dict, preview: str, why: str = "", rule: str = "") -> str:
         fut: asyncio.Future = asyncio.get_running_loop().create_future()
-        self.push_screen(Permission(tool, args, preview), callback=lambda v: fut.set_result(v or "no"))
+        self.push_screen(Permission(tool, args, preview, why, rule), callback=lambda v: fut.set_result(v or "no"))
         return await fut
 
     async def turn(self, text: str) -> None:
@@ -957,7 +995,7 @@ class Coral(App):
                     tb = getattr(self, "_last_tool", None)
                     if tb:
                         tb.finish(ev.data.get("args", {}), ev.data["result"], ev.data.get("denied", False))
-                    if ev.text == "todo_write":
+                    if ev.text == "todo":
                         self.refresh_side()
                     t0 = time.time()
                 elif ev.kind == "stats":
@@ -973,10 +1011,14 @@ class Coral(App):
                     self.sys_note(f"✕ {ev.text}")
                 elif ev.kind == "info":
                     self.sys_note(f"*{ev.text}*")
+                elif ev.kind == "verify" and ev.data["state"] != "running":
+                    mark = {"done": "✓", "error": "✗"}.get(ev.data["state"], "·")
+                    self.sys_note(f"{mark} checked with `{ev.text}`" + (f"\n```\n{ev.data['result'][-1500:]}\n```" if ev.data["state"] == "error" else ""))
                 log.scroll_end(animate=False)
         finally:
             if stream:
                 await stream.stop()
+            self.agent.settle()
             self.busy = False
             self.refresh_side()
             log.scroll_end(animate=False)
@@ -987,7 +1029,8 @@ class Coral(App):
             return
         if self.busy:
             self.agent.stop()
-            self.notify("Stopping…")
+            self.workers.cancel_group(self, "turn")      # what's running ends with it
+            self.notify("Stopped.")
 
     def action_clear_chat(self) -> None:
         self.agent.clear()
@@ -1022,21 +1065,27 @@ class Coral(App):
         elif cmd == "/cd":
             p = a.ws.path(arg or "~")
             if p.is_dir():
-                a.ws.cwd = p
+                self.agent = Agent(p, self.mcp, self.s, work=p != HOME)      # another folder, another conversation
+                self.agent.route, self.agent.emit, self.agent.mode, self.agent.think = self.route, self.live, a.mode, a.think
+                self.agent.api_base, self.agent.api_headers, self.agent.local, self.agent.model_name = a.api_base, a.api_headers, a.local, a.model_name
+                self.agent.ctx, self.agent.quant, self.agent.tool_style = a.ctx, a.quant, a.tool_style
                 self.sys_note(f"Working folder → `{p}`")
                 self.run_worker(self.start_mcp())
             else:
                 self.sys_note(f"Not a directory: `{p}`")
         elif cmd == "/mode":
-            if arg in ("ask", "edits", "yolo", "all"):
+            if permissions.OLD_MODES.get(arg, arg) in permissions.MODES:
+                if arg in ("ask", "edits"):
+                    a.ask_edits = arg == "ask"
+                arg = permissions.mode(arg)
                 a.mode = self.s.permission_mode = arg
                 self.s.save()
-                self.sys_note({"ask": "**ask** — confirm every edit and shell command.",
-                               "edits": "**edits** — file edits inside the folder are automatic; shell commands still ask.",
-                               "yolo": "**yolo** — nothing asks. Only use in a folder you can restore (git).",
+                self.sys_note({"plan": "**plan** — it looks and plans, and changes nothing.",
+                               "build": "**build** — edits and commands ask first; `/mode edits` lets edits in the folder through.",
+                               "auto": "**auto** — nothing in the folder's sandbox asks; leaving it does. `/undo` takes a turn back.",
                                "all": "**all** — nothing asks, not even the screen, pointer and keyboard or image workflows."}[arg])
             else:
-                self.sys_note("Usage: `/mode ask|edits|yolo|all`")
+                self.sys_note("Usage: `/mode plan|build|auto|all`")
         elif cmd == "/think":
             a.think = arg != "off"
             self.sys_note(f"Reasoning **{'on' if a.think else 'off'}**.")
@@ -1087,7 +1136,7 @@ class Coral(App):
                 self.sys_note("Usage: `/ctx 65536`")
         elif cmd == "/compact":
             self.sys_note("*Compacting…*")
-            summary = await a.compact()
+            summary = await a.compact(force=True)
             self.sys_note(f"**Compacted.**\n\n{summary[:1500]}")
         elif cmd == "/mcp":
             rows = [f"- **{s.name}** · {s.status} · {len(s.tools)} tools {s.error}" for s in self.mcp.servers.values()]
@@ -1100,6 +1149,34 @@ class Coral(App):
             self.sys_note(f"Saved → `{f}`")
         elif cmd in ("/quit", "/exit"):
             self.exit()
+        elif cmd in ("/undo", "/redo"):
+            if self.busy:
+                self.notify("Still working — Esc to stop first.", severity="warning")
+                return
+            r = await asyncio.to_thread(a.checkpoints.undo if cmd == "/undo" else a.checkpoints.redo)
+            if r["files"]:
+                a.messages += [{"role": "user", "content": f"[The user put back files as they were: {', '.join(r['files'][:20])}. Read them again before changing them.]"},
+                               {"role": "assistant", "content": "I'll read them again first."}]
+            self.sys_note(("Taken back" if cmd == "/undo" else "Put back") + f": {', '.join(f'`{x}`' for x in r['files'][:20])}" if r["files"] else "There's nothing to " + cmd[1:] + ".")
+        elif cmd == "/changes":
+            rows = await asyncio.to_thread(a.checkpoints.changes)
+            self.sys_note("### Changes\n" + ("\n".join(f"- `{c['path']}` {c['status']} +{c['added']} −{c['removed']}" for c in rows) or "None."))
+        elif cmd in ("/skills", "/agents"):
+            have = (extras.skills if cmd == "/skills" else extras.agents)(a.ws.cwd)
+            self.sys_note(f"### {cmd[1:].capitalize()}\n" + "\n".join(f"- **{i.name}** ({i.source}) — {i.description}" for i in have.values()))
+        elif cmd == "/memory":
+            self.sys_note("### Memory\n" + ("\n".join(f"- {f}" for f in memory.facts() + memory.facts(a.ws.cwd)) or "Nothing yet. `/remember <fact>`"))
+        elif cmd == "/remember":
+            self.sys_note("Remembered, from the next conversation on." if arg and memory.add(arg, a.ws.cwd if a.work else None) else "Usage: `/remember <fact>` (or it was already there)")
+        elif cmd == "/trust":
+            extras.trust(a.ws.cwd)
+            t = extras.trust_state(a.ws.cwd)
+            self.sys_note("Trusted: " + ", ".join(t["files"]) if t["files"] else "This folder has nothing of its own that runs.")
+            self.run_worker(self.start_mcp())
+            a.thaw()
+        elif cmd[1:] in extras.commands(a.ws.cwd if a.work else None):
+            await self.say(text)
+            return
         else:
             self.sys_note(f"Unknown command `{cmd}` — try `/help`.")
         self.refresh_side()

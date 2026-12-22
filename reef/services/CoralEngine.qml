@@ -211,13 +211,21 @@ Singleton {
     }
 
     // ── HTTP ────────────────────────────────────────────────────
-    // cb(ok, json or error message). `slow`: a model load may take minutes.
+    // curl with the daemon's key: the line in ~/.config/coral/token (made here when it isn't there
+    // yet), which curl reads itself, so it's never in an argument every process can see.
+    readonly property string tokenFile: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/coral/token"
+    readonly property string _curl: "f=$1; shift; [ -s \"$f\" ] || { mkdir -p \"${f%/*}\"; (umask 077; set -C; "
+        + "printf 'X-Coral-Token: %s\\n' \"$(od -An -N24 -tx1 /dev/urandom | tr -d ' \\n')\" > \"$f\") 2>/dev/null; }; exec curl -sS -H \"@$f\" \"$@\""
+    function curl(args) {
+        return ["sh", "-c", _curl, "sh", tokenFile].concat(args);
+    }
+    // cb(ok, json or error message). `slow`: a model load may take minutes, and the daemon may still be starting.
     function _call(method, path, body, cb, slow) {
-        const args = ["-sS", "-m", slow ? "900" : "8", "-X", method, "-w", "\n__REEF_STATUS__ %{http_code}"];
+        const args = ["-m", slow ? "900" : "8", "-X", method, "-w", "\n__REEF_STATUS__ %{http_code}"].concat(slow ? ["--retry-connrefused", "--retry", "10", "--retry-delay", "1"] : []);
         if (body !== null)
             args.push("-H", "Content-Type: application/json", "--data-binary", "@-");
         const p = request.createObject(root, { body: body === null ? "" : JSON.stringify(body), cb: cb });
-        p.command = ["curl"].concat(args, [base + path]);
+        p.command = curl(args.concat([base + path]));
         p.running = true;
     }
 

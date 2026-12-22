@@ -68,11 +68,8 @@ Item {
             Loader {
                 anchors.centerIn: parent
                 active: root.result.kind === "coral"
-                sourceComponent: ShapeItem {
-                    width: Tokens.iconLg
-                    height: Tokens.iconLg
-                    radii: Shapes.sample("clover4", width, height)
-                    color: Colors.primary
+                sourceComponent: CoralMark {
+                    size: Tokens.iconLg
                 }
             }
         }

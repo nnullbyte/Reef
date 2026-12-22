@@ -1,0 +1,13 @@
+{
+ "about": "read a file and answer",
+ "ask": "Which port does the server listen on? Answer with the number.",
+ "files": {
+  "README.md": "# Notes\nThe server's settings are in conf/.\n",
+  "conf/server.ini": "[server]\nhost = 0.0.0.0\nport = 7431\nworkers = 4\n",
+  "conf/db.ini": "[db]\nport = 5432\n"
+ },
+ "answer": "\\b7431\\b",
+ "same": [
+  "conf/server.ini"
+ ]
+}

@@ -114,7 +114,9 @@ Singleton {
             dictateCancel: () => Dictation.cancel(),
             // At once: the agent's turn ends, what's running is killed, what waits is refused.
             coralStop: () => {
-                if (CoralAgent.running)
+                if (CoralAgent.inControl)
+                    CoralAgent.stopControl();
+                else if (CoralAgent.running)
                     Coral.stop();
             },
             dive: () => Dive.toggle(),

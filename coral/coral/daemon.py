@@ -17,7 +17,7 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
     POST /coral/load                {model, quant?, ctx?, reload?} (reload: start again even when
                                     it's loaded, for changed settings)
     GET  /coral/model-settings      {settings: {model: {ctx, kv_quant, think, effort, temperature,
-                                    max_tokens, extra_args}}}: each model's own (config.py)
+                                    max_tokens, extra_args, chat_template, tool_format}}}: each model's own (config.py)
     POST /coral/model-settings      {model, settings} (null or {} resets it to the defaults)
     POST /coral/plan                {model, quant?, ctx?, kv_quant?} → fit, speed and memory there
     POST /coral/unload
@@ -33,6 +33,8 @@ One address, http://127.0.0.1:8098 (Settings.daemon_port), localhost only:
     POST /v1/audio/speech           OpenAI's ({input}), a WAV back
     GET  /coral/mcp                 configured MCP servers (never their env or headers)
     …    /coral/agent…              agent sessions (sessions.py)
+    …    /coral/extras, trust, memory, permissions, plugins, jobs, runs, files, run…
+                                    the workspace around them (api.py), with X-Coral-Token
     …    /coral/images…             image generation on ComfyUI (imgserve.py), and Ollama's
          /api/tags, /api/generate…  API answered by Coral (for ComfyUI's Ollama prompt nodes)
 
@@ -54,7 +56,7 @@ from pathlib import Path
 import httpx
 
 from . import download as dl
-from . import essentials, hardware, images, imgserve, planner, providers, sessions, voice
+from . import api, essentials, hardware, images, imgserve, permissions, planner, providers, sessions, voice
 from .catalog import BY_KEY, CATALOG
 from .config import DATA_DIR, Settings, clean_model_settings, ensure_dirs, model_settings
 from .server import Server, find_binary
@@ -91,6 +93,7 @@ class Daemon:
         self.stats = {"decode": 0.0, "prefill": 0.0, "ctx_used": 0, "history": collections.deque(maxlen=12), "at": 0.0}
         self.measured = load_measured()
         self.img = imgserve.ImageSide(self)
+        self.runs: dict[str, asyncio.Task] = {}        # commands of the person's own (api.py: /coral/run)
         self.setup = {"state": "idle", "log": []}      # essentials.py, run by setup_essentials()
 
     # ── the engine ─────────────────────────────────────────────────────
@@ -101,7 +104,8 @@ class Daemon:
     def engine_settings(self, key: str) -> Settings:
         """The settings a model starts with: its own KV cache and options over the defaults."""
         o = model_settings(self.s, key)
-        return replace(self.s, kv_quant=o.get("kv_quant", self.s.kv_quant), extra_args=o.get("extra_args", self.s.extra_args))
+        return replace(self.s, kv_quant=o.get("kv_quant", self.s.kv_quant), extra_args=o.get("extra_args", self.s.extra_args),
+                       chat_template=o.get("chat_template", self.s.chat_template))
 
     def default_ctx(self, m) -> int:
         return min(model_settings(self.s, m.key).get("ctx") or self.s.ctx, m.ctx)
@@ -157,6 +161,7 @@ class Daemon:
                        "cpu_gb": round(sv.buffers["cpu"] / 1024, 1), "kv_quant": self.s.kv_quant,
                        "threads": self.s.gen_threads(), "batch_threads": self.s.all_threads(),
                        "plan": self._plan(), "backend": self.s.engine(), "built": bool(find_binary(self.s)),
+                       "template": sv.template,
                        "log": list(sv.log)[-30:]},
             "stats": {"decode": st["decode"], "prefill": st["prefill"], "ctx_used": st["ctx_used"],
                       "history": list(st["history"]), "at": st["at"]},
@@ -251,15 +256,41 @@ class Daemon:
         p, name = providers.resolve(self.s, want)
         if not p.local:
             return p, self._apply(f"{p.name}/{name}", {**body, "model": name}, local=False)
-        if name in ("", "default", "local"):
-            if self.server.state == "ready" and self.server.model:
-                name = self.server.model.key
-            elif self.s.last_model:
-                name = self.s.last_model
-            else:
-                raise HTTPError(409, "no model is loaded: name one, or POST /coral/load")
+        name = self.local_name(name)
         await self.load(name)
         return p, self._apply(name, {**body, "model": name}, local=True)
+
+    def local_name(self, name: str) -> str:
+        """The catalog's name for a local model; "" and "default" are the one loaded, or used last."""
+        if name not in ("", "default", "local"):
+            return name
+        if self.server.state == "ready" and self.server.model:
+            return self.server.model.key
+        if self.s.last_model:
+            return self.s.last_model
+        raise HTTPError(409, "no model is loaded: name one, or POST /coral/load")
+
+    async def prepare(self, x, emit) -> str:
+        """Before an agent's turn: its model loaded, so its real context and how its tools travel
+        are known from the first message. What went wrong, or ""."""
+        a = x.agent
+        p, name = providers.resolve(self.s, a.model_name)
+        if not p.local:
+            o = model_settings(self.s, f"{p.name}/{name}")
+            a.ctx, a.tool_style, a.quant = o.get("ctx") or p.ctx or self.s.cloud_ctx, o.get("tool_format", "native"), ""
+            return ""
+        try:
+            name = self.local_name(name)
+            if not (self.server.state == "ready" and self.server.model and self.server.model.key == name):
+                await emit({"kind": "loading", "text": BY_KEY[name].name if name in BY_KEY else name, "data": {}})
+            await self.load(name)
+        except HTTPError as e:
+            return str(e)
+        style = model_settings(self.s, name).get("tool_format") or ("native" if self.server.template["tools"] else "prompt")
+        if a.quant and (a.quant, a.tool_style) != (self.server.quant, style):
+            a.thaw()
+        a.ctx, a.quant, a.tool_style = self.server.ctx, self.server.quant, style
+        return ""
 
     def _apply(self, model: str, body: dict, local: bool) -> dict:
         """A model's own settings (the Coral app's) over what the client sent: they're the
@@ -286,8 +317,10 @@ class Daemon:
                 method, path, headers, body = req
                 try:
                     self._check_origin(headers)
+                    if not api.allowed(method, path.rstrip("/"), headers):
+                        raise HTTPError(403, "this needs the X-Coral-Token header (~/.config/coral/token)")
                     await self._dispatch(method, path, body, writer, headers)
-                except HTTPError as e:
+                except (HTTPError, api.ApiError) as e:
                     await self._json(writer, e.status, {"error": {"message": str(e), "code": e.status}})
                 except Exception as e:   # a bug, not the client's fault
                     await self._json(writer, 500, {"error": {"message": f"{type(e).__name__}: {e}", "code": 500}})
@@ -468,6 +501,9 @@ class Daemon:
                 raise HTTPError(409, str(e))
         if route == ("GET", "/coral/mcp"):
             return await self._json(w, 200, {"servers": sessions.mcp_servers()})
+        r = await api.handle(self, method, route[1], body, lambda: self._stream_to(w))
+        if r is not NotImplemented:
+            return await self._json(w, 200, r) if r is not None else None
         if path.startswith("/coral/agent"):
             return await self._agent(method, path.rstrip("/"), body, w)
         if route == ("GET", "/"):
@@ -623,6 +659,23 @@ class Daemon:
         raise HTTPError(404, f"no {action!r} for images")
 
     # ── agent sessions ───────────────────────────────────────────────
+    async def _stream_to(self, w):
+        """Start server-sent events: (emit, end)."""
+        await self._head(w, 200, "text/event-stream", chunked=True)
+
+        async def emit(obj: dict) -> None:
+            data = sessions.sse(obj)
+            w.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+            await w.drain()
+
+        async def end() -> None:
+            try:
+                w.write(b"0\r\n\r\n")
+                await w.drain()
+            except (ConnectionError, OSError):
+                pass
+        return emit, end
+
     async def _agent(self, method: str, path: str, body, w) -> None:
         parts = path.split("/")[3:]          # /coral/agent/<id>/<action>
         if not parts:
@@ -634,15 +687,25 @@ class Daemon:
                     cwd = sessions.folder(str(b.get("cwd") or "~"))
                 except ValueError as e:
                     raise HTTPError(400, str(e))
-                x = sessions.Session(cwd, f"http://127.0.0.1:{self.port}/v1")
+                x = sessions.Session(cwd, f"http://127.0.0.1:{self.port}/v1", self.s, key=str(b.get("chat") or ""))
                 x.use(self.s, str(b.get("model") or ""))
-                x.agent.mode = b.get("mode") if b.get("mode") in sessions.MODES else self.s.permission_mode
-                x.agent.temperature, x.agent.max_rounds = self.s.temperature, self.s.max_tool_rounds
+                if b.get("mode"):
+                    x.agent.mode = permissions.mode(str(b["mode"]))
+                    # The names of before say it too: "ask" asked before edits, "edits" didn't.
+                    x.agent.ask_edits = {"ask": True, "edits": False}.get(str(b["mode"]))
+                if isinstance(b.get("ask_edits"), bool):
+                    x.agent.ask_edits = b["ask_edits"]
+                x.agent.plain = bool(b.get("plain"))
                 x.agent.ctx = self.server.ctx or self.s.ctx
+                x.agent.instructions = str(b.get("instructions") or "")
                 sessions.seed(x.agent, b.get("history") or [])
                 x.allow_computer(bool(b.get("computer")), b.get("display"))
                 x.allow_images(bool(b.get("images")), self.img)
                 x.start_mcp()
+                # A client that restarted asks for its conversation again: the one it had is of no use.
+                for old in [o for o in self.sessions.values() if b.get("chat") and o.agent.key == x.agent.key]:
+                    del self.sessions[old.id]
+                    asyncio.create_task(old.close())
                 self.sessions[x.id] = x
                 return await self._json(w, 200, x.info())
             raise HTTPError(405, "GET or POST")
@@ -652,6 +715,8 @@ class Daemon:
         action = parts[1] if len(parts) > 1 else ""
         if method == "GET" and not action:
             return await self._json(w, 200, x.info())
+        if method == "GET" and action == "changes":
+            return await self._json(w, 200, await asyncio.to_thread(x.changes))
         if method != "POST":
             raise HTTPError(405, "POST")
         if action == "send":
@@ -660,15 +725,8 @@ class Daemon:
                 raise HTTPError(400, "nothing to send")
             if x.busy:
                 raise HTTPError(409, "this session is still working: stop it first")
-            if self.server.state == "ready":
-                x.agent.ctx = self.server.ctx
-            await self._head(w, 200, "text/event-stream", chunked=True)
-
-            async def emit(obj: dict) -> None:
-                data = sessions.sse(obj)
-                w.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
-                await w.drain()
-            x.task = asyncio.create_task(x.turn(text, emit))
+            emit, end = await self._stream_to(w)
+            x.task = asyncio.create_task(x.turn(text, emit, self.prepare))
             try:
                 await x.task
             except asyncio.CancelledError:
@@ -679,12 +737,33 @@ class Daemon:
                 return
             finally:
                 x.task = None
+            return await end()
+        if action == "steer":
+            text = str(body().get("text") or "").strip()
+            if not x.busy or not text:
+                raise HTTPError(409, "it isn't working: send it instead")
+            x.agent.steer(text)
+            return await self._json(w, 200, {"ok": True})
+        if action == "compact":
+            if x.busy:
+                raise HTTPError(409, "this session is still working")
+            await self.prepare(x, _quiet)
+            return await self._json(w, 200, {"summary": await x.agent.compact(force=True)} | x.info())
+        if action == "diff":
+            return await self._json(w, 200, {"diff": await asyncio.to_thread(x.agent.checkpoints.diff, str(body().get("path") or ""))})
+        if action in ("undo", "redo", "revert"):
+            if x.busy:
+                raise HTTPError(409, "it's still working: stop it first")
+            b, c = body(), x.agent.checkpoints
             try:
-                w.write(b"0\r\n\r\n")
-                await w.drain()
-            except (ConnectionError, OSError):
-                pass
-            return
+                if action == "revert":
+                    r = {"files": await asyncio.to_thread(c.revert, str(b.get("path") or "")), "label": ""}
+                else:
+                    r = await asyncio.to_thread(c.undo, b["to"] if isinstance(b.get("to"), int) else None) if action == "undo" else await asyncio.to_thread(c.redo)
+            except OSError as e:
+                raise HTTPError(409, str(e))
+            x.went_back(r["files"])
+            return await self._json(w, 200, {"undone": r["files"], "label": r["label"], **await asyncio.to_thread(x.changes)})
         if action == "answer":
             b = body()
             ok = x.answer(int(b.get("ask") or 0), str(b.get("answer") or ""))
@@ -693,8 +772,8 @@ class Daemon:
             return await self._json(w, 200, {"ok": True})
         if action == "set":
             b = body()
-            if b.get("mode") in sessions.MODES:
-                x.agent.mode = b["mode"]
+            if b.get("mode"):
+                x.agent.mode = permissions.mode(str(b["mode"]))
             if "model" in b:
                 x.use(self.s, str(b.get("model") or ""))
             if "computer" in b:
@@ -741,8 +820,13 @@ class Daemon:
         await self._raw(w, status, json.dumps(obj).encode(), "application/json")
 
 
+async def _quiet(obj: dict) -> None:
+    pass
+
+
 async def serve(model: str | None = None, quant: str | None = None, ctx: int | None = None, port: int | None = None) -> int:
     ensure_dirs()
+    api.token()
     d = Daemon()
     port = d.port = port or d.s.daemon_port
     srv = await asyncio.start_server(d.handle, "127.0.0.1", port)

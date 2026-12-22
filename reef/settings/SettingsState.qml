@@ -155,6 +155,7 @@ Singleton {
         ["bluetooth", I18n.tr("Bluetooth"), "devices pair headphones"],
         ["bluetooth", I18n.tr("Paired devices"), "headphones speaker connect forget"],
         ["bluetooth", I18n.tr("Pair new device"), "add scan pairing nearby"],
+        ["coral", I18n.tr("Coral's logo"), "mark icon colors gradient rainbow animation moves bloom"],
         ["coral", I18n.tr("Endpoint"), "api openai url server"],
         ["coral", I18n.tr("Model"), "llm"],
         ["coral", I18n.tr("Voice"), "speech"],

@@ -1,0 +1,10 @@
+{
+ "about": "the same change in several files",
+ "ask": "Rename the function get_usr to get_user everywhere it's used.",
+ "files": {
+  "db.py": "def get_usr(uid):\n    return {\"id\": uid, \"name\": \"Ana\"}\n",
+  "web.py": "from db import get_usr\n\n\ndef page(uid):\n    return \"Hello \" + get_usr(uid)[\"name\"]\n",
+  "cli.py": "import db\n\n\ndef show(uid):\n    print(db.get_usr(uid)[\"name\"])\n"
+ },
+ "check": "! grep -rn --include='*.py' get_usr . && python3 -c 'import web, cli; assert web.page(1) == \"Hello Ana\"; cli.show(1)'"
+}

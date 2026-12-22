@@ -1,0 +1,10 @@
+{
+ "about": "search across files",
+ "ask": "Which file defines the function that turns seconds into text? Answer with its path and the function's name.",
+ "files": {
+  "app/main.py": "from app.util.text import pretty_time\n\nprint(pretty_time(90))\n",
+  "app/util/text.py": "def pretty_time(seconds):\n    m, s = divmod(seconds, 60)\n    return f\"{m}:{s:02}\"\n",
+  "app/util/math.py": "def seconds_between(a, b):\n    return abs(b - a)\n"
+ },
+ "answer": "app/util/text\\.py.*pretty_time|pretty_time.*app/util/text\\.py"
+}

@@ -1,0 +1,14 @@
+{
+ "about": "one line in a very long file",
+ "ask": "One line of build.log is an error. Which file and line does it blame?",
+ "files": {
+  "build.log": {
+   "repeat": "[{i}] compiling module_{i}.c ... ok",
+   "times": 6000,
+   "with": {
+    "4127": "[4127] error: src/parser.c:88: expected ';' before 'return'"
+   }
+  }
+ },
+ "answer": "parser\\.c.{0,20}88"
+}

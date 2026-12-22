@@ -54,6 +54,15 @@ Singleton {
         { value: "pentagon", label: I18n.tr("Pentagon") }
     ]
 
+    // Coral's mark (components/CoralMark), the poses it goes through: a pebble, a soft bud, open,
+    // and wide open. r = base + depth·petal(petals·θ).
+    readonly property var bloom: [
+        { petals: 6, depth: 0, base: 0.9 },
+        { petals: 6, depth: 0.075, base: 0.89 },
+        { petals: 8, depth: 0.12, base: 0.87 },
+        { petals: 5, depth: 0.15, base: 0.85 }
+    ]
+
     readonly property var passwordSequence: ["circle", "cookie4", "clover4", "sunny", "flower", "pentagon", "gem", "cookie6", "cookie9", "verySunny"]
 
     // Radii in pixels for `name` drawn in a w×h box, at angles starting from the top, clockwise.

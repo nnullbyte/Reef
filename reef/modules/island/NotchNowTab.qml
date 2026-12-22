@@ -303,15 +303,12 @@ Item {
                 Column {
                     anchors.centerIn: parent
                     spacing: Tokens.space2
-                    // Coral's ring, larger.
-                    Rectangle {
+                    CoralMark {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: Tokens.notchCoralRing
-                        height: width
-                        radius: Tokens.pill(width)
-                        color: "transparent"
-                        border.width: Tokens.space1
-                        border.color: CoralVoice.active ? Colors.islandAccent : Colors.on.island
+                        size: Tokens.notchCoralMark
+                        busy: Coral.busy
+                        level: CoralVoice.level
+                        onIsland: true
                     }
                     StyledText {
                         anchors.horizontalCenter: parent.horizontalCenter

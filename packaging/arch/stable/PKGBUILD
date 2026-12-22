@@ -24,6 +24,7 @@ depends=(
     'networkmanager' 'polkit' 'gnome-keyring' 'libnotify' 'lua' 'python-gobject'
     'kitty' 'fastfetch' 'starship' 'nautilus' 'xdg-desktop-portal-gnome'
     'python-httpx' 'python-psutil' 'python-textual'   # Coral (coral/): daemon, terminal app, CLI
+    'bubblewrap' 'git'                                 # Coral's agent: the sandbox its commands run in, undo
 )
 optdepends=(
     'cava: the audio visualizer'
@@ -32,6 +33,7 @@ optdepends=(
     'mpv: playing your music library in the Music app'
     'mpv-mpris: the Music app playing in the Island, widgets and media keys'
     'poppler: PDF attachments in Coral'
+    'ripgrep: Coral searching files faster'
     'nvidia-utils: GPU temperature and load in the system widget and Spotlight'
     'python-nvidia-ml-py: Coral reading an NVIDIA GPU (VRAM, load) to fit models'
     "vulkan-headers: building Coral's llama.cpp for AMD and Intel GPUs (coral setup)"

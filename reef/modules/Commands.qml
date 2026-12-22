@@ -280,6 +280,24 @@ Scope {
             Coral.appPage = "dashboard";
             Coral.openApp();
         }
+        function images(): void {
+            Coral.appPage = "images";
+            Coral.openApp();
+        }
+        function extensions(): void {
+            Coral.appPage = "extras";
+            Coral.openApp();
+        }
+        function scheduled(): void {
+            Coral.appPage = "jobs";
+            Coral.openApp();
+        }
+        // A new session in a folder, in the app.
+        function work(folder: string): void {
+            Coral.appPage = "chat";
+            Coral.newChat(folder);
+            Coral.openApp();
+        }
         function closeApp(): void { Coral.appOpen = false; }
         function voice(): void { CoralVoice.start(); }
         function stop(): void {

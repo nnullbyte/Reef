@@ -13,6 +13,7 @@ from pathlib import Path
 
 import httpx
 
+from . import template
 from .catalog import Model
 from .config import LLAMA_DIR, Settings
 from .download import mmproj_file, weight_file
@@ -72,6 +73,15 @@ def build_args(binary: str, m: Model, quant: str, s: Settings, ctx: int, n_cpu_m
         a.append("--no-webui")
     elif re.search(r"--no-ui\b", h):
         a.append("--no-ui")
+    # What was read of a prompt is kept: moved along when its middle changes, and set aside in RAM
+    # when another conversation (a title, a subagent) takes the slot.
+    if "--cache-reuse" in h:
+        a += ["--cache-reuse", "256"]
+    if "--cache-ram" in h:
+        a += ["--cache-ram", str(s.prompt_cache_mb)]
+    if s.chat_template:                # another template than the model's own: a file, or one of llama.cpp's
+        t = Path(s.chat_template).expanduser()
+        a += ["--chat-template-file", str(t)] if t.is_file() else ["--chat-template", s.chat_template]
     if s.extra_args:
         a += shlex.split(s.extra_args)
     if s.sees() and (mm := mmproj_file(m, quant)):
@@ -94,6 +104,7 @@ class Server:
         self.layers = (0, 0)       # (on the GPU, in all) from "offloaded n/m layers to GPU"
         self.buffers = {"gpu": 0.0, "cpu": 0.0}   # MiB of weights on each side, from the log
         self.args: list[str] = []
+        self.template = {"checked": False, "tools": True, "lost": []}    # whether its chat template carries tools (template.py)
         self._reader: asyncio.Task | None = None
 
     @property
@@ -130,6 +141,9 @@ class Server:
         self.state = "ready" if ok else "error"
         if ok:
             self.started = time.time()
+            self.template = await template.check(self.url)
+            if not self.template["tools"]:
+                self.log.append(f"Coral: this chat template leaves out {', '.join(self.template['lost'])}, so tools go through the prompt")
 
     async def _read(self) -> None:
         assert self.proc and self.proc.stdout

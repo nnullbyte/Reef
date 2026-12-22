@@ -31,7 +31,11 @@ Item {
     property real maxHeight: Infinity
     // Icons in menus and Compact menus (Settings → Look → Menus).
     readonly property bool icons: Config.options.menus.icons
-    readonly property real rowHeight: Config.options.menus.compact ? Tokens.contextMenuRowCompact : Tokens.contextMenuRow
+    // Dense: smaller still, in an app whose own controls are (the Coral app).
+    property bool dense: false
+    readonly property real iconSize: dense ? Tokens.iconXs : Tokens.contextMenuIcon
+    readonly property string rowStyle: dense ? "rowLabel" : "bodyLg"
+    readonly property real rowHeight: dense ? Tokens.coralSideRow : Config.options.menus.compact ? Tokens.contextMenuRowCompact : Tokens.contextMenuRow
     // Asked to close: a row was picked (its action runs right after), or Escape.
     signal closeRequested
 
@@ -245,18 +249,18 @@ Item {
     // ── size ────────────────────────────────────────────────────
     FontMetrics {
         id: fm
-        font: Type.font("bodyLg", undefined, QsWindow.window?.textScale ?? 1)
+        font: Type.font(root.rowStyle, undefined, QsWindow.window?.textScale ?? 1)
     }
     function rowWidth(r) {
         if (r.segmented)
             return Tokens.contextMenuMinWidth;
         if (r.buttons)
             return Tokens.space3 * 2 + r.buttons.length * (Tokens.appTool + Tokens.spaceHalf);
-        return Tokens.space4 * 2 + (r.image || (icons && r.icon) ? Tokens.contextMenuIcon + Tokens.space3 : 0) + fm.advanceWidth(r.text ?? "")
+        return Tokens.space4 * 2 + (r.image || (icons && r.icon) ? iconSize + Tokens.space3 : 0) + fm.advanceWidth(r.text ?? "")
             + (r.submenu || r.opens || r.checked !== undefined ? Tokens.space3 + Tokens.iconSm : 0);
     }
     readonly property real headerWidth: !header || !atTop ? 0 : Tokens.space4 * 2 + Tokens.appMenuIcon + Tokens.space3 + fm.advanceWidth(header.title ?? "")
-    width: Math.max(Tokens.contextMenuMinWidth, Math.min(Tokens.contextMenuMaxWidth, Math.ceil(flat.reduce((m, r) => Math.max(m, rowWidth(r)), headerWidth))))
+    width: Math.max(Tokens.contextMenuMinWidth, Math.min(dense ? Tokens.coralSuggestWidth : Tokens.contextMenuMaxWidth, Math.ceil(flat.reduce((m, r) => Math.max(m, rowWidth(r)), headerWidth))))
     height: Math.min(column.implicitHeight, maxHeight)
     implicitWidth: width
     implicitHeight: height
@@ -417,7 +421,7 @@ Item {
                                     x: Tokens.space4
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: row.modelData.icon ?? ""
-                                    size: Tokens.contextMenuIcon
+                                    size: root.iconSize
                                     color: row.danger ? Colors.error : Colors.on.surfaceVariant
                                 }
                                 StyledText {
@@ -425,7 +429,7 @@ Item {
                                     x: rowIcon.visible ? rowIcon.x + rowIcon.width + Tokens.space3 : Tokens.space4
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: (trail.visible ? trail.x - Tokens.space3 : parent.width - Tokens.space4) - x
-                                    style: "bodyLg"
+                                    style: root.rowStyle
                                     elide: Text.ElideRight
                                     color: row.danger ? Colors.error : Colors.on.surface
                                     text: row.modelData.text ?? ""

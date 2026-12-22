@@ -11,7 +11,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install tools
-        run: pacman -Syu --noconfirm --needed git python lua shellcheck
+        run: pacman -Syu --noconfirm --needed git python lua shellcheck python-httpx python-psutil python-textual bubblewrap ripgrep
 
       - uses: actions/checkout@v4
 
@@ -48,6 +48,9 @@ jobs:
           git diff --exit-code -- reef/i18n \
             || { echo "::error::Run reef/scripts/i18n.py extract, translate the new strings and commit"; exit 1; }
           python3 reef/scripts/i18n.py check
+
+      - name: Coral's tests
+        run: python3 -m unittest discover -s coral/tests -t coral
 
       - name: The login screen builds
         run: python3 reef/scripts/build-sddm.py "$(mktemp -d)/reef"

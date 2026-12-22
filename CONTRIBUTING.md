@@ -44,6 +44,7 @@ CI runs these on every pull request; run them before you push:
 ```bash
 python3 reef/scripts/gen-tokens.py && git diff --exit-code   # generated tokens are current
 python3 reef/scripts/check-contrast.py                       # text contrast
+python3 -m unittest discover -s coral/tests -t coral          # Coral
 lua hypr/check-binds.lua ~/.config/hypr                       # no two keybinds share a key
 python3 reef/scripts/i18n.py extract && python3 reef/scripts/i18n.py check   # strings wrapped and translated
 bash -n bin/reef bin/tui.sh                                   # the CLI parses

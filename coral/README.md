@@ -17,7 +17,7 @@ bandwidth are sized for the machine unless set in the config. With Reef installe
 | Tab | What you get |
 |---|---|
 | **F1 · Dashboard** | Live GPU util, VRAM, power, temp and clocks, with sparklines. CPU per-thread load, RAM and swap, and how the model's weights split between GPU and RAM. Engine state and offload log, decode and prefill tok/s, context fill, library and downloads, and the best picks for your rig. |
-| **F2 · Chat / Code** | A streaming agent with tools: read, write and edit files, glob, grep, bash, web fetch and a todo list. It connects to **MCP servers** over stdio and HTTP, asks permission before edits and shell commands (`ask`, `edits` or `yolo` mode), shows diff previews, attaches files with `@file`, reads `CORAL.md`/`AGENTS.md`/`CLAUDE.md` project memory, and compacts the context automatically. It also has slash commands. |
+| **F2 · Chat / Code** | The agent: read, search, edit and shell, in a sandbox, with undo, checks after changes, skills, subagents, memory and **MCP servers**. Modes `plan`, `build`, `auto` and `all`, diff previews when it asks, files with `@file`, project instructions from `AGENTS.md`, and slash commands (`/help`). See The agent. |
 | **F3 · Models** | A curated catalog of **46 models**: MoE 70–130B, MoE 15–40B and dense 5–16B. Each has an intelligence score and a coding score, plus a fit verdict and speed estimate for *your* hardware at each quant. Download, load or delete with one key. |
 
 ## Install
@@ -41,6 +41,14 @@ coral setup [--backend B]   build llama.cpp for this machine: cuda (NVIDIA), vul
 coral ls                    catalog with the recommended quant, fit and tok/s for this machine
 coral pull <key> [quant]    download (resumable, split-GGUF aware). HF_TOKEN is honoured
 coral serve [key [quant]]   the daemon: http://127.0.0.1:8098 (systemd/coral.service runs it)
+coral run "<task>"          work on something with nobody there: --cwd, --mode, --model, --json, --yes, --stdin
+coral schedule add --at "daily 03:00" --cwd ~/project "<task>"      also ls, on, off, run, log, rm
+coral eval [--model m@quant]… [--system file] [--repeat n]          compare on small tasks; --results, --tasks
+coral runs [id]             what past runs did
+coral plugin|mcp|memory     ls, add, rm (plugins also on, off)
+coral extras                the commands, skills, subagents, rules, hooks and check of this folder
+coral trust [--no]          let this folder's own hooks, MCP servers, check and allow rules run
+coral template              whether the loaded model's chat template carries tools
 coral listen <file>         write a recording down (whisper.cpp or a provider)
 coral say "<text>"          say it (piper or a provider); --out file.wav keeps it
 ```
@@ -63,14 +71,28 @@ coral say "<text>"          say it (piper or a provider); --out file.wav keeps i
 | `GET /coral/voice`, `POST /coral/listen`, `/coral/speak` | voice: what's installed, `{path}` → `{text, language}`, `{text}` → a WAV path |
 | `POST /v1/audio/transcriptions`, `/v1/audio/speech` | the same voice, OpenAI's way |
 | `GET /coral/mcp` | the configured MCP servers, without their env or headers |
-| `POST /coral/agent`, `…/<id>/send`, `/answer`, `/set`, `/stop`, `/close` | agent sessions: tools and MCP in a folder; `send` streams events, an edit or a command waits for `answer` |
+| `POST /coral/agent`, `…/<id>/send`, `/steer`, `/answer`, `/set`, `/stop`, `/compact`, `/close` | agent sessions; `send` streams events, what asks waits for `answer` (`coral/sessions.py`) |
+| `GET …/<id>/changes`, `POST …/diff`, `/undo`, `/redo`, `/revert` | what changed in the folder, and taking it back |
+| `/coral/extras`, `/trust`, `/memory`, `/permissions`, `/plugins`, `/mcp`, `/providers`, `/agent-settings`, `/jobs`, `/runs`, `/files`, `/file`, `/find`, `/run` | the workspace around them (`coral/api.py`) |
 
 The status carries the last answer's speeds (decode and prompt tok/s, how much of the
 context it used) and where the loaded weights sit (GPU and RAM, layers on the GPU); each
 quant in the catalog has its fit and speed, measured once you've used it.
 
 It listens on 127.0.0.1 only and refuses requests that carry a browser `Origin` or another
-`Host`, so web pages can't drive it.
+`Host`, so web pages can't drive it. The agent and everything in the last two rows also want the
+`X-Coral-Token` header, the line in `~/.config/coral/token` (`curl -H @~/.config/coral/token …`).
+
+## The agent
+
+`coral/agent.py`, the same one in the app, the terminal, `coral run` and `coral eval`. The user guide
+(`docs/site/coral.md`) says how to use it and how to write skills, commands, subagents, rules, hooks
+and plugins; `docs/ARCHITECTURE.md` → Coral's agent says how it works and why.
+
+**Tests**: `python3 -m unittest discover -s coral/tests -t coral` (a scripted model stands in for a
+real one). **Evals**: `coral eval` runs the tasks in `coral/evals/` with the real thing and says how many
+passed, the steps, the failed and repaired calls, how much of the prompt came from the cache, and the
+speed. A task is a JSON file: `files` to make, what to `ask`, and a `check` command or an `answer` pattern.
 
 ## Voice
 
@@ -89,9 +111,14 @@ in `~/.config/coral/config.json`. Presets: `openai`, `anthropic`, `groq`, `openr
 {"providers": [
   {"preset": "groq"},
   {"name": "claude", "preset": "anthropic", "key_env": "ANTHROPIC_API_KEY"},
-  {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": ""}
-]}
+  {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": "", "ctx": 32768}
+ ],
+ "task_models": {"search": "groq/openai/gpt-oss-20b"}}
 ```
+
+`ctx` is how much context to count on there (else `cloud_ctx`). `task_models` gives a kind of work a
+model of its own: `code` (working in a folder), `search` (the explorer), `review` (the reviewer),
+`summary` (summing up).
 
 Keys come from the preset's environment variable (`GROQ_API_KEY`…), `key_env`, or `key`. In
 the TUI, `/providers` lists them and `/model groq/llama-3.3-70b-versatile` chats through one.
@@ -133,14 +160,25 @@ They are for ranking only; they are not an official leaderboard. The intelligenc
 | `providers` | [] | see Providers |
 | `vision` | false | also download/load the `mmproj` for image input |
 | `extra_args` | "" | appended to llama-server, e.g. `--spec-type ngram-mod` |
-| `permission_mode` | ask | `ask`, `edits`, `yolo`, or `all` (yolo plus the computer and image workflows: nothing asks) |
+| `permission_mode` | build | `plan` (only looks), `build` (edits and commands ask), `auto` (nothing in the sandbox asks) or `all` (nothing asks) |
+| `ask_edits` | true | in `build`, ask before each edit |
+| `sandbox`, `sandbox_network`, `sandbox_write` | true, false, [] | run commands in bubblewrap; with the network; other folders they may change |
+| `checkpoints` | true | undo |
+| `verify`, `verify_rounds` | auto, 3 | run the folder's tests or build after changes (`off`), and how often what fails goes back |
+| `max_tool_rounds` | 40 | steps in a turn |
+| `tool_output`, `compact_at` | 8000, 0.75 | characters of a tool's output the model gets; how full the context gets before older turns are summed up |
+| `extra_tools` | [] | `fetch` (web pages), `todo` (a visible plan) |
+| `memory`, `subagents`, `skills_off`, `logs` | true, true, [], true | |
+| `task_models`, `cloud_ctx` | {}, 64000 | see Providers |
+| `prompt_cache_mb` | 1024 | RAM llama-server keeps read prompts in |
+| `chat_template` | "" | instead of the models' own: a .jinja file or a name llama.cpp knows |
 | `voice_dir` | "" | whisper models and piper voices (`~/.local/share/coral/voice`) |
 | `auto_setup` | true | at start, the daemon sets up what's missing: whisper.cpp, piper and their models (`coral setup voice`) |
 | `listen` / `speech` | local | `local` or a provider's name |
 | `listen_model`, `speech_model`, `speech_voice` | Groq's | the provider's models and voice |
 | `speech_languages` | ["en"] | what the provider's voice speaks (others use piper) |
 
-MCP servers use the same format as Claude Code. Coral reads them from `~/.config/coral/mcp.json` and from `./.mcp.json` in the working folder:
+MCP servers use the same format as Claude Code. Coral reads them from `~/.config/coral/mcp.json`, from plugins, and from `.mcp.json` in the working folder once it's trusted. `"tools": ["a"]` keeps only some of a server's:
 
 ```json
 {"mcpServers": {
@@ -152,8 +190,16 @@ MCP servers use the same format as Claude Code. Coral reads them from `~/.config
 ## Files
 
 ```text
-coral/app.py       TUI (dashboard, chat, models)       coral/agent.py    agent loop + compaction
-coral/catalog.py   46 curated models                    coral/tools.py    built-in tools
+coral/app.py       TUI (dashboard, chat, models)       coral/agent.py    the agent's loop
+coral/catalog.py   46 curated models                    coral/tools.py    read, search, edit, shell
+coral/toolcall.py  calls repaired and checked           coral/template.py does the template carry tools
+coral/context.py   the context budget                   coral/prompt.py   the system prompt
+coral/permissions.py modes and rules                    coral/sandbox.py  bubblewrap
+coral/checkpoints.py undo                               coral/verify.py   tests or build after changes
+coral/extras.py    skills, commands, agents, rules      coral/hooks.py, plugins.py, memory.py
+coral/runlog.py    logs                                 coral/evals.py    coral eval (evals/: the tasks)
+coral/headless.py  coral run                            coral/schedule.py systemd timers
+coral/api.py       the daemon's workspace endpoints     tests/            unit tests, a scripted model
 coral/planner.py   fit / quant / tok/s estimator        coral/mcp.py      MCP client
 coral/server.py    llama-server launcher                coral/download.py HF downloader
 coral/hardware.py  GPU (NVML, sysfs), CPU, backend      coral/ui.py       coral theme + bars

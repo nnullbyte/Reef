@@ -1,4 +1,5 @@
-"""`coral` command line: TUI by default, plus setup / ls / pull / serve (the daemon) / listen / say."""
+"""`coral` command line: TUI by default; setup / ls / pull / serve (the daemon) / listen / say / image;
+and the agent's: run (headless), schedule, eval, runs, plugin, mcp, memory, extras, trust, template."""
 from __future__ import annotations
 
 import argparse
@@ -129,6 +130,153 @@ def _image(a) -> int:
     return 0
 
 
+def _table(rows: list[list], empty: str) -> int:
+    if not rows:
+        print(empty)
+        return 0
+    w = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]) - 1)]
+    for r in rows:
+        print("  ".join(str(c).ljust(n) for c, n in zip(r, w)) + "  " + str(r[-1]))
+    return 0
+
+
+def _schedule(a) -> int:
+    from . import schedule
+    try:
+        if a.scmd == "add":
+            j = schedule.add(" ".join(a.prompt), a.at, a.cwd, a.name, a.mode, a.model)
+            print(f"{j['id']}  {j['name']}  ({j['calendar']})")
+        elif a.scmd == "rm":
+            schedule.remove(a.id)
+        elif a.scmd in ("on", "off"):
+            schedule.turn(a.id, a.scmd == "on")
+        elif a.scmd == "run":
+            schedule.start(a.id)
+            print(f"started: journalctl --user -fu coral-job-{a.id}")
+        elif a.scmd == "log":
+            import time
+            for r in schedule.results(a.id, a.n):
+                print(f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(r['time']))}  {'done' if r['ok'] else r['why']}\n{r['text'] or '; '.join(r['errors'])}\n")
+        else:
+            return _table([[j["id"], "on" if j["on"] else "off", j["when"], j["mode"], j["cwd"], j["name"]] for j in schedule.public()],
+                          'nothing scheduled: coral schedule add --at "daily 03:00" --cwd ~/project "…"')
+    except (schedule.ScheduleError, OSError) as e:
+        print(f"coral schedule: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _plugin(a) -> int:
+    from . import plugins
+    try:
+        if a.pcmd == "add":
+            p = plugins.look(a.source)
+            print(f"{p['name']} {p['version']}  {p['description']}")
+            for k, v in p["has"].items():
+                print(f"  {k}: {', '.join(v)}")
+            if not a.yes and (p["has"].get("hooks") or p["has"].get("mcp")):
+                print("Its hooks and MCP servers run on this computer as you.")
+                if input("Install it? [y/N] ").strip().lower() not in ("y", "yes", "s", "si", "sí"):
+                    return 1
+            print(f"installed in {plugins.add(a.source).path}")
+        elif a.pcmd == "rm":
+            plugins.remove(a.name)
+        elif a.pcmd in ("on", "off"):
+            plugins.turn(plugins.get(a.name).name, a.pcmd == "on")
+        else:
+            return _table([[p.name, "on" if p.on else "off", p.version, p.description] for p in plugins.installed()], "no plugins: coral plugin add <folder, archive or git address>")
+    except (plugins.PluginError, OSError, EOFError) as e:
+        print(f"coral plugin: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _mcp(a) -> int:
+    from .mcp import MCPManager, load_config, save_server
+    here = Path.cwd()
+    if a.mcmd == "add":
+        cfg = {"url": a.target[0]} if a.target[0].startswith(("http://", "https://")) else {"command": a.target[0], "args": a.target[1:]}
+        save_server(a.name, cfg)
+        return 0
+    if a.mcmd == "rm":
+        save_server(a.name, None)
+        return 0
+
+    async def look() -> int:
+        m = MCPManager()
+        await m.start_all(here)
+        rows = [[n, x.status, f"{len(x.tools)} tools", x.error or ", ".join(t["name"] for t in x.tools)[:120]] for n, x in m.servers.items()]
+        await m.stop_all()
+        off = [[n, "off", "", ""] for n, c in load_config(here).items() if c.get("disabled")]
+        return _table(rows + off, "no MCP servers: coral mcp add <name> <command or address> …")
+    return asyncio.run(look())
+
+
+def _memory(a) -> int:
+    from . import memory
+    cwd = Path.cwd() if getattr(a, "here", False) else None
+    if a.memcmd == "add":
+        print("remembered" if memory.add(" ".join(a.fact), cwd) else "that was already there")
+        return 0
+    if a.memcmd == "rm":
+        ok = memory.forget(" ".join(a.fact), None) or memory.forget(" ".join(a.fact), Path.cwd())
+        print("forgotten" if ok else "there's no such fact")
+        return 0 if ok else 1
+    for title, have in (("Everywhere", memory.facts()), (str(Path.cwd()), memory.facts(Path.cwd()))):
+        print(title + "\n" + ("\n".join("  - " + f for f in have) or "  nothing"))
+    return 0
+
+
+def _extras() -> int:
+    from .api import everything
+    d = everything(str(Path.cwd()), Settings.load())
+    for k in ("commands", "skills", "agents", "rules"):
+        print(k.capitalize())
+        for i in d[k]:
+            print(f"  {'/' if k == 'commands' else ''}{i['name']:<22}{i['source']:<10}{i['description'][:90]}")
+    print("Hooks")
+    for h in d["hooks"]:
+        print(f"  {h['event']:<15}{h['match'] or 'always':<24}{h['command'][:70]}  ({h['source']})")
+    print(f"Check\n  {d['verify'] or 'none found'}")
+    if d["trust"]["files"]:
+        print(f"This folder's own {', '.join(d['trust']['files'])}: {'trusted' if d['trust']['trusted'] else 'not trusted yet (coral trust)'}")
+    return 0
+
+
+def _runs(a) -> int:
+    import json
+    import time
+    from . import runlog
+    if a.id:
+        p = runlog.find(a.id)
+        if not p:
+            print(f"no run {a.id}", file=sys.stderr)
+            return 1
+        for e in runlog.read(p):
+            t, k = time.strftime("%H:%M:%S", time.localtime(e.pop("t"))), e.pop("kind")
+            print(f"{t}  {k:<9}" + "  ".join(f"{x}={v if isinstance(v, str) else json.dumps(v)}" for x, v in e.items())[:400])
+        return 0
+    return _table([[r["id"], r["day"], (r["model"] + " " + r["quant"]).strip()[:32], r["end"], f"{r['requests']} req", f"{r['tools']} tools ({r['failed']} failed)",
+                    f"cache {r['cache']:.0%}", r["asked"].replace("\n", " ")[:60]] for r in runlog.runs(a.n)], "no runs yet")
+
+
+def _template() -> int:
+    import httpx
+    s = Settings.load()
+    try:
+        e = httpx.get(f"http://127.0.0.1:{s.daemon_port}/coral/status", timeout=5).json()["engine"]
+    except (httpx.HTTPError, ValueError, KeyError):
+        print("Coral's daemon isn't running (systemctl --user start coral)", file=sys.stderr)
+        return 1
+    t = e["template"]
+    if e["state"] != "ready":
+        print("no model is loaded")
+        return 1
+    print(f"{e['name']} {e['quant']}: " + ("this llama-server can't say (it has no /apply-template)" if not t["checked"] else "its chat template carries tools"
+          if t["tools"] else f"its chat template leaves out {', '.join(t['lost'])}, so Coral writes the tools into the prompt"))
+    return 0 if t["tools"] else 1
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="coral", description="Coral — local AI forge")
     sub = ap.add_subparsers(dest="cmd")
@@ -159,7 +307,88 @@ def main() -> None:
     im = isub.add_parser("import", help="move the models and workflows of another ComfyUI into Coral's")
     im.add_argument("folder", help="that ComfyUI's folder (the one with models/ and user/)")
     isub.add_parser("ls", help="workflows, and the models each is missing")
+    rp = sub.add_parser("run", help="work on something with nobody there (scripts, CI): exits with 0 when it's done")
+    rp.add_argument("prompt", nargs="*", help="what to do, or /command; - reads it from stdin")
+    rp.add_argument("--cwd", default=".", help="the folder to work in (here)")
+    rp.add_argument("--mode", choices=["plan", "build", "auto", "all"], default="auto")
+    rp.add_argument("--model", default="", help="a local model or provider/model")
+    rp.add_argument("--steps", type=int, default=0, help="at most this many")
+    rp.add_argument("--yes", action="store_true", help="allow what would ask (leaving the sandbox included)")
+    rp.add_argument("--no-verify", action="store_true", help="don't run the folder's tests or build after changes")
+    rp.add_argument("--stdin", action="store_true", help="add what comes on stdin to the prompt")
+    rp.add_argument("--json", action="store_true", help="everything about the run, as JSON")
+    rp.add_argument("--quiet", "-q", action="store_true", help="only the answer")
+    rp.add_argument("--job", default="", help=argparse.SUPPRESS)
+    cp = sub.add_parser("schedule", help="runs at a time: add, ls, rm, on, off, run, log")
+    csub = cp.add_subparsers(dest="scmd")
+    ca = csub.add_parser("add")
+    ca.add_argument("prompt", nargs="+")
+    ca.add_argument("--at", required=True, help='"daily 03:00", "weekdays 9:00", "mon,thu 18:30", "every 30min", or systemd\'s OnCalendar')
+    ca.add_argument("--cwd", default=".")
+    ca.add_argument("--name", default="")
+    ca.add_argument("--mode", choices=["plan", "auto"], default="auto")
+    ca.add_argument("--model", default="")
+    csub.add_parser("ls")
+    for n in ("rm", "on", "off", "run", "log"):
+        c = csub.add_parser(n)
+        c.add_argument("id")
+        if n == "log":
+            c.add_argument("-n", type=int, default=3)
+    ep = sub.add_parser("eval", help="a small set of tasks, to compare models, quants and prompts")
+    ep.add_argument("--model", action="append", help="model, model@quant or provider/model; more than once to compare")
+    ep.add_argument("--system", default="", help="a file with another system prompt to try")
+    ep.add_argument("--only", action="append", help="a task (more than once for several)")
+    ep.add_argument("--repeat", type=int, default=1)
+    ep.add_argument("--json", action="store_true")
+    ep.add_argument("--results", action="store_true", help="the results kept so far")
+    ep.add_argument("--tasks", action="store_true", help="what the tasks are")
+    np = sub.add_parser("runs", help="what past runs did")
+    np.add_argument("id", nargs="?")
+    np.add_argument("-n", type=int, default=20)
+    gp = sub.add_parser("plugin", help="plugins: add, ls, rm, on, off")
+    gsub = gp.add_subparsers(dest="pcmd")
+    ga = gsub.add_parser("add")
+    ga.add_argument("source", help="a folder, an archive or a git address")
+    ga.add_argument("--yes", action="store_true")
+    gsub.add_parser("ls")
+    for n in ("rm", "on", "off"):
+        gsub.add_parser(n).add_argument("name")
+    mp = sub.add_parser("mcp", help="MCP servers: add, ls (starts them and lists their tools), rm")
+    msub = mp.add_subparsers(dest="mcmd")
+    ma = msub.add_parser("add")
+    ma.add_argument("name")
+    ma.add_argument("target", nargs=argparse.REMAINDER, help="its address, or its command and arguments")
+    msub.add_parser("ls")
+    msub.add_parser("rm").add_argument("name")
+    yy = sub.add_parser("memory", help="what Coral remembers: ls, add, rm")
+    ysub = yy.add_subparsers(dest="memcmd")
+    ysub.add_parser("ls")
+    ya = ysub.add_parser("add")
+    ya.add_argument("fact", nargs="+")
+    ya.add_argument("--here", action="store_true", help="only for this folder")
+    ysub.add_parser("rm").add_argument("fact", nargs="+")
+    sub.add_parser("extras", help="the commands, skills, subagents, rules, hooks and check of this folder")
+    tp = sub.add_parser("trust", help="let this folder's hooks, MCP servers, check and allow rules run")
+    tp.add_argument("--no", action="store_true", help="stop trusting it")
+    sub.add_parser("template", help="whether the loaded model's chat template carries tools")
     a = ap.parse_args()
+    if a.cmd == "run":
+        from . import headless
+        sys.exit(headless.main(a))
+    if a.cmd == "eval":
+        from . import evals
+        sys.exit(evals.main(a))
+    if a.cmd == "mcp" and a.mcmd == "add" and not a.target:
+        ap.error("mcp add: its address, or its command")
+    more = {"schedule": _schedule, "plugin": _plugin, "mcp": _mcp, "memory": _memory, "runs": _runs, "extras": lambda _: _extras(), "template": lambda _: _template()}
+    if a.cmd in more:
+        sys.exit(more[a.cmd](a))
+    if a.cmd == "trust":
+        from . import extras
+        extras.trust(Path.cwd(), not a.no)
+        t = extras.trust_state(Path.cwd())
+        print(f"{', '.join(t['files']) or 'this folder has nothing that runs'}{': trusted' if t['files'] and t['trusted'] else ': not trusted' if t['files'] else ''}")
+        sys.exit(0)
     if a.cmd == "image":
         sys.exit(_image(a))
     if a.cmd == "listen":

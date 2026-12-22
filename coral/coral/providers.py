@@ -7,7 +7,9 @@ one), so one code path serves them all. A model is named `provider/model` ("groq
 
 Providers come from Settings.providers:
     {"name": "groq", "preset": "groq", "key_env": "GROQ_API_KEY"}
-    {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": "…"}
+    {"name": "lab", "base_url": "http://10.0.0.5:8080/v1", "key": "…", "ctx": 32768}
+
+Which model does which kind of work is Settings.task_models: {"search": "groq/openai/gpt-oss-20b"}.
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ class Provider:
     key: str = ""
     local: bool = False           # the llama-server Coral runs (llama.cpp's extra fields allowed)
     models: list[str] = field(default_factory=list)   # pinned list; empty = ask the API
+    ctx: int = 0                  # how much context it gives (0: Settings.cloud_ctx)
 
     def headers(self) -> dict:
         return {"Authorization": f"Bearer {self.key}"} if self.key else {}
@@ -52,7 +55,7 @@ class Provider:
 
     def public(self) -> dict:
         """What may be shown to clients: never the key."""
-        return {"name": self.name, "base_url": self.base_url, "local": self.local, "has_key": bool(self.key)}
+        return {"name": self.name, "base_url": self.base_url, "local": self.local, "has_key": bool(self.key), "ctx": self.ctx}
 
 
 def from_entry(e: dict) -> Provider | None:
@@ -65,7 +68,8 @@ def from_entry(e: dict) -> Provider | None:
         return None
     env_name = e.get("key_env") or env
     key = e.get("key") or (os.environ.get(env_name, "") if env_name else "")
-    return Provider(name, base, key, models=list(e.get("models") or []))
+    ctx = e.get("ctx")
+    return Provider(name, base, key, models=list(e.get("models") or []), ctx=ctx if isinstance(ctx, int) and ctx > 0 else 0)
 
 
 def all_providers(s: Settings) -> list[Provider]:

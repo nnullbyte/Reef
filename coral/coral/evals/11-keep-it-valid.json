@@ -1,0 +1,8 @@
+{
+ "about": "an edit in JSON",
+ "ask": "Add \"es\" to the list of languages in settings.json, after \"en\".",
+ "files": {
+  "settings.json": "{\n  \"name\": \"demo\",\n  \"languages\": [\"en\", \"fr\"],\n  \"theme\": {\"dark\": true}\n}\n"
+ },
+ "check": "python3 -c 'import json; d = json.load(open(\"settings.json\")); assert d == {\"name\": \"demo\", \"languages\": [\"en\", \"es\", \"fr\"], \"theme\": {\"dark\": True}}'"
+}

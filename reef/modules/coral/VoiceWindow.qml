@@ -166,13 +166,12 @@ PanelWindow {
             radius: Tokens.pill(width)
             color: Colors.islandContainerHigh
             opacity: content.value
-            ShapeItem {
+            CoralMark {
                 anchors.centerIn: parent
-                width: Tokens.coralOrbMark * (1 + Math.max(0, pulse.value) * Tokens.coralPulse)
-                height: width
-                radii: Shapes.sample("cookie6", width, height)
-                color: Colors.islandAccent
-                rotation: spin.value
+                size: Tokens.coralOrbMark * (1 + Math.max(0, pulse.value) * Tokens.coralPulse)
+                busy: CoralVoice.phase === "transcribing" || CoralVoice.phase === "thinking"
+                level: CoralVoice.level
+                onIsland: true
             }
         }
     }

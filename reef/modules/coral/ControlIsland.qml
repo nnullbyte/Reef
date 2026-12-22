@@ -71,13 +71,13 @@ Rectangle {
             visible: root.asking
             icon: "block"
             label: I18n.tr("Don't")
-            onClicked: CoralAgent.answer(CoralAgent.stepIndex, "no")
+            onClicked: CoralAgent.answerStep("no")
         }
         Pill {
             visible: root.asking
             icon: "done_all"
             label: I18n.tr("Always")
-            onClicked: CoralAgent.answer(CoralAgent.stepIndex, "always")
+            onClicked: CoralAgent.answerStep("always")
         }
         Pill {
             visible: root.asking
@@ -85,7 +85,7 @@ Rectangle {
             label: I18n.tr("Allow")
             fill: Colors.islandAccent
             ink: Colors.on.islandAccent
-            onClicked: CoralAgent.answer(CoralAgent.stepIndex, "yes")
+            onClicked: CoralAgent.answerStep("yes")
         }
         // Stop: a round button while asking, else the pill with its key.
         Pill {

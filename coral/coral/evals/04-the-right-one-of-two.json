@@ -1,0 +1,8 @@
+{
+ "about": "an edit whose text is there twice",
+ "ask": "In shapes.py, the area of Circle is wrong: it should use math.pi. Fix only that.",
+ "files": {
+  "shapes.py": "import math\n\n\nclass Square:\n    def __init__(self, size):\n        self.size = size\n\n    def area(self):\n        return self.size * self.size\n\n\nclass Circle:\n    def __init__(self, size):\n        self.size = size\n\n    def area(self):\n        return self.size * self.size\n"
+ },
+ "check": "python3 -c 'import math, shapes as s; assert s.Square(3).area() == 9; assert abs(s.Circle(2).area() - math.pi * 4) < 1e-9'"
+}

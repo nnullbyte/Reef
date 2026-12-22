@@ -27,9 +27,17 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | --- | --- |
 | `reef coral ask "question"` | Ask in the Island |
 | `reef coral app` | The Coral app |
+| `reef coral work [folder]` | A new session in a folder, in the app |
+| `reef coral images`, `extensions`, `scheduled` | Those pages of the app |
 | `reef coral voice` | Voice mode |
 | `reef coral stop` | Stop the current reply |
 | `reef coral new` | Start a new conversation |
+| `reef coral run "task"` | Work on something with nobody there: `--cwd`, `--mode plan\|build\|auto\|all`, `--model`, `--json`, `--yes` |
+| `reef coral schedule` | Runs at a time: `add --at "daily 03:00" "task"`, `ls`, `on`, `off`, `run`, `log`, `rm` |
+| `reef coral eval` | Compare models, quants and prompts on small tasks; `--results` |
+| `reef coral runs [id]` | What past runs did |
+| `reef coral plugin`, `mcp`, `memory` | Plugins, MCP servers, what Coral remembers: `ls`, `add`, `rm` |
+| `reef coral extras`, `trust`, `template` | What this folder brings; let it run; whether the model's template carries tools |
 
 ## Capture
 

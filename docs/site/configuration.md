@@ -48,7 +48,7 @@ The main groups:
 | `idle.*` | `enabled`, `lockMinutes`, `screenOffMinutes`, `suspendMinutes`, `suspendOnBatteryMinutes`, `whileMedia` |
 | `performance.*` | `mode` (`off`, `battery`, `on`), blur, shape morphs, visualizer, live thumbnails |
 | `sounds.*` | `enabled`, `volume`, and one switch per sound |
-| `coral.*` | `chat`, `listen`, `speech` (`local` or `cloud`), `local.*`, `cloud.*`, `actions`, `voice`, `wake`, listening thresholds |
+| `coral.*` | `chat`, `listen`, `speech` (`local` or `cloud`), `local.*`, `cloud.*`, `agentMode`, `workspace.*`, `actions`, `voice`, `wake`, listening thresholds |
 | `appTheme.*` | kitty, GTK, fastfetch |
 | `recordings.*` | `folder` (default `~/Videos/Recordings`), `fps` |
 

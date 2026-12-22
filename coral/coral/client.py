@@ -35,6 +35,7 @@ class DaemonServer:
         self.state = "stopped"
         self.uptime = "—"
         self.offload = ""
+        self.template = {"checked": False, "tools": True, "lost": []}
         self.log: collections.deque[str] = collections.deque(maxlen=400)
         self.args: list[str] = []
 
@@ -46,6 +47,7 @@ class DaemonServer:
         self.model = BY_KEY.get(e.get("model", ""))
         self.quant, self.ctx = e.get("quant", ""), e.get("ctx", 0)
         self.state, self.uptime, self.offload = e.get("state", "stopped"), e.get("uptime", "—"), e.get("offload", "")
+        self.template = e.get("template") or self.template
         lines = e.get("log") or []
         if lines and list(self.log)[-len(lines):] != lines:
             self.log.clear()

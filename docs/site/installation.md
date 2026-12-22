@@ -94,6 +94,8 @@ Without Reef's Hyprland config you lose its window rules, animations, live borde
 | `gpu-screen-recorder` | Screen recording |
 | `hyprpicker` | The color picker |
 | `poppler` | PDF attachments in Coral |
+| `bubblewrap`, `git` | Coral's sandbox and undo (installed with Reef) |
+| `ripgrep` | Coral searching files faster |
 | `libqalculate` | Units, functions and currencies in the search calculator (`=`) |
 | `nvidia-utils` | GPU temperature and load on NVIDIA cards |
 | `btop` | The system monitor (Ctrl+Shift+Escape, and the system widget) |

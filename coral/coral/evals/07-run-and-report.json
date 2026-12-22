@@ -1,0 +1,19 @@
+{
+ "about": "a command's result in the answer",
+ "ask": "How many lines do the .txt files in data have in total?",
+ "files": {
+  "data/a.txt": {
+   "repeat": "row {i}",
+   "times": 137
+  },
+  "data/b.txt": {
+   "repeat": "row {i}",
+   "times": 212
+  },
+  "data/c.csv": {
+   "repeat": "{i},x",
+   "times": 50
+  }
+ },
+ "answer": "\\b349\\b"
+}

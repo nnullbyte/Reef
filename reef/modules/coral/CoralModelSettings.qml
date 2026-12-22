@@ -112,7 +112,7 @@ Column {
                 text: I18n.tr("KV cache %1 GB · ~%2 tok/s here", root.plan?.kv_gb ?? 0, Math.round(root.plan?.tps ?? 0))
             }
         }
-        control: SegmentedButtons {
+        control: CoralChoice {
             width: Math.min(implicitWidth, root.width * 0.55)
             label: I18n.tr("Context")
             options: root.ctxChoices.map(v => ({ value: String(v), label: root.k(v) }))
@@ -137,7 +137,7 @@ Column {
         visible: !root.local
         title: I18n.tr("Thinking")
         description: I18n.tr("How hard it reasons first (the service's reasoning effort)")
-        control: SegmentedButtons {
+        control: CoralChoice {
             width: Math.min(implicitWidth, root.width * 0.6)
             label: I18n.tr("Thinking")
             options: [{ value: "", label: I18n.tr("Default") }, { value: "low", label: I18n.tr("Low") }, { value: "medium", label: I18n.tr("Medium") }, { value: "high", label: I18n.tr("High") }]
@@ -165,7 +165,7 @@ Column {
         visible: root.local
         title: I18n.tr("Memory for the context")
         description: I18n.tr("The KV cache: smaller fits a longer context, a little less exact")
-        control: SegmentedButtons {
+        control: CoralChoice {
             width: Math.min(implicitWidth, root.width * 0.45)
             label: I18n.tr("Memory for the context")
             options: [{ value: "f16", label: I18n.tr("Exact") }, { value: "q8_0", label: I18n.tr("Balanced") }, { value: "q4_0", label: I18n.tr("Small") }]
@@ -178,7 +178,7 @@ Column {
         last: !root.local
         title: I18n.tr("Longest reply")
         description: I18n.tr("Tokens in one answer")
-        control: SegmentedButtons {
+        control: CoralChoice {
             width: Math.min(implicitWidth, root.width * 0.45)
             label: I18n.tr("Longest reply")
             options: [{ value: "0", label: I18n.tr("Auto") }, { value: "2048", label: I18n.tr("%1K", 2) }, { value: "8192", label: I18n.tr("%1K", 8) }, { value: "32768", label: I18n.tr("%1K", 32) }]
@@ -200,6 +200,33 @@ Column {
         }
     }
 
+    SetRow {
+        visible: root.local
+        title: I18n.tr("Tool calls")
+        description: root.loaded && CoralEngine.engine.template?.checked && !CoralEngine.engine.template.tools
+            ? I18n.tr("Its chat template leaves tools out, so they go in the prompt") : I18n.tr("Through its chat template, or written in the prompt")
+        control: CoralChoice {
+            width: Math.min(implicitWidth, root.width * 0.45)
+            label: I18n.tr("Tool calls")
+            options: [{ value: "", label: I18n.tr("Auto") }, { value: "native", label: I18n.tr("Template") }, { value: "prompt", label: I18n.tr("Prompt") }]
+            current: root.own.tool_format ?? ""
+            onSelected: v => root.set({ tool_format: v === "" ? null : v })
+        }
+    }
+
+    SetRow {
+        visible: root.local
+        title: I18n.tr("Chat template")
+        description: I18n.tr("Another one than the model's own: a file, or a name llama.cpp knows")
+        control: TextFieldRow {
+            width: Tokens.coralSettingsField
+            label: I18n.tr("Chat template")
+            value: root.own.chat_template ?? ""
+            placeholder: I18n.tr("The model's own")
+            onCommitted: v => root.set({ chat_template: v.trim() === "" ? null : v.trim() })
+        }
+    }
+
     // Reset, and Reload now while it's loaded.
     SetRow {
         last: true
@@ -209,12 +236,14 @@ Column {
         control: Row {
             spacing: Tokens.space2
             CoralPill {
+                size: Tokens.coralControl
                 text: I18n.tr("Reset")
                 label: I18n.tr("Reset the settings of %1", root.entry?.name ?? root.modelKey)
                 enabledState: Object.keys(root.own).length > 0
                 onClicked: root.set({})
             }
             CoralPill {
+                size: Tokens.coralControl
                 visible: root.loaded
                 icon: CoralEngine.pending === root.modelKey ? "hourglass_top" : "restart_alt"
                 text: CoralEngine.pending === root.modelKey ? I18n.tr("Loading…") : I18n.tr("Reload now")
@@ -230,6 +259,7 @@ Column {
         width: root.width
         height: cloudReset.height + Tokens.space2
         CoralPill {
+            size: Tokens.coralControl
             id: cloudReset
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -254,7 +284,7 @@ Column {
         topRightRadius: topLeftRadius
         bottomLeftRadius: last ? Tokens.radiusLg : Tokens.radiusXs
         bottomRightRadius: bottomLeftRadius
-        color: Colors.surfaceContainer
+        color: Colors.surfaceContainerLow
         onControlChanged: if (control) control.parent = controlSlot
         Column {
             id: labels
@@ -267,7 +297,7 @@ Column {
             StyledText {
                 width: parent.width
                 visible: setRow.title !== ""
-                style: "titleMd"
+                style: "tileLabel"
                 color: Colors.on.surface
                 text: setRow.title
                 Accessible.role: Accessible.Heading

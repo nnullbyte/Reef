@@ -7,8 +7,9 @@
 #   reef settings [page]         look, displays, bar, apps, widgets, sound, network,
 #                                bluetooth, coral, keyboard, power, accessibility, about
 #   reef welcome [tour]          the welcome again, or the tour of coach marks
-#   reef coral [ask "…" | app | voice | stop | new]
+#   reef coral [ask "…" | app | work [folder] | images | extensions | scheduled | voice | stop | new]
 #   reef coral tui | setup | ls | pull | serve | status   Coral's own command (coral/README.md)
+#   reef coral run "…" | schedule | eval | runs | plugin | mcp | memory | extras | trust | template
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
 #   reef music [now | lyrics | songs | albums | artists | close | status]   the Music app
@@ -427,7 +428,8 @@ PKGS_CORE=(
     qt6-multimedia qt6-multimedia-ffmpeg kimageformats
 )
 # Coral, the local AI (coral/): the daemon, the terminal app and the CLI.
-PKGS_CORAL=( python-httpx python-psutil python-textual )
+# bubblewrap is the sandbox its agent's commands run in, git its undo.
+PKGS_CORAL=( python-httpx python-psutil python-textual bubblewrap git )
 # What an update installs: packages Reef came to need after its first release. Without
 # qt6-multimedia the whole shell fails to load, so an update can't leave it out.
 PKGS_UPDATE=( qt6-multimedia qt6-multimedia-ffmpeg "${PKGS_CORAL[@]}" )
@@ -1061,6 +1063,7 @@ cmd_doctor() {
     local opt=(
         "cava:the visualizer" "gpu-screen-recorder:screen recording" "hyprpicker:the color picker"
         "btop:the system monitor" "wtype:typing the clipboard, dictation and Coral" "ydotool:Coral clicking (computer use)"
+        "bwrap:the sandbox Coral's commands run in" "git:undo in Coral" "rg:Coral searching faster"
         "pdftotext:PDF attachments" "sddm:the login screen"
         "qalc:units and functions in search's calculator"
     )
@@ -1335,8 +1338,10 @@ cmd_shell() {
                 voice) ipc coral voice ;;
                 stop) ipc coral stop ;;
                 new|clear) ipc coral clear ;;
+                work) ipc coral work "$(realpath -- "${2:-.}")" ;;
+                images|extensions|scheduled) ipc coral "$1" ;;
                 tui) shift; exec coral "$@" ;;
-                setup|ls|pull|serve) exec coral "$@" ;;
+                setup|ls|pull|serve|run|schedule|eval|runs|plugin|mcp|memory|extras|trust|template) exec coral "$@" ;;
                 status) curl -fsS "http://127.0.0.1:8098/coral/status" 2>/dev/null || die "Coral's daemon isn't running (systemctl --user start coral)" ;;
                 *) ipc coral ask "$*" ;;
             esac ;;

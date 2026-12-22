@@ -1,0 +1,8 @@
+{
+ "about": "one exact edit",
+ "ask": "Change the timeout in config.py to 45 seconds.",
+ "files": {
+  "config.py": "HOST = \"localhost\"\nTIMEOUT = 30  # seconds\nRETRIES = 3\n"
+ },
+ "check": "python3 -c 'import config as c; assert (c.HOST, c.TIMEOUT, c.RETRIES) == (\"localhost\", 45, 3)'"
+}

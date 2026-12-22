@@ -608,10 +608,23 @@ Singleton {
                 property string chat: "coral"            // the language model: coral | local | cloud
                 property string listen: "local"          // speech to text: local (whisper.cpp) | coral | cloud (its transcriptions)
                 property string speech: "local"          // text to speech: local (piper) | coral | cloud (its speech; falls back to piper)
-                // Agent mode (a conversation with a folder): ask before edits and commands,
-                // allow edits inside the folder (edits), allow anything (yolo; the screen, pointer
-                // and keyboard and image workflows still ask), or allow everything (all: nothing asks).
-                property string agentMode: "ask"
+                // How a new conversation works in its folder (coral/coral/permissions.py): plan (looks,
+                // changes nothing), build (edits, and asks where it matters), auto (nothing in the
+                // sandbox asks) or all (nothing asks, not even the screen, pointer and keyboard). ask,
+                // edits and yolo, from before, are still read (Coral.normalMode). The rest of the agent's
+                // settings (the sandbox, undo, checks, steps…) live in Coral's own config, set from
+                // Settings → Coral → Agent.
+                property string agentMode: "build"
+                // The Coral app as a workspace: the side pane (changes, files, terminal, plan) and its
+                // width, the sidebar, and folding what Coral did into one line once it's done.
+                property JsonObject workspace: JsonObject {
+                    property bool pane: false
+                    property string tab: "changes"       // changes | files | terminal | plan
+                    property real paneWidth: 0           // 0: coral-pane-width
+                    property bool sidebar: true
+                    property bool foldSteps: true
+                    property list<string> closed: []     // project folders folded in the sidebar
+                }
                 // Computer use: in agent mode Coral may look at the screen and use the pointer and
                 // keyboard (coral/coral/computer.py), asking before each step.
                 property bool computerUse: false
@@ -644,6 +657,12 @@ Singleton {
                     property string language: "auto"
                     property bool tidy: false
                     property string position: "bottom"   // bottom | top
+                }
+                // Coral's mark (components/CoralMark). colors: rainbow (the logo), coral (warm) or
+                // scheme (the shell's colors); motion: always, busy (while Coral works or talks) or never.
+                property JsonObject mark: JsonObject {
+                    property string colors: "rainbow"
+                    property string motion: "always"
                 }
                 // The waves along the screen's edges while dictating and while Coral's voice
                 // listens or speaks. colors: scheme (the shell's colors, from the palette or the

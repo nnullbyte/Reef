@@ -36,31 +36,27 @@ Item {
     // ── header ──────────────────────────────────────────────────
     Item {
         id: head
-        x: Tokens.appPagePadding
-        y: Tokens.space4
-        width: parent.width - Tokens.appPagePadding * 2 - Tokens.settingsClose - Tokens.space3
-        height: titles.implicitHeight
+        x: (parent.width - width) / 2
+        y: Tokens.space2
+        width: Math.min(parent.width - Tokens.space4 * 2, Tokens.coralAppColumn)
+        height: Math.max(titles.implicitHeight, unload.height)
 
         Column {
             id: titles
+            anchors.verticalCenter: parent.verticalCenter
             width: parent.width - unload.width - Tokens.space4
             spacing: Tokens.space1
-            StyledText {
-                style: "settingsTitle"
-                color: Colors.on.surface
-                text: I18n.tr("Dashboard")
-                Accessible.role: Accessible.Heading
-            }
             StyledText {
                 width: parent.width
                 elide: Text.ElideRight
                 visible: root.loaded
-                style: "bodyMd"
+                style: "bodySm"
                 color: Colors.on.surfaceVariant
                 text: I18n.tr("%1 · %2 · up %3", root.e.name ?? "", root.e.quant ?? "", root.since(root.e.since))
             }
         }
         CoralPill {
+            size: Tokens.coralControl
             id: unload
             anchors.right: parent.right
             anchors.verticalCenter: titles.verticalCenter
@@ -93,10 +89,10 @@ Item {
     // ── cards ───────────────────────────────────────────────────
     Flickable {
         anchors.top: head.bottom
-        anchors.topMargin: Tokens.space5
+        anchors.topMargin: Tokens.space3
         anchors.bottom: parent.bottom
-        x: Tokens.appPagePadding
-        width: parent.width - Tokens.appPagePadding * 2
+        x: head.x
+        width: head.width
         visible: root.loaded
         clip: true
         contentHeight: grid.height + Tokens.space5
@@ -116,13 +112,13 @@ Item {
                     spacing: Tokens.space2
                     StyledText {
                         id: speedBig
-                        style: "appNumeral"
+                        style: "headlineSm"
                         color: Colors.on.surface
                         text: root.num(root.st.decode, 1)
                     }
                     StyledText {
                         anchors.baseline: speedBig.baseline
-                        style: "bodyLg"
+                        style: "bodySm"
                         color: Colors.on.surfaceVariant
                         text: I18n.tr("tok/s writing")
                     }
@@ -168,13 +164,13 @@ Item {
                     spacing: Tokens.space2
                     StyledText {
                         id: ctxBig
-                        style: "appNumeral"
+                        style: "headlineSm"
                         color: Colors.on.surface
                         text: Math.round(context.share * 100) + "%"
                     }
                     StyledText {
                         anchors.baseline: ctxBig.baseline
-                        style: "bodyLg"
+                        style: "bodySm"
                         color: Colors.on.surfaceVariant
                         text: I18n.tr("of %1K", Math.round((root.e.ctx ?? 0) / 1024))
                     }
@@ -278,22 +274,22 @@ Item {
         property string title: ""
         default property alias body: inner.data
         width: grid.cell
-        height: inner.implicitHeight + Tokens.appCardPadding * 2
-        radius: Tokens.radiusXl
-        color: Colors.surfaceContainerHigh
+        height: inner.implicitHeight + Tokens.space4 * 2
+        radius: Tokens.radiusLg
+        color: Colors.surfaceContainerLow
         Accessible.role: Accessible.Grouping
         Accessible.name: title
         Column {
             id: inner
-            x: Tokens.appCardPadding
-            y: Tokens.appCardPadding
-            width: parent.width - Tokens.appCardPadding * 2
-            spacing: Tokens.space3
+            x: Tokens.space4
+            y: Tokens.space4
+            width: parent.width - Tokens.space4 * 2
+            spacing: Tokens.space2
             StyledText {
                 width: parent.width
                 elide: Text.ElideRight
-                style: "titleMdEmphasized"
-                color: Colors.on.surface
+                style: "labelMd"
+                color: Colors.on.surfaceVariant
                 text: parent.parent.title
             }
         }
@@ -309,14 +305,14 @@ Item {
             id: k
             width: parent.width - v.implicitWidth - Tokens.space3
             elide: Text.ElideRight
-            style: "bodyMd"
+            style: "bodySm"
             color: Colors.on.surfaceVariant
             text: parent.key
         }
         StyledText {
             id: v
             anchors.right: parent.right
-            style: "bodyMd"
+            style: "bodySm"
             color: Colors.on.surface
             text: parent.value
         }
@@ -326,7 +322,7 @@ Item {
         width: parent?.width ?? 0
         height: Tokens.coralBar
         radius: Tokens.pill(height)
-        color: Colors.surfaceContainer
+        color: Colors.surfaceContainerHigh
         Accessible.role: Accessible.ProgressBar
         Accessible.name: Math.round(share * 100) + "%"
         Rectangle {

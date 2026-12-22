@@ -19,6 +19,7 @@ Item {
     property color fill: Qt.alpha(Colors.surfaceContainerHigh, 0)
     property real radius: Tokens.pill(width)
     property bool enabledState: true
+    readonly property alias hovered: mouse.containsMouse
     signal clicked
 
     implicitWidth: size

@@ -32,7 +32,9 @@ import Quickshell.Io
 //
 // Agent mode: a conversation given a folder (Coral.setFolder) works there with tools and MCP
 // through Coral's daemon (services/CoralAgent); its messages also hold the tool steps
-// ({ role: "tool" }), which the chat requests leave out.
+// ({ role: "tool" }), which the chat requests leave out. It goes on working while another
+// conversation shows; something said to it meanwhile (ask) reaches it at its next step.
+// Conversations are grouped by folder in the app (projects).
 //
 // Actions: Coral may end a reply with buttons, written as [[Label|action]] or
 // [[Label|action:value]]. Only the actions below are shown, values are checked, and an
@@ -158,11 +160,16 @@ Singleton {
         const files = pending.filter(f => f.ready);
         if (text === "" && files.length === 0)
             return;
+        // The agent reads files itself: attachments become @mentions it inlines.
+        const said = [text].concat(files.map(f => /\s/.test(f.path) ? "@\"" + f.path + "\"" : "@" + f.path)).filter(t => t !== "").join(" ");  // i18n: keep (for the model)
+        if (CoralAgent.running) {
+            pending = pending.filter(f => !f.ready);
+            CoralAgent.steer(said);
+            return;
+        }
         stop();
         pending = pending.filter(f => !f.ready);
         if (agentOn) {
-            // The agent reads files itself: attachments become @mentions it inlines.
-            const said = [text].concat(files.map(f => "@" + f.path)).filter(t => t !== "").join(" ");  // i18n: keep (for the model)
             messages = messages.concat([{ role: "user", text: text, time: Date.now(), files: files }]);
             _store();
             CoralAgent.send(said);
@@ -226,10 +233,7 @@ Singleton {
 
     function stop() {
         _stopping = true;
-        if (CoralAgent.running) {
-            CoralAgent.stop();
-            _agentDone();
-        }
+        CoralAgent.stop();
         if (_req) {
             const r = _req;
             _req = null;
@@ -245,28 +249,51 @@ Singleton {
     }
     property bool _stopping: false
 
-    // An agent turn ended (or was stopped).
-    function _agentDone() {
-        if (status === "idle")
-            return;
-        status = "idle";
-        _store();
-        if (!_stopping) {
-            if (!_watching)
-                unread = true;
-            Sounds.play("reply");
-            _nameChat();
+    // What an agent did so far, kept as it goes: a restart of the shell loses nothing.
+    function _keep(id, done) {
+        chats = chats.map(c => c.id === id ? Object.assign({}, c, { messages: done }) : c);
+        _save();
+    }
+    // An agent turn ended (or was stopped), in the conversation that shows or in another.
+    function _agentDone(id, done, stopped) {
+        if (id === chatId) {
+            messages = done;
+            status = "idle";
+            _store();
+        } else {
+            const c = chats.find(c => c.id === id);
+            if (!c)
+                return;
+            chats = [Object.assign({}, c, { messages: done, updated: Date.now(), unread: !stopped })].concat(chats.filter(x => x.id !== id));
+            _save();
         }
+        if (stopped)
+            return;
+        if (!_watching)
+            unread = true;
+        Sounds.play("reply");
+        _nameChat(id);
     }
 
     // ── agent mode ──────────────────────────────────────────────
-    // The conversation's folder ("" = plain chat) and how freely the agent may act there:
-    // ask (before edits and commands), edits (edits inside the folder without asking) or
-    // yolo (anything but the computer and image workflows) or all (everything, no questions).
+    // The conversation's folder ("" = plain chat) and how freely the agent may act there: plan
+    // (it only looks), build, auto or all (coral/coral/permissions.py).
     // With computer use on (coral.computerUse) every conversation is an agent
     // one, so the model has the computer's tools; without a folder it works from home.
     property string folder: ""
-    property string agentMode: options?.agentMode ?? "ask"
+    property string agentMode: normalMode(options?.agentMode)
+    readonly property var modes: ["plan", "build", "auto", "all"]
+    // A mode by its name now (ask and edits became build, yolo auto).
+    function normalMode(m) {
+        m = ({ ask: "build", edits: "build", yolo: "auto" })[m] ?? m;
+        return modes.includes(m) ? m : "build";
+    }
+    // What the agent is told besides its own prompt: the person's instructions, and in a chat
+    // without a folder the buttons it can offer.
+    function agentInstructions(chat) {
+        const own = instructions !== "" ? instructions : "";
+        return chat ? _system.split("\n").slice(2).join("\n") + (own !== "" ? "\n" + own : "") : own;
+    }
     readonly property bool agentAvailable: options?.chat === "coral"
     readonly property bool agentOn: (folder !== "" || (options?.computerUse ?? false) || CoralAgent.imagesOn) && agentAvailable
     function setFolder(path) {
@@ -292,7 +319,8 @@ Singleton {
 
     // The Coral app's window (shell.qml builds it only while open).
     property bool appOpen: false
-    // The Coral app's page: chat, models, dashboard or modelSettings (settingsModel's).
+    // The Coral app's page: chat, images, workflows, extras, jobs, models, dashboard or modelSettings
+    // (settingsModel's).
     property string appPage: "chat"
     property string settingsModel: ""
     function openModelSettings(key) {
@@ -309,37 +337,68 @@ Singleton {
         appOpen = true;
     }
 
+    // The conversations by project: [{ folder, name, chats }], the one used last first, the ones
+    // without a folder at the end.
+    readonly property var projects: {
+        const out = [], loose = [];
+        for (const c of chats) {
+            if (!c.folder) {
+                loose.push(c);
+                continue;
+            }
+            let p = out.find(p => p.folder === c.folder);
+            if (!p)
+                out.push(p = { folder: c.folder, name: c.folder.replace(/\/+$/, "").split("/").pop() || c.folder, chats: [] });
+            p.chats.push(c);
+        }
+        return loose.length > 0 ? out.concat([{ folder: "", name: "", chats: loose }]) : out;
+    }
+
     // ── conversations ───────────────────────────────────────────
     readonly property string dataDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/reef/coral"
     property var chats: []               // [{ id, title, titled, created, updated, model, messages }], newest first
     property string chatId: ""
     readonly property var chat: chats.find(c => c.id === chatId) ?? null
 
-    function newChat() {
-        stop();
+    // Away from this conversation: a plain reply stops, an agent goes on working.
+    function _leave() {
+        if (!CoralAgent.running)
+            stop();
+        else
+            _store();
+        status = "idle";
+    }
+    // A new conversation, in a folder ("" = none).
+    function newChat(path) {
+        _leave();
         chatId = "";
         messages = [];
         chatModel = "";
         model = target?.model ?? "";
         pending = [];
         unread = false;
-        folder = "";
-        agentMode = options?.agentMode ?? "ask";
+        folder = path ?? "";
+        agentMode = normalMode(options?.agentMode);
     }
     function openChat(id) {
         const c = chats.find(c => c.id === id);
         if (!c || id === chatId)
             return;
-        stop();
+        _leave();
         chatId = id;
-        messages = c.messages ?? [];
+        messages = CoralAgent.messagesOf(id) ?? c.messages ?? [];
+        status = CoralAgent.running ? "replying" : "idle";
         chatModel = c.model ?? "";
         model = chatModel || (target?.model ?? "");
         pending = [];
         folder = c.folder ?? "";
-        agentMode = c.mode ?? (options?.agentMode ?? "ask");
+        agentMode = normalMode(c.mode ?? options?.agentMode);
+        if (c.unread)
+            _update(id, { unread: false });
     }
     function deleteChat(id) {
+        CoralAgent.stop(id);
+        CoralAgent.reset(id);
         if (id === chatId)
             newChat();
         chats = chats.filter(c => c.id !== id);
@@ -397,7 +456,9 @@ Singleton {
         atomicWrites: true
         onLoaded: {
             try {
-                root.chats = JSON.parse(text()).chats ?? [];
+                // What was under way when the shell stopped isn't any more.
+                root.chats = (JSON.parse(text()).chats ?? []).map(c => (c.messages ?? []).some(m => m.state === "running" || m.state === "asking")
+                    ? Object.assign({}, c, { messages: c.messages.map(m => m.state === "running" || m.state === "asking" ? Object.assign({}, m, { state: "denied", ask: undefined }) : m) }) : c);
             } catch (e) {
                 console.warn("Coral: couldn't read", path);
             }
@@ -412,18 +473,18 @@ Singleton {
     }
 
     // Name a conversation after its first reply, in a few words, quietly.
-    function _nameChat() {
-        const c = chats.find(c => c.id === chatId);
+    function _nameChat(id) {
+        const c = chats.find(c => c.id === (id ?? chatId));
         if (!c || c.titled || titler.running)
             return;
-        const q = messages.find(m => m.role === "user")?.text ?? "";
-        const a = messages.find(m => m.role === "assistant" && !m.error)?.text ?? "";
+        const q = c.messages.find(m => m.role === "user")?.text ?? "";
+        const a = c.messages.find(m => m.role === "assistant" && !m.error && (m.text ?? "") !== "")?.text ?? "";
         if (q === "" || a === "")
             return;
-        titler._id = chatId;
+        titler._id = c.id;
         titler._out = "";
         titler.body = JSON.stringify({
-            model: model,
+            model: c.model || CoralWork.settings.task_models?.summary || model,
             stream: false,
             max_tokens: 400,
             messages: [{ role: "system", content: "Name this conversation in 2 to 6 words, in the language of the question. Reply with the name only, no quotes or punctuation at the end." },

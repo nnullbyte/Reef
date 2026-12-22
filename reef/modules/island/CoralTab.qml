@@ -6,7 +6,7 @@ import qs.components
 // The Island's Coral tab (parts/Island-Coral; Super+C, search's "Ask Coral"): the
 // conversation and an Ask field.
 //
-// Header: Coral's mark (it hops round while Coral thinks or replies), the name, the model
+// Header: Coral's mark (livelier while Coral thinks or replies), the name, the model
 // and where it runs (mono), and New conversation and Close. Questions sit right in
 // island-container-high bubbles; replies on the black, in Markdown, with the action
 // buttons Coral offers (the first in island-accent). The conversation scrolls past
@@ -41,7 +41,7 @@ Column {
         width: parent.width
         spacing: Tokens.space2_5
 
-        // Coral's mark: an accent cookie on a dark disc, hopping round while busy.
+        // Coral's mark on a dark disc, livelier while busy.
         Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Tokens.coralAvatar
@@ -53,24 +53,11 @@ Column {
                 radius: Tokens.pill(width)
                 color: Colors.islandContainerHigh
             }
-            ShapeItem {
+            CoralMark {
                 anchors.centerIn: parent
-                width: Tokens.iconSm
-                height: width
-                radii: Shapes.sample("cookie6", width, height)
-                color: Colors.islandAccent
-                rotation: spin.value
-            }
-            Spring {
-                id: spin
-                spec: Motion.spatialBouncy
-                target: 0
-            }
-            Timer {
-                interval: Tokens.coralBeat / Motion.speed
-                repeat: true
-                running: Coral.busy && root.shown && !Motion.reduceMotion
-                onTriggered: spin.target += Tokens.coralBeatAngle
+                size: Tokens.iconMd
+                busy: Coral.busy
+                onIsland: true
             }
         }
 

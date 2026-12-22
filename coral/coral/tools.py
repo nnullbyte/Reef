@@ -1,56 +1,80 @@
-"""Built-in agent tools — file ops, search, shell, web — Claude-Code style."""
+"""The agent's own tools. Four, on purpose: a small model picks well among few.
+
+    read     a file, with line numbers, or what a folder holds
+    search   text in files (a regular expression), or files by name
+    edit     replace an exact piece of a file, or make a new one
+    shell    a command, in the sandbox (sandbox.py); `outside` leaves it, and asks
+
+Two more can be turned on (Settings.extra_tools): `fetch` (a web page's text) and `todo` (a
+visible plan). What else a session has (skills, subagents, memory, MCP, the computer,
+pictures) comes from their own modules and only when there's something to use.
+"""
 from __future__ import annotations
 
+import ast
 import asyncio
+import codecs
 import difflib
 import fnmatch
 import html
+import json
 import os
 import re
 import shutil
+import signal
+import tempfile
 from pathlib import Path
 
 import httpx
 
-MAX_OUT = 30_000
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", "dist", "build", ".next", "target"}
+from . import context, sandbox
+
+MAX_OUT = 8000                 # characters of a tool's output the model gets (Settings.tool_output)
+KEEP_OUT = 2_000_000           # characters of a command's output kept at all
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", "dist", "build", ".next", "target", ".cache"}
 
 
 def _fn(name, desc, props, required=()):
     return {"type": "function", "function": {"name": name, "description": desc, "parameters": {
-        "type": "object", "properties": props, "required": list(required)}}}
+        "type": "object", "properties": props, "required": list(required), "additionalProperties": False}}}
 
 
 S, I, B = {"type": "string"}, {"type": "integer"}, {"type": "boolean"}
 SCHEMAS = [
-    _fn("read_file", "Read a text file. Returns numbered lines. Use offset/limit for big files.",
-        {"path": S, "offset": I | {"description": "1-based start line"}, "limit": I}, ["path"]),
-    _fn("write_file", "Create or overwrite a file with the given content.", {"path": S, "content": S}, ["path", "content"]),
-    _fn("edit_file", "Replace an exact string in a file. old_string must match exactly and be unique unless replace_all=true. Read the file first.",
-        {"path": S, "old_string": S, "new_string": S, "replace_all": B}, ["path", "old_string", "new_string"]),
-    _fn("list_dir", "List a directory (non-recursive) with sizes.", {"path": S}),
-    _fn("glob", "Find files by glob pattern, e.g. '**/*.py'. Sorted by most recently modified.", {"pattern": S, "path": S}, ["pattern"]),
-    _fn("grep", "Search file contents with a regex (ripgrep). Returns path:line:text.",
-        {"pattern": S, "path": S, "glob": S | {"description": "file filter like *.ts"}, "ignore_case": B}, ["pattern"]),
-    _fn("bash", "Run a shell command in the working directory (bash -lc). Use for git, builds, tests, package managers.",
-        {"command": S, "timeout": I | {"description": "seconds, default 120"}}, ["command"]),
-    _fn("web_fetch", "Fetch a URL and return its readable text.", {"url": S}, ["url"]),
-    _fn("todo_write", "Replace the visible task list. Use for multi-step work; keep exactly one item in_progress.",
-        {"todos": {"type": "array", "items": {"type": "object", "properties": {
-            "content": S, "status": {"type": "string", "enum": ["pending", "in_progress", "completed"]}},
-            "required": ["content", "status"]}}}, ["todos"]),
+    _fn("read", "Read a file (numbered lines) or list a folder.",
+        {"path": S, "offset": I | {"description": "first line, from 1"}, "limit": I | {"description": "how many lines"}}, ["path"]),
+    _fn("search", "Search file contents with a regular expression, or find files by name with only `files`.",
+        {"pattern": S | {"description": "regular expression"}, "files": S | {"description": "file names, like *.py or src/**/*.ts"},
+         "path": S | {"description": "folder to look in"}, "ignore_case": B}),
+    _fn("edit", "Replace an exact piece of a file. `old` is copied from the file and appears once in it (or set all). "
+        "To make a new file, leave `old` empty.",
+        {"path": S, "old": S, "new": S, "all": B | {"description": "replace every occurrence"}}, ["path", "old", "new"]),
+    _fn("shell", "Run a bash command in the folder: tests, builds, git. It's sandboxed: no network, only the folder can change.",
+        {"command": S, "timeout": I | {"description": "seconds, 120 by default"},
+         "outside": B | {"description": "needs the network or to write elsewhere: runs unsandboxed, the user is asked"}}, ["command"]),
 ]
-
-# permission class per tool
-KIND = {"read_file": "read", "list_dir": "read", "glob": "read", "grep": "read", "todo_write": "read",
-        "web_fetch": "read", "write_file": "edit", "edit_file": "edit", "bash": "exec"}
+EXTRA = {
+    "fetch": _fn("fetch", "Get a web page's text.", {"url": S}, ["url"]),
+    "todo": _fn("todo", "Replace the visible plan, for work of several steps. One item in_progress at a time.",
+                {"todos": {"type": "array", "items": {"type": "object", "properties": {
+                    "content": S, "status": {"type": "string", "enum": ["pending", "in_progress", "completed"]}},
+                    "required": ["content", "status"]}}}, ["todos"]),
+}
 
 
 class Workspace:
     def __init__(self, cwd: Path):
         self.cwd = cwd.resolve()
         self.todos: list[dict] = []
-        self.read_files: set[Path] = set()
+        self.limit = MAX_OUT
+        self.sandbox = True                # wanted (Settings.sandbox); used when it works here
+        self.network = False
+        self.writable: list[str] = []
+        self.timeout = 120
+        self.outputs: Path | None = None   # where output that was cut is kept whole
+        self.on_output = None              # called with a command's output as it comes
+        self._n = 0
+        self.changed: list[Path] = []      # files edited since it was last emptied
 
     def path(self, p: str | None) -> Path:
         q = Path(os.path.expanduser(p or "."))
@@ -59,149 +83,302 @@ class Workspace:
     def inside(self, p: Path) -> bool:
         return p == self.cwd or self.cwd in p.parents
 
-    # ── previews for the permission dialog ─────────────────────────────
+    def short(self, p: Path) -> str:
+        return str(p.relative_to(self.cwd)) if self.inside(p) and p != self.cwd else str(p)
+
+    @property
+    def sandboxed(self) -> bool:
+        return self.sandbox and sandbox.ok()[0]
+
+    # ── what a use will do, for the person who's asked ──────────────────
     def preview(self, name: str, a: dict) -> str:
         try:
-            if name == "write_file":
+            if name == "edit":
                 p = self.path(a.get("path"))
-                old = p.read_text(errors="replace") if p.exists() else ""
-                return _diff(old, a.get("content", ""), p.name) or "(no change)"
-            if name == "edit_file":
-                p = self.path(a.get("path"))
-                old = p.read_text(errors="replace")
-                new = old.replace(a.get("old_string", ""), a.get("new_string", ""), -1 if a.get("replace_all") else 1)
-                return _diff(old, new, p.name) or "(old_string not found)"
-            if name == "bash":
+                old = p.read_text(errors="replace") if p.is_file() else ""
+                new, err = self._replaced(p, old, a.get("old", ""), a.get("new", ""), bool(a.get("all")))
+                return err or diff(old, new, p.name) or "(no change)"
+            if name == "shell":
                 return "$ " + a.get("command", "")
-        except Exception as e:
-            return f"(preview failed: {e})"
-        return str(a)
+        except (OSError, ValueError) as e:
+            return f"(no preview: {e})"
+        return "\n".join(f"{k}: {v if isinstance(v, str) else json.dumps(v)}" for k, v in a.items())[:4000]
 
-    # ── tool implementations ───────────────────────────────────────────
-    async def run(self, name: str, a: dict) -> str:
+    # ── running them ────────────────────────────────────────────────────
+    async def run(self, name: str, a: dict, readonly: bool = False) -> str:
         fn = getattr(self, "t_" + name, None)
         if not fn:
-            return f"ERROR: unknown tool {name}"
+            return f"ERROR: there's no tool called {name}"
         try:
-            out = await fn(**a)
-        except TypeError as e:
-            return f"ERROR: bad arguments: {e}"
-        except Exception as e:
-            return f"ERROR: {type(e).__name__}: {e}"
-        return out if len(out) <= MAX_OUT else out[:MAX_OUT] + f"\n… [truncated {len(out) - MAX_OUT} chars]"
+            out = await (fn(**a, readonly=readonly) if name == "shell" else fn(**a))
+        except UnicodeDecodeError:
+            return "ERROR: that file isn't text"
+        except re.error as e:
+            return f"ERROR: that isn't a valid regular expression: {e}"
+        except (OSError, httpx.HTTPError, ValueError) as e:
+            return f"ERROR: {getattr(e, 'strerror', None) or e or type(e).__name__}"
+        if len(out) <= self.limit:
+            return out
+        self._n += 1
+        return context.clip(out, self.limit, self.outputs / f"{self._n}-{name}.txt" if self.outputs and name != "read" else None)
 
-    async def t_read_file(self, path, offset=1, limit=2000):
+    async def t_read(self, path, offset=1, limit=0):
         p = self.path(path)
         if p.is_dir():
-            return f"ERROR: {p} is a directory"
-        lines = p.read_text(errors="replace").splitlines()
-        self.read_files.add(p)
+            return self._list(p)
+        if not p.exists():
+            near = difflib.get_close_matches(p.name, [x.name for x in p.parent.iterdir()] if p.parent.is_dir() else [], 3, 0.5)
+            return f"ERROR: {path} doesn't exist." + (f" Close to it: {', '.join(near)}" if near else "")
+        data = p.read_bytes()
+        if b"\0" in data[:4096]:
+            return f"ERROR: {path} isn't text ({_hsize(len(data))})"
+        lines = data.decode(errors="replace").splitlines()
         start = max(1, int(offset or 1))
-        chunk = lines[start - 1:start - 1 + int(limit or 2000)]
-        body = "\n".join(f"{i:>6}\t{l[:2000]}" for i, l in enumerate(chunk, start))
-        more = f"\n… ({len(lines)} lines total)" if start - 1 + len(chunk) < len(lines) else ""
-        return (body or "(empty file)") + more
+        rows, used = [], 0
+        for i, line in enumerate(lines[start - 1:start - 1 + (int(limit or 0) or 2000)], start):
+            row = f"{i:>5}\t{line if len(line) <= 1000 else line[:1000] + ' … (a longer line)'}"
+            used += len(row) + 1
+            if used > self.limit - 200 and rows:
+                break
+            rows.append(row)
+        end = start - 1 + len(rows)
+        if not lines:
+            return "(empty file)"
+        if not rows:
+            return f"ERROR: the file has {len(lines)} lines"
+        return "\n".join(rows) + (f"\n… lines {start}–{end} of {len(lines)}. Go on with offset {end + 1}." if end < len(lines) else "")
 
-    async def t_write_file(self, path, content):
-        p = self.path(path)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        existed = p.exists()
-        p.write_text(content)
-        self.read_files.add(p)
-        return f"{'Updated' if existed else 'Created'} {p} ({len(content.splitlines())} lines)"
+    def _list(self, p: Path) -> str:
+        rows = [e.name + "/" if e.is_dir() else f"{e.name}  {_hsize(e.stat().st_size) if e.exists() else '(broken link)'}"
+                for e in sorted(p.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower()))]
+        more = f"\n… and {len(rows) - 200} more" if len(rows) > 200 else ""
+        return f"{self.short(p)}:\n" + "\n".join(rows[:200]) + more if rows else f"{self.short(p)} is empty"
 
-    async def t_edit_file(self, path, old_string, new_string, replace_all=False):
-        p = self.path(path)
-        text = p.read_text()
-        n = text.count(old_string)
-        if n == 0:
-            return "ERROR: old_string not found. Re-read the file and copy the exact text (including indentation)."
-        if n > 1 and not replace_all:
-            return f"ERROR: old_string occurs {n} times; add surrounding context or set replace_all=true."
-        p.write_text(text.replace(old_string, new_string) if replace_all else text.replace(old_string, new_string, 1))
-        return f"Edited {p} ({n if replace_all else 1} replacement{'s' if replace_all and n > 1 else ''})"
-
-    async def t_list_dir(self, path="."):
-        p = self.path(path)
-        rows = []
-        for e in sorted(p.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower()))[:500]:
-            if e.is_dir():
-                rows.append(f"{e.name}/")
-            else:
-                rows.append(f"{e.name}  ({_hsize(e.stat().st_size)})")
-        return f"{p}\n" + "\n".join(rows) if rows else f"{p} (empty)"
-
-    async def t_glob(self, pattern, path="."):
+    async def t_search(self, pattern="", files="", path=".", ignore_case=False):
         root = self.path(path)
-        hits = [h for h in root.glob(pattern) if not (set(h.relative_to(root).parts) & SKIP_DIRS)]
-        hits.sort(key=lambda h: h.stat().st_mtime if h.exists() else 0, reverse=True)
-        return "\n".join(str(h.relative_to(self.cwd) if self.inside(h) else h) for h in hits[:300]) or "No matches."
-
-    async def t_grep(self, pattern, path=".", glob=None, ignore_case=False):
-        root = self.path(path)
+        if not root.exists():
+            return f"ERROR: {path} doesn't exist"
+        if not pattern:
+            if not files:
+                return "ERROR: give a pattern (text in files) or files (names)"
+            hits = await asyncio.to_thread(self._names, root, files)
+            return "\n".join(hits[:200]) + (f"\n… and {len(hits) - 200} more" if len(hits) > 200 else "") if hits else "Nothing found."
         rg = shutil.which("rg")
         if rg:
-            cmd = [rg, "-n", "--no-heading", "--color=never", "-m", "50", "--max-columns", "300"]
-            cmd += ["-i"] if ignore_case else []
-            cmd += ["-g", glob] if glob else []
-            cmd += ["-e", pattern, str(root)]
-            p = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-            out, err = await p.communicate()
-            text = out.decode(errors="replace")
-            text = text.replace(str(self.cwd) + "/", "")
-            return text[:MAX_OUT] or (err.decode() or "No matches.")
-        rx = re.compile(pattern, re.I if ignore_case else 0)
-        res = []
+            cmd = [rg, "-n", "--no-heading", "--color=never", "-m", "40", "--max-columns", "240", "--max-columns-preview", "--sort", "path"]
+            cmd += (["-i"] if ignore_case else ["-S"]) + (["-g", files] if files else []) + ["-e", pattern, "--", str(root)]
+            p = await asyncio.create_subprocess_exec(*cmd, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            try:
+                out, err = await asyncio.wait_for(p.communicate(), 60)
+            except BaseException:
+                p.kill()
+                raise
+            text = out.decode(errors="replace").replace(str(self.cwd) + "/", "")
+            if text:
+                return text.rstrip()
+            msg = err.decode(errors="replace").strip()
+            return "ERROR: " + msg[:600] if p.returncode == 2 and msg else "Nothing found."
+        return await asyncio.to_thread(self._grep, root, re.compile(pattern, re.I if ignore_case else 0), files)
+
+    def _walk(self, root: Path):
+        if root.is_file():
+            yield root
+            return
         for dp, dns, fns in os.walk(root):
-            dns[:] = [d for d in dns if d not in SKIP_DIRS]
-            for fn in fns:
-                if glob and not fnmatch.fnmatch(fn, glob):
-                    continue
-                fp = Path(dp) / fn
-                try:
-                    for i, line in enumerate(fp.read_text(errors="ignore").splitlines(), 1):
-                        if rx.search(line):
-                            res.append(f"{fp.relative_to(self.cwd) if self.inside(fp) else fp}:{i}:{line[:300]}")
-                            if len(res) >= 400:
-                                return "\n".join(res)
-                except Exception:
-                    continue
-        return "\n".join(res) or "No matches."
+            dns[:] = sorted(d for d in dns if d not in SKIP_DIRS and not d.startswith("."))
+            for f in sorted(fns):
+                yield Path(dp) / f
 
-    async def t_bash(self, command, timeout=120):
-        p = await asyncio.create_subprocess_exec(
-            "bash", "-lc", command, cwd=self.cwd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-            env=os.environ | {"TERM": "dumb", "NO_COLOR": "1", "PAGER": "cat", "GIT_PAGER": "cat"})
+    def _names(self, root: Path, files: str) -> list[str]:
+        from .permissions import glob
+        rx = glob(files if "/" in files or files.startswith("**") else "**/" + files)
+        hits = [p for p in self._walk(root) if rx.match(str(p.relative_to(root) if p != root else p.name))]
+        hits.sort(key=lambda h: h.stat().st_mtime if h.exists() else 0, reverse=True)
+        return [self.short(h) for h in hits]
+
+    def _grep(self, root: Path, rx: re.Pattern, files: str) -> str:
+        rows = []
+        for p in self._walk(root):
+            if files and not fnmatch.fnmatch(p.name, files.rsplit("/", 1)[-1]):
+                continue
+            try:
+                for i, line in enumerate(p.read_text().splitlines(), 1):
+                    if rx.search(line):
+                        rows.append(f"{self.short(p)}:{i}:{line[:240]}")
+                        if len(rows) >= 300:
+                            return "\n".join(rows)
+            except (OSError, UnicodeDecodeError):
+                continue
+        return "\n".join(rows) or "Nothing found."
+
+    # ── edit ────────────────────────────────────────────────────────────
+    def _replaced(self, p: Path, text: str, old: str, new: str, every: bool) -> tuple[str, str]:
+        """(the new text, what's wrong)."""
+        if old == "":
+            return (new, "") if text.strip() == "" else ("", f"ERROR: {self.short(p)} already exists. Put the exact text to replace in `old`.")
+        crlf = "\r\n" in text
+        body = text.replace("\r\n", "\n") if crlf else text
+        old, new = old.replace("\r\n", "\n"), new.replace("\r\n", "\n")
+        n = body.count(old)
+        if n == 0:
+            # Copied with read's line numbers.
+            rows = old.split("\n")
+            if all(re.match(r"\s*\d+\t", r) for r in rows if r.strip()):
+                bare = lambda t: "\n".join(re.sub(r"^\s*\d+\t", "", r) for r in t.split("\n"))
+                old, new = bare(old), bare(new)
+                n = body.count(old) if old else 0
+        if n == 0:
+            return "", "ERROR: `old` isn't in the file. " + self._nearest(body, old)
+        if n > 1 and not every:
+            at = [str(body[:m.start()].count("\n") + 1) for m in re.finditer(re.escape(old), body)][:8]
+            return "", (f"ERROR: `old` is in the file {n} times (lines {', '.join(at)}). Put the line above or below the one you mean in `old` too, "
+                        "so it fits only there. (Set all only if every one of them should change.)")
+        if old == new:
+            return "", "ERROR: `old` and `new` are the same: nothing would change."
+        out = body.replace(old, new) if every else body.replace(old, new, 1)
+        return (out.replace("\n", "\r\n") if crlf else out), ""
+
+    @staticmethod
+    def _nearest(text: str, old: str) -> str:
+        """The lines most like what was asked for, to copy from."""
+        lines, want = text.split("\n"), [r.strip() for r in old.strip("\n").split("\n")]
+        k = min(len(want), 12)
+        best, at = 0.0, -1
+        for i in range(max(1, len(lines) - k + 1)):
+            here = [r.strip() for r in lines[i:i + k]]
+            if want[0] and here and difflib.SequenceMatcher(None, want[0], here[0]).quick_ratio() < 0.5:
+                continue
+            r = difflib.SequenceMatcher(None, "\n".join(want[:k]), "\n".join(here)).ratio()
+            if r > best:
+                best, at = r, i
+        if best < 0.55:
+            return "Read the file again and copy the text exactly."
+        return f"The closest is at line {at + 1}; copy it exactly:\n" + "\n".join(lines[at:at + k])
+
+    async def t_edit(self, path, old, new, all=False):
+        p = self.path(path)
+        if p.is_dir():
+            return f"ERROR: {path} is a folder"
+        existed = p.is_file()
+        with (p.open(newline="") if existed else open(os.devnull)) as f:
+            text = f.read()
+        out, err = self._replaced(p, text, old, new, all)
+        if err:
+            return err
+        p.parent.mkdir(parents=True, exist_ok=True)
+        _write(p, out)
+        if p not in self.changed:
+            self.changed.append(p)
+        note = syntax(p, out)
+        what = "Changed" if existed else "Made"
+        return f"{what} {self.short(p)}." + (f"\nBut it doesn't parse now: {note}\nFix it." if note and not syntax(p, text) else "")
+
+    # ── shell ───────────────────────────────────────────────────────────
+    async def t_shell(self, command, timeout=0, outside=False, readonly=False):
+        inside = self.sandboxed and not outside
+        code, text = await self.execute(command, int(timeout or self.timeout), inside, write=not readonly)
+        if code is None:
+            return f"{text}\nERROR: it took more than {timeout or self.timeout} s and was stopped"
+        hint = ""
+        if code and inside and re.search(r"Read-only file system|Could not resolve host|Network is unreachable|Temporary failure in name|"
+                                         r"network error|getaddrinfo|ENOTFOUND|EAI_AGAIN|EROFS", text):
+            hint = "\n(The sandbox has no network and only the folder can change. If this needs more, run it again with outside set to true.)"
+        return (f"{text.rstrip()}\n[exit {code}]" if text.strip() else f"[exit {code}, no output]") + hint
+
+    async def execute(self, command: str, timeout: int, inside: bool, write: bool = True) -> tuple[int | None, str]:
+        """(its exit code, or None when time ran out; what it wrote). Everything it started ends with it."""
+        cmd = sandbox.command(command, self.cwd, write=write, network=self.network, extra=self.writable) if inside else ["bash", "-lc", command]
+        p = await asyncio.create_subprocess_exec(*cmd, cwd=self.cwd, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                                                 stderr=asyncio.subprocess.STDOUT, env=sandbox.env(inside), start_new_session=True)
+        dec = codecs.getincrementaldecoder("utf-8")("replace")
+        got, size = [], 0
+
+        async def pump() -> None:
+            nonlocal size
+            while chunk := await p.stdout.read(65536):
+                t = dec.decode(chunk)
+                size += len(t)
+                if size <= KEEP_OUT:
+                    got.append(t)
+                if self.on_output:
+                    await self.on_output(t)
+            await p.wait()
         try:
-            out, _ = await asyncio.wait_for(p.communicate(), timeout=int(timeout or 120))
+            await asyncio.wait_for(pump(), max(1, timeout))
         except asyncio.TimeoutError:
-            p.kill()
-            return f"ERROR: timed out after {timeout}s"
-        text = out.decode(errors="replace")
-        return f"{text}\n[exit {p.returncode}]" if text else f"[exit {p.returncode}, no output]"
+            return None, plain("".join(got))
+        finally:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)      # what it left running, or itself when it's stopped
+            except (ProcessLookupError, PermissionError):
+                pass
+        return p.returncode, plain("".join(got))
 
-    async def t_web_fetch(self, url):
+    # ── the two extras ──────────────────────────────────────────────────
+    async def t_fetch(self, url):
         async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers={"User-Agent": "Mozilla/5.0 coral"}) as c:
             r = await c.get(url)
-        ct = r.headers.get("content-type", "")
         t = r.text
-        if "html" in ct:
+        if "html" in r.headers.get("content-type", ""):
             t = re.sub(r"(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>", " ", t)
             t = re.sub(r"(?i)<br\s*/?>|</(p|div|h\d|li|tr)>", "\n", t)
             t = html.unescape(re.sub(r"<[^>]+>", " ", t))
             t = re.sub(r"[ \t]+", " ", t)
             t = re.sub(r"\n\s*\n+", "\n\n", t)
-        return f"[{r.status_code}] {url}\n\n{t.strip()[:20000]}"
+        return f"[{r.status_code}] {url}\n\n{t.strip()}"
 
-    async def t_todo_write(self, todos):
+    async def t_todo(self, todos):
         self.todos = todos
-        icon = {"completed": "✔", "in_progress": "▶", "pending": "○"}
+        icon = {"completed": "✔", "in_progress": "▶"}
         return "\n".join(f"{icon.get(t.get('status'), '○')} {t.get('content')}" for t in todos)
 
 
-def _diff(a: str, b: str, name: str) -> str:
+def _write(p: Path, text: str) -> None:
+    """Replaced whole, keeping its permissions; a link keeps pointing where it did."""
+    p = p.resolve()
+    fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.")
+    try:
+        with os.fdopen(fd, "w", newline="") as f:
+            f.write(text)
+        os.chmod(tmp, p.stat().st_mode & 0o7777 if p.exists() else 0o666 & ~_umask())
+        os.replace(tmp, p)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def _umask() -> int:
+    m = os.umask(0o022)
+    os.umask(m)
+    return m
+
+
+def syntax(p: Path, text: str) -> str:
+    """What stops a file from parsing, for the kinds that are checked at once ("" when it's fine)."""
+    try:
+        if p.suffix == ".py":
+            ast.parse(text)
+        elif p.suffix == ".json" and p.name not in ("tsconfig.json", "jsconfig.json") and text.strip():
+            json.loads(text)
+        elif p.suffix == ".toml":
+            import tomllib
+            tomllib.loads(text)
+    except SyntaxError as e:
+        return f"line {e.lineno}: {e.msg}"
+    except ValueError as e:
+        return str(e)[:200]
+    return ""
+
+
+def plain(text: str) -> str:
+    """Without colors, and with progress bars as their last state."""
+    text = re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])", "", text).replace("\r\n", "\n")
+    return "\n".join(line.rsplit("\r", 1)[-1] for line in text.split("\n")) if "\r" in text else text
+
+
+def diff(a: str, b: str, name: str, lines: int = 400) -> str:
     d = difflib.unified_diff(a.splitlines(), b.splitlines(), f"a/{name}", f"b/{name}", lineterm="", n=2)
-    return "\n".join(list(d)[:400])
+    return "\n".join(list(d)[:lines])
 
 
 def _hsize(n: float) -> str:
