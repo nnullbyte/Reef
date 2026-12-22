@@ -39,7 +39,7 @@ SUFFIX = ".reefpreset"
 # weather places, alarms), tied to this computer (folders, default apps, game profiles, the
 # login screen, which needs root to apply), for development, or what may run code (mods).
 PERSONAL = ["user", "coral", "calendar", "weather", "clock", "notes", "photos", "screenshots",
-            "recordings", "apps", "dive", "greeter", "debug", "mods"]
+            "recordings", "apps", "dive", "greeter", "debug", "mods", "store"]
 
 
 def out(**kw):
@@ -162,11 +162,11 @@ def cmd_load(preset_path, config_path, wall_dir, monitors):
         current = read_json(config_path)
     except Exception:
         current = {}
-    config = dict(preset.get("config") or {})
-    for k in PERSONAL:
-        config.pop(k, None)
-        if k in current:
-            config[k] = current[k]
+    # What the preset doesn't have (a store preset only changes the look) stays as it is.
+    config = dict(current)
+    for k, v in (preset.get("config") or {}).items():
+        if k not in PERSONAL:
+            config[k] = {**current.get(k, {}), **v} if isinstance(v, dict) else v
     home = config.get("home")
     if isinstance(home, dict):
         home["layouts"] = remap_layouts(home.get("layouts") or {}, monitors)

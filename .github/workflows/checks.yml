@@ -28,6 +28,9 @@ jobs:
       - name: Mod checker
         run: python3 -I reef/scripts/mod-check.py --self-test && python3 -I reef/scripts/mod-check.py docs/sdk/template-mod
 
+      - name: Store catalog
+        run: python3 -I reef/scripts/store.py --self-test
+
       - name: No two keybinds share a key
         run: |
           d="$(mktemp -d)"
