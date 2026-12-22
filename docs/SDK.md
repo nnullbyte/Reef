@@ -140,4 +140,16 @@ reef mods enable dev.example.tea-timer
 
 Turn on Settings → Mods → Allow unsigned mods first. The widget is then in edit mode's Home widgets, and the cay in its bar editor. After you change a mod's files, `reef restart` loads them again.
 
-`python3 reef/scripts/mod-check.py <folder>` checks a mod against the Store's rules.
+## Send it to the Store
+
+The Store also needs a `description` and a `license` in `mod.json`, and a `preview.jpg` (960 × 600, under 400 KB) in the folder. File names are letters, digits, `-`, `_` and `.`.
+
+```bash
+reef mod check <folder>
+```
+
+```bash
+reef mod publish <folder>
+```
+
+`check` runs the Store's rules. `publish` shows what it will send, asks, and opens a pull request on [ReefStore](https://github.com/nnullbyte/ReefStore) with `gh`; hidden files and the mod's `config.json` stay here. `reef mod pack <folder>` only makes the zip. The repo's owner reads every mod before it's listed. Raise `version` for an update; one that asks for a new permission is shown to people again before it's installed.

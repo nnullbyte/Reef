@@ -478,10 +478,11 @@ Mockups: `apps/Photos.png`, `html/apps-Photos.html`
 ## Store
 Mockups: `apps/Store.png`, `html/apps-Store.html`
 
-- `reef store [presets|wallpapers|installed]`, search "Store", Settings → Mods ("Open the Store"). On the shared app window. The catalog is fetched when it opens and never in between; without a network it shows the last copy with "Offline · from <date>".
-- **Sidebar:** "Search the Store" (names, authors and descriptions, through everything), **Presets** and **Wallpapers** with their counts, and **Installed** (`tertiary`) with how many updates there are.
-- **Cards** (`store-card-image` tall pictures, `surface-container-high`): the name, who made it and one button: **Get**, a progress bar with Cancel while it downloads, then **Set** (a wallpaper) or **Use** (a preset), or **Update**. A moving wallpaper's picture says "Animated".
-- **An item's page:** Back, the picture, the description, and By, Version, License and Download.
+- `reef store [presets|wallpapers|mods|installed]`, search "Store", Settings → Mods ("Open the Store"). On the shared app window. The catalog is fetched when it opens and never in between; without a network it shows the last copy with "Offline · from <date>".
+- **Sidebar:** "Search the Store" (names, authors and descriptions, through everything), **Presets**, **Wallpapers** and **Mods** with their counts, and **Installed** (`tertiary`) with how many updates there are.
+- **Cards** (`store-card-image` tall pictures, `surface-container-high`): the name, who made it and one button: **Get**, a progress bar with Cancel while it downloads, then **Set** (a wallpaper), **Use** (a preset), **Turn on/off** (a mod), or **Update**. A moving wallpaper's picture says "Animated".
+- **An item's page:** Back, the picture, the description, and By, Version, License and Download; for a mod, first what it adds and its permissions.
+- **Installing a mod** asks first, in a `store-dialog-width` dialog over a scrim: "Install <name>?", version, author and "signed by the Store", what it adds and each permission, **Cancel** (focused) and **Install**. It's turned on once it's in. An update that wants more is tagged "New permission" (`tertiary-container`) with **Review**, and asks again with the new ones marked.
 - **Try it** puts a preset on the desktop and closes the window; the Island asks: "Trying <name> · **Go back** · **Keep**" (Escape goes back). Nothing is installed until Keep. With no Island on, the item's page asks instead. A restart in between goes back.
 - **Installed:** Updates (with **Update all**), then what's up to date, each with **Remove**. Removing the wallpaper in use goes back to the default one.
 - **Settings → Mods → Store:** the folder wallpapers are saved in.
@@ -607,7 +608,7 @@ Super plus a letter reaches every part of the shell; the window manager keeps Su
 
 `bin/reef` (in `/usr/local/bin` after `reef install`) drives the running shell as well as installing it; each shell command calls one of the IPC targets in `modules/Commands.qml` (`qs -c reef ipc call …`, or `qs -p $REEF_SHELL` for a checkout). `reef help` lists them all:
 
-- Surfaces: `reef search ["text"]`, `overview`, `home`, `island [tab]`, `edit`, `power`, `lock [preview]`, `control-center [edit]`, `settings [page]`, `welcome [tour]`, `mods [list|enable|disable|remove|safe]` (and `reef --safe`), `store [presets|wallpapers|installed|close|back|keep]`, `coral [ask "…" | app | voice | stop | new]`, `clipboard`, `emoji`, `shelf`, `tools`, `color-picker`.
+- Surfaces: `reef search ["text"]`, `overview`, `home`, `island [tab]`, `edit`, `power`, `lock [preview]`, `control-center [edit]`, `settings [page]`, `welcome [tour]`, `mods [list|enable|disable|remove|safe]` (and `reef --safe`), `store [presets|wallpapers|mods|installed|close|back|keep]`, `mod check|pack|publish <folder>`, `coral [ask "…" | app | voice | stop | new]`, `clipboard`, `emoji`, `shelf`, `tools`, `color-picker`.
 - Capture: `reef screenshot [region|screen|window]`, `reef record [screen|sound|region|stop|status]`.
 - Levels and media: `reef volume [N|+N|-N|mute]`, `mic-mute`, `brightness [N|+N|-N]`, `media [toggle|next|previous|stop|status]`.
 - Keyboard: `reef layout [next|list|current|add <code> [variant]|remove <n>]`.

@@ -648,12 +648,12 @@ Scope {
         function menu(id: string): void { Home.menuRequested(Monitors.focused, id); }
     }
 
-    // The Store: reef store [presets|wallpapers|installed|close|back|keep]
+    // The Store: reef store [presets|wallpapers|mods|installed|close|back|keep]
     IpcHandler {
         target: "store"
 
         function open(page: string): void {
-            Store.open(({ presets: "preset", wallpapers: "wallpaper", installed: "installed" })[page] ?? "");
+            Store.open(({ presets: "preset", wallpapers: "wallpaper", mods: "mod", installed: "installed" })[page] ?? "");
         }
         function toggle(): void { Actions.run("store"); }
         function close(): void { Store.close(); }

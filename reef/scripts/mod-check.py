@@ -106,9 +106,13 @@ def manifest_problems(m, root):
         elif any(not isinstance(c, dict) or not isinstance(c.get("value"), str) or not plain(c.get("label")) for o in p.get("options", []) for c in o.get("choices", [])):
             bad.append(f"{kind} {p['id']}: choices need a value (text) and a label")
 
-    perms = m.get("permissions", {})
+    return bad + permission_problems(m.get("permissions", {}))
+
+
+def permission_problems(perms):
     if not isinstance(perms, dict):
-        return bad + ["permissions isn't an object"]
+        return ["permissions isn't an object"]
+    bad = []
     for k, v in perms.items():
         if k == "network":
             if not isinstance(v, list) or not v or not all(isinstance(h, str) and re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", h) for h in v):

@@ -454,6 +454,7 @@ Singleton {
     readonly property real appCompactWidth: 760 * zoom
     readonly property real appRailWidth: 88 * zoom
     readonly property real storeCardImage: 150 * zoom
+    readonly property real storeDialogWidth: 460 * zoom
     readonly property real storePageImage: 260 * zoom
     readonly property real appTextScale: 1.2
     readonly property real appDayChip: 36 * zoom

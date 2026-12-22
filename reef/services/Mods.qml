@@ -180,7 +180,7 @@ Singleton {
             if (running) {
                 // Updated on disk: the engine keeps the old files until the shell reloads.
                 if (running.manifest.version !== m.manifest.version)
-                    Quickshell.reload(true);
+                    return Quickshell.reload(true);
                 next.push(running);
                 continue;
             }

@@ -29,7 +29,7 @@ Singleton {
             notes: ["Notes: Markdown notes in a folder", "M15"],
             calendarApp: ["The Calendar app: month, week and agenda", "M17"],
             photos: ["Photos: pictures, screenshots and recordings", "M18"],
-            store: ["The Store: presets and wallpapers", "M27"],
+            store: ["The Store: presets, wallpapers and mods", "M27"],
             controlCenter: ["Control and notification center", "M3"],
             calendar: ["Calendar", "M3"],
             wifiMenu: ["Wi-Fi menu", "M3"],

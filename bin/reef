@@ -30,7 +30,8 @@
 #   reef config [get <key> | set <key> <value> | edit | path]   e.g. reef config set bar.unified true
 #   reef config reset all|<group> …   back to the defaults, then the shell reloads (all keeps
 #                                you and your accounts), e.g. reef config reset lock
-#   reef store [presets|wallpapers|installed|close]   the Store; back and keep answer a preset being tried
+#   reef store [presets|wallpapers|mods|installed|close]   the Store; back and keep answer a preset being tried
+#   reef mod check|pack|publish <folder>   check a mod you made, zip it, or send it to the Store
 #   reef mods [list | enable <id> | disable <id> | remove <id> | safe [off]]   mods; safe turns every one off until a restart
 #   reef notifications [clear]   reef action <name>   reef actions   reef status   reef keys
 #
@@ -934,7 +935,38 @@ need_shell() {
 # Print a reply unless it's a plain "ok".
 say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
 
-SHELL_CMDS=" store mods welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+SHELL_CMDS=" store mod mods welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+
+# A pull request on the store's repo with the mod's own files, after showing what's sent.
+mod_publish() (
+    repo=nnullbyte/ReefStore
+    for need in git gh; do command -v "$need" >/dev/null || die "publishing needs $need"; done
+    gh auth status >/dev/null 2>&1 || die "sign in to GitHub first: gh auth login"
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    set -e
+    packed="$(python3 "$SRC/reef/scripts/store.py" pack "$1" "$tmp/mod.zip")"
+    IFS=$'\t' read -r id version look <<<"$packed"
+    printf '  %s %s goes to github.com/%s as a public pull request from %s:\n' "$id" "$version" "$repo" "$(gh api user -q .login)"
+    python3 -c 'import sys, zipfile
+for i in zipfile.ZipFile(sys.argv[1]).infolist(): print(f"    {i.file_size:>8}  {i.filename}")' "$tmp/mod.zip"
+    printf '  with your git name and email: %s <%s>\n' "$(git -C "$tmp" config user.name)" "$(git -C "$tmp" config user.email)"
+    [ -z "$look" ] || warn "it $look, so its review takes longer"
+    ask "Send it?" n || exit 1
+    gh repo clone "$repo" "$tmp/repo" -- -q --depth 1
+    cd "$tmp/repo"
+    to=origin; from=""
+    if [ "$(gh repo view "$repo" --json viewerPermission -q .viewerPermission)" = READ ]; then
+        gh repo fork --remote --remote-name fork
+        to=fork; from="$(gh api user -q .login):"
+    fi
+    git switch -q -c "$id-$version"
+    rm -rf "mods/$id"
+    python3 -m zipfile -e "$tmp/mod.zip" "mods/$id"
+    git add -A "mods/$id"
+    git commit -q -m "$id $version"
+    git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q -f "$to" "$id-$version"
+    gh pr create --repo "$repo" --head "$from$id-$version" --title "$id $version" --body "Sent with reef mod publish.${look:+ It $look.}"
+)
 
 cmd_shell() {
     local cmd="$1"; shift
@@ -1076,9 +1108,17 @@ cmd_shell() {
         store)
             case "${1:-}" in
                 "") ipc store toggle ;;
-                presets|wallpapers|installed) ipc store open "$1" ;;
+                presets|wallpapers|mods|installed) ipc store open "$1" ;;
                 close|back|keep) ipc store "$1" ;;
-                *) die "store [presets|wallpapers|installed|close|back|keep]" ;;
+                *) die "store [presets|wallpapers|mods|installed|close|back|keep]" ;;
+            esac ;;
+        mod)
+            [ -f "${2:-}/mod.json" ] || die "mod check|pack|publish <the mod's folder>"
+            case "$1" in
+                check) python3 "$SRC/reef/scripts/mod-check.py" "$2" ;;
+                pack) python3 "$SRC/reef/scripts/store.py" pack "$2" "$(basename "$(realpath "$2")").zip" && info "$(basename "$(realpath "$2")").zip" ;;
+                publish) mod_publish "$2" ;;
+                *) die "mod check|pack|publish <the mod's folder>" ;;
             esac ;;
         mods)
             case "${1:-list}" in

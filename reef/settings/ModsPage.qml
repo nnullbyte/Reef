@@ -31,7 +31,7 @@ Column {
         icon: "storefront"
         text: I18n.tr("Open the Store")
         tone: "primary"
-        onClicked: Store.open("")
+        onClicked: Store.open("mod")
     }
 
     SettingsSection {

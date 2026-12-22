@@ -106,7 +106,7 @@ Singleton {
         { id: "reef-notes", name: I18n.tr("Notes"), keys: "notes markdown write journal obsidian reef", icon: "edit_note", run: () => Notes.open("") },
         { id: "reef-weather", name: I18n.tr("Weather"), keys: "weather forecast temperature rain snow wind sky city cities reef", icon: "partly_cloudy_day", run: () => Weather.open("") },
         { id: "reef-photos", name: I18n.tr("Photos"), keys: "photos pictures images gallery albums screenshots recordings videos viewer reef", icon: "photo_library", run: () => Photos.open("") },
-        { id: "reef-store", name: I18n.tr("Store"), keys: "store shop presets wallpapers themes download install reef", icon: "storefront", run: () => Store.open("") },
+        { id: "reef-store", name: I18n.tr("Store"), keys: "store shop presets wallpapers mods widgets themes download install reef", icon: "storefront", run: () => Store.open("") },
         { id: "reef-calendar", name: I18n.tr("Calendar"), keys: "calendar events agenda month week day schedule appointment ics reef", icon: "calendar_month", run: () => Calendar.open("", "") },
         { id: "reef-clock", name: I18n.tr("Clock"), keys: "alarm alarms timer timers stopwatch world clock time zone reef", icon: "alarm", run: () => Clock.open("") },
         { id: "reef-taskmanager", name: I18n.tr("Task Manager"), keys: "task manager processes performance cpu memory ram disk network gpu startup services kill end task system monitor top htop reef", icon: "monitoring", run: () => TaskManager.open("") },

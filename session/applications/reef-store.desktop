@@ -2,9 +2,9 @@
 Type=Application
 Name=Store
 GenericName=Reef Store
-Comment=Presets and wallpapers for Reef
+Comment=Presets, wallpapers and mods for Reef
 Exec=reef store
 Icon=system-software-install
 Categories=Settings;DesktopSettings;
-Keywords=reef;store;presets;wallpapers;themes;
+Keywords=reef;store;presets;wallpapers;mods;themes;
 StartupNotify=false

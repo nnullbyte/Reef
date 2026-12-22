@@ -5,7 +5,7 @@ import qs.theme
 import qs.services
 import qs.components
 
-// The Store (apps/Store) on the window Reef's apps share: Presets and Wallpapers as cards,
+// The Store (apps/Store) on the window Reef's apps share: Presets, Wallpapers and Mods as cards,
 // each item's own page, and Installed with its updates. A search looks through everything.
 // What it shows and does is services/Store.
 AppWindow {
@@ -19,7 +19,8 @@ AppWindow {
     readonly property var item: Store.shown !== "" ? Store.byId(Store.shown) : null
     readonly property var pages: [
         { page: "preset", icon: "bookmarks", text: I18n.tr("Presets") },
-        { page: "wallpaper", icon: "wallpaper", text: I18n.tr("Wallpapers") }
+        { page: "wallpaper", icon: "wallpaper", text: I18n.tr("Wallpapers") },
+        { page: "mod", icon: "extension", text: I18n.tr("Mods") }
     ]
 
     onClosed: Store.close()
@@ -33,7 +34,7 @@ AppWindow {
         else
             Store.close();
     }
-    onPageRequested: index => show(["preset", "wallpaper", "installed"][index] ?? Store.page)
+    onPageRequested: index => show(["preset", "wallpaper", "mod", "installed"][index] ?? Store.page)
     function show(page) {
         searchText = "";
         Store.shown = "";
@@ -221,7 +222,8 @@ AppWindow {
             tone: button.accent ? "accent" : "neutral"
             neutralColor: Colors.surfaceContainerHighest
             icon: button.accent && !button.mine ? "download" : ""
-            text: !button.mine ? I18n.tr("Get") : button.update ? I18n.tr("Update")
+            text: !button.mine ? I18n.tr("Get") : button.update ? (Store.asks(button.itemId) ? I18n.tr("Review") : I18n.tr("Update"))
+                : button.mine.kind === "mod" ? (Mods.enabled.includes(button.itemId) ? I18n.tr("Turn off") : I18n.tr("Turn on"))
                 : Store.inUse(button.itemId) ? I18n.tr("In use") : button.item?.kind === "wallpaper" ? I18n.tr("Set") : I18n.tr("Use")
             label: text + " " + (button.item?.name ?? "")
             enabled: !Store.inUse(button.itemId) || button.update
@@ -241,6 +243,22 @@ AppWindow {
             asynchronous: true
         }
     }
+
+    component Tag: Rectangle {
+        property alias text: words.text
+        property alias textColor: words.color
+        width: words.implicitWidth + Tokens.space2_5 * 2
+        height: words.implicitHeight + Tokens.space1
+        radius: Tokens.pill(height)
+        color: Colors.surfaceContainer
+        StyledText {
+            id: words
+            anchors.centerIn: parent
+            style: "labelSm"
+        }
+    }
+
+    InstallDialog {}
 
     StyledText {
         id: problem
@@ -305,21 +323,12 @@ AppWindow {
                     height: Tokens.storeCardImage
                     radius: parent.radius - x
                     itemId: cell.modelData.id
-                    Rectangle {
+                    Tag {
                         visible: cell.modelData.moving === true
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.margins: Tokens.space2
-                        width: moving.implicitWidth + Tokens.space2_5 * 2
-                        height: moving.implicitHeight + Tokens.space1
-                        radius: Tokens.pill(height)
-                        color: Colors.surfaceContainer
-                        StyledText {
-                            id: moving
-                            anchors.centerIn: parent
-                            style: "labelSm"
-                            text: I18n.tr("Animated")
-                        }
+                        text: I18n.tr("Animated")
                     }
                 }
                 Column {
@@ -387,12 +396,15 @@ AppWindow {
                 text: root.item?.description ?? ""
             }
             Rows {
-                rows: root.item ? [
+                rows: root.item ? (root.item.kind !== "mod" ? [] : [
+                    { title: I18n.tr("Adds"), value: Mods.adds(root.item) },
+                    { title: I18n.tr("Permissions"), value: Mods.permissions(root.item).map(p => p.text).join(" · ") || I18n.tr("None") }
+                ]).concat([
                     { title: I18n.tr("By"), value: root.item.author },
                     { title: I18n.tr("Version"), value: root.item.version },
                     { title: I18n.tr("License"), value: root.item.license },
                     { title: I18n.tr("Download"), value: I18n.locale.formattedDataSize(root.item.size, 1, Locale.DataSizeSIFormat) }
-                ] : []
+                ]) : []
             }
         }
     }
@@ -433,11 +445,20 @@ AppWindow {
                     x: thumb.visible ? thumb.x + thumb.width + Tokens.space4 : Tokens.space5
                     anchors.verticalCenter: parent.verticalCenter
                     width: end.x - x - Tokens.space3
-                    StyledText {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        style: "rowLabel"
-                        text: line.modelData.title
+                    Row {
+                        spacing: Tokens.space2
+                        StyledText {
+                            width: Math.min(implicitWidth, line.width / 2)
+                            elide: Text.ElideRight
+                            style: "rowLabel"
+                            text: line.modelData.title
+                        }
+                        Tag {
+                            visible: line.modelData.asks === true
+                            color: Colors.tertiaryContainer
+                            textColor: Colors.on.tertiaryContainer
+                            text: I18n.tr("New permission")
+                        }
                     }
                     StyledText {
                         visible: text !== ""
@@ -489,9 +510,10 @@ AppWindow {
         function rows(updates) {
             return Object.keys(Store.installed).filter(id => updates === Store.updates.some(i => i.id === id)).map(id => {
                 const mine = Store.installed[id];
+                const wants = updates && mine.kind === "mod" ? Store.newPermissions(id).map(p => p.text) : [];
                 return {
-                    id: id, title: mine.name, item: Object.assign({}, mine, { id: id }),
-                    note: [updates ? mine.version + " → " + Store.byId(id).version : mine.version, mine.kind === "preset" ? I18n.tr("Preset") : I18n.tr("Wallpaper")].join(" · ")
+                    id: id, title: mine.name, asks: wants.length > 0, item: Object.assign({}, mine, { id: id }),
+                    note: [updates ? mine.version + " → " + Store.byId(id).version : mine.version, { preset: I18n.tr("Preset"), wallpaper: I18n.tr("Wallpaper"), mod: I18n.tr("Mod") }[mine.kind]].concat(wants).join(" · ")
                 };
             });
         }

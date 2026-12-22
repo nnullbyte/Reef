@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "author": "[Your name]",
   "sdk": 1,
+  "license": "MIT",
   "icon": "emoji_food_beverage",
   "description": "A widget and a cay that count down a cup of tea.",
   "provides": {

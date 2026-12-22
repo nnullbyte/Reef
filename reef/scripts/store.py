@@ -2,12 +2,14 @@
 """The Store (docs/ARCHITECTURE.md → Store). Python's standard library only. Both sides of it
 live here, so the store's workflow and Reef hold an item to the same rules:
 
-  store.py build <repo> <out>           the repo's workflow: check every item, write <out>/index.json
+  store.py build <repo> <out> [sign]    the repo's workflow: check every item, write <out>/index.json
+                                        and the mods' packages, signed with $STORE_KEY
+  store.py pack <mod folder> <zip>      reef mod pack: a mod as the store takes it, once it passes
   store.py index <url> <cache> <record> services/Store: the catalog (from the network, else the last
                                         copy) and what's installed
   store.py previews <cache> <dir> <kind>   the pictures of one kind of item, kept in <dir>
   store.py fetch <cache> <id> <dir>     download one item into a folder (trying a preset)
-  store.py get <cache> <id> <record> <presets> <wallpapers>   download, install and record it
+  store.py get <cache> <id> <record> <presets> <wallpapers> <mods>   download, install and record it
   store.py remove <record> <id>
   store.py --self-test
 
@@ -15,9 +17,11 @@ Every answer is one JSON object per line: {"progress": 0..1} while downloading, 
 {"ok": true, …} or {"ok": false, "error": …}."""
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -25,15 +29,23 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("mod_check", Path(__file__).resolve().with_name("mod-check.py"))
+mods = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mods)
+
 REPO = "nnullbyte/ReefStore"
-KINDS = {"preset": "presets", "wallpaper": "wallpapers"}
+PAGES = "https://nnullbyte.github.io/ReefStore/"
+KINDS = {"preset": "presets", "wallpaper": "wallpapers", "mod": "mods"}
 ID = re.compile(r"[a-z0-9]+([.-][a-z0-9]+)*")
 MAGIC = {".png": b"\x89PNG", ".jpg": b"\xff\xd8\xff", ".webp": b"RIFF", ".gif": b"GIF8", ".mp4": b"ftyp", ".webm": b"\x1aE\xdf\xa3"}
 MOVING = (".gif", ".mp4", ".webm")
-MAX = {"preset": 20 << 20, "wallpaper": 300 << 20, "preview": 400 << 10, "repo": 15 << 20}
+INSIDE = re.compile(r"\w[\w.-]*(/\w[\w.-]*)*")            # a file in a mod's package
+MAX = {"preset": 20 << 20, "wallpaper": 300 << 20, "mod": mods.MAX_MOD, "preview": 400 << 10, "repo": 15 << 20}
 # What a preset from the store may change: how Reef looks and is laid out, nothing else.
 LOOK = {"look", "bar", "island", "home", "controlCenter", "lock", "visualizer", "menus", "motion", "scale", "osd", "toasts"}
 TEXT = re.compile(r"[\w .,:;+%/()|#&!?'·…–-]*")
@@ -116,6 +128,8 @@ def check_file(kind, path, ext):
     if kind == "preset":
         need(ext == ".reefpreset", "a preset is a .reefpreset file")
         check_preset(path)
+    elif kind == "mod":
+        need(ext == ".zip", "a mod is a .zip package")
     else:
         check_picture(path, ext)
 
@@ -124,6 +138,12 @@ def check_words(m):
     for k, most in (("name", 40), ("author", 40), ("license", 40), ("description", 200)):
         need(isinstance(m.get(k), str) and 0 < len(m[k]) <= most and not re.search(r"[<>\x00-\x1f]", m[k]), f"{k} is missing, too long or has < or >")
     need(re.fullmatch(r"\d+\.\d+\.\d+", str(m.get("version"))), "version must be like 1.0.0")
+
+
+def check_preview(path):
+    need(path.is_file(), "preview.jpg is missing")
+    need(path.stat().st_size <= MAX["preview"], "preview.jpg is over 400 KB")
+    check_picture(path, ".jpg")
 
 
 def check_https(url):
@@ -140,6 +160,54 @@ def last_commit(repo, folder):
         return "main"
 
 
+def pack(folder, dest, key=""):
+    """The mod's own files, checked, in a zip (always the same bytes for the same files), signed
+    if there's a key. Hidden files (.git) stay behind."""
+    with tempfile.TemporaryDirectory() as t:
+        root = Path(t, "mod")
+        root.mkdir()
+        for f in mods.files_of(folder):
+            if any(part.startswith(".") for part in Path(f).parts):
+                continue
+            need(INSIDE.fullmatch(f), f"{f}: file names are letters, digits, - _ and .")
+            need(Path(folder, f).is_file() and not Path(folder, f).is_symlink(), f"{f}: links aren't allowed")
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(folder, f), root / f)
+        bad, look = mods.check(root)
+        need(not bad, "\n  ".join(bad))
+        m = read_json(root / "mod.json")
+        check_words(m)
+        check_preview(root / "preview.jpg")
+        if key:
+            Path(t, "digest").write_bytes(mods.digest(root))
+            r = subprocess.run(["openssl", "pkeyutl", "-sign", "-inkey", "/dev/stdin", "-rawin", "-in", f"{t}/digest"], input=key.encode(), capture_output=True)
+            need(r.returncode == 0, "couldn't be signed with $STORE_KEY")
+            (root / mods.SIGNATURE).write_text(base64.b64encode(r.stdout).decode())
+            need(mods.signed(root), "$STORE_KEY isn't the key Reef trusts (reef/assets/store-key.pem)")
+        Path(dest).parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in mods.files_of(root) + [mods.SIGNATURE] * bool(key):
+                z.writestr(zipfile.ZipInfo(f, (1980, 1, 1, 0, 0, 0)), (root / f).read_bytes(), zipfile.ZIP_DEFLATED)
+    return m, look
+
+
+def build_mod(repo, folder, dest, key):
+    """mods/<id>/ is the mod's own folder: its mod.json says all a store.json would."""
+    path = Path(dest, "mods", "package.zip")
+    m, look = pack(folder, path, key)
+    need(m["id"] == folder.name and ID.fullmatch(folder.name), "its folder must be called by its id")
+    path = path.replace(path.with_name(f"{m['id']}-{m['version']}.zip"))
+    for l in look:
+        print(f"! mods/{m['id']} {l}: needs a person's review")
+    return {k: m[k] for k in ("id", "name", "author", "version", "description", "license", "provides")} | {
+        "kind": "mod", "icon": m.get("icon", "extension"), "permissions": m.get("permissions", {}), "ext": ".zip", "size": path.stat().st_size,
+        "sha256": sha256(path), "url": PAGES + "mods/" + path.name, "preview": link(repo, folder) + "preview.jpg"}
+
+
+def link(repo, folder):
+    return f"https://cdn.jsdelivr.net/gh/{REPO}@{last_commit(repo, folder)}/{folder.relative_to(repo).as_posix()}/"
+
+
 def build_item(repo, folder, kind):
     m = read_json(folder / "store.json")
     need(isinstance(m, dict), "store.json isn't an object")
@@ -148,13 +216,9 @@ def build_item(repo, folder, kind):
     check_words(m)
     name = str(m.get("file"))
     need(re.fullmatch(r"[\w-]+\.\w+", name), "file must be a plain file name")
-    preview = folder / "preview.jpg"
-    need(preview.is_file(), "preview.jpg is missing")
-    need(preview.stat().st_size <= MAX["preview"], "preview.jpg is over 400 KB")
-    check_picture(preview, ".jpg")
+    check_preview(folder / "preview.jpg")
 
-    ref = last_commit(repo, folder)
-    base = f"https://cdn.jsdelivr.net/gh/{REPO}@{ref}/{folder.relative_to(repo).as_posix()}/"
+    base = link(repo, folder)
     entry = {k: m[k] for k in ("id", "kind", "name", "author", "version", "description", "license")}
     ext = Path(name).suffix.lower()
     with tempfile.TemporaryDirectory() as t:
@@ -176,12 +240,14 @@ def build_item(repo, folder, kind):
     return entry
 
 
-def build(repo, dest):
+def build(repo, dest, sign=""):
     repo, items, bad = Path(repo).resolve(), [], []
+    key = os.environ.get("STORE_KEY", "") if sign else ""
     for kind, plural in KINDS.items():
         for folder in sorted(p for p in (repo / plural).glob("*") if p.is_dir()):
             try:
-                items.append(build_item(repo, folder, kind))
+                need(kind != "mod" or key or not sign, "there's no $STORE_KEY to sign it with")
+                items.append(build_mod(repo, folder, dest, key) if kind == "mod" else build_item(repo, folder, kind))
             except (Bad, OSError, ValueError) as e:
                 bad.append(f"{plural}/{folder.name}: {e}")
     ids = [i["id"] for i in items]
@@ -214,8 +280,11 @@ def shown(i):
     try:
         need(isinstance(i, dict) and i.get("kind") in KINDS and ID.fullmatch(str(i.get("id"))), "")
         check_words(i)
+        if i["kind"] == "mod":
+            need(not mods.permission_problems(i["permissions"]) and re.fullmatch(r"[a-z0-9_]+", i["icon"]), "")
+            need(all(isinstance(i["provides"].get(k, []), list) for k in mods.KINDS), "")
         return True
-    except Bad:
+    except (Bad, KeyError, TypeError, AttributeError):
         return False
 
 
@@ -270,7 +339,7 @@ def fetch(e, folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     ext = str(e.get("ext"))
-    need(ext in MAGIC or ext == ".reefpreset", "a kind of file Reef doesn't know")
+    need(ext in MAGIC or ext in (".reefpreset", ".zip"), "a kind of file Reef doesn't know")
     fd, tmp = tempfile.mkstemp(prefix=".store-", dir=folder)
     os.close(fd)
     try:
@@ -286,18 +355,48 @@ def fetch(e, folder):
     return dest
 
 
-def get(cache, ident, record, presets, wallpapers):
+def install_mod(e, folder):
+    """A signed package, whole or not at all; the mod's settings (config.json) stay."""
+    dest = Path(folder, e["id"])
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".store-", dir=folder) as t:
+        new, old = Path(t, "new"), Path(t, "old")
+        with zipfile.ZipFile(fetch(e, t)) as z:
+            need(sum(i.file_size for i in z.infolist()) <= mods.MAX_MOD and len(z.infolist()) <= 1000, "too big once unpacked")
+            for i in z.infolist():
+                need(INSIDE.fullmatch(i.filename) and i.filename != "config.json", f"a file Reef won't take: {i.filename}")
+                (new / i.filename).parent.mkdir(parents=True, exist_ok=True)
+                (new / i.filename).write_bytes(z.read(i))
+        need(mods.signed(new), "the Store hasn't signed it")
+        bad = mods.check(new)[0]
+        need(not bad, bad and bad[0])
+        m = read_json(new / "mod.json")
+        # What you were shown is what you get.
+        need(all(m.get(k, d) == e.get(k) for k, d in (("id", ""), ("version", ""), ("permissions", {}))), "its package isn't what the catalog says")
+        if dest.exists():
+            if (dest / "config.json").is_file():
+                shutil.copyfile(dest / "config.json", new / "config.json")
+            dest.rename(old)
+        try:
+            new.rename(dest)
+        except OSError:
+            old.rename(dest)
+            raise
+    return dest
+
+
+def get(cache, ident, record, presets, wallpapers, modsdir):
     e = entry_of(cache, ident)
     have = read_json(record, {})
-    folder = Path(presets if e["kind"] == "preset" else wallpapers)
-    target = folder / (e["id"] + str(e.get("ext")))
+    folder = Path({"preset": presets, "wallpaper": wallpapers, "mod": modsdir}[e["kind"]])
+    target = folder / (e["id"] + (str(e.get("ext")) if e["kind"] != "mod" else ""))
     # Never over a file of yours that happens to have the name.
     need(not target.exists() or have.get(ident, {}).get("file") == str(target), f"{target} is already there")
-    dest = fetch(e, folder)
+    dest = install_mod(e, folder) if e["kind"] == "mod" else fetch(e, folder)
     old = have.get(ident, {}).get("file")
     if old and old != str(dest) and os.path.isfile(old):
         os.unlink(old)
-    have[ident] = {k: e[k] for k in ("kind", "name", "author", "version", "sha256")} | {"file": str(dest)}
+    have[ident] = {k: e[k] for k in ("kind", "name", "author", "version", "sha256", "permissions") if k in e} | {"file": str(dest)}
     write_json(record, have)
     out(ok=True, file=str(dest), installed=have)
 
@@ -307,6 +406,8 @@ def remove(record, ident):
     e = have.pop(ident, None)
     if e and os.path.isfile(e["file"]):
         os.unlink(e["file"])
+    elif e and e["kind"] == "mod":
+        shutil.rmtree(e["file"], ignore_errors=True)
     write_json(record, have)
     out(ok=True, installed=have)
 
@@ -361,15 +462,61 @@ def self_test():
             index("http://127.0.0.1:1/index.json", cache, rec)
             assert json.loads(said.getvalue().splitlines()[-1])["offline"]
             write_json(cache, {"store": 1, "items": [e | {"sha256": "0" * 64}]})
-            assert refuses(get, cache, "a", rec, t / "pre", walls) and not list(walls.iterdir())
+            assert refuses(get, cache, "a", rec, t / "pre", walls, t / "mods") and not list(walls.iterdir())
             write_json(cache, {"store": 1, "items": [e]})
-            get(cache, "a", rec, t / "pre", walls)
+            get(cache, "a", rec, t / "pre", walls, t / "mods")
             assert (walls / "a.png").read_bytes() == png and read_json(rec)["a"]["version"] == "1.0.0"
-            get(cache, "a", rec, t / "pre", walls)
+            get(cache, "a", rec, t / "pre", walls, t / "mods")
             remove(rec, "a")
             assert not list(walls.iterdir()) and read_json(rec) == {}
             (walls / "a.png").write_text("mine")
-            assert refuses(get, cache, "a", rec, t / "pre", walls) and (walls / "a.png").read_text() == "mine"
+            assert refuses(get, cache, "a", rec, t / "pre", walls, t / "mods") and (walls / "a.png").read_text() == "mine"
+
+            # A mod: signed with a key of our own, refused once anything about it is changed.
+            openssl = lambda *a: subprocess.run(["openssl", *a], capture_output=True, text=True, check=True).stdout
+            key = openssl("genpkey", "-algorithm", "ed25519")
+            (t / "key").write_text(key)
+            (t / "pub").write_text(openssl("pkey", "-in", str(t / "key"), "-pubout"))
+            mods.KEY = t / "pub"
+            src = t / "repo/mods/dev.example.a"
+            (src / ".git").mkdir(parents=True)
+            (src / ".git/x").write_text("no")
+            (src / "A.qml").write_text("import qs.sdk\nReefCay {}")
+            (src / "preview.jpg").write_bytes(b"\xff\xd8\xff0")
+            mm = {"id": "dev.example.a", "name": "A", "author": "B", "version": "1.0.0", "sdk": 1, "license": "MIT", "description": "C",
+                  "provides": {"cays": [{"id": "a", "name": "A", "file": "A.qml"}]}}
+            write_json(src / "mod.json", mm)
+            def offer(key=key, **change):
+                e = build_mod(t / "repo", src, item, key)
+                e |= {"url": f"http://127.0.0.1:{srv.server_port}/mods/{e['id']}-{e['version']}.zip"} | change
+                write_json(cache, {"store": 1, "items": [e]})
+                return e
+            install = lambda: get(cache, "dev.example.a", rec, t / "pre", walls, t / "mods")
+            here = t / "mods/dev.example.a"
+            assert offer()["sha256"] == offer()["sha256"] and shown(offer()) and not shown(offer(permissions={"network": ["<b>"]}))
+            offer(key="")
+            assert refuses(install) and not here.exists()
+            offer(permissions={"notify": True})
+            assert refuses(install) and not here.exists()
+            offer()
+            install()
+            assert mods.signed(here) and not (here / ".git").exists() and read_json(rec)["dev.example.a"]["permissions"] == {}
+            (here / "config.json").write_text("{}")
+            write_json(src / "mod.json", mm | {"version": "1.1.0"})
+            offer()
+            install()
+            assert read_json(here / "mod.json")["version"] == "1.1.0" and (here / "config.json").exists() and mods.signed(here)
+            (here / "A.qml").write_text("Item {}")
+            assert not mods.signed(here)
+            for name in ("../evil", "config.json", "/etc/x"):
+                with zipfile.ZipFile(item / "mods/bad.zip", "w") as z:
+                    z.writestr(name, "x")
+                bad = item / "mods/bad.zip"
+                offer(url=f"http://127.0.0.1:{srv.server_port}/mods/bad.zip", size=bad.stat().st_size, sha256=sha256(bad))
+                assert refuses(install) and read_json(here / "mod.json")["version"] == "1.1.0", name
+            assert [p.name for p in here.parent.iterdir()] == ["dev.example.a"]
+            remove(rec, "dev.example.a")
+            assert not here.exists()
         srv.shutdown()
     print("store: ok")
 
@@ -377,13 +524,19 @@ def self_test():
 def main(a):
     if a == ["--self-test"]:
         return self_test()
-    commands = {"build": (build, 2), "index": (index, 3), "previews": (previews, 3), "get": (get, 5), "remove": (remove, 2),
+    commands = {"build": (build, 2, 3), "pack": (pack, 2), "index": (index, 3), "previews": (previews, 3), "get": (get, 6), "remove": (remove, 2),
                 "fetch": (lambda cache, ident, folder: out(ok=True, file=str(fetch(entry_of(cache, ident), folder))), 3)}
-    if not a or a[0] not in commands or len(a) - 1 != commands[a[0]][1]:
+    if not a or a[0] not in commands or len(a) - 1 not in commands[a[0]][1:]:
         sys.exit(__doc__)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))     # cancelled: the part file goes too
     if a[0] == "build":
         return build(*a[1:])
+    if a[0] == "pack":
+        try:
+            m, look = pack(*a[1:])
+        except (Bad, OSError, ValueError) as e:
+            sys.exit(f"✗ {a[1]}\n  {e}")
+        return print("\t".join([m["id"], m["version"], ", ".join(look)]))
     try:
         commands[a[0]][0](*a[1:])
     except urllib.error.URLError as e:

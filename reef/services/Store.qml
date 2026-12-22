@@ -21,7 +21,7 @@ Singleton {
 
     // ── the app ──
     property bool appOpen: false
-    property string page: "preset"           // preset | wallpaper | installed
+    property string page: "preset"           // preset | wallpaper | mod | installed
     property string shown: ""                // the item whose own page is open
     function open(where) {
         if (where)
@@ -58,23 +58,58 @@ Singleton {
         });
     }
     function _previews() {
-        for (const kind of page === "installed" ? ["preset", "wallpaper"] : [page])
+        for (const kind of page === "installed" ? ["preset", "wallpaper", "mod"] : [page])
             if (items.some(i => i.kind === kind && !previews[i.id]))
                 _run("previews", "", [cache, Config.cacheDir + "/store/previews", kind], r => previews = Object.assign({}, previews, r.previews));
     }
 
     // ── installing ──
-    function get(id, then) {
-        _run("get", id, [cache, id, record, Presets.storeDir, wallpaperDir], r => {
+    // A mod says what it may do first, and again when an update may do more.
+    property var asking: []                  // ids, the first one's dialog is up
+    function newPermissions(id) {
+        const before = Mods.permissions(installed[id] ?? {}).map(p => p.text);
+        return Mods.permissions(byId(id) ?? {}).filter(p => !before.includes(p.text));
+    }
+    function asks(id) {
+        return byId(id)?.kind === "mod" && (!installed[id] || newPermissions(id).length > 0);
+    }
+    function answer(yes) {
+        const id = asking[0];
+        asking = asking.slice(1);
+        if (yes)
+            _get(id);
+    }
+    function get(id) {
+        if (!asks(id))
+            _get(id);
+        else if (!asking.includes(id))
+            asking = asking.concat([id]);
+    }
+    // Mods that arrived, turned on (new ones) once the queue is empty: a running one that was
+    // updated reloads the shell.
+    property var _arrived: null
+    function _settle() {
+        const fresh = _arrived;
+        _arrived = null;
+        Config.batch(() => fresh.forEach(id => Mods.setEnabled(id, true)));
+        Mods.refresh();
+    }
+    function _get(id, then) {
+        const fresh = !installed[id];
+        _run("get", id, [cache, id, record, Presets.storeDir, wallpaperDir, Mods.dir], r => {
             installed = r.installed;
-            if (byId(id)?.kind === "preset")
+            if (installed[id].kind === "preset")
                 Presets.refresh();
+            else if (installed[id].kind === "mod")
+                _arrived = (_arrived ?? []).concat(fresh ? [id] : []);
             then?.(r.file);
         });
     }
     function remove(id) {
         if (inUse(id))
             Config.options.look.wallpaper = "";
+        if (installed[id].kind === "mod")
+            Mods.remove(id);                 // its pieces leave the desktop too
         _run("remove", id, [record, id], r => {
             installed = r.installed;
             Presets.refresh();
@@ -83,9 +118,11 @@ Singleton {
     function inUse(id) {
         return installed[id]?.kind === "wallpaper" && Config.options.look.wallpaper === installed[id].file;
     }
-    // A wallpaper goes on the desktop, a preset over the whole setup.
+    // A wallpaper goes on the desktop, a preset over the whole setup, a mod on or off.
     function use(id) {
-        if (installed[id].kind === "wallpaper")
+        if (installed[id].kind === "mod")
+            Mods.setEnabled(id, !Mods.enabled.includes(id));
+        else if (installed[id].kind === "wallpaper")
             Config.options.look.wallpaper = installed[id].file;
         else
             Presets.load(installed[id].file);
@@ -112,7 +149,7 @@ Singleton {
         _mv(_restore, () => trying = "");
     }
     function keep() {
-        get(trying, file => {
+        _get(trying, file => {
             trying = "";
             Presets.load(file);
             _mv(["rm", "-f", _aside], null);
@@ -200,6 +237,8 @@ Singleton {
                 root._failed(answer.error);
             if (!root._job)
                 root._next();
+            if (!root._job && root._arrived)
+                root._settle();
         }
     }
 }
