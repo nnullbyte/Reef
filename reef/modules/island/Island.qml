@@ -290,9 +290,12 @@ PanelWindow {
     // Edit mode on this monitor: "Editing home · Done" (screens/EditMode), even over apps.
     readonly property bool editing: PanelState.panel === "editMode" && PanelState.screenName === (modelData?.name ?? "")
 
+    // A preset from the Store is on the desktop: "Trying Kelp Side · Go back · Keep" (apps/Store).
+    readonly property bool trying: Store.trying !== "" && Monitors.showing("island") === (modelData?.name ?? "")
+
     readonly property string mode: expanded ? "expanded"
         : showsPopup ? "notification"
-        : editing ? "editing"
+        : editing || trying ? "editing"
         : (hovered && activity !== "" && Config.options.island.peek) ? "peek"
         : (hidesOverApps && !revealed && !hovered) ? "hidden"
         : activity !== "" ? activity : "rest"
@@ -320,7 +323,7 @@ PanelWindow {
     readonly property real formWidth: form === "notification" ? Tokens.islandNotificationWidth
         : form === "peek" ? Tokens.islandPeekWidth
         : form === "expanded" ? expandedWidth
-        : form === "editing" ? Tokens.islandEditingWidth
+        : form === "editing" ? (trying ? tryingRow.implicitWidth + Tokens.space4 : Tokens.islandEditingWidth)
         : activityWidth(form)
     // The Tools tab is narrower (parts/Island-Tools); the Island morphs between them. The
     // Notch's Now tab is its wide row.
@@ -692,7 +695,7 @@ PanelWindow {
             // Editing the bars, the rest of the banner opens the Island's card in edit mode.
             MouseArea {
                 anchors.fill: parent
-                enabled: PanelState.editSection === "bar"
+                enabled: PanelState.editSection === "bar" && !root.trying
                 cursorShape: Qt.PointingHandCursor
                 onClicked: PanelState.islandCardRequested(root.screenName)
                 Accessible.role: Accessible.Button
@@ -700,7 +703,37 @@ PanelWindow {
                 activeFocusOnTab: enabled
                 Keys.onReturnPressed: PanelState.islandCardRequested(root.screenName)
             }
+            Row {
+                id: tryingRow
+                visible: root.trying
+                x: Tokens.space4
+                anchors.verticalCenter: parent.verticalCenter
+                rightPadding: Tokens.cayPaddingTight
+                spacing: Tokens.space2
+                StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    rightPadding: Tokens.space2
+                    style: "tileLabel"
+                    color: Colors.on.island
+                    text: I18n.tr("Trying %1", Store.byId(Store.trying)?.name ?? "")
+                }
+                IslandTextButton {
+                    height: Tokens.islandBannerButton
+                    text: I18n.tr("Go back")
+                    textStyle: "chipLabel"
+                    onClicked: Store.goBack()
+                }
+                IslandTextButton {
+                    height: Tokens.islandBannerButton
+                    text: I18n.tr("Keep")
+                    textStyle: "chipLabel"
+                    color: Colors.islandAccent
+                    contentColor: Colors.on.islandAccent
+                    onClicked: Store.keep()
+                }
+            }
             StyledText {
+                visible: !root.trying
                 x: Tokens.space4
                 anchors.verticalCenter: parent.verticalCenter
                 style: "tileLabel"
@@ -711,6 +744,7 @@ PanelWindow {
                 anchors.right: parent.right
                 anchors.rightMargin: Tokens.cayPaddingTight
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !root.trying
                 height: Tokens.islandBannerButton
                 text: I18n.tr("Done")
                 textStyle: "chipLabel"
@@ -871,7 +905,7 @@ PanelWindow {
     onPopupChanged: typing = false
     readonly property bool wantsKeys: expanded || (typing && mode === "notification")
 
-    WlrLayershell.keyboardFocus: wantsKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: wantsKeys || trying ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     onWantsKeysChanged: {
         if (wantsKeys) {
@@ -918,8 +952,8 @@ PanelWindow {
 
     Shortcut {
         sequence: "Escape"
-        enabled: root.wantsKeys
-        onActivated: root.expanded ? IslandState.close() : Notifications.closePopup()
+        enabled: root.wantsKeys || root.trying
+        onActivated: root.expanded ? IslandState.close() : root.trying ? Store.goBack() : Notifications.closePopup()
     }
 
     HyprlandFocusGrab {

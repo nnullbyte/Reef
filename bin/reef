@@ -30,6 +30,7 @@
 #   reef config [get <key> | set <key> <value> | edit | path]   e.g. reef config set bar.unified true
 #   reef config reset all|<group> …   back to the defaults, then the shell reloads (all keeps
 #                                you and your accounts), e.g. reef config reset lock
+#   reef store [presets|wallpapers|installed|close]   the Store; back and keep answer a preset being tried
 #   reef mods [list | enable <id> | disable <id> | remove <id> | safe [off]]   mods; safe turns every one off until a restart
 #   reef notifications [clear]   reef action <name>   reef actions   reef status   reef keys
 #
@@ -881,7 +882,7 @@ cmd_uninstall() {
             info "SDDM is still enabled with its own theme; turn your old login screen back on with systemctl enable <gdm|lightdm|…>"
         fi
         root rm -f "$ROOTDIR/usr/local/bin/reef" "$ROOTDIR/usr/local/bin/reef-session" "$ROOTDIR/usr/share/wayland-sessions/reef.desktop" \
-            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" "$ROOTDIR/usr/local/share/applications/reef-music.desktop" \
+            "$ROOTDIR/usr/local/share/applications/reef-settings.desktop" "$ROOTDIR/usr/local/share/applications/reef-coral.desktop" "$ROOTDIR/usr/local/share/applications/reef-dive.desktop" "$ROOTDIR/usr/local/share/applications/reef-clock.desktop" "$ROOTDIR/usr/local/share/applications/reef-notes.desktop" "$ROOTDIR/usr/local/share/applications/reef-weather.desktop" "$ROOTDIR/usr/local/share/applications/reef-taskmanager.desktop" "$ROOTDIR/usr/local/share/applications/reef-calendar.desktop" "$ROOTDIR/usr/local/share/applications/reef-photos.desktop" "$ROOTDIR/usr/local/share/applications/reef-store.desktop" "$ROOTDIR/usr/local/share/applications/reef-music.desktop" \
             "$ROOTDIR/usr/local/share/icons/hicolor/scalable/apps/reef-coral.svg"
         system_owned || root rm -rf "$SYS"
         ok "system files"
@@ -905,6 +906,7 @@ cmd_prefix() {
     run install -Dm644 "$SRC/session/applications/reef-taskmanager.desktop" "$p/usr/share/applications/reef-taskmanager.desktop"
     run install -Dm644 "$SRC/session/applications/reef-calendar.desktop" "$p/usr/share/applications/reef-calendar.desktop"
     run install -Dm644 "$SRC/session/applications/reef-photos.desktop" "$p/usr/share/applications/reef-photos.desktop"
+    run install -Dm644 "$SRC/session/applications/reef-store.desktop" "$p/usr/share/applications/reef-store.desktop"
     run install -Dm644 "$SRC/session/applications/reef-notes.desktop" "$p/usr/share/applications/reef-notes.desktop"
     run install -Dm644 "$SRC/session/applications/reef-music.desktop" "$p/usr/share/applications/reef-music.desktop"
     run install -Dm644 "$SRC/reef/assets/icons/reef-coral.svg" "$p/usr/share/icons/hicolor/scalable/apps/reef-coral.svg"
@@ -932,7 +934,7 @@ need_shell() {
 # Print a reply unless it's a plain "ok".
 say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
 
-SHELL_CMDS=" mods welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+SHELL_CMDS=" store mods welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
 
 cmd_shell() {
     local cmd="$1"; shift
@@ -1070,6 +1072,13 @@ cmd_shell() {
                 size) [ -n "${3:-}" ] || die "widget size <id> small|medium|large"; ipc home size "$2" "$3" ;;
                 reset) ipc home reset ;;
                 *) die "widget [list|add <kind>|remove <id>|size <id> <size>|reset]" ;;
+            esac ;;
+        store)
+            case "${1:-}" in
+                "") ipc store toggle ;;
+                presets|wallpapers|installed) ipc store open "$1" ;;
+                close|back|keep) ipc store "$1" ;;
+                *) die "store [presets|wallpapers|installed|close|back|keep]" ;;
             esac ;;
         mods)
             case "${1:-list}" in

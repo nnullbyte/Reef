@@ -15,6 +15,7 @@ Singleton {
     readonly property string dir: configHome + "/reef"
     readonly property string path: dir + "/config.json"
     readonly property string cacheDir: cacheHome + "/reef"   // FileView creates it on first write
+    readonly property string dataDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/reef"
 
     // The wallpaper in use: look.wallpaper, or Reef's own when none is chosen (a fresh
     // install starts from it, so the desktop and its colors are never blank).
@@ -704,6 +705,11 @@ Singleton {
             property JsonObject mods: JsonObject {
                 property list<string> enabled: []        // the ids of the mods that are on
                 property bool allowUnsigned: false       // also run mods the Store hasn't signed
+            }
+
+            // Settings → Mods → Store (services/Store)
+            property JsonObject store: JsonObject {
+                property string wallpaperFolder: "~/Pictures/Wallpapers/Reef Store" // where its wallpapers go
             }
 
             // Settings → Apps → Music (modules/music).

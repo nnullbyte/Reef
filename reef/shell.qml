@@ -18,6 +18,7 @@ import qs.modules.music
 import qs.modules.weather
 import qs.modules.calendar
 import qs.modules.photos
+import qs.modules.store
 import qs.modules.taskmanager
 import qs.modules.polkit
 import qs.services
@@ -107,6 +108,12 @@ ShellRoot {
     LazyLoader {
         active: Photos.appOpen
         PhotosApp {}
+    }
+
+    // The Store: its own window, built only while open (the catalog is fetched only then).
+    LazyLoader {
+        active: Store.appOpen
+        StoreApp {}
     }
 
     // Task Manager: its own window, built only while open (TaskManager reads only then).

@@ -16,7 +16,7 @@ import qs.sdk
 Singleton {
     id: root
 
-    readonly property string dir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/reef/mods"
+    readonly property string dir: Config.dataDir + "/mods"
     readonly property string script: Quickshell.shellPath("scripts/mod-check.py")
     readonly property var enabled: Array.from(Config.options.mods.enabled)
     property bool safe: Quickshell.env("REEF_SAFE") === "1"

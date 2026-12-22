@@ -41,6 +41,8 @@ Save your whole setup (bars, widgets, colors, wallpaper and the rest of the look
 ### Mods
 Pieces other people made for Reef: widgets, cays and control-center tiles. Turn each on or off, see what it may do, open its folder or remove it. A mod can do anything you can, so Reef runs only the ones the Store has signed unless you turn on **Allow unsigned mods**. **Safe mode** turns every mod off until Reef restarts. To write one, see [the SDK](../SDK.md).
 
+**Open the Store** has presets and wallpapers to install; **Save wallpapers to** is where its wallpapers go. The Store is its own app (search "Store", or `reef store`): **Get** installs, **Try it** puts a preset on your desktop and the Island asks whether to go back or keep it, and **Installed** has updates and Remove.
+
 ## Connections
 
 ### Network

@@ -6,6 +6,10 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ### Added
 - **Mods**: Reef loads widgets, cays and control-center tiles from `~/.local/share/reef/mods` (Settings → Mods, `reef mods`). They're off until you turn them on, unsigned ones need **Allow unsigned mods**, a broken one is turned off and named, and `reef --safe` starts with none.
+- **The Store** (`reef store`): presets and wallpapers from [ReefStore](https://github.com/nnullbyte/ReefStore), installed, updated and removed from its own app. A preset can be tried on your desktop first, with Go back and Keep on the Island.
+
+### Fixed
+- Loading a preset replaced a `config.json` that is a symlink (dotfiles) with a plain file, and the desktop didn't follow it.
 
 ## [1.6.0] - 2026-12-21
 

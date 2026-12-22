@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+GenericName=Reef Store
+Comment=Presets and wallpapers for Reef
+Exec=reef store
+Icon=system-software-install
+Categories=Settings;DesktopSettings;
+Keywords=reef;store;presets;wallpapers;themes;
+StartupNotify=false

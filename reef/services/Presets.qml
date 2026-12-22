@@ -13,6 +13,7 @@ Singleton {
     id: root
 
     readonly property string dir: Config.dir + "/presets"
+    readonly property string storeDir: Config.dataDir + "/presets"      // the Store's (services/Store)
     readonly property string wallpaperDir: (Quickshell.env("HOME") ?? "") + "/Pictures/Wallpapers"
     readonly property string script: Quickshell.shellPath("scripts/presets.py")
 
@@ -24,7 +25,7 @@ Singleton {
     signal done(string action, var result)
 
     function refresh() {
-        run(["list", dir], r => presets = r.presets ?? []);
+        run(["list", dir, storeDir], r => presets = r.presets ?? []);
     }
     function save(name) {
         run(["save", name.trim() || "My setup", Config.path, dir], () => refresh(), "save");

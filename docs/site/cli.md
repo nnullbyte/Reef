@@ -91,6 +91,8 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef mods` | Your mods, and why one is off |
 | `reef mods enable\|disable\|remove <id>` | Turn a mod on or off, or delete it |
 | `reef mods safe [off]` | Every mod off until Reef restarts, or back on |
+| `reef store [presets\|wallpapers\|installed]` | Open the Store (on a page), or close it |
+| `reef store back\|keep` | Answer a preset you're trying |
 | `reef widget list` | The widgets on the home screen, with their ids |
 | `reef widget add <kind>` | Add a widget: `clock`, `weather`, `media` (music), `lyrics`, `system`, `calendar`, `date`, `battery`, `notes`, `photo`, `apps` |
 | `reef widget remove <id>` | Remove one |

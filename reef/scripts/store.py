@@ -3,7 +3,9 @@
 live here, so the store's workflow and Reef hold an item to the same rules:
 
   store.py build <repo> <out>           the repo's workflow: check every item, write <out>/index.json
-  store.py index <url> <cache>          services/Store: the catalog, from the network or the last copy
+  store.py index <url> <cache> <record> services/Store: the catalog (from the network, else the last
+                                        copy) and what's installed
+  store.py previews <cache> <dir> <kind>   the pictures of one kind of item, kept in <dir>
   store.py fetch <cache> <id> <dir>     download one item into a folder (trying a preset)
   store.py get <cache> <id> <record> <presets> <wallpapers>   download, install and record it
   store.py remove <record> <id>
@@ -16,11 +18,14 @@ import hashlib
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = "nnullbyte/ReefStore"
@@ -115,6 +120,12 @@ def check_file(kind, path, ext):
         check_picture(path, ext)
 
 
+def check_words(m):
+    for k, most in (("name", 40), ("author", 40), ("license", 40), ("description", 200)):
+        need(isinstance(m.get(k), str) and 0 < len(m[k]) <= most and not re.search(r"[<>\x00-\x1f]", m[k]), f"{k} is missing, too long or has < or >")
+    need(re.fullmatch(r"\d+\.\d+\.\d+", str(m.get("version"))), "version must be like 1.0.0")
+
+
 def check_https(url):
     u = urllib.parse.urlsplit(url)
     need(u.scheme == "https" or (u.scheme == "http" and u.hostname == "127.0.0.1"), f"{url} isn't https")
@@ -134,9 +145,7 @@ def build_item(repo, folder, kind):
     need(isinstance(m, dict), "store.json isn't an object")
     need(m.get("id") == folder.name and ID.fullmatch(folder.name), "id must be its folder's name: small letters, digits, - and .")
     need(m.get("kind") == kind, f"kind must be {kind}")
-    for k, most in (("name", 40), ("author", 40), ("license", 40), ("description", 200)):
-        need(isinstance(m.get(k), str) and 0 < len(m[k]) <= most and not re.search(r"[<>\x00-\x1f]", m[k]), f"{k} is missing, too long or has < or >")
-    need(re.fullmatch(r"\d+\.\d+\.\d+", str(m.get("version"))), "version must be like 1.0.0")
+    check_words(m)
     name = str(m.get("file"))
     need(re.fullmatch(r"[\w-]+\.\w+", name), "file must be a plain file name")
     preview = folder / "preview.jpg"
@@ -201,7 +210,16 @@ def download(url, dest, most, progress):
                 progress(said)
 
 
-def index(url, cache):
+def shown(i):
+    try:
+        need(isinstance(i, dict) and i.get("kind") in KINDS and ID.fullmatch(str(i.get("id"))), "")
+        check_words(i)
+        return True
+    except Bad:
+        return False
+
+
+def index(url, cache, record):
     offline = False
     try:
         with tempfile.TemporaryDirectory() as t:
@@ -209,12 +227,36 @@ def index(url, cache):
             data = read_json(Path(t, "index"))
         need(isinstance(data, dict) and data.get("store") == 1 and isinstance(data.get("items"), list), "made for another version of Reef")
         write_json(cache, data)
-    except (Bad, OSError, ValueError) as e:
-        data, offline = read_json(cache, {}), True
-        need(data, f"the Store can't be reached: {e}")
+    except (Bad, OSError, ValueError):
+        data, offline = read_json(cache, {"items": []}), True
+    # What was deleted by hand isn't installed any more.
+    installed = {k: v for k, v in read_json(record, {}).items() if os.path.exists(v["file"])}
     # A kind this Reef doesn't know (a newer store) isn't shown.
-    items = [i for i in data["items"] if isinstance(i, dict) and i.get("kind") in KINDS and ID.fullmatch(str(i.get("id")))]
-    out(ok=True, items=items, offline=offline, time=os.path.getmtime(cache))
+    out(ok=True, items=[i for i in data["items"] if shown(i)], installed=installed, offline=offline,
+        time=os.path.getmtime(cache) if os.path.exists(cache) else 0)
+
+
+def previews(cache, folder, kind):
+    """shortcut: every picture of a kind is fetched, up to 400 KB each; by page once there are hundreds."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    every = {hashlib.sha256(str(i.get("preview")).encode()).hexdigest()[:16] + ".jpg": i for i in read_json(cache, {"items": []})["items"] if shown(i)}
+    for old in folder.iterdir():
+        if old.name not in every:
+            old.unlink()
+
+    def one(name):
+        i, dest, part = every[name], folder / name, folder / (name + ".part")
+        try:
+            if not dest.exists():
+                download(i["preview"], part, MAX["preview"], lambda p: None)
+                check_picture(part, ".jpg")
+                part.replace(dest)
+            return i["id"], str(dest)
+        except (Bad, OSError, KeyError):
+            part.unlink(missing_ok=True)
+    with ThreadPoolExecutor(6) as pool:
+        out(ok=True, previews=dict(p for p in pool.map(one, [n for n, i in every.items() if i["kind"] == kind]) if p))
 
 
 def entry_of(cache, ident):
@@ -310,7 +352,14 @@ def self_test():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         e["url"] = f"http://127.0.0.1:{srv.server_port}/a.png"
         cache, rec, walls = t / "index.json", t / "store.json", t / "walls"
-        with contextlib.redirect_stdout(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            write_json(item / "index.json", {"store": 1, "items": [e | {"preview": e["url"].replace("a.png", "preview.jpg")}, e | {"id": "b", "name": "<img>"}]})
+            index(e["url"].replace("a.png", "index.json"), cache, rec)
+            previews(cache, t / "pics", "wallpaper")
+            answers = [json.loads(x) for x in said.getvalue().splitlines()]
+            assert [i["id"] for i in answers[0]["items"]] == ["a"] and not answers[0]["offline"] and list(answers[1]["previews"]) == ["a"]
+            index("http://127.0.0.1:1/index.json", cache, rec)
+            assert json.loads(said.getvalue().splitlines()[-1])["offline"]
             write_json(cache, {"store": 1, "items": [e | {"sha256": "0" * 64}]})
             assert refuses(get, cache, "a", rec, t / "pre", walls) and not list(walls.iterdir())
             write_json(cache, {"store": 1, "items": [e]})
@@ -328,15 +377,19 @@ def self_test():
 def main(a):
     if a == ["--self-test"]:
         return self_test()
-    commands = {"build": (build, 2), "index": (index, 2), "get": (get, 5), "remove": (remove, 2),
+    commands = {"build": (build, 2), "index": (index, 3), "previews": (previews, 3), "get": (get, 5), "remove": (remove, 2),
                 "fetch": (lambda cache, ident, folder: out(ok=True, file=str(fetch(entry_of(cache, ident), folder))), 3)}
     if not a or a[0] not in commands or len(a) - 1 != commands[a[0]][1]:
         sys.exit(__doc__)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))     # cancelled: the part file goes too
+    if a[0] == "build":
+        return build(*a[1:])
     try:
         commands[a[0]][0](*a[1:])
+    except urllib.error.URLError as e:
+        out(ok=False, error=f"the Store can't be reached: {e.reason}")
     except (Bad, OSError, ValueError, KeyError) as e:
         out(ok=False, error=str(e))
-        sys.exit(1)
 
 
 if __name__ == "__main__":

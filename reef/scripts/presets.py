@@ -57,6 +57,7 @@ def read_json(path):
 
 
 def write_atomic(path, text, mode="w"):
+    path = os.path.realpath(path)       # a config kept with dotfiles stays a symlink
     d = os.path.dirname(path) or "."
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, prefix=".reef-")
@@ -105,9 +106,9 @@ def summary(path):
     }
 
 
-def cmd_list(folder):
+def cmd_list(*folders):
     items = []
-    if os.path.isdir(folder):
+    for folder in filter(os.path.isdir, folders):
         for f in sorted(os.listdir(folder)):
             if f.endswith(SUFFIX):
                 try:
@@ -223,8 +224,8 @@ def main(argv):
         fail("usage: presets.py list|save|load|import|export|delete …")
     c, a = argv[1], argv[2:]
     try:
-        if c == "list" and len(a) == 1:
-            cmd_list(a[0])
+        if c == "list" and a:
+            cmd_list(*a)
         elif c == "save" and len(a) == 3:
             cmd_save(a[0], a[1], a[2])
         elif c == "load" and len(a) >= 3:

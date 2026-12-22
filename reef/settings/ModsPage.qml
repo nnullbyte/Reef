@@ -27,6 +27,13 @@ Column {
         }
     }
 
+    ToneButton {
+        icon: "storefront"
+        text: I18n.tr("Open the Store")
+        tone: "primary"
+        onClicked: Store.open("")
+    }
+
     SettingsSection {
         width: parent.width
         title: I18n.tr("Installed")
@@ -179,6 +186,22 @@ Column {
             description: I18n.tr("Every mod off until Reef restarts")
             checked: Mods.safe
             onToggled: Mods.safe = !checked
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: I18n.tr("Store")
+        StyledText {
+            style: "rowLabel"
+            text: I18n.tr("Save wallpapers to")
+        }
+        Chip {
+            text: Config.options.store.wallpaperFolder
+            onClicked: FilePicker.open({ title: I18n.tr("Save wallpapers to"), directory: true }, paths => {
+                if (paths.length > 0)
+                    Config.options.store.wallpaperFolder = paths[0];
+            })
         }
     }
 }
