@@ -4,8 +4,8 @@ import qs.theme
 import qs.services
 import qs.components
 
-// What a mod adds and may do, before it's installed, and again when an update may do more
-// (Store.asking). Cancel has the focus. The same card over a scrim as photos/NameDialog.
+// A question before something is done (StoreApp): a mod says what it adds and may do, rating says
+// that it's public. Cancel has the focus. The same card over a scrim as photos/NameDialog.
 Item {
     id: root
 
@@ -13,22 +13,24 @@ Item {
     visible: open || fade.value > 0.01
     z: 40
 
-    readonly property bool open: Store.asking.length > 0
-    readonly property bool update: item !== null && Store.installed[item.id] !== undefined
-    property var item: null          // stays while the card fades out
+    // { icon, tint, title, note, lines: [{ icon, text, marked }], accept }, or null
+    property var ask: null
+    signal answered(bool yes)
+    readonly property bool open: ask !== null
+    property var shown: null         // stays while the card fades out
     property Item before: null       // had the focus, and gets it back
-    Connections {
-        target: Store
-        function onAskingChanged() {
-            if (Store.asking.length === 0) {
-                root.before?.forceActiveFocus();
-                return;
-            }
-            if (!cancel.activeFocus && !accept.activeFocus)
-                root.before = root.Window.activeFocusItem;
-            root.item = Store.byId(Store.asking[0]);
-            Qt.callLater(cancel.forceActiveFocus);
+    onAskChanged: {
+        if (!ask) {
+            before?.forceActiveFocus();
+            before = null;
+            return;
         }
+        if (!cancel.activeFocus && !accept.activeFocus)
+            before = root.Window.activeFocusItem;
+        const another = ask.title !== shown?.title || !(cancel.activeFocus || accept.activeFocus);
+        shown = ask;
+        if (another)
+            Qt.callLater(cancel.forceActiveFocus);
     }
 
     Spring {
@@ -49,7 +51,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: Store.answer(false)
+            onClicked: root.answered(false)
         }
     }
     FocusScope {
@@ -60,7 +62,7 @@ Item {
         opacity: fade.value
         Accessible.role: Accessible.Dialog
         Accessible.name: title.text
-        Keys.onEscapePressed: Store.answer(false)
+        Keys.onEscapePressed: root.answered(false)
 
         RectangularShadow {
             anchors.fill: card
@@ -93,12 +95,12 @@ Item {
                     width: Tokens.space12
                     height: width
                     radius: Tokens.pill(height)
-                    color: Colors.tertiaryContainer
+                    color: root.shown?.tint === "primary" ? Colors.primaryContainer : Colors.tertiaryContainer
                     Icon {
                         anchors.centerIn: parent
-                        name: root.item?.icon ?? "extension"
+                        name: root.shown?.icon ?? ""
                         size: Tokens.iconLg
-                        color: Colors.on.tertiaryContainer
+                        color: root.shown?.tint === "primary" ? Colors.on.primaryContainer : Colors.on.tertiaryContainer
                     }
                 }
                 Column {
@@ -109,7 +111,7 @@ Item {
                         width: parent.width
                         wrapMode: Text.Wrap
                         style: "dialogTitle"
-                        text: root.update ? I18n.tr("Update %1?", root.item?.name ?? "") : I18n.tr("Install %1?", root.item?.name ?? "")
+                        text: root.shown?.title ?? ""
                         Accessible.role: Accessible.Heading
                     }
                     StyledText {
@@ -117,29 +119,28 @@ Item {
                         elide: Text.ElideRight
                         style: "bodySm"
                         color: Colors.on.surfaceVariant
-                        text: [root.item?.version, root.item?.author, I18n.tr("signed by the Store")].join(" · ")
+                        text: root.shown?.note ?? ""
                     }
                 }
             }
             Repeater {
-                model: !root.item ? [] : [{ icon: "widgets", text: I18n.tr("Adds %1", Mods.adds(root.item)) }].concat(Mods.permissions(root.item))
+                model: root.shown?.lines ?? []
                 Row {
                     id: line
                     required property var modelData
-                    readonly property bool added: root.update && Store.newPermissions(root.item.id).some(p => p.text === modelData.text)
                     width: column.width
                     spacing: Tokens.space3
                     Icon {
                         id: mark
                         name: line.modelData.icon
                         size: Tokens.iconMd
-                        color: line.added ? Colors.tertiary : Colors.on.surfaceVariant
+                        color: line.modelData.marked ? Colors.tertiary : Colors.on.surfaceVariant
                     }
                     StyledText {
                         width: parent.width - mark.width - parent.spacing
                         wrapMode: Text.Wrap
                         style: "bodyMd"
-                        text: line.added ? I18n.tr("New: %1", line.modelData.text) : line.modelData.text
+                        text: line.modelData.text
                     }
                 }
             }
@@ -152,15 +153,15 @@ Item {
                     neutralColor: Colors.surfaceContainerHighest
                     KeyNavigation.tab: accept
                     KeyNavigation.backtab: accept
-                    onClicked: Store.answer(false)
+                    onClicked: root.answered(false)
                 }
                 ToneButton {
                     id: accept
-                    text: root.update ? I18n.tr("Update") : I18n.tr("Install")
+                    text: root.shown?.accept ?? ""
                     tone: "accent"
                     KeyNavigation.tab: cancel
                     KeyNavigation.backtab: cancel
-                    onClicked: Store.answer(true)
+                    onClicked: root.answered(true)
                 }
             }
         }

@@ -140,6 +140,10 @@ reef mods enable dev.example.tea-timer
 
 Turn on Settings → Mods → Allow unsigned mods first. The widget is then in edit mode's Home widgets, and the cay in its bar editor. After you change a mod's files, `reef restart` loads them again.
 
+## Have Coral write it
+
+Edit mode → **Make your own**: describe a widget or a cay, and Coral writes it with this SDK while you watch it run. Saved, it's a mod in the same folder. If you edit its files yourself, it needs Allow unsigned mods, like any other.
+
 ## Send it to the Store
 
 The Store also needs a `description` and a `license` in `mod.json`, and a `preview.jpg` (960 × 600, under 400 KB) in the folder. File names are letters, digits, `-`, `_` and `.`.

@@ -705,11 +705,14 @@ Singleton {
             property JsonObject mods: JsonObject {
                 property list<string> enabled: []        // the ids of the mods that are on
                 property bool allowUnsigned: false       // also run mods the Store hasn't signed
+                property bool maker: true                // Make your own in edit mode (services/Maker)
+                property var made: ({})                  // the ones made there: { "<id>": digest of what was saved }
             }
 
             // Settings → Mods → Store (services/Store)
             property JsonObject store: JsonObject {
                 property string wallpaperFolder: "~/Pictures/Wallpapers/Reef Store" // where its wallpapers go
+                property bool ratings: true              // read who likes what from GitHub when it opens
             }
 
             // Settings → Apps → Music (modules/music).

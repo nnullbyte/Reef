@@ -56,11 +56,57 @@ Singleton {
             fetched = new Date(r.time * 1000);
             _previews();
         });
+        if (Config.options.store.ratings)
+            _run("ratings", "", [_counts, _mine], r => {
+                login = r.login;
+                _rated(r);
+            });
+        else
+            ratings = {};
     }
     function _previews() {
         for (const kind of page === "installed" ? ["preset", "wallpaper", "mod"] : [page])
             if (items.some(i => i.kind === kind && !previews[i.id]))
                 _run("previews", "", [cache, Config.cacheDir + "/store/previews", kind], r => previews = Object.assign({}, previews, r.previews));
+    }
+
+    // ── ratings ──
+    // Reactions on the item's issue in the store's repo, given through gh as whoever is signed in
+    // there. Only what's installed can be rated, and the first time says that it's public.
+    readonly property string _counts: Config.cacheDir + "/store/ratings.json"
+    readonly property string _mine: Config.dataDir + "/ratings.json"
+    property var ratings: ({})               // { "<id>": { issue, up, down } }
+    property var mine: ({})                  // { "<id>": { vote: "+1" | "-1" } }
+    property bool told: false
+    property string login: ""
+    property var rating: null                // { id, vote }: its dialog is up
+    readonly property bool sending: _job?.verb === "rate"
+    function likes(id) {
+        return ratings[id]?.up ?? 0;
+    }
+    function _rated(r) {
+        ratings = r.ratings;
+        told = r.mine !== null;
+        mine = r.mine ?? {};
+    }
+    // The same one again takes it back.
+    function rate(id, vote) {
+        const v = mine[id]?.vote === vote ? "0" : vote;
+        if (told)
+            _run("rate", "", [_counts, _mine, id, v], _rated);
+        else
+            rating = { id: id, vote: v };
+    }
+    function answerRating(yes) {
+        const r = rating;
+        rating = null;
+        if (!yes)
+            return;
+        told = true;
+        rate(r.id, r.vote);
+    }
+    function openRating(id) {
+        Quickshell.execDetached(["xdg-open", "https://github.com/nnullbyte/ReefStore/issues/" + ratings[id].issue]);
     }
 
     // ── installing ──

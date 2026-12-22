@@ -365,6 +365,7 @@ Singleton {
     readonly property real editRowHeight: 44 * zoom
     readonly property real editIslandHeight: 48 * zoom
     readonly property real editIslandButton: 36 * zoom
+    readonly property real editMakerWidth: 400 * zoom
     readonly property real editHoverWidth: 320 * zoom
     readonly property real wallpaperThumbWidth: 256 * zoom
     readonly property real wallpaperThumbHeight: 144 * zoom

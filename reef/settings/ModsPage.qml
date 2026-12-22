@@ -3,6 +3,7 @@ import Quickshell
 import qs.theme
 import qs.services
 import qs.components
+import qs.modules
 
 // Settings → Mods (screens/Mods): every mod in Mods.dir with its switch; opened, what it may
 // do, its folder and Remove. Then unsigned mods and safe mode.
@@ -149,6 +150,16 @@ Column {
                     x: disc.width + Tokens.space3
                     spacing: Tokens.space2
                     PillButton {
+                        visible: mod.modelData in Config.options.mods.made
+                        height: Tokens.settingsButtonHeight
+                        neutralColor: Colors.surfaceContainerHighest
+                        text: I18n.tr("Change it")
+                        onClicked: {
+                            Maker.change(mod.modelData);
+                            PanelState.edit(Maker.section);
+                        }
+                    }
+                    PillButton {
                         height: Tokens.settingsButtonHeight
                         neutralColor: Colors.surfaceContainerHighest
                         text: I18n.tr("Open folder")
@@ -167,6 +178,18 @@ Column {
                     }
                 }
             }
+        }
+    }
+
+    SettingsSection {
+        width: parent.width
+        title: I18n.tr("Make your own")
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Make widgets and cays with Coral")
+            description: I18n.tr("In edit mode, with the widgets and the cays")
+            checked: Config.options.mods.maker
+            onToggled: Config.options.mods.maker = !checked
         }
     }
 
@@ -202,6 +225,13 @@ Column {
                 if (paths.length > 0)
                     Config.options.store.wallpaperFolder = paths[0];
             })
+        }
+        SwitchRow {
+            width: parent.width
+            text: I18n.tr("Ratings")
+            description: I18n.tr("Read from GitHub when the Store opens")
+            checked: Config.options.store.ratings
+            onToggled: Config.options.store.ratings = !checked
         }
     }
 }

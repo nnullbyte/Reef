@@ -41,7 +41,7 @@ Tick a ROADMAP item only once I've checked it. Anything with a new screen starts
    - Add a keybind that stops it at once (add the action to `hypr/reef.lua`, then check with `lua hypr/check-binds.lua ~/.config/hypr`).
    - The sign must not appear in Coral's own screenshots: hide it while `screenshot` runs, or leave it out of the capture.
    - Add a setting for it.
-2. **Coral: Import from Nox** (optional in the plan).
+2. **Coral: Import from Nox** (dropped).
    - Copy, never move, the models in Nox's data folder into Coral's: `coral import-nox` and a button in Coral's Models page.
    - Read `~/Documents/ai/nox` only; never write there.
 3. **Store Phase 2: mods loaded locally** (mockup first: Settings → Mods, and how mod widgets and cays show in edit mode).

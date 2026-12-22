@@ -11,13 +11,18 @@ live here, so the store's workflow and Reef hold an item to the same rules:
   store.py fetch <cache> <id> <dir>     download one item into a folder (trying a preset)
   store.py get <cache> <id> <record> <presets> <wallpapers> <mods>   download, install and record it
   store.py remove <record> <id>
+  store.py ratings <cache> <mine>       who likes what: each item has an issue in the repo, its 👍 and 👎
+                                        are the ratings (the last copy when GitHub can't be reached)
+  store.py rate <cache> <mine> <id> <+1|-1|0>   yours, through gh; <mine> remembers it, to take back
   store.py --self-test
 
 Every answer is one JSON object per line: {"progress": 0..1} while downloading, then
 {"ok": true, …} or {"ok": false, "error": …}."""
 import base64
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -40,6 +45,8 @@ spec.loader.exec_module(mods)
 
 REPO = "nnullbyte/ReefStore"
 PAGES = "https://nnullbyte.github.io/ReefStore/"
+# shortcut: the first 100 items; read more pages (or put the counts in index.json) past that.
+RATINGS = f"https://api.github.com/repos/{REPO}/issues?creator=github-actions%5Bbot%5D&labels=rating&state=all&per_page=100"
 KINDS = {"preset": "presets", "wallpaper": "wallpapers", "mod": "mods"}
 ID = re.compile(r"[a-z0-9]+([.-][a-z0-9]+)*")
 MAGIC = {".png": b"\x89PNG", ".jpg": b"\xff\xd8\xff", ".webp": b"RIFF", ".gif": b"GIF8", ".mp4": b"ftyp", ".webm": b"\x1aE\xdf\xa3"}
@@ -412,6 +419,61 @@ def remove(record, ident):
     out(ok=True, installed=have)
 
 
+def tally(issues):
+    out = {}
+    for i in issues:
+        if ID.fullmatch(str(i.get("title"))) and "pull_request" not in i:
+            out[i["title"]] = {"issue": int(i["number"]), "up": int(i["reactions"]["+1"]), "down": int(i["reactions"]["-1"])}
+    return out
+
+
+def login():
+    """Who gh is signed in as here ("" for nobody), without asking GitHub."""
+    try:
+        return subprocess.run(["gh", "config", "get", "user", "-h", "github.com"], capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def ratings(cache, mine):
+    try:
+        with tempfile.TemporaryDirectory() as t:
+            download(RATINGS, Path(t, "issues"), 4 << 20, lambda p: None)
+            write_json(cache, tally(read_json(Path(t, "issues"), [])))
+    except (Bad, OSError, ValueError, KeyError, TypeError):
+        pass                                 # the Store works without them
+    out(ok=True, ratings=read_json(cache, {}), mine=read_json(mine, False) or None, login=login())
+
+
+def rate(cache, mine, ident, vote):
+    """shortcut: a rating given on another computer isn't known here; GitHub keeps it once either way."""
+    need(vote in ("+1", "-1", "0"), "not a rating")
+    counts, yours = read_json(cache, {}), read_json(mine, {})
+    at = f"repos/{REPO}/issues/{counts[ident]['issue']}/reactions"
+
+    def gh(*args):
+        try:
+            p = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Bad(str(e))
+        need(p.returncode == 0 or "HTTP 404" in p.stderr and "DELETE" in args, p.stderr.strip().split("\n")[0] or "GitHub didn't answer")
+        return p.stdout
+
+    def keep(key, by):
+        counts[ident][key] = max(0, counts[ident][key] + by)
+        write_json(mine, yours)
+        write_json(cache, counts)
+    side = {"+1": "up", "-1": "down"}
+    if old := yours.get(ident):
+        gh("-X", "DELETE", f"{at}/{int(old['reaction'])}")
+        del yours[ident]
+        keep(side[old["vote"]], -1)
+    if vote != "0":
+        yours[ident] = {"vote": vote, "reaction": int(json.loads(gh("-X", "POST", at, "-f", f"content={vote}"))["id"])}
+        keep(side[vote], 1)
+    out(ok=True, ratings=counts, mine=yours)
+
+
 def self_test():
     def refuses(f, *a):
         try:
@@ -518,6 +580,26 @@ def self_test():
             remove(rec, "dev.example.a")
             assert not here.exists()
         srv.shutdown()
+    issue = {"title": "dusk", "number": 3, "reactions": {"+1": 2, "-1": 1}}
+    assert tally([issue, issue | {"title": "../x"}, issue | {"title": "pr", "pull_request": {}}]) == {"dusk": {"issue": 3, "up": 2, "down": 1}}
+    with tempfile.TemporaryDirectory() as t:
+        # A stand-in gh: every reaction it makes is number 7.
+        Path(t, "gh").write_text(f"#!/bin/sh\necho \"$@\" >> {t}/said\necho '{{\"id\": 7}}'\n")
+        Path(t, "gh").chmod(0o755)
+        path, os.environ["PATH"] = os.environ["PATH"], t + ":" + os.environ["PATH"]
+        write_json(Path(t, "c"), tally([issue]))
+        with open(os.devnull, "w") as null, contextlib.redirect_stdout(null):
+            for vote, up, down, mine in (("+1", 3, 1, "+1"), ("-1", 2, 2, "-1"), ("0", 2, 1, None)):
+                rate(Path(t, "c"), Path(t, "m"), "dusk", vote)
+                assert read_json(Path(t, "c")) == {"dusk": {"issue": 3, "up": up, "down": down}} and read_json(Path(t, "m")).get("dusk", {}).get("vote") == mine
+        # Before a first rating, and with GitHub out of reach.
+        real, globals()["RATINGS"] = RATINGS, "https://127.0.0.1:9/"
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            ratings(Path(t, "none"), Path(t, "none"))
+        globals()["RATINGS"] = real
+        assert json.loads(said.getvalue()) == {"ok": True, "ratings": {}, "mine": None, "login": "{\"id\": 7}"}
+        os.environ["PATH"] = path
+        assert Path(t, "said").read_text().count("DELETE") == 2
     print("store: ok")
 
 
@@ -525,6 +607,7 @@ def main(a):
     if a == ["--self-test"]:
         return self_test()
     commands = {"build": (build, 2, 3), "pack": (pack, 2), "index": (index, 3), "previews": (previews, 3), "get": (get, 6), "remove": (remove, 2),
+                "ratings": (ratings, 2), "rate": (rate, 4),
                 "fetch": (lambda cache, ident, folder: out(ok=True, file=str(fetch(entry_of(cache, ident), folder))), 3)}
     if not a or a[0] not in commands or len(a) - 1 not in commands[a[0]][1:]:
         sys.exit(__doc__)

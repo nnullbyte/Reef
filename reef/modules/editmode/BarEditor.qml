@@ -273,7 +273,7 @@ Item {
             readonly property var g: root.geoOf(modelData) ?? root.emptyGeo
             property var cayIds: []
             onGChanged: {
-                const ids = g.cays.map(c => c.id).sort();
+                const ids = g.cays.map(c => c.id).filter(id => id !== Mods.previewId).sort();
                 if (JSON.stringify(ids) !== JSON.stringify(cayIds))
                     cayIds = ids;
             }
@@ -310,6 +310,17 @@ Item {
                 y: -height / 3
                 label: I18n.tr("Remove %1", BarLayout.nameOf(compItem.g.compId))
                 onClicked: BarLayout.remove(compItem.g.compId)
+            }
+
+            // The cay being made (services/Maker): only shown.
+            DashedRect {
+                readonly property var r: compItem.g.cays.find(c => c.id === Mods.previewId) ?? null
+                visible: r !== null
+                x: (r?.x ?? 0) - compItem.x - Tokens.editOutlineGap
+                y: (r?.y ?? 0) - compItem.y - Tokens.editOutlineGap
+                width: (r?.w ?? 0) + Tokens.editOutlineGap * 2
+                height: (r?.h ?? 0) + Tokens.editOutlineGap * 2
+                corner: Tokens.pill(Math.min(width, height))
             }
 
             Repeater {
@@ -429,6 +440,7 @@ Item {
 
     // ── pieces ──────────────────────────────────────────────────
     component DashedRect: Shape {
+        id: dashed
         property real corner: 0
         property bool solid: false
         preferredRendererType: Shape.CurveRenderer
@@ -441,9 +453,9 @@ Item {
             PathRectangle {
                 x: Tokens.editOutline / 2
                 y: Tokens.editOutline / 2
-                width: Math.max(0, parent.width - Tokens.editOutline)
-                height: Math.max(0, parent.height - Tokens.editOutline)
-                radius: Math.max(0, parent.corner - Tokens.editOutline / 2)
+                width: Math.max(0, dashed.width - Tokens.editOutline)
+                height: Math.max(0, dashed.height - Tokens.editOutline)
+                radius: Math.max(0, dashed.corner - Tokens.editOutline / 2)
             }
         }
     }

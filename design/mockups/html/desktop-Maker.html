@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Make your own: widgets and cays with Coral</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Settings → Mods on the shared window; edit mode's islands and cards as in desktop-EditBars. */
+.sec{font-size:15px;font-weight:600;color:var(--primary);padding:0 4px;margin-bottom:-14px}
+.list{display:flex;flex-direction:column;gap:2px}
+.r{background:var(--sch);border-radius:4px;padding:12px 18px;min-height:64px;display:flex;align-items:center;gap:16px}
+.list>.r:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.r:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.r .t{flex:1;min-width:0}
+.n{font-size:17px;font-weight:600;line-height:24px}
+.m{font-size:14px;line-height:20px;color:var(--on-surface-variant)}
+.m.bad{color:var(--error)}
+.r.open{flex-wrap:wrap}
+.more{flex-basis:100%;padding-left:52px;display:flex;align-items:center;gap:8px}
+.perm{height:32px;border-radius:9999px;background:var(--schh);padding:0 12px 0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.perm .ms{font-size:18px;color:var(--on-surface-variant)}
+.btn.s{height:40px;font-size:15px}
+.ic.off{background:var(--schh);color:var(--on-surface-variant)}
+.ic.bad{background:var(--error-container);color:var(--on-error-container)}
+/* edit mode */
+.isl{position:absolute;top:8px;height:48px;border-radius:24px;background:var(--sch);box-shadow:var(--shadow-menu);display:flex;align-items:center;gap:6px;padding:0 6px}
+.ib{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--schh);color:var(--on-surface-variant);flex:none}
+.ib .ms{font-size:20px}
+.ib.sq{border-radius:10px}.ib.on{background:var(--primary-container);color:var(--on-primary-container)}
+.ib.mod{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.ib.hot{box-shadow:0 0 0 2px var(--primary)}
+.vr{width:1px;height:24px;background:var(--outline-variant)}
+.banner{position:absolute;right:16px;top:16px;height:32px;padding:0 4px 0 16px;font-size:13px;font-weight:600}
+.banner b{height:24px;border-radius:12px;background:var(--island-accent);color:var(--on-primary);padding:0 10px;font-size:12px;line-height:24px}
+.panel{position:absolute;border-radius:28px;background:var(--sc);box-shadow:var(--shadow-menu);padding:16px}
+.panel h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lab{font-size:13px;font-weight:600;margin:12px 0 6px}
+.seg2{display:flex;gap:2px}
+.seg2 span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;background:var(--schh);font-size:12px;font-weight:600}
+.seg2 span:first-child{border-radius:18px 6px 6px 18px}.seg2 span:last-child{border-radius:6px 18px 18px 6px}
+.seg2 span.on{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:18px}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tray span.c{height:36px;border-radius:12px;background:var(--schh);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tray .ms{font-size:18px;color:var(--on-surface-variant)}
+.dash{position:absolute;border:2px dashed var(--primary)}
+.badge{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--sch);box-shadow:inset 0 0 0 2px var(--primary);display:flex;align-items:center;justify-content:center}
+.badge .ms{font-size:16px}
+.cay{position:absolute;bottom:10px;height:40px;border-radius:20px;background:var(--sch);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600;outline:2px solid var(--primary);outline-offset:2px}
+.cay .ms{font-size:18px;color:var(--on-surface-variant)}
+.addt{height:40px;border-radius:9999px;background:var(--schh);display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 12px;font-size:14px;font-weight:600}
+.addt .ms{font-size:18px}
+.toast{display:inline-flex;align-items:center;gap:12px;height:48px;border-radius:9999px;background:var(--schh);box-shadow:var(--shadow-menu);padding:0 6px 0 18px;font-size:14px;font-weight:500}
+.toast .btn{height:36px;font-size:14px;padding:0 16px}
+
+.mk{left:720px;top:72px;width:400px;display:flex;flex-direction:column;gap:12px}
+.mk h3{margin:0}
+.fld{border-radius:22px;background:var(--schh);min-height:44px;padding:4px 4px 4px 16px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px}
+.me{align-self:flex-end;max-width:300px;background:var(--secondary-container);color:var(--on-secondary-container);border-radius:20px 20px 6px 20px;padding:10px 14px;font-size:14px;line-height:20px}
+.it{font-size:14px;line-height:20px;padding:0 4px}
+.st{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--on-surface-variant);padding:0 4px}.st .ms{font-size:18px}.st.now{color:var(--on-surface);font-weight:600}.st.now .ms{color:var(--primary)}
+.ask{border-radius:20px;background:var(--tertiary-container);color:var(--on-tertiary-container);padding:6px 6px 6px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.ask .ms{font-size:20px}.ask .btn{height:36px;font-size:14px;padding:0 16px}
+.ft{display:flex;gap:8px;justify-content:flex-end}.ft .btn{height:40px;font-size:14px;padding:0 18px}
+.wait{position:absolute;left:300px;top:230px;width:240px;height:240px;border-radius:48px;background:var(--sch);opacity:.6;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<p class="caption">Edit mode → Widgets, the last tile: Make your own · describe it, Coral writes it · the same tile is in Bars' Cays palette, starting on Cay · 1280 × 800</p><div class="frame wide">
+ <div class="isl" style="left:24px"><span class="ib on"><span class="ms">widgets</span></span><b style="font-size:13px;padding:0 6px">Make your own</b><span class="vr"></span>
+  <span class="ib sq"><span class="ms">schedule</span></span><span class="ib sq"><span class="ms">partly_cloudy_day</span></span><span class="ib sq"><span class="ms">music_note</span></span><span class="ib sq"><span class="ms">lyrics</span></span><span class="ib sq"><span class="ms">memory</span></span><span class="ib sq"><span class="ms">calendar_month</span></span><span class="ib sq"><span class="ms">today</span></span><span class="ib sq"><span class="ms">battery_full</span></span><span class="ib sq"><span class="ms">sticky_note_2</span></span><span class="ib sq"><span class="ms">image</span></span><span class="ib sq"><span class="ms">apps</span></span><span class="ib sq"><span class="ms">graphic_eq</span></span>
+  <span class="vr"></span><span class="ib sq mod"><span class="ms">emoji_food_beverage</span></span><span class="ib sq mod"><span class="ms">waves</span></span><span class="ib sq hot" style="background:var(--primary-container);color:var(--on-primary-container)"><span class="ms f">auto_awesome</span></span></div>
+ <div class="isl" style="left:860px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:914px"><span class="ib"><span class="ms">bottom_panel_open</span></span></div>
+ <div class="isl" style="left:968px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+ <div class="isl" style="left:1022px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing home<b>Done</b></div>
+<div class="dash" style="left:292px;top:222px;width:256px;height:256px;border-radius:56px;"></div><div class="wait"><span class="ms" style="font-size:48px;color:var(--on-surface-variant)">widgets</span></div><div class="panel mk" style=""><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="on">Widget</span><span class="">Cay</span></div><div class="fld"><span style="flex:1;color:var(--on-surface-variant)">Describe a widget</span><button class="ib" style="background:var(--primary);color:var(--on-primary)" aria-label="Send"><span class="ms">arrow_upward</span></button></div></div>
+</div>
+<p class="caption">Working · Coral writes only in the draft's folder and can't run commands · each version is checked by the Store's rules before it's shown</p><div class="frame wide">
+ <div class="isl" style="left:24px"><span class="ib on"><span class="ms">widgets</span></span><b style="font-size:13px;padding:0 6px">Make your own</b><span class="vr"></span>
+  <span class="ib sq"><span class="ms">schedule</span></span><span class="ib sq"><span class="ms">partly_cloudy_day</span></span><span class="ib sq"><span class="ms">music_note</span></span><span class="ib sq"><span class="ms">lyrics</span></span><span class="ib sq"><span class="ms">memory</span></span><span class="ib sq"><span class="ms">calendar_month</span></span><span class="ib sq"><span class="ms">today</span></span><span class="ib sq"><span class="ms">battery_full</span></span><span class="ib sq"><span class="ms">sticky_note_2</span></span><span class="ib sq"><span class="ms">image</span></span><span class="ib sq"><span class="ms">apps</span></span><span class="ib sq"><span class="ms">graphic_eq</span></span>
+  <span class="vr"></span><span class="ib sq mod"><span class="ms">emoji_food_beverage</span></span><span class="ib sq mod"><span class="ms">waves</span></span><span class="ib sq hot" style="background:var(--primary-container);color:var(--on-primary-container)"><span class="ms f">auto_awesome</span></span></div>
+ <div class="isl" style="left:860px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:914px"><span class="ib"><span class="ms">bottom_panel_open</span></span></div>
+ <div class="isl" style="left:968px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+ <div class="isl" style="left:1022px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing home<b>Done</b></div>
+<div class="dash" style="left:292px;top:222px;width:256px;height:256px;border-radius:56px;"></div><div class="wait"><span class="ms f" style="font-size:48px;color:var(--primary)">auto_awesome</span></div><div class="panel mk" style=""><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="on">Widget</span><span class="">Cay</span></div><div class="me">The moon's phase tonight, big, with the date of the next full moon</div><div class="st "><span class="ms">check</span>Wrote Moon.qml</div><div class="st now"><span class="ms">progress_activity</span>Checking it</div><div class="fld"><span style="flex:1;color:var(--on-surface-variant)">Coral is working</span><button class="ib" style="background:var(--primary);color:var(--on-primary)" aria-label="Stop"><span class="ms">stop</span></button></div></div>
+</div>
+<p class="caption">Ready · it runs in its slot, live, at each size · Undo goes back a version · keep asking for changes, or Save</p><div class="frame wide">
+ <div class="isl" style="left:24px"><span class="ib on"><span class="ms">widgets</span></span><b style="font-size:13px;padding:0 6px">Make your own</b><span class="vr"></span>
+  <span class="ib sq"><span class="ms">schedule</span></span><span class="ib sq"><span class="ms">partly_cloudy_day</span></span><span class="ib sq"><span class="ms">music_note</span></span><span class="ib sq"><span class="ms">lyrics</span></span><span class="ib sq"><span class="ms">memory</span></span><span class="ib sq"><span class="ms">calendar_month</span></span><span class="ib sq"><span class="ms">today</span></span><span class="ib sq"><span class="ms">battery_full</span></span><span class="ib sq"><span class="ms">sticky_note_2</span></span><span class="ib sq"><span class="ms">image</span></span><span class="ib sq"><span class="ms">apps</span></span><span class="ib sq"><span class="ms">graphic_eq</span></span>
+  <span class="vr"></span><span class="ib sq mod"><span class="ms">emoji_food_beverage</span></span><span class="ib sq mod"><span class="ms">waves</span></span><span class="ib sq hot" style="background:var(--primary-container);color:var(--on-primary-container)"><span class="ms f">auto_awesome</span></span></div>
+ <div class="isl" style="left:860px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:914px"><span class="ib"><span class="ms">bottom_panel_open</span></span></div>
+ <div class="isl" style="left:968px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+ <div class="isl" style="left:1022px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing home<b>Done</b></div>
+<div class="dash" style="left:292px;top:222px;width:256px;height:256px;border-radius:56px;border-style:solid"></div><div style="position:absolute;left:300px;top:230px;width:240px;height:240px;border-radius:48px;background:var(--sch);padding:24px;display:flex;flex-direction:column;justify-content:space-between"><span class="ms f" style="font-size:92px;color:var(--primary)">brightness_3</span><div><div style="font-size:24px;font-weight:600">Waxing crescent</div><div class="m">31% · full on [2 Jan]</div></div></div><div class="panel mk" style=""><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="on">Widget</span><span class="">Cay</span></div><div class="me">The moon's phase tonight, big, with the date of the next full moon</div><div class="it">Here it is. The phase is worked out from the date, so it needs no network.</div><div class="lab">Size</div><div class="seg2"><span>Small</span><span class="on">Medium</span><span>Large</span></div><div class="fld"><span style="flex:1;color:var(--on-surface-variant)">Ask for a change</span><button class="ib" style="background:var(--primary);color:var(--on-primary)" aria-label="Send"><span class="ms">arrow_upward</span></button></div><div class="ft"><button class="btn"><span class="ms">undo</span>Undo</button><button class="btn p">Save</button></div></div>
+</div>
+<p class="caption">A widget that wants more than to draw: it's shown without it, and says what it asks for · Allow gives it to this version's preview · Save keeps the permissions in Settings → Mods</p><div class="frame wide">
+ <div class="isl" style="left:24px"><span class="ib on"><span class="ms">widgets</span></span><b style="font-size:13px;padding:0 6px">Make your own</b><span class="vr"></span>
+  <span class="ib sq"><span class="ms">schedule</span></span><span class="ib sq"><span class="ms">partly_cloudy_day</span></span><span class="ib sq"><span class="ms">music_note</span></span><span class="ib sq"><span class="ms">lyrics</span></span><span class="ib sq"><span class="ms">memory</span></span><span class="ib sq"><span class="ms">calendar_month</span></span><span class="ib sq"><span class="ms">today</span></span><span class="ib sq"><span class="ms">battery_full</span></span><span class="ib sq"><span class="ms">sticky_note_2</span></span><span class="ib sq"><span class="ms">image</span></span><span class="ib sq"><span class="ms">apps</span></span><span class="ib sq"><span class="ms">graphic_eq</span></span>
+  <span class="vr"></span><span class="ib sq mod"><span class="ms">emoji_food_beverage</span></span><span class="ib sq mod"><span class="ms">waves</span></span><span class="ib sq hot" style="background:var(--primary-container);color:var(--on-primary-container)"><span class="ms f">auto_awesome</span></span></div>
+ <div class="isl" style="left:860px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:914px"><span class="ib"><span class="ms">bottom_panel_open</span></span></div>
+ <div class="isl" style="left:968px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+ <div class="isl" style="left:1022px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing home<b>Done</b></div>
+<div class="dash" style="left:292px;top:222px;width:256px;height:256px;border-radius:56px;border-style:solid"></div><div style="position:absolute;left:300px;top:230px;width:240px;height:240px;border-radius:48px;background:var(--sch);padding:24px;display:flex;flex-direction:column;justify-content:space-between"><span class="ms f" style="font-size:64px;color:var(--tertiary)">waves</span><div><div style="font-size:24px;font-weight:600">No tide yet</div><div class="m">[Harbor]</div></div></div><div class="panel mk" style=""><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="on">Widget</span><span class="">Cay</span></div><div class="me">The next high tide at [Harbor]</div><div class="it">It reads the tide from [api.example.com]. Allow it to see it with real data.</div><div class="ask"><span class="ms">public</span><span style="flex:1">Reach [api.example.com]</span><button class="btn">Allow</button></div><div class="lab">Size</div><div class="seg2"><span>Small</span><span class="on">Medium</span><span>Large</span></div><div class="fld"><span style="flex:1;color:var(--on-surface-variant)">Ask for a change</span><button class="ib" style="background:var(--primary);color:var(--on-primary)" aria-label="Send"><span class="ms">arrow_upward</span></button></div><div class="ft"><button class="btn p">Save</button></div></div>
+</div>
+<p class="caption">A cay · it's previewed in its place on the selected bar · a version that fails the check goes back to Coral by itself, up to three times, then says why</p><div class="frame wide">
+ <div class="isl" style="left:322px"><span class="ib"><span class="ms">widgets</span></span></div><div class="isl" style="left:376px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:430px"><span class="ib on"><span class="ms">bottom_panel_open</span></span><b style="font-size:13px;padding:0 6px">Bars</b><span class="vr"></span><span class="ib sq"><span class="ms">bottom_panel_open</span></span><span class="ib sq"><span class="ms">top_panel_open</span></span><span class="ib sq"><span class="ms">dock_to_bottom</span></span><span class="ib sq"><span class="ms">call_to_action</span></span><span class="ib sq"><span class="ms">check_box_outline_blank</span></span></div>
+ <div class="isl" style="left:780px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing the bar<b>Done</b></div>
+
+<div class="dash" style="left:4px;right:4px;bottom:4px;height:52px;border-radius:26px"></div><div class="cay" style="left:14px"><span class="ms" style="color:var(--primary)">waves</span></div><div class="cay" style="right:14px"><span class="ms">volume_up</span><span class="ms">battery_5_bar</span>09:41</div>
+<div class="cay" style="left:74px;outline:2px dashed var(--primary)"><span class="ms f" style="color:var(--primary)">brightness_3</span>31%</div><div class="panel mk" style=""><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="">Widget</span><span class="on">Cay</span></div><div class="me">The moon's phase as a small icon with its percentage</div><div class="st "><span class="ms">error</span>Moon.qml:14 used a fixed color</div><div class="st "><span class="ms">check</span>Fixed it</div><div class="it">The phase and its percentage. A click shows the next full moon.</div><div class="fld"><span style="flex:1;color:var(--on-surface-variant)">Ask for a change</span><button class="ib" style="background:var(--primary);color:var(--on-primary)" aria-label="Send"><span class="ms">arrow_upward</span></button></div><div class="ft"><button class="btn"><span class="ms">undo</span>Undo</button><button class="btn p">Save</button></div></div>
+</div>
+<p class="caption">Coral isn't set up · and a mod you made, in Settings → Mods: it runs without Allow unsigned mods because it's exactly what you saved</p><div style="display:flex;gap:24px;align-items:flex-start"><div class="panel mk" style="position:static"><h3><span class="ms f" style="color:var(--primary)">auto_awesome</span>Make your own<span style="flex:1"></span><button class="ib" aria-label="Close"><span class="ms">close</span></button></h3><div class="seg2"><span class="on">Widget</span><span class="">Cay</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0"><span class="ic t-p" style="width:56px;height:56px"><span class="ms f" style="font-size:28px">auto_awesome</span></span><div style="font-weight:600">Coral writes it for you</div><button class="btn p">Set up Coral</button></div></div>
+<div class="list" style="width:760px"><div class="r open"><span class="ic t-t"><span class="ms">brightness_3</span></span><div class="t"><div class="n">Moon</div><div class="m">1.0.0 · Made with Coral · 1 widget</div></div><span class="ms muted">expand_less</span><span class="switch on"></span><div class="more"><span style="flex:1"></span><button class="btn s"><span class="ms">auto_awesome</span>Change it</button><button class="btn s"><span class="ms">folder_open</span>Open folder</button><button class="btn s"><span class="ms">delete</span>Remove</button></div></div></div></div>
+</body></html>

@@ -258,7 +258,32 @@ AppWindow {
         }
     }
 
-    InstallDialog {}
+    // What a mod adds and may do, before it's installed, and again when an update may do more.
+    StoreDialog {
+        ask: {
+            const item = Store.byId(Store.asking[0] ?? "");
+            if (!item)
+                return null;
+            const update = Store.installed[item.id] !== undefined;
+            const added = update ? Store.newPermissions(item.id).map(p => p.text) : [];
+            return {
+                icon: item.icon ?? "extension",
+                title: update ? I18n.tr("Update %1?", item.name) : I18n.tr("Install %1?", item.name),
+                note: [item.version, item.author, I18n.tr("signed by the Store")].join(" · "),
+                lines: [{ icon: "widgets", text: I18n.tr("Adds %1", Mods.adds(item)) }].concat(Mods.permissions(item).map(p =>
+                    added.includes(p.text) ? { icon: p.icon, text: I18n.tr("New: %1", p.text), marked: true } : p)),
+                accept: update ? I18n.tr("Update") : I18n.tr("Install")
+            };
+        }
+        onAnswered: yes => Store.answer(yes)
+    }
+    StoreDialog {
+        ask: !Store.rating ? null : {
+            icon: "thumb_up", tint: "primary", title: I18n.tr("Rate on GitHub?"), note: I18n.tr("as %1", Store.login),
+            lines: [{ icon: "public", text: I18n.tr("Anyone can see that you rated this") }], accept: I18n.tr("Rate")
+        }
+        onAnswered: yes => Store.answerRating(yes)
+    }
 
     StyledText {
         id: problem
@@ -288,11 +313,13 @@ AppWindow {
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel {
             values: Store.items.filter(i => root.query !== "" ? [i.name, i.author, i.description].join(" ").toLowerCase().includes(root.query) : i.kind === Store.page)
+                .sort((a, b) => Store.likes(b.id) - Store.likes(a.id) || a.name.localeCompare(b.name))
             objectProp: "id"
         }
         delegate: Item {
             id: cell
             required property var modelData
+            readonly property int likes: Store.likes(modelData.id)
             width: grid.cellWidth
             height: grid.cellHeight
 
@@ -305,7 +332,7 @@ AppWindow {
                 border.color: Colors.primary
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: cell.modelData.name + ", " + cell.modelData.author
+                Accessible.name: [cell.modelData.name, cell.modelData.author].concat(cell.likes > 0 ? [I18n.trn("%1 likes it", "%1 like it", cell.likes)] : []).join(", ")
                 Keys.onReturnPressed: Store.shown = cell.modelData.id
                 Keys.onSpacePressed: Store.shown = cell.modelData.id
                 onActiveFocusChanged: if (activeFocus) grid.positionViewAtIndex(cell.GridView.view.indexAt(cell.x + 1, cell.y + 1), GridView.Contain)
@@ -341,12 +368,36 @@ AppWindow {
                         style: "rowLabel"
                         text: cell.modelData.name
                     }
-                    StyledText {
+                    Row {
                         width: parent.width
-                        elide: Text.ElideRight
-                        style: "bodySm"
-                        color: Colors.on.surfaceVariant
-                        text: cell.modelData.author
+                        StyledText {
+                            width: Math.min(implicitWidth, parent.width - (liked.visible ? liked.width : 0))
+                            elide: Text.ElideRight
+                            style: "bodySm"
+                            color: Colors.on.surfaceVariant
+                            text: cell.modelData.author
+                        }
+                        Row {
+                            id: liked
+                            visible: cell.likes > 0
+                            spacing: Tokens.space1
+                            StyledText {
+                                style: "bodySm"
+                                color: Colors.on.surfaceVariant
+                                text: " ·"
+                            }
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "thumb_up"
+                                size: Tokens.iconXs
+                                color: Colors.on.surfaceVariant
+                            }
+                            StyledText {
+                                style: "bodySm"
+                                color: Colors.on.surfaceVariant
+                                text: cell.likes
+                            }
+                        }
                     }
                 }
                 ItemButton {
@@ -396,7 +447,12 @@ AppWindow {
                 text: root.item?.description ?? ""
             }
             Rows {
-                rows: root.item ? (root.item.kind !== "mod" ? [] : [
+                readonly property var rated: Store.ratings[root.item?.id ?? ""]
+                rows: root.item ? (!rated ? [] : [
+                    { title: I18n.tr("Rating"), rates: Store.installed[root.item.id] ? root.item.id : undefined,
+                        note: rated.up + rated.down === 0 ? I18n.tr("Nobody has rated it yet")
+                            : I18n.trn("%1 likes it", "%1 like it", rated.up) + ", " + I18n.trn("%1 doesn't", "%1 don't", rated.down) }
+                ]).concat(root.item.kind !== "mod" ? [] : [
                     { title: I18n.tr("Adds"), value: Mods.adds(root.item) },
                     { title: I18n.tr("Permissions"), value: Mods.permissions(root.item).map(p => p.text).join(" · ") || I18n.tr("None") }
                 ]).concat([
@@ -480,6 +536,31 @@ AppWindow {
                         style: "bodyMd"
                         color: Colors.on.surfaceVariant
                         text: line.modelData.value ?? ""
+                    }
+                    // 👍 and 👎; nobody signed in to gh here: the issue itself.
+                    Repeater {
+                        model: line.modelData.rates && Store.login !== "" ? [
+                            { vote: "+1", icon: "thumb_up", label: I18n.tr("Like it"), count: Store.ratings[line.modelData.rates]?.up ?? 0 },
+                            { vote: "-1", icon: "thumb_down", label: I18n.tr("Don't like it"), count: Store.ratings[line.modelData.rates]?.down ?? 0 }
+                        ] : []
+                        ToneButton {
+                            required property var modelData
+                            readonly property bool on: Store.mine[line.modelData.rates]?.vote === modelData.vote
+                            enabled: !Store.sending
+                            tone: on ? "accent" : "neutral"
+                            neutralColor: Colors.surfaceContainerHighest
+                            icon: modelData.icon
+                            text: modelData.count
+                            label: modelData.label + ", " + modelData.count + (on ? ", " + I18n.tr("your rating") : "")
+                            onClicked: Store.rate(line.modelData.rates, modelData.vote)
+                        }
+                    }
+                    ToneButton {
+                        visible: line.modelData.rates !== undefined && Store.login === ""
+                        neutralColor: Colors.surfaceContainerHighest
+                        icon: "open_in_new"
+                        text: I18n.tr("Rate on GitHub")
+                        onClicked: Store.openRating(line.modelData.rates)
                     }
                     ItemButton {
                         visible: line.modelData.item !== undefined

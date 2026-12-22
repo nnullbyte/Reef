@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Store</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* The Store on the shared window. New tokens: store-card-image (150). */
+.main{gap:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.it{background:var(--sch);border-radius:28px;padding:8px 8px 14px;display:flex;flex-direction:column;gap:10px}
+.pic{height:150px;border-radius:20px;position:relative;overflow:hidden}
+.pic.big{height:260px;border-radius:28px;flex:none}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic .isle{position:absolute;left:50%;top:5px;width:44px;height:10px;margin-left:-22px;border-radius:9px;background:#000}
+.pic .c{position:absolute;height:11px;border-radius:9px;background:var(--b)}
+.pic .w{position:absolute;background:var(--b)}
+.meta{display:flex;align-items:center;gap:8px;padding:0 8px}
+.meta .t{flex:1;min-width:0}
+.n{font-size:17px;font-weight:600;line-height:24px}
+.m{font-size:14px;line-height:20px;color:var(--on-surface-variant)}
+.btn.s{height:40px;font-size:15px;padding:0 16px}
+.got{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);padding-right:4px}
+.got .ms{font-size:18px}
+.bar{height:8px;border-radius:9999px;background:var(--sc);overflow:hidden}.bar i{display:block;height:100%;border-radius:9999px;background:var(--primary)}
+.list{display:flex;flex-direction:column;gap:2px}
+.r{background:var(--sch);border-radius:4px;padding:12px 18px;min-height:64px;display:flex;align-items:center;gap:16px}
+.list>.r:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.r:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.r .t{flex:1;min-width:0}
+.r .pic{width:72px;height:48px;border-radius:12px;flex:none}
+.sec{font-size:15px;font-weight:600;color:var(--primary);padding:0 4px;margin-bottom:-6px}
+.ps{display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:22px}
+.ps div{display:flex;gap:12px;align-items:center}.ps .ms{color:var(--on-surface-variant)}
+.new{height:24px;border-radius:9999px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;line-height:24px;padding:0 10px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9}
+.dlg{width:460px;border-radius:28px;background:var(--sch);box-shadow:var(--shadow-dialog);padding:24px;display:flex;flex-direction:column;gap:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.up{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--on-surface-variant)}.up .ms{font-size:16px}
+.rate{display:flex;gap:4px}.rate button{height:44px;padding:0 18px;background:var(--schh);display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;border-radius:10px;color:var(--on-surface)}.rate button:first-child{border-radius:22px 10px 10px 22px}.rate button:last-child{border-radius:10px 22px 22px 10px}.rate button.on{background:var(--primary);color:var(--on-primary);border-radius:22px}.rate .ms{font-size:20px}
+</style></head><body>
+<script>
+// Shared bits, so each frame below only holds what differs.
+const wp = (a, b, y = 40) => `background:linear-gradient(160deg,${a},${b})"><svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice"><path d="M0 ${y} Q30 ${y - 22} 55 ${y + 2} T100 ${y - 4} V60 H0Z" fill="rgba(0,0,0,.28)"/><circle cx="76" cy="13" r="4" fill="rgba(255,255,255,.5)"/></svg>`;
+const shells = {
+  bar: '<i class="isle"></i><i class="c" style="left:6px;bottom:6px;width:52px"></i><i class="c" style="left:62px;bottom:6px;width:26px"></i><i class="c" style="right:6px;bottom:6px;width:44px"></i><i class="w" style="left:60px;top:34px;width:52px;height:52px;border-radius:50%"></i><i class="w" style="left:122px;top:42px;width:70px;height:36px;border-radius:12px"></i>',
+  mac: '<i class="c" style="left:0;right:0;top:0;height:13px;border-radius:0"></i><i class="isle" style="top:2px"></i><i class="c" style="left:50%;bottom:7px;width:110px;height:20px;margin-left:-55px;border-radius:7px"></i>',
+  side: '<i class="isle"></i><i class="c" style="left:6px;top:8px;width:12px;height:54px"></i><i class="c" style="left:6px;bottom:8px;width:12px;height:36px"></i><i class="w" style="right:20px;top:30px;width:80px;height:80px;border-radius:18px"></i>'
+};
+const pic = (p, shell = "", cls = "", tone = "#221715") => `<div class="pic ${cls}" style="--b:${tone};${wp(...p)}${shells[shell] ?? shell}</div>`;
+const nav = cur => `<nav class="nav" aria-label="Store"><label class="search"><span class="ms">search</span>Search the Store</label><div class="group">${[
+  ["presets", "bookmarks", "Presets", "[12]"], ["wallpapers", "wallpaper", "Wallpapers", "[34]"], ["mods", "extension", "Mods", "[9]"]]
+  .map(([id, ic, t, n]) => `<a class="row ${cur === id ? "cur" : ""}"><span class="ic t-p"><span class="ms ${cur === id ? "f" : ""}">${ic}</span></span>${t}<span class="trail">${n}</span></a>`).join("")}</div>
+  <div class="group"><a class="row ${cur === "installed" ? "cur" : ""}" style="border-radius:28px"><span class="ic t-t"><span class="ms">download_done</span></span>Installed<span class="trail">2 updates</span></a></div></nav>`;
+const win = (cur, body, over = "") => `<div class="frame"><section class="win" aria-label="Store">${nav(cur)}<div class="main"><button class="close" aria-label="Close the Store"><span class="ms">close</span></button>${body}</div>${over}</section></div>`;
+const head = (t, tools = "") => `<div class="head"><h1 class="title">${t}</h1><div class="tools">${tools}</div></div>`;
+const get = '<button class="btn s">Get</button>', got = '<span class="got"><span class="ms">check</span>Installed</span>';
+const item = (picture, n, m, end) => `<div class="it">${picture}<div class="meta"><div class="t"><div class="n">${n}</div><div class="m">${m}</div></div>${end}</div></div>`;
+const cap = t => `<p class="caption">${t}</p>`;
+
+const up = n => `<span class="up"><span class="ms">thumb_up</span>${n}</span>`;
+const out = [];
+const kelp = pic(["#9cc59a", "#2e4d36", 44], `<div style="position:absolute;inset:0;zoom:1.7">${shells.side}</div>`, "big", "#18231b");
+const rows = (rate, n = "[48]") => `<div class="list"><div class="r"><div class="t"><div class="n" style="font-weight:500">Rating</div><div class="m">${n} like it, [2] don't</div></div>${rate}</div><div class="r"><div class="t n" style="font-weight:500">By</div><span class="m">[Author]</span></div><div class="r"><div class="t n" style="font-weight:500">Version</div><span class="m">1.2.0</span></div></div>`;
+const rate = on => `<div class="rate"><button class="${on ? "on" : ""}" aria-label="Like"><span class="ms ${on ? "f" : ""}">thumb_up</span>${on ? "[49]" : "[48]"}</button><button aria-label="Don't like"><span class="ms">thumb_down</span>[2]</button></div>`;
+const back = '<span class="ms" style="font-size:28px;margin-right:12px">arrow_back</span>[Kelp forest]';
+out.push(cap("Store · likes on each card, the best liked first (then by name) · nothing shows until something is rated") + win("presets", head("Presets") + `<div class="grid">${[
+  item(pic(["#9cc59a", "#2e4d36"], "side", "", "#18231b"), "[Kelp forest]", `[Author] · ${up("[48]")}`, get),
+  item(pic(["#e8a27a", "#5b3a6b"], "bar"), "Reef", `Reef · ${up("[31]")}`, got),
+  item(pic(["#f3d28a", "#b4643c"], "mac", "", "#2b1d10"), "[Low tide]", "[Author]", get)].join("")}</div>`));
+out.push(cap("An item you have installed: Like or Don't like, pressed again to take it back · one you haven't installed shows only the numbers") + win("presets", head(back, '<button class="btn p">Use</button>') + kelp + rows(rate(true), "[49]")));
+out.push(cap("The first time: ratings are reactions on GitHub, so they're public · Cancel has the focus") + win("presets", head(back, '<button class="btn p">Use</button>') + kelp + rows(rate(false)),
+  `<div class="scrim"><div class="dlg" role="dialog"><div style="display:flex;gap:14px;align-items:center"><span class="ic t-p" style="width:48px;height:48px"><span class="ms" style="font-size:26px">thumb_up</span></span><div><div style="font-size:22px;line-height:28px;font-weight:600">Rate on GitHub?</div><div class="m">as [your GitHub name]</div></div></div>
+  <div class="ps"><div><span class="ms">public</span>Anyone can see that you rated this</div></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn focus">Cancel</button><button class="btn p">Rate</button></div></div></div>`));
+out.push(cap("Not signed in to GitHub on this computer: the item's page on GitHub opens instead · and the setting, in Settings → Mods → Store") + `<div style="display:flex;flex-direction:column;gap:24px;width:860px"><div class="list"><div class="r"><div class="t"><div class="n" style="font-weight:500">Rating</div><div class="m">[48] like it, [2] don't</div></div><button class="btn s"><span class="ms">open_in_new</span>Rate on GitHub</button></div></div>
+  <div class="list"><div class="r"><div class="t n" style="font-weight:500">Save wallpapers to</div><span class="chip">~/Pictures/Wallpapers/Reef Store</span></div><div class="r"><div class="t"><div class="n" style="font-weight:500">Ratings</div><div class="m">Read from GitHub when the Store opens</div></div><span class="switch on"></span></div></div></div>`);
+document.body.insertAdjacentHTML("beforeend", out.join(""));
+</script>
+</body></html>

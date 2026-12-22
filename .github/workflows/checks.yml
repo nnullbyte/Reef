@@ -31,6 +31,9 @@ jobs:
       - name: Store catalog
         run: python3 -I reef/scripts/store.py --self-test
 
+      - name: Widget and cay maker
+        run: python3 -I reef/scripts/maker.py --self-test
+
       - name: No two keybinds share a key
         run: |
           d="$(mktemp -d)"

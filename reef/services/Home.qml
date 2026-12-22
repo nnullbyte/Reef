@@ -15,7 +15,7 @@ Singleton {
 
     // The kinds, in the order edit mode lists them.
     // Mods' widgets (Mods.widgets) come after Reef's own.
-    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"].concat(Object.keys(Mods.widgets))
+    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"].concat(Object.keys(Mods.widgets).filter(k => k !== Mods.previewId))
     readonly property var labels: Object.assign(Mods.field(Mods.widgets, "label"), {
             clock: I18n.tr("Clock"),
             weather: I18n.tr("Weather"),

@@ -54,6 +54,8 @@ PanelWindow {
     readonly property string screenName: (modelData?.name ?? "")
     readonly property bool open: PanelState.panel === "editMode" && PanelState.screenName === screenName
     readonly property string section: open ? PanelState.editSection : ""
+    // Make your own shows in the section its kind belongs to (services/Maker).
+    readonly property bool making: open && Maker.open && section === Maker.section
     readonly property var monitor: Config.monitor(screenName)
     readonly property string barEdge: BarLayout.firstEdge(screenName) || "bottom"
     readonly property real barZone: monitor.showBar ? PanelState.barZone : 0
@@ -65,11 +67,14 @@ PanelWindow {
 
     // Bars section: the tray's tile pointed at (its name shows as the island's).
     property string trayHot: ""
+    onMakingChanged: if (making) Home.select("", "")
     onSectionChanged: {
         trayHot = "";
         if (section !== "bar")
             islandCard = false;
         hoverKind = "";
+        if (section !== "" && section !== Maker.section)
+            Maker.open = false;
         if (section === "wallpaper") {
             syncWallpaper();
             focusStrip.restart();
@@ -142,6 +147,7 @@ PanelWindow {
                 PanelState.editSection = "home";
         } else {
             hoverKind = "";
+            Maker.open = false;
         }
     }
     // Edit mode is built when it opens (ScreenScope), already open: start as an opening does.
@@ -216,6 +222,8 @@ PanelWindow {
             strip.forceActiveFocus();
         else if (hoverKind !== "")
             focusFirstIn(hoverCard);
+        else if (making)
+            focusFirstIn(makerPanel);
         else if (selectedCard.showing)
             focusFirstIn(selectedCard);
     }
@@ -231,6 +239,8 @@ PanelWindow {
             hoverKind = "";
         else if (barEditor.dragging)
             barEditor.cancelDrag();
+        else if (making)
+            Maker.open = false;
         else if (barEditor.selectedCay !== "")
             barEditor.selectedCay = "";
         else if (PanelState.editSection !== "")
@@ -243,8 +253,10 @@ PanelWindow {
     Connections {
         target: Home
         function onSelectedIdChanged() {
-            if (root.open && Home.selectedScreen === root.screenName && Home.selectedId !== "")
+            if (root.open && Home.selectedScreen === root.screenName && Home.selectedId !== "") {
                 PanelState.editSection = "home";
+                Maker.open = false;
+            }
         }
     }
 
@@ -267,6 +279,8 @@ PanelWindow {
         Region { item: wallpaperIsland }
         Region { item: settingsIsland }
         Region { item: doneIsland }
+        Region { item: makerPanel.visible ? makerPanel : null }
+        Region { item: makerSlot.item }
         Region { item: hoverMask }
         Region { item: selectedMask }
     }
@@ -313,6 +327,12 @@ PanelWindow {
         }
         FrostRegion {
             bounds: Qt.rect(0, 0, root.width, root.height)
+            area: Qt.rect(makerPanel.x, makerPanel.y, makerPanel.width, makerPanel.height)
+            cornerRadius: Tokens.radiusXl
+            shown: makerPanel.opacity > 0.5
+        }
+        FrostRegion {
+            bounds: Qt.rect(0, 0, root.width, root.height)
             area: Qt.rect(selectedCard.x, selectedCard.y, selectedCard.width, selectedCard.height)
             cornerRadius: Tokens.radiusXl
             shown: selectedCard.visible && selectedCard.opacity > 0.5
@@ -354,6 +374,7 @@ PanelWindow {
         key: "home"
         icon: "widgets"
         label: I18n.tr("Home widgets")
+        openLabel: root.trayHot !== "" || root.making ? I18n.tr("Make your own") : label
         body: homeBody
     }
     EditIsland {
@@ -645,7 +666,7 @@ PanelWindow {
                 }
             }
             Rectangle {
-                visible: Object.keys(Mods.widgets).length > 0
+                visible: modKinds.count > 0 || Config.options.mods.maker
                 anchors.verticalCenter: parent.verticalCenter
                 width: Tokens.editOutline
                 height: Tokens.iconSm
@@ -653,13 +674,60 @@ PanelWindow {
                 color: Colors.outlineVariant
             }
             Repeater {
-                model: Object.keys(Mods.widgets)
+                id: modKinds
+                model: Home.kinds.filter(k => k in Mods.widgets)
                 WidgetTile {
                     required property string modelData
                     kind: modelData
                     fromMod: true
                 }
             }
+            MakeTile { what: "widget" }
+        }
+    }
+
+    // Make your own, last in the widgets' tray and the cays' palette.
+    component MakeTile: TrayTile {
+        property string what
+        visible: Config.options.mods.maker
+        accent: true
+        icon: "auto_awesome"
+        label: I18n.tr("Make your own")
+        onUsed: {
+            Maker.start(what);
+            PanelState.editSection = Maker.section;
+        }
+    }
+    // The widget being made, where Save leaves it: on the grid, in what the panel leaves free.
+    Loader {
+        id: makerSlot
+        function snap(v, from) { return from + Math.round((v - from) / Tokens.homeGrid) * Tokens.homeGrid; }
+        x: snap(((root.width + root.desktopX - makerPanel.width - Tokens.space4) - width) / 2, root.desktopX)
+        y: snap((root.height + root.desktopY - height) / 2, root.desktopY)
+        active: root.making && Maker.kind === "widget" && Maker.ready
+        sourceComponent: MakerSlot {}
+    }
+    MakerPanel {
+        id: makerPanel
+        showing: root.making
+        room: root.sideRoom
+        x: root.width - width - Tokens.space4 - (BarLayout.coverOn(root.screenName, "right") > 0 ? BarLayout.coverOn(root.screenName, "right") + Tokens.space2 : 0)
+        y: root.atTop ? root.sideTop : root.sideBottom - height
+        opacity: makerFade.value * fade.value
+        visible: opacity > 0.01
+        enabled: showing
+        Keys.onDownPressed: (Maker.kind === "cay" ? barIsland : homeIsland).forceActiveFocus()
+        onSaved: id => {
+            if (Maker.kind === "cay")
+                BarCays.add(id);
+            else
+                Home.select(root.screenName, Home.add(root.screenName, id, makerSlot.x - root.desktopX, makerSlot.y - root.desktopY, Maker.size));
+        }
+        onShowingChanged: if (!showing) keys.forceActiveFocus()
+        Spring {
+            id: makerFade
+            spec: Motion.effectsDefault
+            target: root.making ? 1 : 0
         }
     }
 
@@ -1206,6 +1274,11 @@ PanelWindow {
                     id: modGrid
                     ids: BarCays.absent.filter(id => BarCays.isMod(id))
                 }
+                MakeTile {
+                    what: "cay"
+                    labelled: true
+                    width: parent.width
+                }
                 component PaletteGrid: Grid {
                     id: paletteGrid
                     property var ids
@@ -1250,6 +1323,7 @@ PanelWindow {
         property bool blocked: false
         // In the palette: the square, then the name, as one row (it's that wide).
         property bool labelled: false
+        property bool accent: false
         signal used
         readonly property bool hot: tileMouse.containsMouse || activeFocus
         width: Tokens.editIslandButton
@@ -1271,7 +1345,7 @@ PanelWindow {
         ColorSpring {
             id: trayColor
             spec: Motion.effectsFast
-            target: tile.hot && !tile.blocked ? Colors.primaryContainer : Colors.surfaceContainerHighest
+            target: tile.accent || tile.hot && !tile.blocked ? Colors.primaryContainer : Colors.surfaceContainerHighest
         }
         Spring {
             id: trayCorner
@@ -1290,7 +1364,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             name: tile.icon
             size: Tokens.iconMd
-            color: tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surfaceVariant
+            color: tile.accent || tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surfaceVariant
         }
         StyledText {
             visible: tile.labelled
@@ -1299,7 +1373,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             style: "tileLabel"
             elide: Text.ElideRight
-            color: tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surface
+            color: tile.accent || tile.hot && !tile.blocked ? Colors.on.primaryContainer : Colors.on.surface
             text: tile.label
         }
         MouseArea {
@@ -1319,7 +1393,7 @@ PanelWindow {
                 if (!pressed)
                     return;
                 const p = mapToItem(null, mouse.x, mouse.y);
-                if (!carrying && Math.hypot(mouse.x - pressAt.x, mouse.y - pressAt.y) > Tokens.space2) {
+                if (!carrying && tile.dragData && Math.hypot(mouse.x - pressAt.x, mouse.y - pressAt.y) > Tokens.space2) {
                     carrying = true;
                     barEditor.startDrag(tile.dragData, p);
                 } else if (carrying) {
@@ -1359,7 +1433,7 @@ PanelWindow {
     // then all its options (BarComponentCard); or the Island's (IslandCard).
     Item {
         id: barCard
-        readonly property string compId: root.section !== "bar" || barEditor.dragging ? "" : root.islandCard ? "__island" : barEditor.selected
+        readonly property string compId: root.section !== "bar" || barEditor.dragging || root.making ? "" : root.islandCard ? "__island" : barEditor.selected
         readonly property bool isIsland: shown === "__island"
         property string shown: ""
         onCompIdChanged: if (compId !== "") shown = compId

@@ -51,6 +51,11 @@ def digest(root):
     return "".join(f"{hashlib.sha256(Path(root, f).read_bytes()).hexdigest()}  {f}\n" for f in files_of(root)).encode()
 
 
+# What services/Mods compares with Config mods.made: a mod made here runs only as it was saved.
+def fingerprint(root):
+    return hashlib.sha256(digest(root)).hexdigest()
+
+
 def signed(root):
     sig = Path(root, SIGNATURE)
     if not sig.is_file() or not KEY.is_file():
@@ -213,7 +218,8 @@ def list_mods(folder):
         m, bad = read_manifest(d)
         if not bad and m["id"] != d.name:
             bad = [f"its folder must be called {m['id']}"]
-        out.append({"id": d.name, "dir": str(d), "manifest": m if not bad else {}, "problem": bad[0] if bad else "", "signed": not bad and signed(d)})
+        out.append({"id": d.name, "dir": str(d), "manifest": m if not bad else {}, "problem": bad[0] if bad else "", "signed": not bad and signed(d),
+                    "digest": "" if bad else fingerprint(d)})
     return out
 
 

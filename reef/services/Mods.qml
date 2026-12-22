@@ -21,7 +21,7 @@ Singleton {
     readonly property var enabled: Array.from(Config.options.mods.enabled)
     property bool safe: Quickshell.env("REEF_SAFE") === "1"
 
-    // Every mod in the folder: [{ id, dir, manifest, problem, signed }].
+    // Every mod in the folder: [{ id, dir, manifest, problem, signed, digest }].
     property var found: []
     // Why Reef turned a mod off: { "<id>": "TeaCay.qml:9:5: …" }.
     property var errors: ({})
@@ -31,10 +31,14 @@ Singleton {
     function byId(id) {
         return found.find(m => m.id === id) ?? null;
     }
+    // Made in edit mode and not touched since: it runs without a signature.
+    function made(m) {
+        return m.digest !== "" && Config.options.mods.made[m.id] === m.digest;
+    }
     // Why a mod may not run ("" when it may).
     function blocked(m) {
         return m.problem !== "" ? m.problem
-            : !m.signed && !Config.options.mods.allowUnsigned ? I18n.tr("Not from the Store: unsigned mods aren't allowed") : "";
+            : !m.signed && !made(m) && !Config.options.mods.allowUnsigned ? I18n.tr("Not from the Store: unsigned mods aren't allowed") : "";
     }
 
     // What a mod.json adds and may do, in words.
@@ -56,12 +60,15 @@ Singleton {
 
     // ── their pieces ─────────────────────────────────────────────
     // { "mod:<mod>/<piece>": { …its entry in mod.json, url, mod } } per kind.
+    // The maker's draft (services/Maker) is one more while it's open, but in no list to add from.
+    property var preview: null
+    readonly property string previewId: preview ? "mod:" + preview.id + "/main" : ""
     readonly property var widgets: _pieces("widgets")
     readonly property var cays: _pieces("cays")
     readonly property var tiles: _pieces("tiles")
     function _pieces(kind) {
         const out = {};
-        for (const m of active)
+        for (const m of preview ? active.concat([preview]) : active)
             for (const p of m.manifest.provides[kind] ?? [])
                 out["mod:" + m.id + "/" + p.id] = Object.assign({}, p, {
                     url: "file://" + m.dir + "/" + p.file,
@@ -127,6 +134,9 @@ Singleton {
             o.bar.components = Array.from(o.bar.components).map(c => Object.assign({}, c, { cays: Array.from(c.cays).filter(x => !theirs(x)) }));
             o.bar.lagoonTiles = Array.from(o.bar.lagoonTiles).filter(x => !theirs(x));
             o.controlCenter.tiles = Array.from(o.controlCenter.tiles).filter(x => !theirs(x));
+            const made = Object.assign({}, o.mods.made);
+            delete made[id];
+            o.mods.made = made;
         });
         remover.command = ["rm", "-rf", "--", dir + "/" + id];
         remover.running = true;

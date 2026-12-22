@@ -57,7 +57,13 @@ PanelWindow {
     // floating: space-2 off the edge, rounded all round; attached: flush, joined by fillets.
     readonly property bool floating: comp.attach === "floating"
     // Its cays: three zones split by "|" (BarCays.clean).
-    readonly property var cayList: BarCays.clean(comp.cays)
+    readonly property var cayList: {
+        const l = BarCays.clean(comp.cays);
+        // The cay being made (services/Maker) shows on the bar it's for.
+        if (Mods.previewId in Mods.cays && BarCays.targetId === compId)
+            l.splice(l.indexOf("|"), 0, Mods.previewId);
+        return l;
+    }
     readonly property var zones: BarCays.zonesOf(cayList)
     readonly property var present: cayList.filter(id => id !== "|")
     function has(id) {

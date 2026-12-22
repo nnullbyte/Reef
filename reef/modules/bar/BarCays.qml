@@ -129,7 +129,7 @@ Singleton {
     }
     // Cays the Add cays row offers: the ones not on the target bar (cays repeat across bars;
     // Home only while it's on none), and a Space while there's room.
-    readonly property var absent: all.filter(id => id === "spacer" ? list.filter(p => kind(p) === "spacer").length < maxSpacers
+    readonly property var absent: all.filter(id => id === Mods.previewId ? false : id === "spacer" ? list.filter(p => kind(p) === "spacer").length < maxSpacers
         : id === "navigator" ? !has(id) : !list.includes(id))
 
     // ── room on the bar ─────────────────────────────────────────

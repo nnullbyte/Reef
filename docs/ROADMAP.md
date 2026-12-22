@@ -185,7 +185,8 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 - [ ] Phase 2: mods loaded locally (`services/Mods`, safe mode, Settings → Mods, `reef mods`). Built and checked in a nested Hyprland with a widget, a cay, a tile and broken mods; to be checked by hand. Mockup: `design/mockups/screens/Mods.png` (approved).
 - [ ] Phase 3: presets and wallpapers from the store (`nnullbyte/ReefStore`). Built: `scripts/store.py`, `services/Store`, the Store app, trying a preset from the Island, `reef store`; checked in a nested Hyprland against the published catalog (install, try, keep, update, remove, offline, a wrong checksum); to be checked by hand. Mockup: `design/mockups/apps/Store.png` (approved).
 - [ ] Phase 4: mods in the store. Built: packages signed by the store's workflow (`scripts/store.py`), the install dialog with permissions (asked again when an update adds one), `reef mod check|pack|publish`; checked in a nested Hyprland with a throwaway key and a stand-in `gh`; to be checked by hand once the store has its signing key (ARCHITECTURE → Store).
-- [ ] Phase 5: the widget and cay maker with Coral.
+- [ ] Phase 5: the widget and cay maker with Coral. Built: `services/Maker`, `scripts/maker.py`, the panel and the live slot in edit mode, Change it in Settings → Mods; checked in a nested Hyprland with a stand-in daemon and with a local model; to be checked by hand. Mockup: `design/mockups/screens/Maker.png` (approved).
+- [ ] Ratings in the Store. Built: an issue per item on ReefStore, `scripts/store.py ratings|rate`, the counts and thumbs in the Store app; checked in a nested Hyprland with a stand-in `gh`; to be checked by hand. Mockup: `design/mockups/apps/StoreRatings.png` (approved).
 
 ## v1.0 release
 Everything above is built. Before tagging `v1.0.0`:

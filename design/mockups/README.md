@@ -49,4 +49,6 @@ Refined mockups of Reef in the dark tinted theme, using the reference coral sche
 | Coral app: model settings (context, thinking, creativity, KV cache, longest reply, llama-server options; the model menu; a cloud model) | apps/CoralModelSettings.png | Coral → Models (M25) |
 | Mods: Settings → Mods (safe mode, none yet), mod widgets, cays and tiles in edit mode, the toast | screens/Mods.png | Mods (M27 Phase 2) |
 | The Store: presets, wallpapers, mods, trying a preset, installing a mod, updates | apps/Store.png | Store (M27 Phases 3 and 4) |
+| Make your own: widgets and cays with Coral, in edit mode | screens/Maker.png | Edit mode (M27 Phase 5) |
+| Ratings in the Store | apps/StoreRatings.png | Store |
 | Coral app: Images on ComfyUI (generate, workflows & models, images in a chat, settings) | apps/CoralImages.png | Coral → Images |
