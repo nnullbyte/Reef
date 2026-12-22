@@ -4,13 +4,22 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-22
+
 ### Added
+- **`reef install`, `reef update` and `reef uninstall` have a screen of their own** in the terminal: what will change and what you can leave out, the steps as they happen, and what went wrong if something did. Ctrl+C stops between two steps, never halfway through one. A pipe, a very small window, `--yes` or `--plain` gets plain text, as before.
+- **Installing and updating can't leave the desktop broken.** The new files are checked first (the shell's QML and the Hyprland config with Hyprland itself), then everything changes at once while Hyprland's reloading is paused. If the new shell doesn't start, the version you had comes back, and so does your Hyprland config. A locked screen is waited for, and mods stay as they were.
+- **New in the Store**: 31 wallpapers in 4K (18 pictures and 13 moving ones, from NASA and Wikimedia Commons), 12 presets, and its first mods: Moon, Water and Breathe.
 - **Mods**: Reef loads widgets, cays and control-center tiles from `~/.local/share/reef/mods` (Settings → Mods, `reef mods`). They're off until you turn them on, unsigned ones need **Allow unsigned mods**, a broken one is turned off and named, and `reef --safe` starts with none.
 - **The Store** (`reef store`): presets and wallpapers from [ReefStore](https://github.com/nnullbyte/ReefStore), installed, updated and removed from its own app. A preset can be tried on your desktop first, with Go back and Keep on the Island. Its mods are signed, and say what they may do before they're installed and when an update wants more. `reef mod check|pack|publish` sends yours.
 - **Make your own**: in edit mode, describe a widget or a cay and Coral writes it, live on your desktop or bar. Ask for changes, undo them, and save it as a mod (Settings → Mods → Change it to go on later).
 - **Ratings in the Store**: thumbs up and down on what you've installed, counted from GitHub (Settings → Mods → Ratings).
 
 ### Fixed
+- `reef uninstall` left the `coral` command and its service behind, took the shell's files away while it was running, and could leave Hyprland with a config that loaded files it had just removed. A notification daemon that Reef had kept from starting can start again.
+- Going from one moving wallpaper to another left the new one standing still.
+- A mod that saved a setting as it started could write over the ones it had saved before.
+- Round buttons with only an icon drew it a little to the left.
 - A mod with the network permission couldn't reach the hosts it named, and what its commands and requests answered came back empty.
 - In edit mode, the dashed outlines around bars had square corners.
 - Loading a preset replaced a `config.json` that is a symlink (dotfiles) with a plain file, and the desktop didn't follow it.
