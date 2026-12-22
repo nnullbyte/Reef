@@ -13,13 +13,13 @@ Singleton {
     id: root
 
     // Every cay, in the order the Add cays row offers them.
-    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "menu", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"]
+    readonly property var all: ["dock", "navigator", "workspaces", "spotlight", "clock", "status", "menu", "wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power", "flotsam", "helm", "sonar", "lagoon", "shanty", "spacer"].concat(Object.keys(Mods.cays))
     // The single-purpose cays (each one thing the Status cay also shows), packed at the end
     // by default. The Status cay leaves out what one of them already shows.
     readonly property var singles: ["wifi", "bluetooth", "sound", "battery", "notifications", "keyboard", "power"]
     readonly property int maxSpacers: 3
     // What each one is called, in plain words (the ids stay as they were saved).
-    readonly property var labels: ({
+    readonly property var labels: Object.assign(Mods.field(Mods.cays, "label"), {
             dock: I18n.tr("Apps"),
             navigator: I18n.tr("Home"),
             workspaces: I18n.tr("Workspaces"),
@@ -42,7 +42,7 @@ Singleton {
             power: I18n.tr("Power"),
             "|": I18n.tr("Zone")
         })
-    readonly property var icons: ({
+    readonly property var icons: Object.assign(Mods.field(Mods.cays, "icon"), {
             dock: "apps",
             navigator: "explore",
             workspaces: "filter_1",
@@ -69,8 +69,12 @@ Singleton {
     function kind(id) {
         return id.startsWith("spacer") ? "spacer" : id;
     }
+    // From a mod (Mods.cays). It keeps its place on the bar while its mod is off.
+    function isMod(id) {
+        return id.startsWith("mod:");
+    }
     function valid(id) {
-        return id === "|" || all.includes(kind(id));
+        return id === "|" || all.includes(kind(id)) || isMod(id);
     }
 
     // A component's list cleaned up: unknown ids and duplicates dropped, exactly two "|".

@@ -181,9 +181,9 @@ One local-AI framework, Coral, under Reef's UI, a TUI and a CLI; grown from a co
 - [ ] The welcome sequence, the coach marks, `Config.firstRun`, `reef welcome`, Settings → About → Show the introduction again. Built (`services/FirstRun`, `modules/firstrun`): each step checked on a test shell with a new config (rendered, choices applied live, the bar preset written, finish and tour saved), the tour's targets (the bar's cays ringed; an off-screen Island skipped), and an older config marked done. The keyboard (Enter, Escape, Tab) and the first-start timing on a real login not yet by hand.
 
 ## M27 — Mods and the Store (Project 7 in `docs/PLAN-additions.md`)
-- [ ] Phase 1: the SDK (`reef/sdk/`: `Reef`, `ModContext` with permission-checked calls, `ReefWidget`, `ReefCay`, `ReefTile`), `docs/SDK.md` and the template mod. Built and checked in a scratch shell; the shell doesn't load mods until Phase 2.
-- [ ] Phase 2: mods loaded locally (`services/Mods`, safe mode, Settings → Mods; mockup first).
-- [ ] Phase 3: presets and wallpapers from the store (`nnullbyte/ReefStore`, created with `gh`).
+- [ ] Phase 1: the SDK (`reef/sdk/`: `Reef`, `ModContext` with permission-checked calls, `ReefWidget`, `ReefCay`, `ReefTile`), `docs/SDK.md` and the template mod. Built and checked in a scratch shell.
+- [ ] Phase 2: mods loaded locally (`services/Mods`, safe mode, Settings → Mods, `reef mods`). Built and checked in a nested Hyprland with a widget, a cay, a tile and broken mods; to be checked by hand. Mockup: `design/mockups/screens/Mods.png` (approved).
+- [ ] Phase 3: presets and wallpapers from the store (`nnullbyte/ReefStore`, created with `gh`). Mockup: `design/mockups/apps/Store.png` (approved).
 - [ ] Phase 4: mods in the store (checks, signatures, permissions on install).
 - [ ] Phase 5: the widget and cay maker with Coral.
 

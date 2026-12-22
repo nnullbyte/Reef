@@ -200,7 +200,7 @@ PanelWindow {
         const s = root.screenName, id = entry.id;
         return [
             [
-                { icon: "aspect_ratio", text: I18n.tr("Size"), submenu: () => [Home.sizes.map(z => ({
+                { icon: "aspect_ratio", text: I18n.tr("Size"), submenu: () => [Home.sizesOf(entry.kind).map(z => ({
                             text: Home.sizeLabels[z], checked: (root.layout.find(w => w.id === id)?.size ?? "medium") === z,
                             run: () => Home.setSize(s, id, z) }))] }
             ].concat(entry.kind === "clock" ? [{ icon: "alarm", text: I18n.tr("Open Clock"), run: () => Clock.open("") }] : []).concat([
@@ -330,7 +330,8 @@ PanelWindow {
 
             Repeater {
                 model: ScriptModel {
-                    values: root.layout.map(w => w.id)
+                    // A mod's widget waits, kept in the layout, while its mod is off.
+                    values: root.layout.filter(w => Home.kinds.includes(w.kind)).map(w => w.id)
                 }
                 HomeWidget {
                     id: placedWidget

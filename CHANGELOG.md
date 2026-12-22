@@ -4,6 +4,9 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- **Mods**: Reef loads widgets, cays and control-center tiles from `~/.local/share/reef/mods` (Settings → Mods, `reef mods`). They're off until you turn them on, unsigned ones need **Allow unsigned mods**, a broken one is turned off and named, and `reef --safe` starts with none.
+
 ## [1.6.0] - 2026-12-21
 
 ### Added

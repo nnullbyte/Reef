@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mods: Settings and edit mode</title>
+<link rel="stylesheet" href="apps.css">
+<style>
+/* Settings → Mods on the shared window; edit mode's islands and cards as in desktop-EditBars. */
+.sec{font-size:15px;font-weight:600;color:var(--primary);padding:0 4px;margin-bottom:-14px}
+.list{display:flex;flex-direction:column;gap:2px}
+.r{background:var(--sch);border-radius:4px;padding:12px 18px;min-height:64px;display:flex;align-items:center;gap:16px}
+.list>.r:first-child{border-top-left-radius:28px;border-top-right-radius:28px}
+.list>.r:last-child{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.r .t{flex:1;min-width:0}
+.n{font-size:17px;font-weight:600;line-height:24px}
+.m{font-size:14px;line-height:20px;color:var(--on-surface-variant)}
+.m.bad{color:var(--error)}
+.r.open{flex-wrap:wrap}
+.more{flex-basis:100%;padding-left:52px;display:flex;align-items:center;gap:8px}
+.perm{height:32px;border-radius:9999px;background:var(--schh);padding:0 12px 0 10px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+.perm .ms{font-size:18px;color:var(--on-surface-variant)}
+.btn.s{height:40px;font-size:15px}
+.ic.off{background:var(--schh);color:var(--on-surface-variant)}
+.ic.bad{background:var(--error-container);color:var(--on-error-container)}
+/* edit mode */
+.isl{position:absolute;top:8px;height:48px;border-radius:24px;background:var(--sch);box-shadow:var(--shadow-menu);display:flex;align-items:center;gap:6px;padding:0 6px}
+.ib{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--schh);color:var(--on-surface-variant);flex:none}
+.ib .ms{font-size:20px}
+.ib.sq{border-radius:10px}.ib.on{background:var(--primary-container);color:var(--on-primary-container)}
+.ib.mod{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.ib.hot{box-shadow:0 0 0 2px var(--primary)}
+.vr{width:1px;height:24px;background:var(--outline-variant)}
+.banner{position:absolute;right:16px;top:16px;height:32px;padding:0 4px 0 16px;font-size:13px;font-weight:600}
+.banner b{height:24px;border-radius:12px;background:var(--island-accent);color:var(--on-primary);padding:0 10px;font-size:12px;line-height:24px}
+.panel{position:absolute;border-radius:28px;background:var(--sc);box-shadow:var(--shadow-menu);padding:16px}
+.panel h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.lab{font-size:13px;font-weight:600;margin:12px 0 6px}
+.seg2{display:flex;gap:2px}
+.seg2 span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;background:var(--schh);font-size:12px;font-weight:600}
+.seg2 span:first-child{border-radius:18px 6px 6px 18px}.seg2 span:last-child{border-radius:6px 18px 18px 6px}
+.seg2 span.on{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:18px}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tray span.c{height:36px;border-radius:12px;background:var(--schh);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tray .ms{font-size:18px;color:var(--on-surface-variant)}
+.dash{position:absolute;border:2px dashed var(--primary)}
+.badge{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--sch);box-shadow:inset 0 0 0 2px var(--primary);display:flex;align-items:center;justify-content:center}
+.badge .ms{font-size:16px}
+.cay{position:absolute;bottom:10px;height:40px;border-radius:20px;background:var(--sch);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600;outline:2px solid var(--primary);outline-offset:2px}
+.cay .ms{font-size:18px;color:var(--on-surface-variant)}
+.addt{height:40px;border-radius:9999px;background:var(--schh);display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 12px;font-size:14px;font-weight:600}
+.addt .ms{font-size:18px}
+.toast{display:inline-flex;align-items:center;gap:12px;height:48px;border-radius:9999px;background:var(--schh);box-shadow:var(--shadow-menu);padding:0 6px 0 18px;font-size:14px;font-weight:500}
+.toast .btn{height:36px;font-size:14px;padding:0 16px}
+</style></head><body>
+
+<p class="caption">Settings → Mods · each mod: what it adds, a switch, and when opened its permissions, folder and Remove · one Reef stopped after an error · 1160 × 760</p>
+<div class="frame"><section class="win" aria-label="Settings">
+ <nav class="nav" aria-label="Settings">
+  <label class="search"><span class="ms">search</span>Search settings</label>
+  <div class="nav-label">Personalize</div>
+  <div class="group" style="margin-top:0">
+   <a class="row"><span class="ic t-p"><span class="ms">palette</span></span>Look</a>
+   <a class="row"><span class="ic t-p"><span class="ms">widgets</span></span>Widgets</a>
+   <a class="row"><span class="ic t-p"><span class="ms">dock_to_bottom</span></span>Bars</a>
+   <a class="row"><span class="ic t-p"><span class="ms">pill</span></span>Island</a>
+   <a class="row"><span class="ic t-p"><span class="ms">lock</span></span>Lock screen</a>
+   <a class="row"><span class="ic t-p"><span class="ms">bookmarks</span></span>Presets</a>
+   <a class="row cur"><span class="ic t-p"><span class="ms f">extension</span></span>Mods</a>
+  </div>
+  <div class="nav-label">Connections</div>
+  <div class="group" style="margin-top:0">
+   <a class="row"><span class="ic t-t"><span class="ms">wifi</span></span>Network</a>
+   <a class="row"><span class="ic t-t"><span class="ms">bluetooth</span></span>Bluetooth</a>
+  </div>
+ </nav>
+ <div class="main">
+  <button class="close" aria-label="Close Settings"><span class="ms">close</span></button>
+  <div class="head"><h1 class="title">Mods</h1><div class="tools"><button class="btn s"><span class="ms">storefront</span>Open the Store</button></div></div>
+  <div class="sec">Installed</div>
+  <div class="list">
+   <div class="r open">
+    <span class="ic t-t"><span class="ms">emoji_food_beverage</span></span>
+    <div class="t"><div class="n">Tea timer</div><div class="m">1.0.0 · [Your name] · a widget and a cay</div></div>
+    <span class="ms muted">expand_less</span><span class="switch on" role="switch" aria-checked="true" aria-label="Tea timer"></span>
+    <div class="more"><span class="perm"><span class="ms">notifications</span>Show notifications</span><span style="flex:1"></span>
+     <button class="btn s"><span class="ms">folder_open</span>Open folder</button><button class="btn s"><span class="ms">delete</span>Remove</button></div>
+   </div>
+   <div class="r"><span class="ic t-t"><span class="ms">waves</span></span>
+    <div class="t"><div class="n">[Tide tables]</div><div class="m">0.3.1 · [Author] · a widget</div></div>
+    <span class="ms muted">expand_more</span><span class="switch on" role="switch" aria-checked="true" aria-label="Tide tables"></span></div>
+   <div class="r"><span class="ic bad"><span class="ms">error</span></span>
+    <div class="t"><div class="n">[Desk lamp]</div><div class="m bad">Stopped after an error: LampTile.qml:18, power is not defined</div></div>
+    <button class="btn s">Try again</button><span class="switch" role="switch" aria-checked="false" aria-label="Desk lamp"></span></div>
+  </div>
+  <div class="sec">Safety</div>
+  <div class="list">
+   <div class="r"><div class="t"><div class="n" style="font-weight:500">Allow unsigned mods</div><div class="m">Mods the Store hasn't checked. A mod can do anything you can</div></div><span class="switch" role="switch" aria-checked="false" aria-label="Allow unsigned mods"></span></div>
+   <div class="r"><div class="t"><div class="n" style="font-weight:500">Safe mode</div><div class="m">Reef starts again with every mod off</div></div><button class="btn s">Restart in safe mode</button></div>
+  </div>
+  <div class="sec">Store</div>
+  <div class="list">
+   <div class="r"><div class="t"><div class="n" style="font-weight:500">Save wallpapers to</div></div><span class="chip">~/Pictures/Wallpapers/Reef Store</span></div>
+  </div>
+ </div>
+</section></div>
+
+<p class="caption">Settings → Mods · in safe mode (the switches keep what you chose) · and with no mods</p>
+<div style="display:flex;gap:24px">
+ <div class="card" style="width:628px;background:var(--scl);display:flex;flex-direction:column;gap:16px">
+  <div class="r" style="border-radius:28px;background:var(--tertiary-container);color:var(--on-tertiary-container)"><span class="ms f">shield</span><div class="t"><div class="n">Safe mode: every mod is off</div></div><button class="btn s p">Restart with mods</button></div>
+  <div class="list"><div class="r"><span class="ic off"><span class="ms">emoji_food_beverage</span></span><div class="t"><div class="n">Tea timer</div><div class="m">1.0.0 · [Your name] · a widget and a cay</div></div><span class="switch on"></span></div></div>
+ </div>
+ <div class="card" style="width:628px;background:var(--scl);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+  <span class="ms muted" style="font-size:40px">extension</span><div class="n">No mods yet</div><button class="btn s p"><span class="ms">storefront</span>Open the Store</button></div>
+</div>
+
+<p class="caption">Edit mode → Widgets · mod widgets follow Reef's own in the island (tertiary) · a placed one has the same outline, badge and Widget card, with its options from mod.json · 1280 × 800</p>
+<div class="frame wide">
+ <div class="isl" style="left:24px"><span class="ib on"><span class="ms">widgets</span></span><b style="font-size:13px;padding:0 6px">Add Tea timer</b><span class="vr"></span>
+  <span class="ib sq"><span class="ms">schedule</span></span><span class="ib sq"><span class="ms">partly_cloudy_day</span></span><span class="ib sq"><span class="ms">music_note</span></span><span class="ib sq"><span class="ms">lyrics</span></span><span class="ib sq"><span class="ms">memory</span></span><span class="ib sq"><span class="ms">calendar_month</span></span><span class="ib sq"><span class="ms">today</span></span><span class="ib sq"><span class="ms">battery_full</span></span><span class="ib sq"><span class="ms">sticky_note_2</span></span><span class="ib sq"><span class="ms">image</span></span><span class="ib sq"><span class="ms">apps</span></span><span class="ib sq"><span class="ms">graphic_eq</span></span>
+  <span class="vr"></span><span class="ib sq mod hot"><span class="ms">emoji_food_beverage</span></span><span class="ib sq mod"><span class="ms">waves</span></span></div>
+ <div class="isl" style="left:820px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:874px"><span class="ib"><span class="ms">bottom_panel_open</span></span></div>
+ <div class="isl" style="left:928px"><span class="ib"><span class="ms">wallpaper</span></span></div>
+ <div class="isl" style="left:982px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing home<b>Done</b></div>
+ <div class="dash" style="left:236px;top:236px;width:256px;height:256px;border-radius:128px"></div>
+ <div style="position:absolute;left:244px;top:244px;width:240px;height:240px;border-radius:50%;background:var(--sch);display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:500">9:41</div>
+ <div class="dash" style="left:524px;top:236px;width:196px;height:196px;border-radius:36px;border-style:solid"></div>
+ <div style="position:absolute;left:532px;top:244px;width:180px;height:180px;border-radius:28px;background:var(--tertiary-container);color:var(--on-tertiary-container);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span class="ms f" style="font-size:36px">emoji_food_beverage</span><span style="font-size:34px;font-weight:500">4:00</span></div>
+ <span class="badge" style="left:246px;top:246px"><span class="ms">remove</span></span><span class="badge" style="left:514px;top:226px"><span class="ms">remove</span></span>
+ <div class="panel" style="left:760px;top:236px;width:340px"><h3><span class="ms f" style="color:var(--tertiary)">emoji_food_beverage</span>Tea timer</h3>
+  <div class="lab">Size</div><div class="seg2"><span>Small</span><span class="on">Medium</span></div>
+  <div class="lab">Minutes</div><div class="seg2"><span>3</span><span class="on">4</span><span>5</span></div></div>
+</div>
+
+<p class="caption">Edit mode → Bars · the palette's cays from mods sit under their own name · one on the bar, laid out like any cay · 1280 × 800</p>
+<div class="frame wide">
+ <div class="isl" style="left:322px"><span class="ib"><span class="ms">widgets</span></span></div><div class="isl" style="left:376px"><span class="ib"><span class="ms">tune</span></span></div>
+ <div class="isl" style="left:430px"><span class="ib on"><span class="ms">bottom_panel_open</span></span><b style="font-size:13px;padding:0 6px">Bars</b><span class="vr"></span><span class="ib sq"><span class="ms">bottom_panel_open</span></span><span class="ib sq"><span class="ms">top_panel_open</span></span><span class="ib sq"><span class="ms">dock_to_bottom</span></span><span class="ib sq"><span class="ms">call_to_action</span></span><span class="ib sq"><span class="ms">check_box_outline_blank</span></span></div>
+ <div class="isl" style="left:780px"><span class="ib" style="background:var(--primary);color:var(--on-primary)"><span class="ms">check</span></span></div>
+ <div class="island banner">Editing the bar<b>Done</b></div>
+ <div class="panel" style="left:16px;top:72px;width:320px"><h3>Cays</h3>
+  <div class="tray"><span class="c"><span class="ms">menu</span>System Menu</span><span class="c"><span class="ms">wifi</span>Wi-Fi</span><span class="c"><span class="ms">bluetooth</span>Bluetooth</span><span class="c"><span class="ms">volume_up</span>Sound</span><span class="c"><span class="ms">battery_5_bar</span>Battery</span><span class="c"><span class="ms">space_bar</span>Spacer</span></div>
+  <div class="lab">Mods</div>
+  <div class="tray"><span class="c"><span class="ms">emoji_food_beverage</span>Tea timer</span></div></div>
+ <div class="dash" style="left:4px;right:4px;bottom:4px;height:52px;border-radius:26px"></div>
+ <div class="cay" style="left:14px"><span class="ms" style="color:var(--primary)">waves</span></div>
+ <div class="cay" style="left:74px"><span class="ms" style="color:var(--on-surface)">emoji_food_beverage</span>3:12</div>
+ <div class="cay" style="right:14px"><span class="ms">volume_up</span><span class="ms">battery_5_bar</span>09:41</div>
+</div>
+
+<p class="caption">Control center → Add tiles, with a mod's tile · the toast when Reef stops a mod</p>
+<div style="display:flex;gap:24px;align-items:center">
+ <div class="card" style="width:420px;background:var(--sc)"><div class="card-title" style="font-size:16px;margin-bottom:12px">Add tiles</div><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="addt"><span class="ms">add</span>Color picker</span><span class="addt"><span class="ms">add</span>Airplane mode</span><span class="addt"><span class="ms">add</span><span class="ms">light</span>[Desk lamp]</span></div></div>
+ <div class="toast"><span class="ms" style="color:var(--error)">error</span>[Desk lamp] had an error and was turned off<button class="btn">See why</button></div>
+</div>
+</body></html>

@@ -649,6 +649,35 @@ Scope {
     }
 
     IpcHandler {
+        target: "mods"
+
+        // Reads the folder (what the other calls work on).
+        function refresh(): void { Mods.refresh(); }
+        function list(): string {
+            return Mods.found.map(m => `${m.id}\t${Mods.active.some(a => a.id === m.id) ? "on" : "off"}\t${Mods.errors[m.id] ?? Mods.blocked(m)}`).join("\n");
+        }
+        function enable(id: string): string { return _set(id, true); }
+        function disable(id: string): string { return _set(id, false); }
+        function _set(id: string, on: bool): string {
+            const m = Mods.byId(id);
+            if (!m && on)
+                return "no mod called " + id;
+            if (on && Mods.blocked(m) !== "")
+                return Mods.blocked(m);
+            Mods.setEnabled(id, on);
+            return "ok";
+        }
+        function remove(id: string): string {
+            if (!Mods.byId(id))
+                return "no mod called " + id;
+            Mods.remove(id);
+            return "ok";
+        }
+        // Every mod off until Reef restarts, or back on.
+        function safe(on: bool): void { Mods.safe = on; }
+    }
+
+    IpcHandler {
         target: "calc"
 
         function evaluate(expression: string): string {

@@ -14,8 +14,9 @@ Singleton {
     id: root
 
     // The kinds, in the order edit mode lists them.
-    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"]
-    readonly property var labels: ({
+    // Mods' widgets (Mods.widgets) come after Reef's own.
+    readonly property var kinds: ["clock", "weather", "media", "lyrics", "system", "calendar", "date", "battery", "notes", "photo", "apps", "visualizer"].concat(Object.keys(Mods.widgets))
+    readonly property var labels: Object.assign(Mods.field(Mods.widgets, "label"), {
             clock: I18n.tr("Clock"),
             weather: I18n.tr("Weather"),
             media: I18n.tr("Music"),
@@ -29,7 +30,7 @@ Singleton {
             apps: I18n.tr("Apps"),
             visualizer: I18n.tr("Visualizer")
         })
-    readonly property var icons: ({
+    readonly property var icons: Object.assign(Mods.field(Mods.widgets, "icon"), {
             clock: "schedule",
             weather: "partly_cloudy_day",
             media: "music_note",
@@ -62,6 +63,15 @@ Singleton {
     property bool typingNote: false
 
     readonly property var sizes: ["small", "medium", "large"]
+    // The sizes a kind comes in (a mod's widget may leave some out).
+    function sizesOf(kind) {
+        const own = Mods.widgets[kind]?.sizes;
+        return own ? sizes.filter(s => own.includes(s)) : sizes;
+    }
+    function defaultSize(kind) {
+        const own = sizesOf(kind);
+        return own.includes("medium") ? "medium" : own[0];
+    }
     readonly property var sizeLabels: ({ small: I18n.tr("Small"), medium: I18n.tr("Medium"), large: I18n.tr("Large") })
 
     // ── the widget grid (SURFACES.md → Home widgets) ──
@@ -88,7 +98,7 @@ Singleton {
     }
     // { width, height, columns, rows } of a kind at a size.
     function footprint(kind, size) {
-        const s = spans[shapes[kind] ?? "square"][sizes.includes(size) ? size : "medium"];
+        const s = spans[shapes[kind] ?? (Mods.widgets[kind]?.shape === "wide" ? "wide" : "square")][sizes.includes(size) ? size : "medium"];
         return { width: span(s[0]), height: span(s[1]), columns: s[0], rows: s[1] };
     }
 
@@ -180,11 +190,18 @@ Singleton {
     readonly property var optionSpecs: {
         const out = {};
         for (const kind of Object.keys(labels)) {
-            out[kind] = (_ownSpecs[kind] ?? []).concat([
+            out[kind] = (_ownSpecs[kind] ?? _modSpecs(kind)).concat([
                 { key: "depth", label: I18n.tr("Behind the subject"), type: "switch", default: kind === "clock" }
             ]);
         }
         return out;
+    }
+
+    // A mod's options as its mod.json lists them, in the shell's language when it has it.
+    function _modSpecs(kind) {
+        const p = Mods.widgets[kind];
+        const tr = o => Object.assign({}, o, { label: p.mod.tr(o.label) });
+        return (p?.options ?? []).map(o => Object.assign(tr(o), o.choices ? { choices: o.choices.map(tr) } : {}));
     }
 
     // A widget's options with the defaults filled in.
@@ -243,7 +260,7 @@ Singleton {
         while (list.some(w => w.id === kind + (n > 1 ? n : "")))
             n++;
         const id = kind + (n > 1 ? n : "");
-        list.push({ id: id, kind: kind, x: Math.round(x), y: Math.round(y), size: sizes.includes(size) ? size : "medium" });
+        list.push({ id: id, kind: kind, x: Math.round(x), y: Math.round(y), size: sizesOf(kind).includes(size) ? size : defaultSize(kind) });
         Config.setWidgets(screen, list);
         return id;
     }

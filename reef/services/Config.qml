@@ -94,6 +94,14 @@ Singleton {
         }
     }
 
+    // Several settings changed in one write, for the same reason as _migrate's.
+    function batch(change) {
+        _migrating = true;
+        change();
+        _migrating = false;
+        file.writeAdapter();
+    }
+
     // Brings an older config up to date, in one write (so the file watcher's reload can't
     // undo half of it). layoutVersion 2: three cay zones ("start | center | end"), the
     // Workspaces and Spotlight cays listed only when shown, and the clock its own cay
@@ -690,6 +698,12 @@ Singleton {
                 property int maxListenMs: 30000          // never listen longer than this
                 property bool followUp: true             // after a spoken reply, listen a little for a follow-up
                 property int followUpMs: 5000            // how long, before folding away
+            }
+
+            // Settings → Mods (services/Mods). Never part of a preset (scripts/presets.py).
+            property JsonObject mods: JsonObject {
+                property list<string> enabled: []        // the ids of the mods that are on
+                property bool allowUnsigned: false       // also run mods the Store hasn't signed
             }
 
             // Settings → Apps → Music (modules/music).

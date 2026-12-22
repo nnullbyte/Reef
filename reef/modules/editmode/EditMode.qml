@@ -638,10 +638,26 @@ PanelWindow {
         Row {
             spacing: Tokens.space1
             Repeater {
-                model: Home.kinds
+                model: Home.kinds.filter(k => !(k in Mods.widgets))
                 WidgetTile {
                     required property string modelData
                     kind: modelData
+                }
+            }
+            Rectangle {
+                visible: Object.keys(Mods.widgets).length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: Tokens.editOutline
+                height: Tokens.iconSm
+                radius: Tokens.pill(width)
+                color: Colors.outlineVariant
+            }
+            Repeater {
+                model: Object.keys(Mods.widgets)
+                WidgetTile {
+                    required property string modelData
+                    kind: modelData
+                    fromMod: true
                 }
             }
         }
@@ -650,6 +666,7 @@ PanelWindow {
     component WidgetTile: Item {
         id: tile
         property string kind
+        property bool fromMod: false
         readonly property bool hovered: tileMouse.containsMouse
         readonly property bool open: root.hoverKind === kind && root.hoverTile === tile
         width: Tokens.editIslandButton
@@ -666,7 +683,7 @@ PanelWindow {
         ColorSpring {
             id: tileColor
             spec: Motion.effectsFast
-            target: tile.open || tile.hovered ? Colors.primaryContainer : Colors.surfaceContainerHighest
+            target: tile.open || tile.hovered ? Colors.primaryContainer : tile.fromMod ? Colors.tertiaryContainer : Colors.surfaceContainerHighest
         }
         Spring {
             id: tileCorner
@@ -685,7 +702,7 @@ PanelWindow {
             name: Home.icons[tile.kind] ?? "widgets"
             filled: tile.open
             size: Tokens.iconMd
-            color: tile.open || tile.hovered ? Colors.on.primaryContainer : Colors.on.surfaceVariant
+            color: tile.open || tile.hovered ? Colors.on.primaryContainer : tile.fromMod ? Colors.on.tertiaryContainer : Colors.on.surfaceVariant
         }
         MouseArea {
             id: tileMouse
@@ -719,7 +736,7 @@ PanelWindow {
             function onHoverKindChanged() {
                 if (root.hoverKind !== "" && root.hoverKind !== hoverCard.kind) {
                     hoverCard.kind = root.hoverKind;
-                    hoverCard.size = "medium";
+                    hoverCard.size = Home.defaultSize(root.hoverKind);
                     hoverCard.optionValue = undefined;
                 }
             }
@@ -833,7 +850,7 @@ PanelWindow {
                 SegmentedButtons {
                     width: parent.width
                     label: I18n.tr("Size")
-                    options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
+                    options: Home.sizesOf(hoverCard.kind).map(v => ({ value: v, label: Home.sizeLabels[v] }))
                     current: hoverCard.size
                     onSelected: v => hoverCard.size = v
                 }
@@ -957,7 +974,7 @@ PanelWindow {
                 SegmentedButtons {
                     width: parent.width
                     label: I18n.tr("Size")
-                    options: Home.sizes.map(v => ({ value: v, label: Home.sizeLabels[v] }))
+                    options: Home.sizesOf(selectedCard.shown?.kind).map(v => ({ value: v, label: Home.sizeLabels[v] }))
                     // A freely resized widget (its corner handle) is none of the three.
                     current: selectedCard.shown?.width > 0 ? "" : selectedCard.shown?.size ?? "medium"
                     onSelected: v => Home.setSize(root.screenName, selectedCard.shown.id, v)
@@ -1178,14 +1195,27 @@ PanelWindow {
                     style: "cardTitle"
                     text: I18n.tr("Cays")
                 }
-                Grid {
+                PaletteGrid { ids: BarCays.absent.filter(id => !BarCays.isMod(id)) }
+                StyledText {
+                    visible: modGrid.ids.length > 0
+                    style: "tileSublabel"
+                    color: Colors.on.surfaceVariant
+                    text: I18n.tr("Mods")
+                }
+                PaletteGrid {
+                    id: modGrid
+                    ids: BarCays.absent.filter(id => BarCays.isMod(id))
+                }
+                component PaletteGrid: Grid {
                     id: paletteGrid
+                    property var ids
                     width: parent.width
+                    visible: ids.length > 0
                     columns: 2
                     columnSpacing: Tokens.space1
                     rowSpacing: Tokens.space1
                     Repeater {
-                        model: BarCays.absent
+                        model: paletteGrid.ids
                         TrayTile {
                             required property string modelData
                             readonly property bool room: BarCays.fits(modelData)

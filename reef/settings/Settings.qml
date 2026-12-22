@@ -148,6 +148,7 @@ AppWindow {
                     search: "SearchPage.qml",
                     reefapps: "ReefAppsPage.qml",
                     presets: "PresetsPage.qml",
+                    mods: "ModsPage.qml",
                     sound: "SoundPage.qml",
                     network: "NetworkPage.qml",
                     bluetooth: "BluetoothPage.qml",

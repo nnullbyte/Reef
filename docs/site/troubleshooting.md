@@ -9,6 +9,8 @@ Start with `reef doctor`. It checks the programs Reef needs, its config files, i
 - Check that `~/.config/quickshell/reef` exists (`reef doctor` does). If not, run `reef install --no-packages`.
 - Check your versions: Reef needs Hyprland 0.57+ and Quickshell 0.3.2+ (`hyprctl version`, `qs --version`).
 
+If it started after you added a mod, run `reef --safe`: it restarts Reef with every mod off, and Settings → Mods lets you remove the one at fault.
+
 ## The lock screen failed or went blank
 
 Press `Super + Alt + L`. It restarts the shell and locks again. If you can't get past it, switch to a text console (`Ctrl + Alt + F3`), log in, and run `loginctl unlock-sessions`.

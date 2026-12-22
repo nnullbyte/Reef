@@ -7,7 +7,7 @@ import qs.sdk
 ReefWidget {
     id: root
 
-    readonly property int minutes: options.minutes ?? 4
+    readonly property int minutes: Number(options.minutes ?? 4)
     property real endsAt: 0
     readonly property int remaining: endsAt > 0 ? Math.max(0, Math.ceil((endsAt - Reef.now.getTime()) / 1000)) : minutes * 60
 

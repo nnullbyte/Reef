@@ -280,7 +280,7 @@ Item {
                     id: name
                     style: "chipLabel"
                     color: chip.held ? Colors.on.secondaryContainer : Colors.on.surface
-                    text: BarCays.labels[chip.kind] ?? ""
+                    text: BarCays.labels[chip.kind] ?? chip.kind
                 }
                 StyledText {
                     id: role

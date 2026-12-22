@@ -30,6 +30,7 @@
 #   reef config [get <key> | set <key> <value> | edit | path]   e.g. reef config set bar.unified true
 #   reef config reset all|<group> …   back to the defaults, then the shell reloads (all keeps
 #                                you and your accounts), e.g. reef config reset lock
+#   reef mods [list | enable <id> | disable <id> | remove <id> | safe [off]]   mods; safe turns every one off until a restart
 #   reef notifications [clear]   reef action <name>   reef actions   reef status   reef keys
 #
 # Looking after it:
@@ -42,6 +43,7 @@
 #   reef greeter-sync        write the login screen's copy of your look now (Reef does it on
 #                            every change; Settings → Lock screen → Login screen)
 #   reef greeter-test        show the login screen in a window (sddm-greeter-qt6 --test-mode)
+#   reef --safe              restart the shell with every mod off
 #   reef restart             restart the shell          reef ipc <target> <fn> [args]
 #   reef binds               list every keybind         reef version
 #
@@ -930,7 +932,7 @@ need_shell() {
 # Print a reply unless it's a plain "ok".
 say() { local out; out="$("$@")" || return $?; [ -z "$out" ] || [ "$out" = ok ] || printf '%s\n' "$out"; }
 
-SHELL_CMDS=" welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
+SHELL_CMDS=" mods welcome search notes clock music depth photos calendar taskmanager tasks weather overview home island edit edit-mode power lock control-center cc settings coral dive clipboard emoji shelf tools color-picker screenshot record volume mic-mute brightness media layout keyboard dnd night-light dark-mode keep-awake focus timer calc wallpaper theme colors widget widgets config notifications action actions status keys "
 
 cmd_shell() {
     local cmd="$1"; shift
@@ -1069,6 +1071,13 @@ cmd_shell() {
                 reset) ipc home reset ;;
                 *) die "widget [list|add <kind>|remove <id>|size <id> <size>|reset]" ;;
             esac ;;
+        mods)
+            case "${1:-list}" in
+                list) ipc mods refresh; sleep 0.3; ipc mods list | column -t -s $'\t' ;;
+                enable|disable|remove) [ -n "${2:-}" ] || die "mods $1 <id>"; ipc mods refresh; sleep 0.3; say ipc mods "$1" "$2" ;;
+                safe) case "${2:-on}" in on) ipc mods safe true ;; off) ipc mods safe false ;; *) die "mods safe [off]" ;; esac ;;
+                *) die "mods [list|enable <id>|disable <id>|remove <id>|safe [off]]" ;;
+            esac ;;
         config)
             local file="${XDG_CONFIG_HOME:-$HOME/.config}/reef/config.json"
             case "${1:-get}" in
@@ -1097,6 +1106,7 @@ fi
 # Any other option on its own (./install.sh --greeter, --no-packages, …) is install's.
 case "$cmd" in
     --check) cmd=doctor ;; --uninstall) cmd=uninstall ;; --prefix) cmd=prefix ;;
+    --safe) cmd=safe ;;
     -h|--help|-v|--version) ;;
     -*) set -- "$cmd" "$@"; cmd=install ;;
 esac
@@ -1150,6 +1160,7 @@ case "$cmd" in
     greeter-test) greeter_test ;;
     prefix) [ -n "$PREFIX" ] || die "prefix needs a directory"; cmd_prefix "$PREFIX" ;;
     restart) qs kill -c reef >/dev/null 2>&1 || true; exec "${QS_START[@]}" ;;
+    safe) qs kill -c reef >/dev/null 2>&1 || true; REEF_SAFE=1 exec "${QS_START[@]}" ;;
     ipc) mapfile -t qa < <(qsargs); exec qs "${qa[@]}" ipc call "$@" ;;
     binds) exec lua "$CONFIG_HOME/hypr/reef-shell/check-binds.lua" "$CONFIG_HOME/hypr" --list ;;
     version|--version|-v) echo "reef $VERSION" ;;

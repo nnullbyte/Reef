@@ -61,7 +61,11 @@ Item {
         spec: Motion.spatialDefault
         target: root.footprint.height
     }
-    readonly property real factor: layoutKind || fillKind ? 1 : Home.fitScale(kind, fw.value, fh.value)
+    // A mod's widget is designed at its own implicit size.
+    readonly property var modPiece: Mods.widgets[kind] ?? null
+    readonly property real factor: layoutKind || fillKind ? 1
+        : modPiece ? Math.min(fw.value / (content?.implicitWidth || fw.value), fh.value / (content?.implicitHeight || fh.value))
+        : Home.fitScale(kind, fw.value, fh.value)
     readonly property real outlineRadius: (content?.outlineRadius ?? Tokens.radiusXl) * factor
     readonly property bool dragging: drag.active
     // Just added from the edit island: it rides on the pointer (centered on it) until a click
@@ -136,6 +140,9 @@ Item {
         transformOrigin: Item.TopLeft
         scale: root.factor
         source: Home.files[root.entry?.kind] ?? ""
+        // A mod's needs its ModContext from the start.
+        Component.onCompleted: if (root.modPiece) setSource(root.modPiece.url, { mod: root.modPiece.mod })
+        onStatusChanged: if (status === Loader.Error && root.modPiece) Mods.fail(root.modPiece.mod.modId, sourceComponent?.errorString() ?? "")
         // Drawn upright into a texture while it wiggles: a rotated clip needs a stencil
         // buffer, which the windows don't have (shell.qml).
         layer.enabled: root.rotation !== 0

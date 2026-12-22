@@ -37,9 +37,9 @@ VERSION = 1
 SUFFIX = ".reefpreset"
 # Config groups that stay out of a preset: personal (user, coral's keys, calendar links,
 # weather places, alarms), tied to this computer (folders, default apps, game profiles, the
-# login screen, which needs root to apply) or for development.
+# login screen, which needs root to apply), for development, or what may run code (mods).
 PERSONAL = ["user", "coral", "calendar", "weather", "clock", "notes", "photos", "screenshots",
-            "recordings", "apps", "dive", "greeter", "debug"]
+            "recordings", "apps", "dive", "greeter", "debug", "mods"]
 
 
 def out(**kw):

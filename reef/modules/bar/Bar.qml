@@ -710,6 +710,7 @@ PanelWindow {
         CayFrost { cay: notificationsSlot }
         CayFrost { cay: keyboardSlot }
         CayFrost { cay: powerSlot }
+        Region { regions: modFrost.instances }
         // The floating search: its rounded end, its square half on the edge and the two fillets.
         FrostRegion {
             bounds: root.bounds
@@ -887,6 +888,7 @@ PanelWindow {
         Region { item: root.fits("spacer") ? spacerSlot1 : null }
         Region { item: root.fits("spacer2") ? spacerSlot2 : null }
         Region { item: root.fits("spacer3") ? spacerSlot3 : null }
+        Region { regions: modMasks.instances }
     }
 
     // ── placing the cays ────────────────────────────────────────
@@ -897,8 +899,11 @@ PanelWindow {
             shanty: shantySlot, spacer: spacerSlot1, spacer2: spacerSlot2, spacer3: spacerSlot3,
             menu: menuSlot, wifi: wifiSlot, bluetooth: bluetoothSlot, sound: soundSlot, battery: batterySlot, notifications: notificationsSlot, keyboard: keyboardSlot, power: powerSlot
         })
+    // Mods' cays on this bar (Mods.cays), each in a slot of its own (modSlots).
+    readonly property var modIds: present.filter(id => id in Mods.cays)
+    property var modItems: ({})
     function itemOf(id) {
-        return slots[id] ?? null;
+        return slots[id] ?? modItems[id] ?? null;
     }
     // In the bar's line right now: listed, with something to show. For the power actions
     // everything but the Navigator and Status steps aside.
@@ -940,7 +945,7 @@ PanelWindow {
     readonly property real notchSideRoom: Math.max(0, notchStart - sideA - endPad) + Math.max(0, length - endPad - sideB - notchEnd)
     // Which cays fit: the bar's length less its ends, the control center's push and the notch,
     // shared by the cays and the space-2 between them. When they don't all fit, cays fold away
-    // until the rest do, most optional first: Spacers, Shanty, Sonar, Helm, Lagoon, Flotsam,
+    // until the rest do, most optional first: mods' cays, Spacers, Shanty, Sonar, Helm, Lagoon, Flotsam,
     // the single-purpose cays (Keyboard, Power, Date, Notifications, Sound, Bluetooth, Battery,
     // Wi-Fi), the System Menu, Spotlight, the Clock, Workspaces, the Dock. The Navigator and
     // Status always stay (Status unless everything in it has its own cay). Nothing overlaps.
@@ -970,7 +975,7 @@ PanelWindow {
         const used = l => l.reduce((t, id) => t + sizes[id] + pad, 0);
         const out = [];
         let shown = ids.slice();
-        for (const id of foldOrder) {
+        for (const id of modIds.concat(foldOrder)) {
             if (used(shown) <= avail + pad)
                 break;
             if (shown.includes(id)) {
@@ -1562,6 +1567,48 @@ PanelWindow {
             shadow: !root.unified
             solid: root.unified
             screenName: root.screenName
+        }
+    }
+    Repeater {
+        id: modSlots
+        parent: cayLayer
+        model: ScriptModel {
+            values: root.modIds
+        }
+        CaySlot {
+            id: modSlot
+            required property string modelData
+            cayId: modelData
+            sourceComponent: ModCay {
+                cayId: modSlot.cayId
+                edge: root.edge
+                shadow: !root.unified
+                solid: root.unified
+                screenName: root.screenName
+                keyboardActive: root.keyboardActive
+            }
+        }
+        onItemAdded: (i, item) => root.modItems = Object.assign({}, root.modItems, { [item.cayId]: item })
+        onItemRemoved: (i, item) => {
+            const left = Object.assign({}, root.modItems);
+            delete left[item.cayId];
+            root.modItems = left;
+        }
+    }
+    Variants {
+        id: modMasks
+        model: Object.values(root.modItems)
+        Region {
+            required property var modelData
+            item: root.fits(modelData.cayId) ? modelData : null
+        }
+    }
+    Variants {
+        id: modFrost
+        model: Object.values(root.modItems)
+        CayFrost {
+            required property var modelData
+            cay: modelData
         }
     }
     CaySlot {

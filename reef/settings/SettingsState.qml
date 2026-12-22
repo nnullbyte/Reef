@@ -23,6 +23,7 @@ Singleton {
         { id: "apps", title: I18n.tr("Apps"), icon: "apps" },
         { id: "reefapps", title: I18n.tr("Reef apps"), icon: "grid_view" },
         { id: "presets", title: I18n.tr("Presets"), icon: "bookmarks" },
+        { id: "mods", title: I18n.tr("Mods"), icon: "extension" },
         { id: "widgets", title: I18n.tr("Widgets"), icon: "widgets" },
         { id: "lock", title: I18n.tr("Lock screen"), icon: "lock" },
         { id: "user", title: I18n.tr("You"), icon: "account_circle" },
@@ -39,7 +40,7 @@ Singleton {
 
     // The sidebar's groups, Pixel-style: each a card of rows, its icons in one tint.
     readonly property var categories: [
-        { title: I18n.tr("Personalize"), tint: "primary", pages: ["look", "widgets", "bar", "island", "lock", "presets"] },
+        { title: I18n.tr("Personalize"), tint: "primary", pages: ["look", "widgets", "bar", "island", "lock", "presets", "mods"] },
         { title: I18n.tr("Connections"), tint: "tertiary", pages: ["network", "bluetooth"] },
         { title: I18n.tr("Device"), tint: "secondary", pages: ["displays", "sound", "keyboard", "power"] },
         { title: I18n.tr("Apps & Coral"), tint: "primary", pages: ["apps", "reefapps", "notifications", "search", "coral"] },
@@ -101,6 +102,9 @@ Singleton {
         ["search", I18n.tr("Commands in search"), "actions slash"],
         ["search", I18n.tr("Focus session"), "pomodoro break"],
         ["presets", I18n.tr("Presets"), "save load import export setup profile theme layout backup share"],
+        ["mods", I18n.tr("Mods"), "mod extension plugin addon sdk store"],
+        ["mods", I18n.tr("Allow unsigned mods"), "mod security signature"],
+        ["mods", I18n.tr("Safe mode"), "mod off crash"],
         ["apps", I18n.tr("Default apps"), "browser terminal files editor mail images video music pdf open with"],
         ["apps", I18n.tr("Dock"), "pinned apps pin unpin order"],
         ["apps", I18n.tr("Apps in search"), "hide show hidden launcher"],

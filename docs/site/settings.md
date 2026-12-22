@@ -38,6 +38,9 @@ A live preview; the Locked and Password looks; the clock's style and color or th
 ### Presets
 Save your whole setup (bars, widgets, colors, wallpaper and the rest of the look) as a preset under a name, then load, export or delete it, or import one from a file. A preset is one `.reefpreset` file with the wallpaper inside, so it loads the same on another computer. Your name, accounts, links, folders and places never go into a preset.
 
+### Mods
+Pieces other people made for Reef: widgets, cays and control-center tiles. Turn each on or off, see what it may do, open its folder or remove it. A mod can do anything you can, so Reef runs only the ones the Store has signed unless you turn on **Allow unsigned mods**. **Safe mode** turns every mod off until Reef restarts. To write one, see [the SDK](../SDK.md).
+
 ## Connections
 
 ### Network

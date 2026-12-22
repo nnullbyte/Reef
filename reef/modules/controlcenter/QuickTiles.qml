@@ -14,7 +14,7 @@ import qs.modules
 Singleton {
     id: root
 
-    readonly property var all: ["wifi", "bluetooth", "dnd", "nightLight", "darkMode", "micMute", "screenshot", "record", "keepAwake", "focus", "powerSaver", "performance", "colorPicker", "keyboard", "airplane", "coral"]
+    readonly property var all: ["wifi", "bluetooth", "dnd", "nightLight", "darkMode", "micMute", "screenshot", "record", "keepAwake", "focus", "powerSaver", "performance", "colorPicker", "keyboard", "airplane", "coral"].concat(Object.keys(Mods.tiles))
     // Large unless resized.
     readonly property var largeByDefault: ["wifi", "bluetooth", "keepAwake", "focus", "record"]
     readonly property int columns: 4
@@ -87,6 +87,14 @@ Singleton {
         Config.options.controlCenter.sizes = {};
     }
 
+    // A mod's tile: the object it made (docs/SDK.md → ReefTile), or null for Reef's own. One
+    // that isn't in use is known only by its mod.json, so it isn't made for a list.
+    function _mod(id) {
+        return !Mods.tiles[id] ? null
+            : order.includes(id) || Config.options.bar.lagoonTiles.includes(id) ? Mods.tile(id)
+            : { icon: Mods.tiles[id].icon, title: Mods.tiles[id].label, subtitle: "", on: false, available: true };
+    }
+
     function icon(id) {
         switch (id) {
         case "wifi": return Network.wired ? "lan" : Network.wifiEnabled ? "wifi" : "wifi_off";
@@ -106,7 +114,7 @@ Singleton {
         case "airplane": return "flight";
         case "coral": return "graphic_eq";
         }
-        return "";
+        return _mod(id)?.icon ?? "";
     }
 
     function label(id) {
@@ -128,7 +136,7 @@ Singleton {
         case "airplane": return I18n.tr("Airplane mode");
         case "coral": return "Coral";
         }
-        return "";
+        return _mod(id)?.title ?? "";
     }
 
     function sublabel(id) {
@@ -150,7 +158,7 @@ Singleton {
         case "airplane":
             return checked(id) ? I18n.tr("On") : I18n.tr("Off");
         }
-        return "";
+        return _mod(id)?.subtitle ?? "";
     }
 
     function checked(id) {
@@ -168,7 +176,7 @@ Singleton {
         case "performance": return Performance.active;
         case "airplane": return !Network.wired && !Network.wifiEnabled && (!BluetoothState.available || !BluetoothState.enabled);
         }
-        return false;
+        return _mod(id)?.on ?? false;
     }
 
     function available(id) {
@@ -177,11 +185,11 @@ Singleton {
         case "powerSaver": return Battery.powerSaverAvailable;
         case "keyboard": return Keyboard.multiple;
         }
-        return true;
+        return _mod(id)?.available ?? true;
     }
 
     function hasMenu(id) {
-        return id === "wifi" || id === "bluetooth";
+        return id === "wifi" || id === "bluetooth" || Mods.tiles[id]?.held === true;
     }
 
     // Tiles that act on the screen do it once the panel has slid away.
@@ -230,11 +238,14 @@ Singleton {
             break;
         }
         case "coral": _afterClose(() => Actions.run("coral")); break;
+        default: Mods.tile(id)?.toggled();
         }
     }
 
     function openMenu(id) {
-        if (hasMenu(id))
+        if (Mods.tiles[id])
+            Mods.tile(id).held();
+        else if (hasMenu(id))
             PanelState.open(id);
     }
 }

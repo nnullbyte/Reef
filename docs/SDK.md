@@ -2,11 +2,11 @@
 
 A **mod** adds pieces to Reef: home widgets, cays, control-center tiles, and later lock-screen faces and apps. It's a folder with a `mod.json` and QML files written against the SDK in `reef/sdk/` (`import qs.sdk`).
 
-**Where this stands.** Phase 1 of Project 7 (`docs/PLAN-additions.md`): the SDK's components, the permission checks and this document. The shell doesn't load mods yet: Phase 2 adds `services/Mods`, Settings → Mods and the hosts at each extension point. The template mod in `docs/sdk/template-mod/` loads and runs against the SDK in a scratch shell.
+Reef finds mods in `~/.local/share/reef/mods/`. Turn one on in **Settings → Mods** or with `reef mods enable <id>`. A mod the Store hasn't signed also needs **Allow unsigned mods**, which is off by default. `services/Mods` loads the ones that are on. A mod that can't be loaded is turned off, with a toast, and Settings → Mods shows the file and line. **Safe mode** (`reef mods safe`, or `reef --safe` to restart in it) keeps every mod off without forgetting which were on or where their pieces were.
 
 ## An honest constraint
 
-QML can't be sandboxed: any QML file can make its own `Process`. So the SDK is a **contract**, not a wall. A mod reaches the system only through its `ModContext`, whose calls check the permissions `mod.json` declares. The store's checks (Phase 4: a static scan for `Process`, `XMLHttpRequest`, `Qt.openUrlExternally`, imports outside the SDK, obfuscation and binaries) refuse mods that go around it. Install a mod from outside the store only if you trust whoever wrote it.
+QML can't be sandboxed: any QML file can make its own `Process`. So the SDK is a **contract**, not a wall. A mod reaches the system only through its `ModContext`, whose calls check the permissions `mod.json` declares. The store's checks (`reef/scripts/mod-check.py`: a static scan for `Process`, `XMLHttpRequest`, `Qt.openUrlExternally`, imports outside the SDK, obfuscation and binaries) refuse mods that go around it. Install a mod from outside the store only if you trust whoever wrote it.
 
 ## A mod's folder
 
@@ -45,7 +45,8 @@ Uninstalling removes the folder, and nothing else in Reef changes.
 
 - `id` is reverse-DNS, and also the folder's name.
 - `sdk` is the SDK version the mod was written for. Reef loads a mod only when it supports that version.
-- A widget's `options` use edit mode's option format, as `services/Home.qml` writes them (`key`, `label`, `type: choice | switch | slider | file`, `default`, `choices`).
+- A widget's `options` use edit mode's option format, as `services/Home.qml` writes them (`key`, `label`, `type: choice | switch | slider | file`, `default`, `choices`). A choice's values are strings. `"shape": "wide"` gives a widget the wide footprint instead of the square one.
+- Any piece may have its own `icon`; otherwise it uses the mod's.
 
 ## What a mod may import
 
@@ -105,7 +106,7 @@ An `Item` whose face the bar puts in its pill.
 
 A plain object: the control center draws it like its own tiles.
 - **It sets:** `icon`, `title`, `subtitle`, `on` and `available`.
-- **It sends:** `toggled` (a press) and `held` (a long press or a right click).
+- **It sends:** `toggled` (a press) and `held` (More… in its right-click menu, or the Menu key), only for a tile whose `mod.json` entry has `"held": true`.
 
 ### Later
 
@@ -133,4 +134,10 @@ mkdir -p ~/.local/share/reef/mods
 cp -r docs/sdk/template-mod ~/.local/share/reef/mods/dev.example.tea-timer
 ```
 
-Reef shows it once Phase 2 lands. Until then, `docs/sdk/template-mod/` is the reference for how a mod is laid out.
+```bash
+reef mods enable dev.example.tea-timer
+```
+
+Turn on Settings → Mods → Allow unsigned mods first. The widget is then in edit mode's Home widgets, and the cay in its bar editor. After you change a mod's files, `reef restart` loads them again.
+
+`python3 reef/scripts/mod-check.py <folder>` checks a mod against the Store's rules.

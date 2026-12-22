@@ -88,6 +88,9 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef wallpaper [image]` | Set the wallpaper (the colors follow) |
 | `reef theme [auto\|light\|dark]` | Light or dark |
 | `reef colors` | Make new colors from the wallpaper |
+| `reef mods` | Your mods, and why one is off |
+| `reef mods enable\|disable\|remove <id>` | Turn a mod on or off, or delete it |
+| `reef mods safe [off]` | Every mod off until Reef restarts, or back on |
 | `reef widget list` | The widgets on the home screen, with their ids |
 | `reef widget add <kind>` | Add a widget: `clock`, `weather`, `media` (music), `lyrics`, `system`, `calendar`, `date`, `battery`, `notes`, `photo`, `apps` |
 | `reef widget remove <id>` | Remove one |
