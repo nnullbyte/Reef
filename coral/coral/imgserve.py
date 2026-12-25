@@ -12,8 +12,9 @@ downloads, and a small Ollama-compatible API so workflows with Ollama prompt nod
     POST /coral/images/delete       {id} the person's workflow, or an edited Reef one back to Reef's
     POST /coral/images/import       {path} a workflow file (the editor's format or API format)
     POST /coral/images/download     {workflow} its missing models; {cancel: "folder/file"}
-    POST /coral/images/settings     {image_dir?, image_workflow?, image_idle_min?, image_free_gpu?}
+    POST /coral/images/settings     {image_dir?, image_workflow?, image_idle_min?, image_free_gpu?, image_share?}
     POST /coral/images/comfy        start ComfyUI (for its own editor) → {url}
+    POST /coral/images/comfy-stop   stop the one the daemon started (`coral image run` takes its place)
     GET  /api/tags, /api/version, POST /api/generate, /api/chat   (Ollama's, answered by Coral)
 """
 from __future__ import annotations
@@ -24,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import hardware, images
+from . import hardware, images, imgshare
 
 STARTED_AT = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -33,6 +34,7 @@ class ImageSide:
     def __init__(self, daemon):
         self.d = daemon
         self.comfy = images.Comfy(daemon.s)
+        self.comfy.on_start = self._keep_shared
         self.downloads = images.Downloads()
         self.setup_proc: asyncio.subprocess.Process | None = None
         self.setup_log: list[str] = []
@@ -65,7 +67,8 @@ class ImageSide:
                 "workflows": [self.summary(w) for w in images.workflows()],
                 "models": on_disk, "downloads": dl,
                 "settings": {"image_dir": str(images.image_dir(s)), "image_workflow": s.image_workflow,
-                             "image_idle_min": s.image_idle_min, "image_free_gpu": s.image_free_gpu}}
+                             "image_idle_min": s.image_idle_min, "image_free_gpu": s.image_free_gpu,
+                             "image_share": s.image_share}}
 
     def _default_id(self) -> str:
         try:
@@ -93,23 +96,21 @@ class ImageSide:
 
     # ── workflows ─────────────────────────────────────────────────────
     def _rewrite(self, ct: str, inputs: dict) -> dict:
-        """Ollama's prompt nodes ask Coral instead (its Ollama-compatible API, below)."""
-        if ct.startswith("OllamaConnectivity"):
-            return {**inputs, "url": f"http://127.0.0.1:{self.d.port}", "model": "default"}
-        return inputs
+        return imgshare.ollama_to_coral(self.d.port)(ct, inputs)
 
     async def convert_pending(self) -> None:
-        for w in images.workflows():
-            if w.get("note") != "converting" or "ui" not in w:
-                continue
-            try:
-                info = await self.comfy.object_info()
-                api = images.convert(w["ui"], info, self._rewrite)
-                new = images.wrap(w["name"], api, "yours", w["ui"], w.get("about", ""))
-                new["id"] = w["id"]
-                images.save_workflow(new)
-            except images.ImageError as e:
-                images.save_workflow({**w, "note": str(e)})
+        images.convert_pending(await self.comfy.object_info(), self._rewrite)
+
+    async def share(self) -> None:
+        """Coral's workflows and the editor's, brought together now (imgshare.py)."""
+        if self.d.s.image_share:
+            await asyncio.to_thread(imgshare.share, await self.comfy.object_info(), self.d.port)
+
+    async def _keep_shared(self) -> None:
+        proc = self.comfy.proc
+        info = await self.comfy.object_info()
+        await imgshare.watch(lambda: proc.returncode is None, info, self.d.port, lambda: self.d.s.image_share,
+                             lambda line: print(line, flush=True))
 
     async def import_file(self, path: str) -> dict:
         p = Path(path).expanduser()

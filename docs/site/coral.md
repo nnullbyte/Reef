@@ -175,6 +175,16 @@ coral eval --results
 
 Your pictures are a carousel: turn it with the wheel, a drag or the arrow keys, and press one to see it fullscreen (the wheel zooms, Left and Right go through them). From there set it as your wallpaper, open it in Photos or move it to the trash. Coral can also make pictures in a chat.
 
+To work in ComfyUI's own editor, start it by itself:
+
+```bash
+coral image run
+```
+
+It opens in your browser and stays until Ctrl+C (**Open ComfyUI**, in Workflows & models, starts it too, but that one stops when Coral hasn't used it for a while). It has Coral's models, and Coral makes its pictures with it while it runs. `--port 8200` uses another port, `--no-browser` only starts it, and what comes after `--` goes to ComfyUI (`coral image run -- --lowvram`).
+
+**The workflows are the same in both.** Coral's are in the editor's Workflows list, Reef's in the folder **Reef**, and what you save there is in Coral a moment later. Changing, renaming or deleting one does the same in the other; a Reef one you delete comes back as Reef made it. This happens while ComfyUI runs. If you changed one in both since the last time, the editor's stays. A workflow with subgraphs shows in Coral but can't run from it: in ComfyUI, use Workflow → Export (API) and import that. Settings → Coral → Images → Share workflows with ComfyUI's editor turns it off.
+
 ## Using the computer
 
 Settings → Coral → Use the computer, off by default. In any conversation Coral can then look at the screen and use the pointer and keyboard: take a screenshot, click, drag, scroll, type and press keys, list and focus windows. It asks before every step, even in Auto (Allow everything doesn't), showing what it will do ("click at 640, 360", "type: …"); **Allow this for the conversation** stops the asking for that one kind of step. Clicks need `ydotoold`, which Coral starts when it first clicks (`systemctl --user enable --now ydotool` keeps it running). Screenshots go to the model you chose, so with a cloud model they leave this computer. A model that can see images is needed for screenshots; any model can use the window list and the keyboard.

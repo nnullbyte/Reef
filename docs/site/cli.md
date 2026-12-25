@@ -34,6 +34,7 @@ Shell commands need Reef to be running. They're also what Reef's keybinds call, 
 | `reef coral new` | Start a new conversation |
 | `reef coral run "task"` | Work on something with nobody there: `--cwd`, `--mode plan\|build\|auto\|all`, `--model`, `--json`, `--yes` |
 | `reef coral schedule` | Runs at a time: `add --at "daily 03:00" "task"`, `ls`, `on`, `off`, `run`, `log`, `rm` |
+| `reef coral image run` | ComfyUI by itself, with its editor and Coral's workflows, until Ctrl+C: `--port`, `--no-browser`, `-- --lowvram` for ComfyUI's own options |
 | `reef coral eval` | Compare models, quants and prompts on small tasks; `--results` |
 | `reef coral runs [id]` | What past runs did |
 | `reef coral plugin`, `mcp`, `memory` | Plugins, MCP servers, what Coral remembers: `ls`, `add`, `rm` |

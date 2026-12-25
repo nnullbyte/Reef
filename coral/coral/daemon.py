@@ -650,12 +650,20 @@ class Daemon:
                 s.image_idle_min = b["image_idle_min"]
             if isinstance(b.get("image_free_gpu"), bool):
                 s.image_free_gpu = b["image_free_gpu"]
+            if isinstance(b.get("image_share"), bool):
+                s.image_share = b["image_share"]
             s.save()
             return await self._json(w, 200, im.state())
         if action == "comfy":
             await im.comfy.start()
             await im.convert_pending()           # imported workflows, now that ComfyUI can name their nodes
+            await im.share()
             return await self._json(w, 200, {"url": im.comfy.base})
+        if action == "comfy-stop":
+            if im.making:
+                raise HTTPError(409, "a picture is being made")
+            await im.comfy.stop()
+            return await self._json(w, 200, {"ok": True})
         raise HTTPError(404, f"no {action!r} for images")
 
     # ── agent sessions ───────────────────────────────────────────────

@@ -9,7 +9,7 @@
 #   reef welcome [tour]          the welcome again, or the tour of coach marks
 #   reef coral [ask "…" | app | work [folder] | images | extensions | scheduled | voice | stop | new]
 #   reef coral tui | setup | ls | pull | serve | status   Coral's own command (coral/README.md)
-#   reef coral run "…" | schedule | eval | runs | plugin | mcp | memory | extras | trust | template
+#   reef coral run "…" | image run | schedule | eval | runs | plugin | mcp | memory | extras | trust | template
 #   reef notes [new | open <file> | close | status]   the Notes app (Markdown files in your notes folder)
 #   reef photos [<folder> | <file> | close | refresh | undo | status]   the Photos app
 #   reef music [now | lyrics | songs | albums | artists | close | status]   the Music app
@@ -1341,6 +1341,7 @@ cmd_shell() {
                 work) ipc coral work "$(realpath -- "${2:-.}")" ;;
                 images|extensions|scheduled) ipc coral "$1" ;;
                 tui) shift; exec coral "$@" ;;
+                image) case "${2:-}" in run|setup|import|ls) exec coral "$@" ;; *) ipc coral ask "$*" ;; esac ;;
                 setup|ls|pull|serve|run|schedule|eval|runs|plugin|mcp|memory|extras|trust|template) exec coral "$@" ;;
                 status) curl -fsS "http://127.0.0.1:8098/coral/status" 2>/dev/null || die "Coral's daemon isn't running (systemctl --user start coral)" ;;
                 *) ipc coral ask "$*" ;;

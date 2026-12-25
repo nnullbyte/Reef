@@ -18,6 +18,7 @@ Coral goes from a chat window to a workspace: it works in your projects with und
 - **Extensions**: skills, commands (`/review`, `/test`, `/commit`, `/init`, `/explain` and yours), subagents, rules for certain files, hooks, plugins, MCP servers and memory, all plain files, listed and managed in the app. A project's own hooks, servers and rules are off until you trust it.
 - **Scheduled and headless runs**: `coral run "…"` for scripts and CI, `coral schedule` and the app's Scheduled page for work at a time.
 - **A model for each task** and providers added from Settings; `/` for commands and `@` for files in the prompt box; something said while Coral works reaches it at its next step.
+- **`coral image run`** starts Coral's ComfyUI by itself, with its editor, until Ctrl+C. **Workflows are shared** between the two: what you save, change, rename or delete in ComfyUI's editor or in Coral is the same in the other (Settings → Coral → Images turns it off).
 - `coral eval`, twelve small tasks to compare models, quants and prompts with, and `coral runs`, what each run did.
 - **Coral has a logo**: a shape that opens like a flower, in a moving gradient, in the app, the Island, search, voice mode and its icon. Settings → Coral → Coral's logo sets its colors and when it moves.
 
@@ -38,6 +39,7 @@ Coral goes from a chat window to a workspace: it works in your projects with und
 - Coral skipped its check after changes when it had run something that only looked like it, and `coral run` could exit with 0 while a test failed. Only the project's own check counts now, what a command changed is checked too, and so is the last fix.
 
 ### Known issues
+- A ComfyUI workflow with subgraphs shows in Coral but can't run from it, unless you export it with Workflow → Export (API) and import that.
 - The sandbox doesn't hide other browsers' profiles (Zen, LibreWolf, Vivaldi) or Flatpak apps' data. It has no network unless you turn it on.
 - With a recent llama.cpp, the Dashboard shows 0 for what sits on the GPU and in RAM.
 - Short recordings in Spanish can be written down wrong, and listening is slow while a large model fills the GPU.

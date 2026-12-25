@@ -238,7 +238,10 @@ def default_workflow(s: Settings) -> dict:
 def save_workflow(w: dict) -> dict:
     WORKFLOWS_DIR.mkdir(parents=True, exist_ok=True)
     w = {**w, "updated": time.time()}
-    (WORKFLOWS_DIR / f"{w['id']}.json").write_text(json.dumps(w, indent=1))
+    p = WORKFLOWS_DIR / f"{w['id']}.json"
+    tmp = p.with_name(f".{p.name}.part")                # whole or not at all: imgshare.py reads them meanwhile
+    tmp.write_text(json.dumps(w, indent=1))
+    os.replace(tmp, p)
     return w
 
 
@@ -373,6 +376,39 @@ def _raw(api: dict, key: str):
 SKIP = {"Note", "MarkdownNote", "Reroute", "PrimitiveNode"}
 
 
+def is_link(v) -> bool:
+    return isinstance(v, list) and len(v) == 2 and isinstance(v[0], (str, int)) and isinstance(v[1], int)
+
+
+def node_inputs(d: dict):
+    """A node's inputs by its definition, in the editor's order: (name, type, options, whether it
+    has a widget, so a value of its own)."""
+    for group in ("required", "optional"):
+        for name, spec in (d.get("input", {}).get(group) or {}).items():
+            t = spec[0] if isinstance(spec, (list, tuple)) and spec else spec
+            opts = spec[1] if isinstance(spec, (list, tuple)) and len(spec) > 1 and isinstance(spec[1], dict) else {}
+            widget = isinstance(t, list) or t in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") or opts.get("multiline") is not None
+            yield name, t, opts, widget and not opts.get("forceInput")
+
+
+def has_control(name: str, t, opts: dict) -> bool:
+    """Whether the editor keeps "randomize" (or fixed…) after this one's value."""
+    return t == "INT" and bool(opts.get("control_after_generate") or name in ("seed", "noise_seed"))
+
+
+def widget_slots(d: dict, wv: list) -> dict[str, int]:
+    """Where each input's value is in the editor's widgets_values."""
+    out, i = {}, 0
+    for name, t, opts, widget in node_inputs(d):
+        if not widget or i >= len(wv):
+            continue
+        out[name] = i
+        i += 1
+        if has_control(name, t, opts) and i < len(wv) and wv[i] in ("fixed", "increment", "decrement", "randomize"):
+            i += 1
+    return out
+
+
 def convert(ui: dict, info: dict, rewrite=None) -> dict:
     """ComfyUI's editor format (nodes and links) to its API format, with /object_info's node
     definitions to name the widget values. Muted and bypassed nodes are left out (a bypassed
@@ -410,37 +446,19 @@ def convert(ui: dict, info: dict, rewrite=None) -> dict:
         d = info.get(n["type"])
         if not d:
             raise ImageError(f"ComfyUI doesn't know the node {n['type']} (a custom node that isn't installed?)")
-        order = []
-        for group in ("required", "optional"):
-            for name, spec in (d.get("input", {}).get(group) or {}).items():
-                order.append((name, spec))
         linked = {i["name"]: i.get("link") for i in n.get("inputs", []) if i.get("link") is not None}
-        wv = n.get("widgets_values")
-        if isinstance(wv, dict):                              # some nodes save a dict
-            wv_iter = None
-        else:
-            wv_iter = list(wv or [])
+        wv = n.get("widgets_values") or []                    # a list; some nodes save a dict
+        at = {} if isinstance(wv, dict) else widget_slots(d, wv)
         inputs = {}
-        for name, spec in order:
-            t = spec[0] if isinstance(spec, (list, tuple)) and spec else spec
-            opts = spec[1] if isinstance(spec, (list, tuple)) and len(spec) > 1 and isinstance(spec[1], dict) else {}
-            widget = isinstance(t, list) or t in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") or opts.get("multiline") is not None
-            value = None
-            if widget:
-                if wv_iter is None:
-                    value = wv.get(name) if isinstance(wv, dict) else None
-                elif wv_iter:
-                    value = wv_iter.pop(0)
-                    if t == "INT" and (opts.get("control_after_generate") or name in ("seed", "noise_seed")) and wv_iter \
-                            and isinstance(wv_iter[0], str) and wv_iter[0] in ("fixed", "increment", "decrement", "randomize"):
-                        wv_iter.pop(0)
+        for name, _, _, widget in node_inputs(d):
+            value = (wv.get(name) if isinstance(wv, dict) else wv[at[name]] if name in at else None) if widget else None
             if name in linked:
                 o = origin(linked[name])
                 if isinstance(o, tuple):                      # a primitive's value
                     inputs[name] = o[1]
                 elif o is not None:
                     inputs[name] = o
-            elif widget and value is not None:
+            elif value is not None:
                 inputs[name] = value
         if rewrite:
             inputs = rewrite(n["type"], inputs)
@@ -456,7 +474,26 @@ def wrap(name: str, api: dict, source: str = "yours", ui: dict | None = None, ab
     return w
 
 
+def convert_pending(info: dict, rewrite=None) -> None:
+    """Imported workflows, once ComfyUI can name their nodes."""
+    for w in workflows():
+        if w.get("note") != "converting" or "ui" not in w:
+            continue
+        try:
+            save_workflow({**wrap(w["name"], convert(w["ui"], info, rewrite), "yours", w["ui"], w.get("about", "")), "id": w["id"]})
+        except ImageError as e:
+            save_workflow({**w, "note": str(e)})
+
+
 # ── running ComfyUI ─────────────────────────────────────────────────────────
+def comfy_command(s: Settings, port: int) -> list[str]:
+    out, user = image_dir(s), COMFY_DIR / "user"
+    for d in (out, user):
+        d.mkdir(parents=True, exist_ok=True)
+    return [str(python()), "main.py", "--listen", "127.0.0.1", "--port", str(port), "--output-directory", str(out),
+            "--user-directory", str(user), "--disable-auto-launch", "--preview-method", "auto"]
+
+
 class Comfy:
     """ComfyUI as a child of the daemon: started on demand, stopped when idle."""
 
@@ -471,6 +508,8 @@ class Comfy:
         self._lock = asyncio.Lock()
         self._idle: asyncio.Task | None = None
         self.info: dict | None = None     # /object_info, read once per start
+        self.on_start = None              # a coroutine function, run once each time it has started here
+        self._after: asyncio.Task | None = None
 
     @property
     def base(self) -> str:
@@ -493,12 +532,8 @@ class Comfy:
                 self.state = "ready"
                 return
             self.state, self.error = "starting", ""
-            out = image_dir(self.s)
-            out.mkdir(parents=True, exist_ok=True)
             self.proc = await asyncio.create_subprocess_exec(
-                str(python()), "main.py", "--listen", "127.0.0.1", "--port", str(self.s.comfy_port),
-                "--output-directory", str(out), "--disable-auto-launch", "--preview-method", "auto",
-                cwd=str(COMFY_DIR), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+                *comfy_command(self.s, self.s.comfy_port), cwd=str(COMFY_DIR), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
                 start_new_session=True)
             asyncio.create_task(self._read_log(self.proc))
             for _ in range(240):
@@ -508,6 +543,8 @@ class Comfy:
                     self.state = "ready"
                     self.info = None
                     self.touch()
+                    if self.on_start:
+                        self._after = asyncio.create_task(self.on_start())
                     return
                 await asyncio.sleep(0.5)
             self.state = "error"

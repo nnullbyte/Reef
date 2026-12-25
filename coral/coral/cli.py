@@ -123,6 +123,9 @@ def _image(a) -> int:
             print(f"couldn't import: {e}", file=sys.stderr)
             return 1
         return 0
+    if a.icmd == "run":
+        from .imgrun import run
+        return asyncio.run(run(Settings.load(), a.port, not a.no_browser, [x for x in a.args if x != "--"]))
     for w in images.workflows():
         miss = images.missing(w)
         print(f"{w['id']:<40} {w['source']:<6} " + (f"missing {', '.join(m['file'] for m in miss)}" if miss else "ready")
@@ -301,9 +304,13 @@ def main() -> None:
     yp.add_argument("text")
     yp.add_argument("--language", default="")
     yp.add_argument("--out", default="")
-    ip = sub.add_parser("image", help="image generation (ComfyUI): setup, import, ls")
+    ip = sub.add_parser("image", help="image generation (ComfyUI): setup, run, import, ls")
     isub = ip.add_subparsers(dest="icmd", required=True)
     isub.add_parser("setup", help="install ComfyUI, its Python and custom nodes into Coral's data folder")
+    ir = isub.add_parser("run", help="ComfyUI by itself, with its editor and Coral's workflows, until Ctrl+C")
+    ir.add_argument("--port", type=int, default=0, help="another port than Coral's")
+    ir.add_argument("--no-browser", action="store_true", help="don't open the editor")
+    ir.add_argument("args", nargs=argparse.REMAINDER, metavar="-- …", help="ComfyUI's own options, such as -- --lowvram")
     im = isub.add_parser("import", help="move the models and workflows of another ComfyUI into Coral's")
     im.add_argument("folder", help="that ComfyUI's folder (the one with models/ and user/)")
     isub.add_parser("ls", help="workflows, and the models each is missing")

@@ -723,6 +723,14 @@ Column {
             current: String(root.img.image_idle_min ?? 15)
             onSelected: v => CoralImages.setSettings({ image_idle_min: parseInt(v) })
         }
+        SwitchRow {
+            width: parent.width
+            visible: root.coral.images.enabled
+            text: I18n.tr("Share workflows with ComfyUI's editor")
+            description: I18n.tr("What you save, change or delete in one is the same in the other")
+            checked: root.img.image_share ?? true
+            onToggled: CoralImages.setSettings({ image_share: !checked })
+        }
     }
 
     SettingsSection {

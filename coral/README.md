@@ -43,6 +43,7 @@ coral pull <key> [quant]    download (resumable, split-GGUF aware). HF_TOKEN is 
 coral serve [key [quant]]   the daemon: http://127.0.0.1:8098 (systemd/coral.service runs it)
 coral run "<task>"          work on something with nobody there: --cwd, --mode, --model, --json, --yes, --stdin
 coral schedule add --at "daily 03:00" --cwd ~/project "<task>"      also ls, on, off, run, log, rm
+coral image run              ComfyUI by itself, with its editor and Coral's workflows: --port, --no-browser, -- ComfyUI's options
 coral eval [--model m@quant]… [--system file] [--repeat n]          compare on small tasks; --results, --tasks
 coral runs [id]             what past runs did
 coral plugin|mcp|memory     ls, add, rm (plugins also on, off)
@@ -199,6 +200,7 @@ coral/permissions.py modes and rules                    coral/sandbox.py  bubble
 coral/checkpoints.py undo                               coral/verify.py   tests or build after changes
 coral/extras.py    skills, commands, agents, rules      coral/hooks.py, plugins.py, memory.py
 coral/runlog.py    logs                                 coral/evals.py    coral eval (evals/: the tasks)
+coral/imgshare.py  workflows, both ways with ComfyUI    coral/imgrun.py   coral image run
 coral/headless.py  coral run                            coral/schedule.py systemd timers
 coral/api.py       the daemon's workspace endpoints     tests/            unit tests, a scripted model
 coral/planner.py   fit / quant / tok/s estimator        coral/mcp.py      MCP client
