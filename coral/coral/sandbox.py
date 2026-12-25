@@ -86,7 +86,7 @@ def command(cmd: str, cwd: Path, *, write: bool = True, network: bool = False, e
         if _within(cwd, p):
             continue
         if p.is_dir() and not p.is_symlink():
-            a += ["--tmpfs", str(p)]
+            a += ["--tmpfs", str(p), "--remount-ro", str(p)]      # a write fails instead of being thrown away
         elif p.is_file():
             a += ["--ro-bind", "/dev/null", str(p.resolve())]
     return a + ["--chdir", str(cwd), "bash", "-lc", cmd]

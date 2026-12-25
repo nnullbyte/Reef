@@ -365,7 +365,7 @@ class Agent:
                 if self.ws.inside(p):
                     await asyncio.to_thread(self.checkpoints.touch, p)
             if not self._recorded:
-                await asyncio.to_thread(self.checkpoints.take, self._asked)
+                self._since = await asyncio.to_thread(self.checkpoints.take, self._asked)
                 self._recorded = True
         except Exception as e:                # undo is a help, not a condition
             self.log.write("error", text=f"checkpoint: {e}")
@@ -457,7 +457,7 @@ class Agent:
                 if self._stop:
                     a.stop()
         finally:
-            self._recorded = self._recorded or a._recorded
+            self._recorded, self._since = self._recorded or a._recorded, self._since or a._since
             self.ws.changed += [p for p in a.ws.changed if p not in self.ws.changed]
         said = next((m["content"] for m in reversed(a.messages) if m["role"] == "assistant" and m.get("content")), "")
         return context.clip(said, self.ws.limit) or "ERROR: it ended without a report"
@@ -522,6 +522,7 @@ class Agent:
         if not self.role:
             self._recorded = False
         self._asked = user_text
+        self._passed, self._same, self._moved, self._since = None, False, False, None
         self.ws.changed.clear()
         sub = "sub_" if self.role else ""
         self.log.write(sub + "turn", text=user_text[:2000], mode=self.mode)
@@ -574,10 +575,10 @@ class Agent:
                 if self.inbox:
                     continue
                 again = ""
-                if self.ws.changed and checks > 0 and not self.role:
+                if self.s.verify_rounds and (checks > 0 or checks == 0 and not self._same) and not self.role:
                     async for ev in self._verify(ask):
                         if ev.kind == "again":
-                            again = ev.text
+                            again = ev.text if checks else ""       # after the last round it's only told how it ended
                         else:
                             yield ev
                     checks -= 1
@@ -620,12 +621,15 @@ class Agent:
                     result, data = await self._use(name, args, ask)
                     ok = not result.startswith("ERROR")
                     more = await hooks.run(self.hooks, "after_tool", self.ws.cwd, {"result": result[:20000], "ok": ok}, name, args)
+                    ran = str(args.get("command")) if name == "shell" else ""
+                    if ran and re.search(r"\[exit 0(, no output)?\]$", result) and verify.counts(ran, await self._check(), self.ws.cwd):
+                        self._checked = self._passed = True
+                    elif name == "edit" and ok or name == "agent" or name.startswith("mcp__") or ran and not permissions.looks_only(ran):
+                        self._checked, self._moved, self._same = False, True, False      # what was checked may have changed
+                        self._passed = None if self._passed else self._passed
                     if name == "edit" and ok:
-                        self._checked = False
                         e = await hooks.run(self.hooks, "after_edit", self.ws.cwd, {"file": str(self.ws.path(args.get("path")))}, name, args)
                         more.text = "\n".join(x for x in (more.text, e.text) if x)
-                    elif name == "shell" and verify.counts(str(args.get("command"))) and re.search(r"\[exit 0(, no output)?\]$", result):
-                        self._checked = True
                     if more.text:
                         result += f"\n\n[From the user's hook]\n{more.text}"
                 n = loops.after(name, args, result, moved=not refused and "diff" in data)
@@ -653,10 +657,14 @@ class Agent:
             async for ev in self._wrap_up(why):
                 yield ev
         self.log.write(sub + "end", why=why, steps=step, written=written)
-        yield Event("done", data={"why": why, "steps": step, "changed": [self.ws.short(p) for p in self.ws.changed]})
+        yield Event("done", data={"why": why, "steps": step, "changed": [self.ws.short(p) for p in self.ws.changed], "checked": self._passed})
 
     _bad_calls = 0
-    _checked = False
+    _checked = False                   # nothing changed since the folder's check passed
+    _passed: bool | None = None        # how the check went this turn (None: it didn't run)
+    _same = False                      # nothing changed since it failed
+    _moved = False                     # something ran this turn that may have changed the folder
+    _since: int | None = None          # the checkpoint from before this turn's first change
     _verify_command = ""
 
     async def _wrap_up(self, why: str) -> AsyncIterator[Event]:
@@ -721,12 +729,27 @@ class Agent:
             *({"type": "image_url", "image_url": {"url": p}} for p in pics)]})
 
     # ── checking ───────────────────────────────────────────────────────
+    async def _check(self) -> str:
+        """The command that checks this folder, or ""."""
+        own = extras.project_config(self.ws.cwd).get("verify")
+        return own if isinstance(own, str) and own.strip() else await asyncio.to_thread(verify.detect, self.ws.cwd)
+
+    async def _touched(self) -> bool:
+        """Whether this turn changed the folder: by editing, or by what a command did (seen from the checkpoint)."""
+        if self.ws.changed or not self._moved or self._since is None or self.checkpoints.partial:
+            return bool(self.ws.changed)
+        try:
+            return bool(await asyncio.to_thread(self.checkpoints.changes, self._since))
+        except Exception as e:
+            self.log.write("error", text=f"checkpoint: {e}")
+            return False
+
     async def _verify(self, ask: Permission) -> AsyncIterator[Event]:
         """Run the folder's check; an "again" event holds what to tell the model when it failed."""
-        if self.s.verify == "off" or not self.work or self.mode == "plan" or self._no_verify or self._checked:
+        if self.s.verify == "off" or not self.work or self.mode == "plan" or self._no_verify or self._checked or not await self._touched():
             return
         own = extras.project_config(self.ws.cwd).get("verify")
-        cmd = own if isinstance(own, str) and own.strip() else await asyncio.to_thread(verify.detect, self.ws.cwd)
+        cmd = await self._check()
         self._verify_command = cmd
         if not cmd:
             return
@@ -761,9 +784,11 @@ class Agent:
             yield Event("verify", cmd, {"state": "skipped", "result": text})
             return
         yield Event("verify", cmd, {"state": "done" if code == 0 else "error", "result": text, "code": code})
+        self._passed = code == 0
         if code == 0:
             self._checked = True
         else:
+            self._same = True
             yield Event("again", verify.failed(cmd, code, text))
 
     # ── room in the context ────────────────────────────────────────────

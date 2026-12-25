@@ -33,12 +33,12 @@ Coral goes from a chat window to a workspace: it works in your projects with und
 - A picture attached in a conversation with tools was read as text.
 - After stopping Coral in the middle of a step, the next message could fail.
 - A command that ran out of time could leave what it had started running.
+- The first message of a new session could fail with "no such session" while the side pane was on Changes.
+- A command in the sandbox that wrote to a hidden folder, such as `~/.config/coral`, said it worked though nothing was kept. It fails now, so Coral knows to do it another way.
+- Coral skipped its check after changes when it had run something that only looked like it, and `coral run` could exit with 0 while a test failed. Only the project's own check counts now, what a command changed is checked too, and so is the last fix.
 
 ### Known issues
-- The first message of a new session can fail with "no such session" while the side pane is on Changes. Send it again.
-- A command in the sandbox that writes to a hidden folder, such as `~/.config/coral`, says it worked, but nothing is kept. Check that a skill Coral made shows in Extensions.
 - The sandbox doesn't hide other browsers' profiles (Zen, LibreWolf, Vivaldi) or Flatpak apps' data. It has no network unless you turn it on.
-- Coral can skip its own check after changes when it ran something that looks like one, so `coral run` can exit with 0 while a test fails.
 - With a recent llama.cpp, the Dashboard shows 0 for what sits on the GPU and in RAM.
 - Short recordings in Spanish can be written down wrong, and listening is slow while a large model fills the GPU.
 

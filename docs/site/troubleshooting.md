@@ -46,9 +46,6 @@ Two binds may share it. `reef doctor` lists clashes, and `reef binds` shows ever
 
 ## Something Coral did went wrong
 
-- **"No such session"** on a new session's first message: send it again. It can happen while the side pane is on Changes.
-- **A skill or another extension Coral made isn't in Extensions**: its command wrote to a folder the sandbox hides, and that isn't kept. Ask Coral to make it with its edit tool, or save the file yourself in `~/.config/coral`.
-- **Coral says it's done, but a test fails**: it can take another command for the check. Ask it to run the tests, or run them yourself.
 - **The Dashboard shows 0 on the GPU and in RAM**: a recent llama.cpp no longer says how it split the model. The model itself runs the same.
 - **"DuckDuckGo isn't taking searches from here for now"**: it limits how many it takes. Wait a while, or set your own SearXNG in Settings → Coral → Agent.
 - **A page can't be read**: some sites refuse programs, or need scripts or a sign-in. Coral says which, and looks elsewhere.

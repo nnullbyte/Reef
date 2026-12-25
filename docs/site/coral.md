@@ -148,7 +148,7 @@ Update the changelog, tag the version and… $ARGUMENTS
 From a script or CI:
 
 ```bash
-coral run "fix the failing test" --cwd ~/project        # exits with 0 when it's done
+coral run "fix the failing test" --cwd ~/project        # exits with 0 when it's done and no check failed
 git diff | coral run --stdin --mode plan "review this"
 coral schedule add --at "daily 03:00" --cwd ~/project "update the dependencies and run the tests"
 ```

@@ -288,7 +288,7 @@ class Workspace:
         if code is None:
             return f"{text}\nERROR: it took more than {timeout or self.timeout} s and was stopped"
         hint = ""
-        if code and inside and re.search(r"Read-only file system|Could not resolve host|Network is unreachable|Temporary failure in name|"
+        if inside and (code or "Read-only file system" in text) and re.search(r"Read-only file system|Could not resolve host|Network is unreachable|Temporary failure in name|"
                                          r"network error|getaddrinfo|ENOTFOUND|EAI_AGAIN|EROFS", text):
             hint = "\n(The sandbox has no network and only the folder can change. If this needs more, run it again with outside set to true.)"
         return (f"{text.rstrip()}\n[exit {code}]" if text.strip() else f"[exit {code}, no output]") + hint

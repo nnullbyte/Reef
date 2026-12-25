@@ -7,11 +7,15 @@ folder is trusted), else the first that fits what the folder is.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
 import shutil
 import subprocess
 from functools import lru_cache
 from pathlib import Path
+
+from . import permissions
 
 NO_TEST = re.compile(r"no test specified", re.I)
 
@@ -62,12 +66,36 @@ def detect(cwd: Path) -> str:
     return ""
 
 
-_CHECKS = re.compile(r"\b(pytest|unittest|tests?|check|build|tsc|vet|clippy|typecheck|ctest|jest|vitest)\b")
+# Flags that only change what a check says or when it stops, not what it checks.
+_SAYS = {"-q", "-v", "-vv", "-x", "--quiet", "--verbose", "--offline", "2>&1"}
 
 
-def counts(command: str) -> bool:
-    """Whether a command the agent ran by itself is a check of its work, so it needn't run again."""
-    return bool(_CHECKS.search(command))
+def _plain(command: str) -> list[str]:
+    """A single command's words, the ways to write the same check made one; [] for anything else (pipes, `;`, `&`…)."""
+    parts, plain = permissions.split(command)
+    if len(parts) != 1 or not plain or parts[0] != command.strip():
+        return []
+    try:
+        w = [x for x in shlex.split(command) if x not in _SAYS]
+    except ValueError:
+        return []
+    if w[:1] == ["python"]:
+        w[0] = "python3"
+    if w[:1] == ["pytest"]:
+        w[:1] = ["python3", "-m", "pytest"]
+    if len(w) > 1 and w[0] in ("npm", "pnpm", "yarn") and w[1] == "test":
+        w.insert(1, "run")
+    return w
+
+
+def counts(command: str, check: str, cwd: Path) -> bool:
+    """Whether a command the agent ran by itself is the folder's check, so that its exit code says how the work is.
+    One among others isn't: in `pytest | tail` or `pytest; git status` the code is another command's."""
+    if m := re.match(r"\s*cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+)\s*&&\s*(.+)", command, re.S):
+        if (cwd / os.path.expanduser(m[1].strip("\"'"))).resolve() != cwd.resolve():
+            return False
+        command = m[2]
+    return bool(check) and (command.strip() == check.strip() or _plain(command) == _plain(check) != [])
 
 
 def failed(command: str, code: int | None, output: str) -> str:

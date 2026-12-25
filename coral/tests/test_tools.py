@@ -4,7 +4,7 @@ import time
 import unittest
 
 from coral import context, sandbox, tools, verify
-from coral.config import HOME
+from coral.config import CONFIG_DIR, HOME
 from coral.tools import Workspace
 
 from .fake import Case
@@ -139,6 +139,18 @@ class Sandboxed(Case):
         self.assertNotIn("[exit 0", await self.sh("exec 3<>/dev/tcp/1.1.1.1/53"))
         self.assertIn("0\n", await self.sh("find /run -type s 2>/dev/null | wc -l"))
 
+    async def test_writing_to_what_is_hidden_fails(self):
+        for d in (HOME / ".ssh", CONFIG_DIR):
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "there").write_text("private")
+            self.assertNotIn("there", await self.sh(f"ls -A {d}"))
+            for command in (f"echo a > {d}/new && cat {d}/new", f"mkdir -p {d}/skills/x && echo a > {d}/skills/x/SKILL.md"):
+                r = await self.sh(command)
+                self.assertNotIn("[exit 0", r)
+                self.assertIn("outside set to true", r)
+            self.assertEqual([p.name for p in d.iterdir() if p.name in ("new", "skills")], [])
+            self.assertEqual((d / "there").read_text(), "private")
+
     async def test_git_hooks_cant_be_planted(self):
         self.put(".git/hooks/x", "")
         self.assertNotIn("[exit 0", await self.sh("echo evil > .git/hooks/pre-commit"))
@@ -181,6 +193,16 @@ class Verify(Case):
         self.put("package.json", '{"scripts": {"test": "echo \\"Error: no test specified\\" && exit 1", "build": "tsc"}}')
         if tools.shutil.which("npm"):
             self.assertEqual(verify.detect(self.dir), "npm run build")
+
+    def test_what_counts_as_the_check(self):
+        py, npm = "python3 -m pytest -q -x", "npm run test"
+        for command, check in (("pytest", py), ("python -m pytest -v 2>&1", py), (f"cd {self.dir} && pytest -q", py), ("npm test", npm),
+                               ("go build ./... && go test ./...", "go build ./... && go test ./..."), ("cargo test", "cargo test --quiet --offline")):
+            self.assertTrue(verify.counts(command, check, self.dir), command)
+        for command, check in (("ls tests", py), ("cat tests/test_a.py", py), ("pytest | tail -3", py), ("pytest; git status", py), ("pytest || true", py), ("pytest &", py),
+                               ("pytest\ntrue", py), ("! pytest", py), ("pytest tests/test_a.py", py), ("cd / && pytest", py), ("git stash && pytest && git stash pop", py),
+                               ("pytest --co", py), ("echo $(pytest)", py), ("pytest > out", py), ("npm run build", npm), ("make test", ""), ("", "")):
+            self.assertFalse(verify.counts(command, check, self.dir), command)
 
 
 if __name__ == "__main__":

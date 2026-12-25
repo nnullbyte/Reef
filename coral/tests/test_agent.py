@@ -4,7 +4,7 @@ import json
 import shutil
 import unittest
 
-from coral import extras, memory, sandbox
+from coral import extras, memory, sandbox, verify
 from coral.agent import repeating
 
 from .fake import Case, Fake, call
@@ -225,9 +225,45 @@ class Checked(Case):
         self.assertEqual(why, "done")
 
     async def test_it_doesnt_run_what_the_agent_just_ran(self):
-        async with Fake(self.fix("a - b", "a + b"), [call("shell", {"command": "python3 -m unittest -q test_calc"})], "Fixed.") as f:
+        ran = lambda b: [call("shell", {"command": f"cd {self.dir} && " + verify.detect(self.dir)})]
+        async with Fake(self.fix("a - b", "a + b"), ran, "Fixed.") as f:
             ev, _, _ = await self.turn(self.agent(f), "fix it", "yes")
         self.assertEqual([e for e in ev if e.kind == "verify"], [])
+        self.assertIs(ev[-1].data["checked"], True)
+
+    @unittest.skipUnless(SANDBOX, "no sandbox")
+    async def test_what_only_looks_like_the_check_isnt_it(self):
+        check = verify.detect(self.dir)
+        for command in ("cat test_calc.py", f"{check} 2>&1 | tail -3", f"{check}; echo", f"{check} || true", "python3 -m unittest -q test_calc.T.none; true"):
+            self.put("calc.py", "def add(a, b):\n    return a - b\n")
+            async with Fake(self.fix("a - b", "a * b"), [call("shell", {"command": command})], "Done.") as f:
+                ev, _, _ = await self.turn(self.agent(f, verify_rounds=1), "fix it")
+            self.assertIn("error", [e.data["state"] for e in ev if e.kind == "verify"], command)
+            self.assertIs(ev[-1].data["checked"], False, command)
+
+    @unittest.skipUnless(SANDBOX and shutil.which("git"), "no sandbox or no git")
+    async def test_what_a_command_changes_is_checked(self):
+        sed = [call("shell", {"command": "sed -i 's/a - b/a * b/' calc.py"})]
+        async with Fake(sed, "Done.") as f:
+            ev, _, _ = await self.turn(self.agent(f, verify_rounds=1), "fix it")
+        self.assertIs(ev[-1].data["checked"], False)
+        # After it passed, too.
+        self.put("calc.py", "def add(a, b):\n    return a + b\n")
+        async with Fake([call("edit", {"path": "calc.py", "old": "a + b", "new": "b + a"})], lambda b: [call("shell", {"command": verify.detect(self.dir)})],
+                        [call("shell", {"command": "sed -i 's/b + a/b - a/' calc.py"})], "Done.") as f:
+            ev, _, _ = await self.turn(self.agent(f, verify_rounds=1), "fix it")
+        self.assertIs(ev[-1].data["checked"], False)
+        # A command that changes nothing isn't a reason to.
+        async with Fake([call("shell", {"command": "python3 -c 'print(1)'"})], "One.") as f:
+            ev, _, _ = await self.turn(self.agent(f), "what's 1")
+        self.assertEqual(([e for e in ev if e.kind == "verify"], ev[-1].data["checked"]), ([], None))
+
+    @unittest.skipUnless(SANDBOX, "no sandbox")
+    async def test_the_last_fix_is_checked_too(self):
+        async with Fake(self.fix("a - b", "a * b"), "Fixed.", self.fix("a * b", "a + b"), "Now it is.") as f:
+            ev, _, _ = await self.turn(self.agent(f, verify_rounds=1), "fix it")
+        self.assertEqual([e.data["state"] for e in ev if e.kind == "verify"], ["running", "error", "running", "done"])
+        self.assertIs(ev[-1].data["checked"], True)
 
     @unittest.skipUnless(SANDBOX, "no sandbox")
     async def test_it_gives_up_at_some_point(self):
@@ -236,7 +272,8 @@ class Checked(Case):
             a = self.agent(f, verify_rounds=2)
             f.script.insert(1, "Fixed.")
             ev, _, _ = await self.turn(a, "fix it")
-        self.assertEqual(sum(e.kind == "verify" and e.data["state"] == "error" for e in ev), 2)
+        self.assertEqual(sum("[Automatic check]" in str(m["content"]) for m in a.messages if m["role"] == "user"), 2)
+        self.assertEqual(sum(e.kind == "verify" and e.data["state"] == "error" for e in ev), 3)      # the last fix is checked, not sent back
 
     async def test_it_asks_where_commands_ask_and_only_after_changes(self):
         async with Fake("Nothing to do.") as f:

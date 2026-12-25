@@ -11,4 +11,4 @@ These are plain files. For every folder they go in ~/.config/coral; for one proj
 - hooks.json: {"after_edit": [{"match": "edit(*.py)", "command": "ruff format \"$CORAL_FILE\""}]}. Events: session_start, prompt, before_tool (exit 2 stops it), after_tool, after_edit, stop, session_end.
 - A plugin is a folder with plugin.json ({"name", "description", "version"}) and any of the above, installed with `coral plugin add <folder or git address>`.
 
-Ask what it should do if that isn't clear, write the file, and show it.
+Ask what it should do if that isn't clear, write the file with the edit tool (commands in the sandbox can't see or change ~/.config/coral), and show it.

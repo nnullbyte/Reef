@@ -127,12 +127,10 @@ async def once(prompt: str, cwd: Path, *, s: Settings | None = None, mode: str =
             elif ev.kind == "tool_result":
                 ok = not ev.data["result"].startswith("ERROR") and not ev.data.get("denied")
                 out["tools"].append({"name": ev.text, "ok": ok})
-            elif ev.kind == "verify" and ev.data["state"] in ("done", "error"):
-                out["checked"] = ev.data["state"] == "done"
             elif ev.kind == "error":
                 out["errors"].append(ev.text)
             elif ev.kind == "done":
-                out.update(why=ev.data["why"], steps=ev.data["steps"], changed=ev.data["changed"])
+                out.update(why=ev.data["why"], steps=ev.data["steps"], changed=ev.data["changed"], checked=ev.data.get("checked"))
     try:
         if base:
             await go(base)

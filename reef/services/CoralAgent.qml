@@ -35,7 +35,11 @@ Singleton {
     id: root
 
     property var _sessions: ({})          // conversation → session id
-    // The turns under way: conversation → { messages, text, req, retry, junk, status, loading }.
+    // Sessions being made: conversation → what waits for it. One at a time, since the daemon
+    // closes the one a conversation had when it makes another.
+    property var _making: ({})
+    property int _turns: 0
+    // The turns under way: conversation → { turn, messages, text, req, retry, junk, status, loading }.
     property var runs: ({})
     readonly property var run: runs[Coral.chatId] ?? null
     readonly property bool running: run !== null
@@ -161,7 +165,7 @@ Singleton {
     // ── a turn ──────────────────────────────────────────────────
     function send(text) {
         const chat = Coral.chatId;
-        runs = _with(runs, chat, { messages: Coral.messages, text: text, req: null, retry: false, junk: "", status: 0, loading: "" });
+        runs = _with(runs, chat, { turn: ++_turns, messages: Coral.messages, text: text, req: null, retry: false, junk: "", status: 0, loading: "" });
         Coral.status = "thinking";
         const sid = _sessions[chat];
         if (sid)
@@ -170,16 +174,40 @@ Singleton {
             _create(chat, text);
     }
 
+    // Make a session; `cb` runs before anything that waits for it.
+    function _make(chat, body, cb, slow) {
+        _making[chat] = [];
+        CoralEngine._call("POST", "/coral/agent", Object.assign({ chat: chat, instructions: Coral.agentInstructions(body.cwd === "~"),
+            computer: computerUse, images: imagesOn, display: _display() }, body), (ok, r) => {
+            const waiting = _making[chat] ?? [];
+            delete _making[chat];
+            cb(ok, r);
+            for (const next of waiting)
+                next();
+        }, slow);
+    }
+
     function _create(chat, text) {
+        const turn = runs[chat]?.turn;
+        if (turn === undefined)
+            return;                      // stopped meanwhile
+        _sessions = _with(_sessions, chat, undefined);
+        if (_making[chat]) {
+            // The changes asked for one first: this one holds the conversation without the question.
+            _making[chat].push(() => {
+                if (runs[chat]?.turn === turn)
+                    _create(chat, text);
+            });
+            return;
+        }
         const history = (runs[chat]?.messages ?? []).slice(0, -1)
             .filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text ?? "") !== "")
             .map(m => ({ role: m.role, content: m.text }));
         const c = chat === Coral.chatId ? { folder: Coral.folder, mode: Coral.agentMode, model: _model() } : Coral.chats.find(c => c.id === chat);
         const folder = c?.folder || "~";
         CoralEngine.start();
-        CoralEngine._call("POST", "/coral/agent", { cwd: folder, chat: chat, model: c?.model || _model(), mode: Coral.normalMode(c?.mode), history: history,
-            instructions: Coral.agentInstructions(folder === "~"), computer: computerUse, images: imagesOn, display: _display() }, (ok, r) => {
-            if (!runs[chat])
+        _make(chat, { cwd: folder, model: c?.model || _model(), mode: Coral.normalMode(c?.mode), history: history }, (ok, r) => {
+            if (runs[chat]?.turn !== turn)
                 return;                  // stopped meanwhile
             if (!ok) {
                 _fail(chat, folder === "~" ? I18n.tr("Coral couldn't start: %1", r) : I18n.tr("Coral couldn't start working in %1: %2", folder, r));
@@ -215,9 +243,12 @@ Singleton {
             return cb(_sessions[chat]);
         if (chat === "" || Coral.folder === "")
             return cb("");
+        if (_making[chat]) {
+            _making[chat].push(() => chat === Coral.chatId ? ensure(cb) : cb(_sessions[chat] ?? ""));
+            return;
+        }
         const history = Coral.messages.filter(m => (m.role === "user" || m.role === "assistant") && !m.error && (m.text ?? "") !== "").map(m => ({ role: m.role, content: m.text }));
-        CoralEngine._call("POST", "/coral/agent", { cwd: Coral.folder, chat: chat, model: _model(), mode: Coral.agentMode, history: history,
-            instructions: Coral.agentInstructions(false), computer: computerUse, images: imagesOn, display: _display() }, (ok, r) => {
+        _make(chat, { cwd: Coral.folder, model: _model(), mode: Coral.agentMode, history: history }, (ok, r) => {
             if (ok)
                 _sessions = _with(_sessions, chat, r.id);
             cb(ok ? r.id : "");
