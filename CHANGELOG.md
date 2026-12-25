@@ -4,7 +4,7 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
-## [1.8.0] - Unreleased
+## [1.8.0] - 2026-12-25
 
 Coral goes from a chat window to a workspace: it works in your projects with undo, a sandbox and checks, looks things up on the web, and has a logo.
 
