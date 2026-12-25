@@ -13,9 +13,10 @@ A workflow file is Coral's own wrapper around ComfyUI's API format:
 
     {"id", "name", "about", "source": "reef" | "yours", "api": {<ComfyUI API prompt>},
      "params": {"prompt": [[node, input], …], "negative", "seed", "steps", "cfg", "width",
-                "height", "count"},           # where each simple setting lives in "api"
+                "height", "count", "image"},  # where each simple setting lives in "api"
      "models": [{"file", "folder", "url"?, "size_gb"?}],   # what it loads, and where to get it
      "ui": {<the workflow as ComfyUI's editor saved it>}?,  # kept for imports, to convert again
+     "edit"?: true,                             # it changes a picture, so it needs one ("image")
      "note"?: str}                              # why it can't run yet (needs converting, a node…)
 
 `make()` runs one: the simple settings over the workflow's own values, a progress stream
@@ -26,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import copy
+import hashlib
 import json
 import os
 import random
@@ -54,7 +56,8 @@ CUSTOM_NODES = {
 }
 TORCH_INDEX = {"cuda": "https://download.pytorch.org/whl/cu130", "rocm": "https://download.pytorch.org/whl/rocm6.4",
                "cpu": "https://download.pytorch.org/whl/cpu"}
-PARAMS = ("prompt", "negative", "seed", "steps", "cfg", "width", "height", "count")
+PARAMS = ("prompt", "negative", "seed", "steps", "cfg", "width", "height", "count", "image")
+PICTURES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}      # what a workflow can be given
 
 # Which loader input names a file in which models folder.
 LOADERS = {
@@ -228,11 +231,19 @@ def default_workflow(s: Settings) -> dict:
     """The chosen default, or, while it can't run (its models aren't here), the first that can."""
     try:
         w = workflow(s.image_workflow)
-        if runnable(w):
+        if runnable(w) and not w.get("edit"):
             return w
     except ImageError:
         w = None
-    return next((x for x in workflows() if runnable(x)), w) or workflow(s.image_workflow)
+    return next((x for x in workflows() if runnable(x) and not x.get("edit")), w) or workflow(s.image_workflow)
+
+
+def edit_workflow() -> dict:
+    """The one that changes a picture: the first that can run, or the first."""
+    all_ = [w for w in workflows() if w.get("edit")]
+    if not all_:
+        raise ImageError("no workflow here changes pictures")
+    return next((w for w in all_ if runnable(w)), all_[0])
 
 
 def save_workflow(w: dict) -> dict:
@@ -295,8 +306,8 @@ def find_params(api: dict) -> dict:
             return str(nid)
         if ct.startswith("CLIPTextEncode") and isinstance(n["inputs"].get("text"), list):
             return text_node(src(n["inputs"]["text"]), depth + 1)
-        if ct.startswith("Primitive") and "value" in n.get("inputs", {}):
-            return str(nid)
+        if ct.startswith("Primitive") and "value" in n.get("inputs", {}) or isinstance(n.get("inputs", {}).get("prompt"), str):
+            return str(nid)                               # a text of its own, or a node that writes one from a prompt
         for v in n.get("inputs", {}).values():
             if (s := src(v)) is not None and (t := text_node(s, depth + 1)):
                 return t
@@ -315,14 +326,19 @@ def find_params(api: dict) -> dict:
                 elif (s := src(ins.get(name))) is not None and "value" in api.get(str(s), {}).get("inputs", {}) \
                         and not isinstance(api[str(s)]["inputs"]["value"], list) and [str(s), "value"] not in p[key]:
                     p[key].append([str(s), "value"])     # a number node feeding it
+        if ct == "RepeatLatentBatch" and isinstance(ins.get("amount"), int):
+            p["count"].append([nid, "amount"])
         sides = (("positive", "prompt"), ("negative", "negative"))
         if "Guider" in ct and "positive" not in ins:
             sides = (("conditioning", "prompt"),)       # BasicGuider: one conditioning
         for side, key in sides:
             if side in ins and (s := src(ins[side])) is not None and (t := text_node(s)):
-                field = "value" if api[t]["class_type"].startswith("Primitive") else "text"
+                field = "value" if api[t]["class_type"].startswith("Primitive") else "text" if "text" in api[t]["inputs"] else "prompt"
                 if [t, field] not in p[key]:
                     p[key].append([t, field])
+    pics = [nid for nid, n in api.items() if n.get("class_type") == "LoadImage"]
+    if len(pics) == 1:                                    # with more, which one isn't clear
+        p["image"] = [[pics[0], "image"]]
     # A text that feeds both sides (an idea a prompt writer expands) is the prompt, not a negative.
     p["negative"] = [t for t in p["negative"] if t not in p["prompt"]]
     return {k: v for k, v in p.items() if v}
@@ -380,14 +396,25 @@ def is_link(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and isinstance(v[0], (str, int)) and isinstance(v[1], int)
 
 
-def node_inputs(d: dict):
+def node_inputs(d: dict, value=lambda name: None, names=()):
     """A node's inputs by its definition, in the editor's order: (name, type, options, whether it
-    has a widget, so a value of its own)."""
+    has a widget, so a value of its own). A choice with inputs of its own ("resize_type" and
+    "resize_type.multiple") has those of the one `value(name)` says; a list that grows ("images"
+    and "images.image1") has the ones in `names`."""
     for group in ("required", "optional"):
         for name, spec in (d.get("input", {}).get(group) or {}).items():
             t = spec[0] if isinstance(spec, (list, tuple)) and spec else spec
             opts = spec[1] if isinstance(spec, (list, tuple)) and len(spec) > 1 and isinstance(spec[1], dict) else {}
             widget = isinstance(t, list) or t in ("INT", "FLOAT", "STRING", "BOOLEAN", "COMBO") or opts.get("multiline") is not None
+            if t == "COMFY_AUTOGROW_V3":
+                kind = next((s[0] for g in (opts.get("template", {}).get("input") or {}).values() for s in g.values()), "*")
+                yield from ((x, kind, {}, False) for x in names if x.startswith(name + "."))
+                continue
+            if t == "COMFY_DYNAMICCOMBO_V3":
+                yield name, [o["key"] for o in opts.get("options", [])], {}, True
+                chosen = next((o for o in opts.get("options", []) if o["key"] == value(name)), {})
+                yield from ((f"{name}.{n}", *more) for n, *more in node_inputs({"input": chosen.get("inputs", {})}))
+                continue
             yield name, t, opts, widget and not opts.get("forceInput")
 
 
@@ -399,7 +426,7 @@ def has_control(name: str, t, opts: dict) -> bool:
 def widget_slots(d: dict, wv: list) -> dict[str, int]:
     """Where each input's value is in the editor's widgets_values."""
     out, i = {}, 0
-    for name, t, opts, widget in node_inputs(d):
+    for name, t, opts, widget in node_inputs(d, lambda n: wv[out[n]] if n in out else None):
         if not widget or i >= len(wv):
             continue
         out[name] = i
@@ -432,7 +459,7 @@ def convert(ui: dict, info: dict, rewrite=None) -> dict:
             return origin(inp.get("link"), depth + 1)
         if n.get("mode") == 4:                                # bypassed: same type through
             for inp in n.get("inputs", []):
-                if inp.get("type") == l[5] and inp.get("link") is not None:
+                if l[5] in str(inp.get("type")).split(",") and inp.get("link") is not None:
                     return origin(inp["link"], depth + 1)
             return None
         if n["type"] == "PrimitiveNode":
@@ -450,8 +477,9 @@ def convert(ui: dict, info: dict, rewrite=None) -> dict:
         wv = n.get("widgets_values") or []                    # a list; some nodes save a dict
         at = {} if isinstance(wv, dict) else widget_slots(d, wv)
         inputs = {}
-        for name, _, _, widget in node_inputs(d):
-            value = (wv.get(name) if isinstance(wv, dict) else wv[at[name]] if name in at else None) if widget else None
+        own = wv.get if isinstance(wv, dict) else lambda name: wv[at[name]] if name in at else None
+        for name, _, _, widget in node_inputs(d, own, list(linked)):
+            value = own(name) if widget else None
             if name in linked:
                 o = origin(linked[name])
                 if isinstance(o, tuple):                      # a primitive's value
@@ -597,6 +625,26 @@ class Comfy:
                 self.info = r.json()
         return self.info
 
+    async def give(self, path: str) -> str:
+        """Hand ComfyUI a picture; what LoadImage calls it. Among its temporary files, by what's in
+        it: they go when ComfyUI does, and the same picture is there once."""
+        p = Path(path).expanduser()
+        kind = PICTURES.get(p.suffix.lower())
+        if not kind:
+            raise ImageError(f"{p.name} isn't a picture ComfyUI reads ({', '.join(x[1:] for x in PICTURES)})")
+        try:
+            data = await asyncio.to_thread(p.read_bytes)
+        except OSError as e:
+            raise ImageError(f"couldn't read {p.name}: {e.strerror}")
+        await self.start()
+        name = hashlib.sha256(data).hexdigest()[:20] + p.suffix.lower()
+        async with httpx.AsyncClient(timeout=60) as c:
+            r = await c.post(self.base + "/upload/image", files={"image": (name, data, kind)},
+                             data={"type": "temp", "subfolder": "coral", "overwrite": "true"})
+        if r.status_code != 200:
+            raise ImageError(f"ComfyUI didn't take {p.name} ({r.status_code})")
+        return f"coral/{r.json()['name']} [temp]"
+
     async def run(self, api: dict, emit) -> list[str]:
         """Queue `api`, hand progress to `emit` ({kind: progress, step, total} and {kind:
         preview, path}), and return the saved pictures' paths."""
@@ -612,6 +660,7 @@ class Comfy:
                         raise ImageError(_prompt_error(r))
                     pid = r.json()["prompt_id"]
                 preview = Path(tempfile.gettempdir()) / f"coral-preview-{cid}.jpg"
+                writing = False
                 while True:
                     op, data = await asyncio.wait_for(ws.recv(), 1800)
                     if op == 2 and len(data) > 8:
@@ -626,7 +675,11 @@ class Comfy:
                     t, d = msg.get("type"), msg.get("data", {})
                     if d.get("prompt_id") not in (None, pid):
                         continue
-                    if t == "progress":
+                    if t == "progress" and "MagicPrompt" in api.get(str(d.get("node")), {}).get("class_type", ""):
+                        if not writing:                   # its words, up to a most it won't reach: no steps to show
+                            writing = True
+                            await emit({"kind": "status", "text": "writing"})
+                    elif t == "progress":
                         await emit({"kind": "progress", "step": d.get("value", 0), "total": d.get("max", 0)})
                     elif t == "execution_error":
                         raise ImageError(f"{d.get('node_type', '')}: {d.get('exception_message', 'failed')}".strip(": "))

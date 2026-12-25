@@ -4,6 +4,12 @@ All notable changes to Reef are listed here. Reef follows [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- **Change a picture with Ideogram 4.6**: add one in Coral's Images page (or right-click one of yours → Change this picture), or attach it in a chat, and say what to change. The rest stays as it was, and the original isn't touched.
+
+### Fixed
+- Workflows from ComfyUI's editor with its newer nodes (a choice with settings of its own, inputs that grow) lost some of their values in Coral.
+
 ## [1.8.0] - 2026-12-25
 
 Coral goes from a chat window to a workspace: it works in your projects with undo, a sandbox and checks, looks things up on the web, and has a logo.

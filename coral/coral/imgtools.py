@@ -1,7 +1,8 @@
 """Image tools for the agent (sessions with images on): Coral makes pictures with ComfyUI.
 
     make_image       a picture from a prompt, with the default workflow or a named one, and
-                     optional size, steps, seed, count; no asking (it's what was asked for)
+                     optional size, steps, seed, count; with `image`, that picture changed as the
+                     prompt says (into a new file); no asking (it's what was asked for)
     image_workflows  the workflows: what each is for, its settings and whether it can run
     change_workflow  lasting changes to a workflow's settings (or "node.input" for any other
                      value), asking first with the change shown
@@ -12,6 +13,7 @@ The person's answer of "always" covers one tool for the session, as with any too
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from . import images
 
@@ -26,8 +28,9 @@ def _fn(name, desc, props, required=()):
 SCHEMAS = [
     _fn("make_image", "Make a picture with ComfyUI. Write a detailed, visual prompt in English (subject, setting, "
         "light, style, composition). Size in pixels (multiples of 16; 1024x1024 square, 1920x1088 wallpaper, 832x1216 "
-        "portrait). Leave workflow out for the default one.",
-        {"prompt": S, "negative": S, "workflow": S, "width": I, "height": I, "steps": I, "seed": I,
+        "portrait). Leave workflow out for the default one. To change a picture there is, give its path as image and say "
+        "in prompt only what to change and what must stay (it keeps its size, and the file stays as it is).",
+        {"prompt": S, "image": S, "negative": S, "workflow": S, "width": I, "height": I, "steps": I, "seed": I,
          "count": {"type": "integer", "minimum": 1, "maximum": 4}}, ["prompt"]),
     _fn("image_workflows", "List the image workflows: what each is good at, its current settings, and whether it can run.", {}),
     _fn("change_workflow", "Change a workflow's settings for good (the person approves). changes: {setting: value} with "
@@ -43,7 +46,8 @@ PROMPT = """
 # Making images
 You can make pictures (make_image) with ComfyUI on this computer. When the user asks for an image, a
 wallpaper or an illustration, make it rather than describing it: write a rich visual prompt. The picture
-is shown to the user; don't paste its path unless asked. Use image_workflows to pick a workflow for the
+is shown to the user; don't paste its path unless asked. To change a picture (one you made, or one the
+user gave), call make_image with its path as image. Use image_workflows to pick a workflow for the
 job, and change_workflow or use_workflow when the user asks for different settings that should last."""
 
 
@@ -51,6 +55,7 @@ class ImageTools:
     def __init__(self, side):
         self.side = side          # imgserve.ImageSide
         self.emit = None          # the turn's emit, for progress
+        self.path = Path          # a path as the session means it (from its folder)
 
     def preview(self, name: str, a: dict) -> str:
         if name == "use_workflow":
@@ -73,14 +78,15 @@ class ImageTools:
         except images.ImageError as e:
             return f"ERROR: {e}"
 
-    async def t_make_image(self, prompt, negative=None, workflow=None, width=None, height=None, steps=None, seed=None, count=None):
-        w = images.workflow(workflow) if workflow else images.default_workflow(self.side.d.s)
+    async def t_make_image(self, prompt, negative=None, workflow=None, width=None, height=None, steps=None, seed=None, count=None, image=None):
+        w = images.workflow(workflow) if workflow else images.edit_workflow() if image else images.default_workflow(self.side.d.s)
 
         async def emit(ev):
             if self.emit:
                 await self.emit({"kind": "image_progress", "text": "make_image", "data": ev})
         req = {"workflow": w["id"], "prompt": prompt, "negative": negative, "width": width, "height": height,
-               "steps": steps, "seed": seed, "count": count}
+               "steps": steps, "seed": seed, "count": count,
+               "image": str(self.path(image)) if image else None}
         paths = await self.side.make({k: v for k, v in req.items() if v is not None}, emit)
         if not paths:
             return "ERROR: ComfyUI finished without saving a picture"
@@ -93,7 +99,7 @@ class ImageTools:
             state = "can't run: " + w["note"] if w.get("note") and w["note"] != "converting" else \
                 ("needs downloads: " + ", ".join(m["file"] for m in miss)) if miss else "ready"
             default = " (default)" if w["id"] == self.side._default_id() else ""
-            rows.append(f"- {w['id']}{default}: {w['name']} — {w.get('about', '')} [{state}] settings "
+            rows.append(f"- {w['id']}{default}: {w['name']} — {w.get('about', '')} [{state}]{' changes a picture (image)' if w.get('edit') else ''} settings "
                         + json.dumps({k: _short(v) for k, v in images.values(w).items()}))
         return "\n".join(rows) or "No workflows."
 

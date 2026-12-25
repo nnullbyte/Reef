@@ -1,0 +1,350 @@
+{
+ "id": "reef-ideogram-4-6-edit",
+ "name": "Ideogram 4.6 Edit",
+ "source": "reef",
+ "order": 3.5,
+ "about": "Changes a picture you give it, and keeps the rest as it was \u00b7 12 steps",
+ "api": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+    "type": "ideogram4",
+    "device": "default"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   }
+  },
+  "4": {
+   "class_type": "LoraLoader",
+   "inputs": {
+    "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+    "strength_model": 0.0,
+    "strength_clip": 1.0,
+    "model": [
+     "1",
+     0
+    ],
+    "clip": [
+     "2",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "Only for writing the caption"
+   }
+  },
+  "5": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": "example.png"
+   },
+   "_meta": {
+    "title": "The picture to change"
+   }
+  },
+  "6": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "5",
+     0
+    ]
+   }
+  },
+  "7": {
+   "class_type": "ComfyMathExpression",
+   "inputs": {
+    "expression": "min(2, a * b / 1048576)",
+    "values.a": [
+     "6",
+     0
+    ],
+    "values.b": [
+     "6",
+     1
+    ]
+   },
+   "_meta": {
+    "title": "At most 2 megapixels"
+   }
+  },
+  "8": {
+   "class_type": "ImageScaleToTotalPixels",
+   "inputs": {
+    "image": [
+     "5",
+     0
+    ],
+    "upscale_method": "lanczos",
+    "megapixels": [
+     "7",
+     0
+    ],
+    "resolution_steps": 1
+   }
+  },
+  "20": {
+   "class_type": "ResizeImageMaskNode",
+   "inputs": {
+    "input": [
+     "8",
+     0
+    ],
+    "resize_type": "stretch to multiple",
+    "resize_type.multiple": 32,
+    "scale_method": "lanczos"
+   }
+  },
+  "21": {
+   "class_type": "GetImageSize",
+   "inputs": {
+    "image": [
+     "20",
+     0
+    ]
+   }
+  },
+  "22": {
+   "class_type": "Ideogram46MagicPrompt",
+   "inputs": {
+    "clip": [
+     "4",
+     1
+    ],
+    "prompt": "Make it night, with the lights on",
+    "seed": 42,
+    "max_length": 8192,
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8,
+    "images.image1": [
+     "8",
+     0
+    ]
+   },
+   "_meta": {
+    "title": "What to change"
+   }
+  },
+  "9": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "text": [
+     "22",
+     0
+    ],
+    "clip": [
+     "2",
+     0
+    ]
+   }
+  },
+  "23": {
+   "class_type": "ReferenceMultiLatent",
+   "inputs": {
+    "positive": [
+     "9",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ],
+    "resolution": "keep resolution",
+    "images.image0": [
+     "20",
+     0
+    ]
+   }
+  },
+  "12": {
+   "class_type": "BasicGuider",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "conditioning": [
+     "23",
+     0
+    ]
+   }
+  },
+  "10": {
+   "class_type": "KSamplerSelect",
+   "inputs": {
+    "sampler_name": "euler"
+   }
+  },
+  "11": {
+   "class_type": "RandomNoise",
+   "inputs": {
+    "noise_seed": 0
+   }
+  },
+  "15": {
+   "class_type": "Ideogram4Scheduler",
+   "inputs": {
+    "steps": 12,
+    "width": [
+     "21",
+     0
+    ],
+    "height": [
+     "21",
+     1
+    ],
+    "mu": 1.25,
+    "std": 2.25,
+    "alpha": 0.25
+   }
+  },
+  "17": {
+   "class_type": "RepeatLatentBatch",
+   "inputs": {
+    "samples": [
+     "23",
+     2
+    ],
+    "amount": 1
+   }
+  },
+  "13": {
+   "class_type": "SamplerCustomAdvanced",
+   "inputs": {
+    "noise": [
+     "11",
+     0
+    ],
+    "guider": [
+     "12",
+     0
+    ],
+    "sampler": [
+     "10",
+     0
+    ],
+    "sigmas": [
+     "15",
+     0
+    ],
+    "latent_image": [
+     "17",
+     0
+    ]
+   }
+  },
+  "14": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "13",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   }
+  },
+  "19": {
+   "class_type": "Ideogram46Snapback",
+   "inputs": {
+    "image": [
+     "14",
+     0
+    ],
+    "reference": [
+     "8",
+     0
+    ],
+    "change_threshold": 15.0,
+    "blur": 8.0,
+    "feather": 60.0,
+    "shade_match": true
+   },
+   "_meta": {
+    "title": "Keep what didn't change"
+   }
+  },
+  "18": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "ideogram-edit",
+    "images": [
+     "19",
+     0
+    ]
+   }
+  }
+ },
+ "params": {
+  "image": [
+   [
+    "5",
+    "image"
+   ]
+  ],
+  "prompt": [
+   [
+    "22",
+    "prompt"
+   ]
+  ],
+  "seed": [
+   [
+    "11",
+    "noise_seed"
+   ]
+  ],
+  "steps": [
+   [
+    "15",
+    "steps"
+   ]
+  ],
+  "count": [
+   [
+    "17",
+    "amount"
+   ]
+  ]
+ },
+ "models": [
+  {
+   "file": "ideogram_4.6_int8_convrot.safetensors",
+   "folder": "diffusion_models",
+   "size_gb": 9.59
+  },
+  {
+   "file": "qwen3vl_8b_int8_convrot.safetensors",
+   "folder": "text_encoders",
+   "size_gb": 9.35,
+   "url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+  },
+  {
+   "file": "flux2-vae.safetensors",
+   "folder": "vae",
+   "size_gb": 0.34,
+   "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
+  },
+  {
+   "file": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+   "folder": "loras",
+   "size_gb": 0.84
+  }
+ ],
+ "edit": true
+}

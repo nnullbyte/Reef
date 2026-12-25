@@ -5,7 +5,7 @@ downloads, and a small Ollama-compatible API so workflows with Ollama prompt nod
                                     missing and their settings), the default, downloads, settings
     POST /coral/images/setup        install ComfyUI (images.setup) in the background
     POST /coral/images/make         {workflow?, prompt, negative?, seed?, steps?, cfg?, width?, height?,
-                                    count?} → server-sent events: status, progress {step, total},
+                                    count?, image? (a file: the picture to change)} → server-sent events: status, progress {step, total},
                                     preview {path}, done {images}, error
     POST /coral/images/stop         interrupt what's being made
     POST /coral/images/workflow     {id, changes?, default?, name?} (changes last; default: use it)
@@ -46,7 +46,7 @@ class ImageSide:
         miss = images.missing(w)
         return {"id": w["id"], "name": w["name"], "about": w.get("about", ""), "source": w.get("source", "yours"),
                 "edited": w.get("source") == "reef" and (images.WORKFLOWS_DIR / f"{w['id']}.json").exists(),
-                "note": w.get("note", ""), "params": list(w.get("params", {})), "values": images.values(w),
+                "note": w.get("note", ""), "edit": bool(w.get("edit")), "params": list(w.get("params", {})), "values": images.values(w),
                 "models": [{**m, "have": m not in miss} for m in w.get("models", [])],
                 "missing_gb": round(sum(m.get("size_gb") or 0 for m in miss), 2),
                 "missing_unknown": [m["file"] for m in miss if not m.get("url")]}
@@ -134,7 +134,11 @@ class ImageSide:
         """Make pictures with a workflow; progress goes to `emit`. Returns their paths."""
         if self.making:
             raise images.ImageError("a picture is being made: wait, or stop it")
-        w = images.workflow(str(req["workflow"])) if req.get("workflow") else images.default_workflow(self.d.s)
+        w = images.workflow(str(req["workflow"])) if req.get("workflow") else images.edit_workflow() if req.get("image") else images.default_workflow(self.d.s)
+        if w.get("edit") and not req.get("image"):
+            raise images.ImageError(f"{w['name']} changes a picture: add the one to change")
+        if req.get("image") and "image" not in w.get("params", {}) and w.get("note") != "converting":
+            raise images.ImageError(f"{w['name']} doesn't start from a picture")
         self.making = True
         try:
             if w.get("note") == "converting":
@@ -149,6 +153,8 @@ class ImageSide:
             req = await self._magic(w, req, emit)
             await self._make_room(w)
             await emit({"kind": "status", "text": "starting" if self.comfy.state != "ready" else "queued"})
+            if req.get("image"):
+                req = {**req, "image": await self.comfy.give(str(req["image"]))}
             api = images.apply(w, images.settings_for(w, req))
             return await self.comfy.run(api, emit)
         finally:

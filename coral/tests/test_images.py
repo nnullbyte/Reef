@@ -11,8 +11,11 @@ from unittest import mock
 import httpx
 
 from coral import api, images, imgrun, imgshare
+from coral.agent import Agent
 from coral.config import Settings
 from coral.daemon import Daemon
+from coral.imgtools import ImageTools
+from coral.mcp import MCPManager
 
 from .fake import Case
 
@@ -24,6 +27,12 @@ INFO = {
     "KSampler": {"input": {"required": {"model": ["MODEL"], "seed": ["INT", {"control_after_generate": True}], "steps": ["INT", {}], "cfg": ["FLOAT", {}],
                                         "positive": ["CONDITIONING"], "negative": ["CONDITIONING"], "latent_image": ["LATENT"]},
                            "optional": {"denoise": ["FLOAT", {"default": 1.0}]}}, "output": ["LATENT"]},
+    "LoadImage": {"input": {"required": {"image": [["example.png"], {"image_upload": True}]}}, "output": ["IMAGE", "MASK"]},
+    "Resize": {"input": {"required": {"input": ["COMFY_MATCHTYPE_V3", {}], "how": ["COMFY_DYNAMICCOMBO_V3", {"options": [
+        {"key": "by", "inputs": {"required": {"times": ["FLOAT", {}]}}}, {"key": "to", "inputs": {"required": {"width": ["INT", {}], "height": ["INT", {}]}}}]}],
+        "method": ["COMBO", {"options": ["area", "lanczos"]}]}}, "output": ["IMAGE"]},
+    "MagicPrompt": {"input": {"required": {"clip": ["CLIP"], "prompt": ["STRING", {"multiline": True}]}, "optional": {"images": ["COMFY_AUTOGROW_V3", {
+        "template": {"input": {"required": {"image": ["IMAGE", {}]}}, "names": ["image1", "image2"]}}]}}, "output": ["STRING"]},
     "SaveImage": {"input": {"required": {"images": ["LATENT"], "filename_prefix": ["STRING", {"default": "x"}]}}, "output": []},
 }
 API = {
@@ -35,6 +44,13 @@ API = {
                                               "latent_image": ["4", 0], "denoise": 0.9}},
     "6": {"class_type": "SaveImage", "inputs": {"images": ["5", 0], "filename_prefix": "reef"}},
 }
+# The same, from a picture and with a prompt that a node writes out.
+EDIT = {**API,
+    "2": {"class_type": "CLIPTextEncode", "inputs": {"text": ["9", 0], "clip": ["1", 1]}},
+    "7": {"class_type": "LoadImage", "inputs": {"image": "example.png"}},
+    "8": {"class_type": "Resize", "inputs": {"input": ["7", 0], "how": "to", "how.width": 64, "how.height": 32, "method": "lanczos"}},
+    "9": {"class_type": "MagicPrompt", "inputs": {"clip": ["1", 1], "prompt": "at night", "images.image1": ["8", 0], "images.image2": ["7", 0]}},
+}
 # As much of ComfyUI as starting it takes.
 COMFY = '''
 import http.server, json, sys
@@ -42,6 +58,10 @@ INFO = json.load(open("info.json"))
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         body = json.dumps(INFO if self.path == "/object_info" else {}).encode()
+        self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def do_POST(self):
+        open("upload", "wb").write(self.rfile.read(int(self.headers["Content-Length"])))
+        body = b'{"name": "given.png"}'
         self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def log_message(self, *_): pass
 class S(http.server.ThreadingHTTPServer):
@@ -96,6 +116,23 @@ class Sharing(Folders):
         self.assertEqual(next(n for n in ui["nodes"] if n["id"] == 5)["widgets_values"], [7, "randomize", 8, 1.5, 0.9])
         with self.assertRaises(images.ImageError):
             imgshare.to_ui({"1": {"class_type": "Nobody", "inputs": {}}}, INFO)
+
+    def test_choices_and_lists_that_grow(self):
+        ui = imgshare.to_ui(EDIT, INFO)
+        self.assertEqual(inputs(images.convert(ui, INFO)), inputs(EDIT))
+        new = imgshare.with_values(ui, images.apply({"api": EDIT}, {"8.how.height": 48, "9.prompt": "at noon"}), INFO)
+        got = images.convert(new, INFO)
+        self.assertEqual((got["8"]["inputs"]["how.height"], got["8"]["inputs"]["method"], got["9"]["inputs"]["prompt"]), (48, "lanczos", "at noon"))
+        p = images.find_params(EDIT)
+        self.assertEqual((p["prompt"], p["image"]), ([["9", "prompt"]], [["7", "image"]]))
+
+    def test_an_edit_workflow_stays_one(self):
+        images.save_workflow({**images.wrap("Mine", EDIT), "edit": True})
+        self.share()
+        self.edit(to="Copy", steps=3)
+        self.edit(steps=4)
+        self.share()
+        self.assertTrue(images.workflow("copy")["edit"] and images.workflow("mine")["edit"])
 
     def test_a_value_from_a_primitive_changes_there(self):
         ui = imgshare.to_ui(API, INFO)
@@ -230,6 +267,42 @@ class Running(Folders):
         await asyncio.sleep(1)
         await self.ctrl_c(t, signal.SIGTERM)
         self.assertFalse(self.file().exists())
+
+    async def test_a_picture_to_change(self):
+        images.save_workflow({**images.wrap("Changer", EDIT), "edit": True, "models": []})
+        images.save_workflow({**images.wrap("Mine", API), "models": []})
+        side = Daemon(self.s).img
+        self.addAsyncCleanup(side.comfy.stop)
+        ran = []
+
+        async def run(api, emit):
+            ran.append(api)
+            return ["/out.png"]
+
+        async def emit(ev):
+            pass
+        side.comfy.run = run
+        pic = self.put("a cat.png", "PNG")
+        self.assertEqual(await side.make({"prompt": "a hat", "image": str(pic)}, emit), ["/out.png"])      # finds the one that edits
+        self.assertEqual((ran[0]["7"]["inputs"]["image"], ran[0]["9"]["inputs"]["prompt"]), ("coral/given.png [temp]", "a hat"))
+        sent = (images.COMFY_DIR / "upload").read_bytes()
+        self.assertTrue(b"PNG" in sent and b"a cat" not in sent)
+        await side.make({"prompt": "a reef"}, emit)                                                         # and never for a new picture
+        self.assertEqual(ran[1]["2"]["inputs"]["text"], "a reef")
+        for req, why in (({"workflow": "changer"}, "add the one to change"), ({"workflow": "mine", "image": str(pic)}, "doesn't start from a picture"),
+                         ({"image": str(self.put("notes.txt", ""))}, "isn't a picture"), ({"image": str(self.dir / "no.png")}, "couldn't read")):
+            with self.assertRaisesRegex(images.ImageError, why):
+                await side.make({"prompt": "x", **req}, emit)
+        self.assertFalse(side.making)
+
+    async def test_the_agent_reads_a_picture_by_the_rules(self):
+        a = Agent(self.dir, MCPManager(), self.s)
+        a.set_images(ImageTools(None))
+        self.assertEqual(a.images.path("a.png"), self.dir / "a.png")
+        self.assertEqual(a.decide("make_image", {"prompt": "x"}).action, "allow")
+        self.assertEqual(a.decide("make_image", {"prompt": "x", "image": "a.png"}).action, "allow")
+        self.assertEqual(a.decide("make_image", {"prompt": "x", "image": "~/.ssh/a.png"}).action, "deny")
+        self.assertFalse(api.allowed("POST", "/coral/images/make", {}))
 
     async def test_takes_over_from_the_daemon(self):
         d = Daemon(self.s)

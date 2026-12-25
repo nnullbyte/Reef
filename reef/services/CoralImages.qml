@@ -9,7 +9,7 @@ import qs.theme
 // and the agent's pictures in a chat, bind to it.
 //
 //   CoralImages.watch(true)                  // a page shows: ask every coral-poll
-//   CoralImages.make({ prompt, workflow, width, height, steps, seed, count })
+//   CoralImages.make({ prompt, workflow, width, height, steps, seed, count, image })   // image: a file to change
 //   CoralImages.stop()
 //   CoralImages.setDefault(id); CoralImages.change(id, { steps: 12 }); CoralImages.remove(id)
 //   CoralImages.importFile(path); CoralImages.download(id); CoralImages.setup()
@@ -29,6 +29,8 @@ Singleton {
     readonly property var workflows: state.workflows ?? []
     readonly property string defaultId: state["default"] ?? ""
     readonly property var current: workflows.find(w => w.id === defaultId) ?? workflows[0] ?? null
+    // The one that changes a picture: the first whose models are here, or the first.
+    readonly property var editor: workflows.find(w => w.edit && (w.models ?? []).every(m => m.have)) ?? workflows.find(w => w.edit) ?? null
     readonly property var downloads: state.downloads ?? []
     readonly property bool downloading: downloads.some(d => d.state === "queued" || d.state === "running")
     readonly property string setupState: state.setup?.state ?? "none"
@@ -92,8 +94,8 @@ Singleton {
         Quickshell.execDetached(["systemctl", "--user", "start", "--no-block", "coral.service"]);
         _req = request.createObject(root, {
             body: JSON.stringify(body),
-            command: ["curl", "-sS", "-N", "-m", "3600", "-X", "POST", "-H", "Content-Type: application/json",
-                "--retry-connrefused", "--retry", "10", "--retry-delay", "1", "--data-binary", "@-", CoralEngine.base + "/coral/images/make"]
+            command: CoralEngine.curl(["-N", "-m", "3600", "-X", "POST", "-H", "Content-Type: application/json",
+                "--retry-connrefused", "--retry", "10", "--retry-delay", "1", "--data-binary", "@-", CoralEngine.base + "/coral/images/make"])
         });
         _req.running = true;
     }

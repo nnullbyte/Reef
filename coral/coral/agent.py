@@ -172,6 +172,8 @@ class Agent:
         if (i is None) != (self.images is None):
             self.thaw()
         self.images = i
+        if i is not None:
+            i.path = self.ws.path
 
     # ── the prompt ─────────────────────────────────────────────────────
     def tools(self) -> list[dict]:
@@ -324,7 +326,9 @@ class Agent:
         at_computer = self.computer is not None and name in computer_use.NAMES
         at_images = self.images is not None and name in imgtools.NAMES
         if at_images and name not in imgtools.ASKS:
-            return permissions.Decision("allow")
+            if not args.get("image"):
+                return permissions.Decision("allow")
+            name, args, at_images = "read", {"path": str(args["image"])}, False      # it reads that file
         return permissions.decide(name, args, mode=self.mode, cwd=self.ws.cwd, rules=self._rules(), sandboxed=self.ws.sandboxed,
                                   ask_edits=self.s.ask_edits if self.ask_edits is None else self.ask_edits, readonly_mcp=self.mcp.readonly(name), computer=at_computer, asks=at_images, seen=self.ws.seen)
 

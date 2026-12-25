@@ -63,7 +63,7 @@ def to_ui(api: dict, info: dict) -> dict:
         if not d:
             raise images.ImageError(f"ComfyUI doesn't know the node {ct}")
         ins, wv, tall = [], [], 0
-        for name, t, opts, widget in images.node_inputs(d):
+        for name, t, opts, widget in images.node_inputs(d, vals.get, list(vals)):
             v = vals.get(name)
             slot = {"name": name, "type": "COMBO" if isinstance(t, list) else t, "link": None}
             if widget:
@@ -145,10 +145,9 @@ def _from_editor(data: dict, name: str, old: dict | None, info: dict, rewrite) -
         w = {**images.wrap(name, {}, "yours", data), "note": str(e)}
     except Exception as e:                                    # one odd file doesn't stop the others
         w = {**images.wrap(name, {}, "yours", data), "note": f"couldn't read it ({type(e).__name__}: {e})"}
-    if mark.get("magic"):
-        w["magic"] = mark["magic"]
+    w |= {k: mark[k] for k in ("magic", "edit") if mark.get(k)}
     if old:
-        for k in ("id", "name", "about", "source", "order", "magic"):
+        for k in ("id", "name", "about", "source", "order", "magic", "edit"):
             if k in old:
                 w[k] = old[k]
         for k, targets in old.get("params", {}).items():      # where they were, if that's still there
@@ -165,7 +164,7 @@ def _for_editor(w: dict, info: dict) -> bytes:
         ui = to_ui(w["api"], info)
     elif w.get("api"):
         ui = with_values(ui, w["api"], info)
-    mark = {"id": w["id"], **{k: w[k] for k in ("magic", "about") if w.get(k)}}
+    mark = {"id": w["id"], **{k: w[k] for k in ("magic", "edit", "about") if w.get(k)}}
     return json.dumps({**ui, "extra": {**(ui.get("extra") or {}), "coral": mark}}, indent=1).encode()
 
 

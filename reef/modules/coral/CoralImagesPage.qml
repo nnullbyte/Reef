@@ -11,7 +11,8 @@ import qs.components
 // and a press on one shows it fullscreen (CoralViewer). The one being made is the first, with its
 // live preview and steps. Under it the prompt box, like the session's: on its top edge the workflow;
 // in it what to make, Improve with Coral and Generate (Stop while one is made); under it the size, how
-// many, the steps and the seed. mode "workflows" shows Workflows & models (CoralWorkflows).
+// many, the steps and the seed. A picture added to the box (or Change this picture, in one's menu) is
+// changed as the prompt says, by a workflow that does that. mode "workflows" shows Workflows & models (CoralWorkflows).
 // Without ComfyUI yet: what Set up installs, and its log while it runs.
 Item {
     id: root
@@ -35,6 +36,23 @@ Item {
     property int seed: 0
     property int count: 1
     property bool improving: false
+    property string picture: ""             // the one to change
+    readonly property bool editing: wf?.edit ?? false
+    function has(setting) { return (wf?.params ?? []).includes(setting); }
+    function change(path) {
+        picture = path;
+        if (path !== "" && !has("image") && CoralImages.editor)
+            use(CoralImages.editor.id);
+        else if (path === "" && editing)
+            use("");
+        prompt.forceActiveFocus();
+    }
+    function use(id) {
+        workflowId = id;
+        steps = 0;
+        if (!has("image"))
+            picture = "";
+    }
 
     readonly property var screenReal: Quickshell.screens[0] ? [Quickshell.screens[0].width, Quickshell.screens[0].height] : [1920, 1080]
     readonly property var screenSize: screenReal.map(v => Math.ceil(v / 16) * 16)       // models want multiples of 16
@@ -43,12 +61,12 @@ Item {
     readonly property bool canRun: wf !== null && CoralImages.installed && (wf.models ?? []).every(m => m.have) && (wf.note ?? "") === "" || (wf?.note === "converting")
 
     function generate() {
-        if (prompt.text.trim() === "" || CoralImages.making || !canRun)
+        if (prompt.text.trim() === "" || CoralImages.making || !canRun || (editing && picture === ""))
             return;
         if (!randomSeed && seed === 0)
             seed = Math.floor(Math.random() * 1e9);
         CoralImages.make({ workflow: wf?.id, prompt: prompt.text.trim(), width: dims[0], height: dims[1],
-            steps: steps > 0 ? steps : undefined, seed: randomSeed ? undefined : seed, count: count });
+            steps: steps > 0 ? steps : undefined, seed: randomSeed ? undefined : seed, count: count, image: picture });
     }
 
     Loader {
@@ -172,7 +190,7 @@ Item {
                     readonly property string path: making ? "" : carousel.pictures[index - carousel.extra]?.path ?? ""
                     // 1 in the middle, 0 one place away and beyond.
                     readonly property real mid: Math.max(0, 1 - (1 - (PathView.near ?? 0)) * (carousel.slots + 1) / 2)
-                    readonly property real ratio: making ? root.dims[0] / root.dims[1] : picture.implicitHeight > 0 ? picture.implicitWidth / picture.implicitHeight : 1
+                    readonly property real ratio: making && !root.editing ? root.dims[0] / root.dims[1] : picture.implicitHeight > 0 ? picture.implicitWidth / picture.implicitHeight : 1
                     width: carousel.wide
                     height: carousel.side
                     z: mid
@@ -240,6 +258,7 @@ Item {
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton)
                                     return root.menu([[{ icon: "fullscreen", text: I18n.tr("Show fullscreen"), run: () => carousel.open(tile.index) },
+                                        { icon: "edit", text: I18n.tr("Change this picture"), run: () => root.change(tile.path) },
                                         { icon: "wallpaper", text: I18n.tr("Set as wallpaper"), run: () => Photos.setWallpaper(tile.path) },
                                         { icon: "photo_library", text: I18n.tr("Open in Photos"), run: () => Photos.open(tile.path) }],
                                         [{ icon: "delete", text: I18n.tr("Move to trash"), danger: true, run: () => CoralImages.trash(tile.path) }]], tile);
@@ -304,6 +323,7 @@ Item {
                 : CoralImages.reachable && !CoralImages.installed ? (carousel.count > 0 ? I18n.tr("ComfyUI isn't set up yet") : "")
                 : root.wf !== null && !root.canRun && CoralImages.reachable ? ((root.wf.note ?? "") !== "" ? root.wf.note
                     : I18n.tr("%1 needs %2 GB of models: Workflows & models downloads them.", root.wf.name, root.wf.missing_gb ?? 0))
+                : root.editing && root.picture === "" ? I18n.tr("Add the picture to change")
                 : shown ? I18n.tr("%1 of %2", carousel.currentIndex - carousel.extra + 1, carousel.pictures.length) + " · " + I18n.date(new Date(shown.time), "d MMMM, HH:mm") : ""
         }
 
@@ -342,10 +362,7 @@ Item {
                     label: I18n.tr("Workflow: %1", text)
                     menu: true
                     onClicked: root.menu([CoralImages.workflows.map(w => ({ text: w.name + ((w.models ?? []).every(m => m.have) ? "" : " · " + I18n.tr("needs downloads")), checked: w.id === root.wf?.id ? true : undefined,
-                        run: () => {
-                            root.workflowId = w.id;
-                            root.steps = 0;
-                        } })), [{ icon: "tune", text: I18n.tr("Workflows & models"), run: () => Coral.appPage = "workflows" }]], workflowButton)
+                        run: () => root.use(w.id) })), [{ icon: "tune", text: I18n.tr("Workflows & models"), run: () => Coral.appPage = "workflows" }]], workflowButton)
                 }
                 Rectangle {
                     id: box
@@ -353,7 +370,7 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Tokens.space1
                     width: parent.width - Tokens.space1 * 2
-                    height: scroller.height + Tokens.coralControl + Tokens.space2 * 3
+                    height: scroller.y + scroller.height + Tokens.coralControl + Tokens.space2 * 2
                     radius: Tokens.radiusCard - Tokens.space1
                     color: Colors.surfaceContainer
                     border.width: 1
@@ -363,10 +380,40 @@ Item {
                         cursorShape: Qt.IBeamCursor
                         onClicked: prompt.forceActiveFocus()
                     }
+                    // The picture to change.
+                    Item {
+                        id: chip
+                        x: Tokens.space3
+                        y: Tokens.space2
+                        visible: root.picture !== ""
+                        width: Tokens.coralAppThumb
+                        height: Tokens.coralAppThumb
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: I18n.tr("Changing %1", root.picture.split("/").pop())
+                        ShapeImage {
+                            anchors.fill: parent
+                            shape: "squircle"
+                            source: root.picture !== "" ? "file://" + root.picture : ""
+                            color: Colors.surfaceContainerHighest
+                            icon: "image"
+                            iconColor: Colors.on.surfaceVariant
+                        }
+                        CoralToolButton {
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            size: Tokens.coralAppTool - Tokens.space1
+                            iconSize: Tokens.iconXs
+                            icon: "close"
+                            label: I18n.tr("Remove %1", root.picture.split("/").pop())
+                            fill: Colors.surfaceContainerHighest
+                            color: Colors.on.surface
+                            onClicked: root.change("")
+                        }
+                    }
                     Flickable {
                         id: scroller
                         x: Tokens.space4
-                        y: Tokens.space2
+                        y: chip.visible ? chip.y + chip.height + Tokens.space2 : Tokens.space2
                         width: parent.width - Tokens.space4 * 2
                         height: Math.min(prompt.implicitHeight, Tokens.coralComposerMax)
                         contentHeight: prompt.implicitHeight
@@ -382,7 +429,7 @@ Item {
                             selectionColor: Colors.primaryContainer
                             selectedTextColor: Colors.on.primaryContainer
                             Accessible.role: Accessible.EditableText
-                            Accessible.name: I18n.tr("Describe the image")
+                            Accessible.name: root.editing ? I18n.tr("Say what to change") : I18n.tr("Describe the image")
                             onCursorRectangleChanged: {
                                 const r = cursorRectangle;
                                 scroller.contentY = Math.max(Math.min(scroller.contentY, r.y), r.y + r.height - scroller.height);
@@ -397,14 +444,29 @@ Item {
                                 visible: prompt.text === ""
                                 style: "bodyMd"
                                 color: Colors.on.surfaceVariant
-                                text: I18n.tr("Describe the image…")
+                                text: root.editing ? I18n.tr("Say what to change, and what stays…") : I18n.tr("Describe the image…")
                             }
                         }
                     }
                     CoralToolButton {
+                        id: addPicture
                         x: Tokens.space2
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Tokens.space2
+                        size: Tokens.coralControl
+                        icon: "add_photo_alternate"
+                        label: I18n.tr("Add a picture to change")
+                        enabledState: root.has("image") || CoralImages.editor !== null
+                        onClicked: FilePicker.open({ title: I18n.tr("The picture to change"), images: true, folder: CoralImages.folder }, paths => {
+                            if (paths.length > 0)
+                                root.change(String(paths[0]).replace(/^file:\/\//, ""));
+                        })
+                    }
+                    CoralToolButton {
+                        anchors.left: addPicture.right
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Tokens.space2
+                        visible: !root.editing          // it writes a whole picture, not a change
                         size: Tokens.coralControl
                         icon: "auto_awesome"
                         label: root.improving ? I18n.tr("Improving…") : I18n.tr("Improve with Coral")
@@ -427,7 +489,7 @@ Item {
                         icon: CoralImages.making ? "stop" : "arrow_upward"
                         filled: true
                         label: CoralImages.making ? I18n.tr("Stop") : I18n.tr("Generate")
-                        enabledState: CoralImages.making || (prompt.text.trim() !== "" && root.canRun)
+                        enabledState: CoralImages.making || (prompt.text.trim() !== "" && root.canRun && !(root.editing && root.picture === ""))
                         fill: Colors.primary
                         color: Colors.on.primary
                         onClicked: CoralImages.making ? CoralImages.stop() : root.generate()
@@ -440,6 +502,7 @@ Item {
                 x: Tokens.space2
                 CoralQuiet {
                     id: sizeButton
+                    visible: root.has("width")
                     readonly property var sizes: ({ square: ["crop_square", I18n.tr("Square")], portrait: ["crop_portrait", I18n.tr("Portrait")],
                         wallpaper: ["crop_landscape", I18n.tr("Wallpaper · %1×%2", root.screenReal[0], root.screenReal[1])] })
                     icon: sizes[root.size][0]
@@ -451,6 +514,7 @@ Item {
                 }
                 CoralQuiet {
                     id: countButton
+                    visible: root.has("count")
                     text: "×" + root.count
                     label: I18n.tr("%1 at once", root.count)
                     style: "labelMd"

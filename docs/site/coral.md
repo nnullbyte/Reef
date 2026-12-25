@@ -175,6 +175,8 @@ coral eval --results
 
 Your pictures are a carousel: turn it with the wheel, a drag or the arrow keys, and press one to see it fullscreen (the wheel zooms, Left and Right go through them). From there set it as your wallpaper, open it in Photos or move it to the trash. Coral can also make pictures in a chat.
 
+**To change a picture**, add it with the button in the prompt box, or right-click one and choose **Change this picture**, and say what to change ("replace the turtle with a yellow submarine, keep everything else"). The result is a new file, and the original stays as it is. In a chat, attach the picture or mention it with `@`. This uses **Ideogram 4.6 Edit**, which has the models of Ideogram 4.6 and one more (0.84 GB). Coral can't download Ideogram's own two, since they need a Hugging Face account: get them from [Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) and put `ideogram_4.6_int8_convrot.safetensors` in ComfyUI's `models/diffusion_models` and `qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` in `models/loras`. It takes PNG, JPEG and WebP, and pictures over 2 megapixels come out at about 2. What you didn't ask to change is put back from the original. One change at a time works best.
+
 To work in ComfyUI's own editor, start it by itself:
 
 ```bash

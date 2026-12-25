@@ -34,7 +34,7 @@ from .tools import SKIP_DIRS, Workspace
 
 TOKEN_FILE = CONFIG_DIR / "token"
 GUARDED = ("/coral/agent", "/coral/extras", "/coral/trust", "/coral/memory", "/coral/permissions", "/coral/plugins", "/coral/mcp", "/coral/providers",
-           "/coral/jobs", "/coral/runs", "/coral/file", "/coral/find", "/coral/run", "/coral/model-settings")
+           "/coral/jobs", "/coral/runs", "/coral/file", "/coral/find", "/coral/run", "/coral/model-settings", "/coral/images/make")
 OPEN_TO_READ = ("/coral/mcp", "/coral/providers", "/coral/agent-settings", "/coral/model-settings")
 FILE_MAX = 400_000
 

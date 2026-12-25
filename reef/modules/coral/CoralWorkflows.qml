@@ -216,7 +216,7 @@ Flickable {
                         CoralPill {
                             size: Tokens.coralControl
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: !wrow.isDefault && wrow.missing.length === 0
+                            visible: !wrow.isDefault && wrow.missing.length === 0 && !wrow.w.edit
                             text: I18n.tr("Use")
                             label: I18n.tr("Use %1 for new pictures", wrow.w.name)
                             onClicked: CoralImages.setDefault(wrow.w.id)
