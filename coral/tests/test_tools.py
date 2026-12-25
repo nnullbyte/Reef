@@ -2,6 +2,7 @@ import asyncio
 import os
 import time
 import unittest
+from unittest import mock
 
 from coral import context, sandbox, tools, verify
 from coral.config import CONFIG_DIR, HOME
@@ -184,6 +185,7 @@ class Context(unittest.TestCase):
 
 
 class Verify(Case):
+    @mock.patch.object(verify.shutil, "which", lambda tool: f"/usr/bin/{tool}")      # make and npm, installed or not
     def test_detect(self):
         self.assertEqual(verify.detect(self.dir), "")
         self.put("Makefile", "all:\n\ntest:\n\ttrue\n")
@@ -191,8 +193,7 @@ class Verify(Case):
         self.put("test_a.py", "")
         self.assertIn("python3 -m", verify.detect(self.dir))
         self.put("package.json", '{"scripts": {"test": "echo \\"Error: no test specified\\" && exit 1", "build": "tsc"}}')
-        if tools.shutil.which("npm"):
-            self.assertEqual(verify.detect(self.dir), "npm run build")
+        self.assertEqual(verify.detect(self.dir), "npm run build")
 
     def test_what_counts_as_the_check(self):
         py, npm = "python3 -m pytest -q -x", "npm run test"
